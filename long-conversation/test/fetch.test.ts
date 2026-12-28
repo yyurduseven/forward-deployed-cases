@@ -81,6 +81,29 @@ test('what the pages leave out is asked for by number', async () => {
   assert.match(r.log.join(), /25 missing messages fetched by number/);
 });
 
+test('what lies behind a gap is fetched, even if the page after the gap never arrives', async () => {
+  const r = await read(95, { gone: [[31, 55]], fails: { 6: Infinity } }, 10);
+  assert.deepEqual(r.holes.map(h => [h.from, h.to]), [[31, 55]]);
+  assert.equal(r.messages.length, 70);
+});
+
+test('five hundred random mixtures of faults: nothing that exists is missing, and "complete" is always true', async () => {
+  let seed = 11;
+  const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff, int = (n: number) => Math.floor(rnd() * n);
+  for (let k = 0; k < 500; k++) {
+    const n = 1 + int(200), size = 1 + int(40), pages = Math.ceil(n / size), f: Faults = {};
+    if (rnd() < .5) f.fails = { [1 + int(pages)]: rnd() < .5 ? Infinity : 1 + int(6) };
+    if (rnd() < .5) f.broken = { [1 + int(pages)]: rnd() < .3 ? Infinity : 1 + int(6) };
+    if (rnd() < .5) { const a = 1 + int(n); f.gone = [[a, a + int(30)]]; }
+    if (rnd() < .5) { const a = 1 + int(n); f.skipped = [[a, a + int(90)]]; }
+    if (rnd() < .5) f.overlap = int(size);
+    if (rnd() < .5) f.end = rnd() < .5 ? 'circle' : 'never';
+    const r = await read(n, f, size), there = all(n).filter(x => !(f.gone ?? []).some(([a, b]) => x >= a && x <= b));
+    assert.deepEqual(numbers(r), there, JSON.stringify({ n, size, f }));
+    assert.equal(r.complete, there.length === n);
+  }
+});
+
 test('messages that arrive while we read are read too', async () => {
   const r = await read(65, { late: 6 });
   assert.deepEqual(numbers(r), all(65));

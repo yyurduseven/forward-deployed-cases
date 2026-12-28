@@ -53,11 +53,12 @@ export async function fetchAll(source: Source, options: Options = {}): Promise<R
 
   const first = await stubborn('Asking for the newest number', () => source.newest());
   const seen = new Set<string>();
-  let cursor: string | null = null, idle = 0;
+  let cursor: string | null = null, idle = 0, step = 1;
   for (let page = 1; ; page++) {
     const at = cursor, r = await stubborn(`Page ${page}`, async () => { const p = await source.page(at); return { messages: readPage(p), next: p.next }; });
     // The pointer to the next page was on the page we could not read. The numbers take over from here.
     if (!r) { options.watch?.({ page, messages: [], note: 'failed' }); break; }
+    if (page === 1) step = Math.max(1, r.messages.length);
     const fresh = keep(r.messages);
     options.watch?.({ page, messages: r.messages });
     idle = fresh ? 0 : idle + 1;
@@ -82,11 +83,10 @@ export async function fetchAll(source: Source, options: Options = {}): Promise<R
     let fresh = 0;
     for (const [from, to] of open) for (let n = from; n <= to;) {
       const r = await stubborn(`Asking for message ${n}`, async () => readPage(await source.from(n)));
-      const added = r ? keep(r.filter(m => m.n <= to)) : 0;
-      fresh += added;
-      const reached = r?.at(-1)?.n;
-      if (!r || !added || reached === undefined || reached < n) break;
-      n = reached + 1;
+      if (!r) break;
+      fresh += keep(r.filter(m => m.n <= to));
+      // An empty answer means that one page of numbers is gone. What comes behind it may still be there.
+      n = Math.max(n + (r.length ? 1 : step), (r.at(-1)?.n ?? 0) + 1);
     }
     if (fresh) log.push(`${fresh} missing message${fresh === 1 ? '' : 's'} fetched by number`);
     if (!fresh) break;

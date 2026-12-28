@@ -1,7 +1,7 @@
 // Fits what matters into the space there is. The worst comes first, and nothing is left out in silence.
 import { warning, type Reading } from './fetch.ts';
 import { pieces, type Item, type Kind, type Piece } from './marks.ts';
-import { inTheFlat, name, nice, role, words, type Message } from './types.ts';
+import { name, nice, ourSide, role, words, type Message } from './types.ts';
 
 export interface Quote { id: string; n: number; who: string; day: string; text: string }
 export interface Line { quote: Quote; /** Earlier messages that belong to it. */ with: Quote[]; /** A newer message that says otherwise, or the one that ended it. */ against: Quote | null; note: string }
@@ -29,7 +29,7 @@ const ORDER: Kind[] = [...MUST, 'approval', 'access', 'tried'];
 export const FIRST = 400;
 
 /** One message with everything that was marked in it. A message can be a danger and a no at the same time. */
-interface Entry { message: Message; kind: Kind; words: string[]; with: Piece[]; by: Piece | null; why: Item['why']; ask: string; readers: number; moved: Item['moved']; about: string }
+interface Entry { message: Message; kind: Kind; words: string[]; with: Piece[]; by: Piece | null; why: Item['why']; ask: string; readers: number; moved: Item['moved']; about: string; edited: boolean }
 function group(items: Item[]): Entry[] {
   const by = new Map<string, Item[]>();
   for (const i of items) by.set(i.message.id, [...(by.get(i.message.id) ?? []), i]);
@@ -39,7 +39,7 @@ function group(items: Item[]): Entry[] {
       message: worst.message, kind: worst.mark.kind, words: pieces(worst.message, list.flatMap(i => i.mark.words)),
       with: [...new Map(list.flatMap(i => i.with).map(p => [p.message.id, p])).values()].sort((a, b) => a.message.n - b.message.n),
       by: open?.by ?? list.find(i => i.by)?.by ?? null, why: open?.why ?? '', ask: open?.ask ?? worst.ask, readers: Math.max(...list.map(i => i.readers)),
-      moved: list.find(i => i.moved.times)?.moved ?? { times: 0, byUs: 0 }, about: list.map(i => `${i.mark.about} ${i.mark.matter}`).join(' '),
+      moved: list.find(i => i.moved.times)?.moved ?? { times: 0, byUs: 0 }, about: list.map(i => `${i.mark.about} ${i.mark.matter}`).join(' '), edited: list.some(i => i.mark.edited),
     };
   });
 }
@@ -52,16 +52,16 @@ export function related(messages: Message[], question: Message[]): (text: string
   return text => { let sum = 0; for (const w of stems(text)) sum += weight.get(w) ?? 0; return sum; };
 }
 
-/** The last messages from the flat or the manager that nobody of ours has answered yet. */
+/** Everything that came in since one of us last wrote, whoever sent it, as far as it belongs to the last day. */
 export function waiting(messages: Message[]): Message[] {
-  const out: Message[] = [];
-  for (const m of [...messages].reverse()) { const r = role(m); if (inTheFlat(r) || r === 'manager') out.unshift(m); else if (r !== 'neighbor') break; if (out.length === 3) break; }
-  const last = out.at(-1);
-  return last ? out.filter(m => m.from === last.from && Date.parse(last.at) - Date.parse(m.at) < 6 * 3600_000) : [];
+  const since = messages.slice(messages.findLastIndex(m => ourSide(role(m))) + 1), last = since.at(-1);
+  return last ? since.filter(m => Date.parse(last.at) - Date.parse(m.at) < 24 * 3600_000) : [];
 }
 
-function line(i: Entry, seen: Set<string>): Line {
+function line(i: Entry, seen: Set<string>, gap: number): Line {
   const notes = [
+    i.edited ? 'This message was edited after it was read.' : '',
+    i.message.n < gap ? 'Said before the gap.' : '',
     i.why === 'right' ? `Not settled. Ask ${i.ask}, promise nothing before that.` : i.why === 'reader' ? 'Only one of the two readers thinks this is over.' : i.readers === 1 && MUST.includes(i.kind) ? 'Only one of the two readers marked this.' : '',
     i.moved.times ? `Moved ${i.moved.times === 1 ? 'once' : `${i.moved.times} times`}${i.moved.byUs === i.moved.times ? ', by us. Start with a sorry, and keep this day.' : '.'}` : '',
   ];
@@ -75,8 +75,10 @@ export interface Space { words: number }
 export function makeCard(reading: Reading, items: Item[], extra: { unread?: Message[]; unmarked?: Message[] }, space: Space): Card {
   const { messages } = reading, live = items.filter(i => i.status === 'stands' || i.status === 'contested');
   const warnings = warning(reading), fresh = extra.unread ?? [];
-  if (warnings.length) warnings.push('Promise nothing before you have phoned.');
+  if (warnings.length) warnings.push('What was said before that may no longer be true. Promise nothing before you have phoned.');
   if (fresh.length) warnings.push(`${fresh.length} new message${fresh.length === 1 ? ' has' : 's have'} not been read for this card. ${fresh.length === 1 ? 'It is' : 'They are'} shown as they are.`);
+  /** Whatever was said before a gap may have been changed in it. */
+  const gap = Math.max(0, ...reading.holes.map(h => h.from));
   const cut: string[] = [], shown = new Set<string>(), sections: Section[] = [];
   let used = warnings.reduce((n, w) => n + words(w), 0);
   const see = (q: Quote) => { shown.add(q.id); used += cost(q); return q; };
@@ -90,7 +92,7 @@ export function makeCard(reading: Reading, items: Item[], extra: { unread?: Mess
   function add(title: string, list: Entry[], fits: (l: Line) => boolean) {
     const lines: Line[] = [], left = list.filter(i => !quoted.has(i.message.id));
     for (const i of left) {
-      const l = line(i, shown);
+      const l = line(i, shown, gap);
       if (!fits(l)) continue;
       used += size(l); lines.push(l);
       for (const q of [l.quote, ...l.with, ...(l.against ? [l.against] : [])]) { shown.add(q.id); quoted.add(q.id); }

@@ -2,7 +2,7 @@
 import { FIRST, lastThatFit, makeCard, NOW, OVER, type Card, type Quote } from '../src/card.ts';
 import { grade, validOn, type Graded, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
-import { join, today, unmarked, type Item, type Marks } from '../src/marks.ts';
+import { fit, join, today, unmarked, unread, type Item, type Marks } from '../src/marks.ts';
 import { StandIn, type Faults } from '../src/source.ts';
 import { nice, type Message } from '../src/types.ts';
 import { DATA } from './data.ts';
@@ -82,8 +82,8 @@ function mount(root: HTMLElement) {
   function draw() {
     if (!reading) return;
     const r = reading;
-    if (!items.has(r)) { const have = new Set(r.messages.map(m => m.id)); items.set(r, join(r.messages, READERS.map(x => ({ marks: x.marks.filter(m => have.has(m.at)).map(m => ({ ...m, with: Object.fromEntries(Object.entries(m.with ?? {}).filter(([w]) => have.has(w))) })), endings: x.endings.filter(e => have.has(e.of) && have.has(e.by) && (!e.done || have.has(e.done))) })), today(r.messages))); }
-    const mine = items.get(r)!, c = makeCard(r, mine, { unmarked: unmarked(r.messages, mine) }, { words: space }), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
+    if (!items.has(r)) items.set(r, join(r.messages, READERS.map(x => fit(x, r.messages)), today(r.messages), r.holes));
+    const mine = items.get(r)!, c = makeCard(r, mine, { unmarked: unmarked(r.messages, mine), unread: unread(r.messages, READERS) }, { words: space }), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
     amount.textContent = `${space.toLocaleString('en-US')} words`;
     tail.setAttribute('d', last.length ? `M${last[0]!.n - 1} 64 H${ALL.length}` : '');
     const shown = new Set(c.shown), kept = new Set(last.map(q => q.id));

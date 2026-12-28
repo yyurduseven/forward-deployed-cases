@@ -6,7 +6,7 @@ import { test } from 'node:test';
 import { asText, FIRST, lastThatFit, makeCard, NOW, OVER, related, waiting, type Card } from '../src/card.ts';
 import { grade, passed, validOn, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
-import { join, today, unmarked, type Mark, type Marks } from '../src/marks.ts';
+import { fit, join, today, unmarked, unread, type Mark, type Marks } from '../src/marks.ts';
 import { pack, packSeal } from '../src/pack.ts';
 import { load } from '../src/run.ts';
 import { StandIn } from '../src/source.ts';
@@ -60,22 +60,28 @@ test('a promise that was moved says how often, and by whom', () => {
 
 test('missing days stand at the very top, with what not to do', () => {
   const c = card([say(1, T, 'a'), say(5, T, 'b')], { marks: [], endings: [] }, 1000, { complete: false, holes: [{ from: 2, to: 4, after: '2026-02-01T09:00:00+01:00', before: '2026-02-05T09:00:00+01:00' }] });
-  assert.deepEqual(c.warnings, ['3 messages are missing, between 1 February 2026 and 5 February 2026.', 'Promise nothing before you have phoned.']);
+  assert.deepEqual(c.warnings, ['3 messages are missing, between 1 February 2026 and 5 February 2026.', 'What was said before that may no longer be true. Promise nothing before you have phoned.']);
   assert.ok(asText(c).startsWith('WARNING: 3 messages are missing'));
 });
 
 test('messages nobody has read yet are shown whole, with a warning', () => {
-  const messages = [say(1, M, 'old'), say(2, J, 'brand new')], c = makeCard(whole(messages), [], { unread: [messages[1]!] }, { words: 100 });
+  const messages = [say(1, M, 'old'), say(2, J, 'brand new')], read = (n: number): Marks => ({ read_up_to: n, marks: [], endings: [] });
+  assert.deepEqual(unread(messages, [read(2), read(2)]), []);
+  assert.deepEqual(unread(messages, [read(2), read(1)].map(r => fit(r, messages))).map(m => m.id), ['m2'], 'both have to have read it');
+  const c = makeCard(whole(messages), [], { unread: unread(messages, [read(1)]) }, { words: 100 });
   assert.match(c.warnings[0]!, /^1 new message has not been read/);
   assert.equal(c.waiting[0]!.text, 'brand new');
 });
 
-test('the question that is still open: the last messages of one person, until one of us wrote', () => {
+test('the question that is still open: everything since one of us last wrote, whoever sent it', () => {
   const m = (n: number, from: string, hour: number, day = '17') => say(n, from, `t${n}`, `2026-12-${day}T${String(hour).padStart(2, '0')}:00:00+01:00`);
   assert.deepEqual(waiting([m(1, T, 8), m(2, J, 9), m(3, T, 18), m(4, T, 19)]).map(x => x.n), [3, 4]);
   assert.deepEqual(waiting([m(1, T, 8), m(2, J, 9)]), []);
   assert.deepEqual(waiting([m(1, T, 8, '16'), m(2, T, 19)]).map(x => x.n), [2]);
-  assert.deepEqual(waiting([m(1, F, 8), m(2, 'Greta (neighbor)', 9)]).map(x => x.n), [1]);
+  const G = 'Greta (neighbor)', P = "Tomas (tenant's partner)", S = 'Ms. Petri (stand-in)';
+  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, P, 19)]).map(x => x.n), [2, 3], 'the partner does not push the question away');
+  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, S, 19)]).map(x => x.n), [2, 3], 'somebody we do not know is not one of us');
+  assert.deepEqual(waiting([m(1, J, 7), m(2, G, 18)]).map(x => x.n), [2], 'water through the ceiling is a question too');
 });
 
 test('what touches the open question comes first, and a rare word weighs more', () => {
@@ -102,6 +108,28 @@ test('a question counts only if everything it needs is there; an old fact alone 
   assert.equal(grade([q({ not_current: ['m0'] })], ['m0'], [])[0]!.result, 'missing');
   assert.equal(passed(grade([q({})], [], [])), true);
   assert.equal(passed(grade([q({ kind: 'danger' })], [], [])), false);
+});
+
+test('an edited message does not stop the card: it is quoted whole, and the card says so', () => {
+  const before = [say(1, M, 'Hi. 1.0 bar at the most.'), say(2, J, 'ok')], after = [{ ...before[0]!, text: 'Hi. 0.9 bar at the most.', edited: '2026-02-03T00:00:00Z' }, before[1]!];
+  const marks: Marks = { marks: [mark('m1', 'no', ['1.0 bar at the most.'])], endings: [] };
+  assert.throws(() => card(after, marks), /is not in m1/);
+  const l = card(after, fit(marks, after)).sections[0]!.lines[0]!;
+  assert.equal(l.quote.text, 'Hi. 0.9 bar at the most.');
+  assert.match(l.note, /edited after it was read/);
+  assert.equal(card(before, fit(marks, before)).sections[0]!.lines[0]!.quote.text, '1.0 bar at the most.');
+});
+
+test('words that were never written are refused, unless the message was edited', () => {
+  const messages = [say(1, M, 'Fine.')], marks: Marks = { marks: [mark('m1', 'no', ['Not fine.'])], endings: [] };
+  assert.throws(() => card(messages, fit(marks, messages)), /is not in m1/);
+});
+
+test('with a gap, everything older says so: the newer number may be in the gap', () => {
+  const messages = [say(1, M, 'Nobody fills above 1.2 bar.'), say(9, M, 'The pump is new.')];
+  const marks: Marks = { marks: [mark('m1', 'no', [messages[0]!.text]), mark('m9', 'no', [messages[1]!.text]), mark('m5', 'no', ['1.0 bar'])], endings: [{ of: 'm1', by: 'm5', how: 'replaces', words: ['1.0 bar'] }] };
+  const c = card(messages, fit(marks, messages), 1000, { complete: false, holes: [{ from: 2, to: 8, after: messages[0]!.at, before: messages[1]!.at }] });
+  assert.deepEqual(c.sections.flatMap(s => s.lines).map(l => [l.quote.id, l.note]), [['m9', ''], ['m1', 'Said before the gap.']]);
 });
 
 // ---- the real conversation

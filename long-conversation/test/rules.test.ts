@@ -77,6 +77,14 @@ test('if the flat wrote about it again, silence does not count', () => {
   assert.equal(run(messages, other, other, '2026-12-17')[0]!.status, 'over');
 });
 
+test('silence does not count if messages are missing after it', () => {
+  const messages = talk(['marta', '2026-11-01'], ['nadia', '2026-11-02'], ['jonas', '2026-12-17']), a: Marks = { marks: [mark('m1', 'promise', 'pipes')], endings: [end('m1', 'm2')] };
+  const status = (holes: { from: number }[]) => join(messages, [a, a], '2026-12-17', holes)[0]!.status;
+  assert.equal(status([]), 'over');
+  assert.equal(status([{ from: 3 }]), 'contested');
+  assert.equal(status([{ from: 1 }]), 'over');
+});
+
 test('another promise ends with the one who made it, the one it was made to, or the owner', () => {
   const i = (who: keyof typeof WHO) => one(talk(['jonas', '2026-03-05'], [who, '2026-03-18']), mark('m1', 'promise'), [end('m1', 'm2')], '2026-03-20').status;
   for (const who of ['jonas', 'nadia', 'tomas', 'falk', 'ruben'] as const) assert.equal(i(who), 'over', who);

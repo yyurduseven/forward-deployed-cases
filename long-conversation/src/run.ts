@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { asText, lastThatFit, makeCard } from './card.ts';
 import { grade, passed, SERIOUS, validOn, type Question } from './exam.ts';
 import { fetchAll } from './fetch.ts';
-import { join as joinMarks, today, unmarked, type Marks } from './marks.ts';
+import { fit, join as joinMarks, today, unmarked, unread, type Marks } from './marks.ts';
 import { StandIn } from './source.ts';
 import type { Message } from './types.ts';
 
@@ -16,7 +16,7 @@ if (import.meta.main) {
   const { messages, readers } = load(), space = { words: Number(process.argv[2] ?? 1500) };
   const reading = await fetchAll(new StandIn(messages, 40, { fails: { 4: 2 }, broken: { 7: 1 }, overlap: 6, end: 'circle' }), { wait: async () => {} });
   console.log(`${reading.messages.length} messages, ${reading.complete ? 'complete' : 'not complete'}. ${reading.log.join('. ')}.\n`);
-  const items = joinMarks(reading.messages, readers, today(reading.messages)), card = makeCard(reading, items, { unmarked: unmarked(reading.messages, items) }, space);
+  const items = joinMarks(reading.messages, readers.map(r => fit(r, reading.messages)), today(reading.messages), reading.holes), card = makeCard(reading, items, { unmarked: unmarked(reading.messages, items), unread: unread(reading.messages, readers) }, space);
   console.log(asText(card));
   console.log(`\n${card.words} words, ${space.words} were asked for.`);
   const questions = exam();

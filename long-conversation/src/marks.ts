@@ -8,9 +8,10 @@ export interface Mark {
   /** The pieces of the message that matter, letter by letter. */ words: string[];
   /** Earlier messages without which this one cannot be understood, and their pieces. */ with?: Record<string, string[]>;
   until?: string;
+  /** The message was edited after it was read, so it is quoted whole. */ edited?: boolean;
 }
 export interface Ending { of: string; by: string; how: 'ends' | 'replaces' | 'sounds'; words: string[]; done?: string }
-export interface Marks { marks: Mark[]; endings: Ending[] }
+export interface Marks { /** The number of the last message this reader has seen. */ read_up_to?: number; marks: Mark[]; endings: Ending[] }
 
 /**
  * stands     nobody ended it
@@ -63,11 +64,28 @@ export function check(marks: Marks, messages: Message[]): Marks {
   return marks;
 }
 
+/**
+ * The marks were made once, the messages are fetched again and again. In between, somebody may have edited a message,
+ * and a part may be missing this time. What points into the missing part is left out; an edited message is quoted whole.
+ */
+export function fit(marks: Marks, messages: Message[]): Marks {
+  const at = new Map(messages.map(m => [m.id, m])), here = (id: string) => at.has(id);
+  const now = (id: string, words: string[]) => { const m = at.get(id)!; return m.edited && words.some(w => !m.text.includes(w)) ? [m.text] : words; };
+  return {
+    ...marks,
+    marks: marks.marks.filter(m => here(m.at)).map(m => {
+      const words = now(m.at, m.words);
+      return { ...m, words, with: Object.fromEntries(Object.entries(m.with ?? {}).filter(([id]) => here(id)).map(([id, w]) => [id, now(id, w)])), ...(words !== m.words ? { edited: true } : {}) };
+    }),
+    endings: marks.endings.filter(e => here(e.of) && here(e.by) && (!e.done || here(e.done))).map(e => ({ ...e, words: now(e.by, e.words) })),
+  };
+}
+
 const same = (a: Role, b: Role) => a === b || (inTheFlat(a) && inTheFlat(b));
 
 /** When a repair counts as fixed: the flat wrote it after two nights, or wrote it earlier and then said nothing for three weeks of cold. */
 export const WARM_NIGHTS = 2, QUIET_COLD_DAYS = 21;
-export interface Since { /** The day work was done, if known. */ done: Message | null; today: string; /** The flat wrote about the same matter again later. */ again: boolean }
+export interface Since { /** The day work was done, if known. */ done: Message | null; today: string; /** The flat wrote about the same matter again later, or may have: messages are missing. */ again: boolean }
 
 /** May the writer of `by` end this? The answers come from the owner of the firm, not from the reader. */
 export function mayEnd(mark: Mark, said: Message, by: Message, since: Since): boolean {
@@ -90,7 +108,7 @@ const ask = (mark: Mark, said: Message) =>
   (mark.kind === 'no' || mark.kind === 'danger') && mark.area === 'pipes' ? 'Marta' : mark.kind === 'person' || mark.area === 'people' ? 'the people in the flat'
     : mark.kind === 'promise' ? 'the tenant' : name(said);
 
-export function join(messages: Message[], readers: Marks[], today: string): Item[] {
+export function join(messages: Message[], readers: Marks[], today: string, holes: { from: number }[] = []): Item[] {
   const at = new Map(messages.map(m => [m.id, m])), items = new Map<string, { mark: Mark; readers: Set<number> }>();
   readers.forEach((r, i) => {
     for (const m of check(r, messages).marks) {
@@ -101,12 +119,13 @@ export function join(messages: Message[], readers: Marks[], today: string): Item
       for (const [id, words] of Object.entries(m.with ?? {})) old.mark.with![id] = [...(old.mark.with![id] ?? []), ...words];
       // The stricter view wins: "pipes" has the tighter rule, and a last day counts only if both saw the same one.
       if (m.area === 'pipes') old.mark.area = 'pipes';
+      if (m.edited) old.mark.edited = true;
       if (old.mark.until !== m.until) delete old.mark.until;
     }
   });
   const marked = new Set([...items.values()].map(i => i.mark.at));
   /** The flat wrote about this matter again after `by`. Each reader has its own words for a matter, so each is asked on its own. */
-  const again = (mark: Mark, by: Message) => readers.some(r => {
+  const again = (mark: Mark, by: Message) => holes.some(h => h.from > by.n) || readers.some(r => {
     const matter = r.marks.find(m => m.at === mark.at)?.matter;
     return matter !== undefined && r.marks.some(m => m.matter === matter && at.get(m.at)!.n > by.n && inTheFlat(role(at.get(m.at)!)));
   });
@@ -155,4 +174,6 @@ export function unmarked(messages: Message[], items: Item[]): Message[] {
   return messages.filter(m => NET.test(m.text) && !covered.has(m.id) && (ourSide(role(m)) || role(m) === 'manager'));
 }
 
+/** Messages that came after the marks were made. Nobody has judged them, so the card shows them whole. */
+export const unread = (messages: Message[], readers: Marks[]) => { const upTo = Math.min(...readers.map(r => r.read_up_to ?? Infinity)); return messages.filter(m => m.n > upTo); };
 export const today = (messages: Message[]) => day(messages.at(-1)?.at ?? '');
