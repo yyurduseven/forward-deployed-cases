@@ -7,6 +7,7 @@ Customer problems, worked from the first question to the last hard one. Every ca
 | [Has she had her money?](refunds/) | Refunds for orders that came late, or never came |
 | [Why did the number drop?](falling-number/) | An automated support agent that needs people more often, and a cause under seal |
 | [Read the whole conversation](long-conversation/) | Fourteen months of messages, fetched page by page and put on one card, with a sealed exam |
+| [You own this code now](inherited-code/) | Inherited code with nine sealed faults, a change to review, and a Friday evening on which no door opened |
 
 ## Who did what
 

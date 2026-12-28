@@ -1,5 +1,6 @@
 import { argv, env, exit, stdout } from 'node:process';
 import { FileStore } from './file-store.ts';
+import { existsSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { BookingError, DEFAULT_SETTINGS, audit, createApp, reportAsText } from './index.ts';
 import { dollars } from './pricing.ts';
@@ -40,7 +41,9 @@ async function main(command?: string, first = '', second = ''): Promise<string> 
       return list.map(line).join('\n') || 'every band has its text';
     }
     case 'wronged': {
-      const data = JSON.parse(await readFile(env['ROOMS_DATA'] ?? 'rooms.json', 'utf8'));
+      const path = env['ROOMS_DATA'] ?? 'rooms.json';
+      if (!existsSync(path)) return `There is no file ${path}`;
+      const data = JSON.parse(await readFile(path, 'utf8'));
       const found = audit({ ...emptyData(), ...data }, Date.now(), DEFAULT_SETTINGS.zone);
       const line = (f: (typeof found)[number]) => `${f.kind.padEnd(16)} ${f.booking} ${f.house.padEnd(6)} ${dollars(f.cents).padStart(9)}  ${f.why}`;
       return found.map(line).join('\n') || 'nobody, as far as this file can tell';

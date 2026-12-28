@@ -1,0 +1,16 @@
+{
+  "slug": "inherited-code",
+  "title": "You own this code now",
+  "subject": "The booking software of a small firm whose developer has left",
+  "summary": "Find what is wrong, answer a colleague's change, explain a Friday on which no door opened, and plan the next feature. Nine faults were hidden and sealed by another agent.",
+  "try": "Live through Friday evening on the old code and on ours. Then open the nine faults, one by one.",
+  "open": "Open the case and live through the Friday",
+  "fiction": "The firm, its code, its people and its bad evening are made up.",
+  "date": "2026-12-28",
+  "cast": [
+    ["The former developer", "is a separate agent. It wrote the code, hid the faults, simulated the evening and sealed the answers."],
+    ["The customer", "is a second agent, playing the owner. It knew what had gone wrong for the bands, and not why."],
+    ["The challenger", "is a third agent. It attacked the plan before the code was opened."],
+    ["The reviewer", "is a fourth agent. It did the whole job alone before it looked at ours."]
+  ]
+}
