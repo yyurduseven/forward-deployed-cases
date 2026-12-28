@@ -4,13 +4,14 @@ import type { Lib } from './scenes.ts';
 
 export const FASTER = 200;
 export interface Tick { minute: number; used: number; waiting: number; door: 'green' | 'red'; texts: number }
-export interface Evening { ticks: Tick[]; texts: Map<string, number>; red: number; doors: number }
+/** `longest`: how many seconds of the evening one call kept a connection, at the most. */
+export interface Evening { ticks: Tick[]; texts: Map<string, number>; red: number; doors: number; longest: number }
 
 export interface Options {
   /** How long it lasts, in minutes of the evening. */ minutes: number;
   /** Bands that play tomorrow and are due for a text. */ due: number;
   /** From this minute on the gateway takes the text, delivers it, and never answers. */ slowFrom: number; slowTo: number;
-  watch?: (t: Tick) => void; stop?: () => boolean;
+  watch?: (t: Tick) => void; /** A call that is over: at which minute, and for how many seconds it had a connection. */ call?: (minute: number, seconds: number) => void; stop?: () => boolean;
 }
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
@@ -38,8 +39,14 @@ export async function evening(lib: Lib, o: Options): Promise<Evening> {
   const settings = { messageTimeout: scale(30_000), sessionWait: scale(8_000) };
   base = start - passed() * 60_000;
   const zero = passed(), at = () => passed() - zero;
+  let longest = 0;
   const app = lib.createApp({
     clock, store, settings, provider,
+    log: l => {
+      if (l['ms'] === undefined || l.op === 'text' || String(l['msg'] ?? '').startsWith('store busy')) return;
+      const seconds = (Number(l['ms']) - Number(l['wait'] ?? 0) - Number(l['out'] ?? 0)) / 1000;
+      longest = Math.max(longest, seconds); o.call?.(at(), seconds);
+    },
     messages: { send: (_, text) => { const band = text.split(':')[0]!; texts.set(band, (texts.get(band) ?? 0) + 1); return at() >= o.slowFrom && at() < o.slowTo ? new Promise(() => {}) : sleep(1); } },
   });
   const timer = setInterval(() => void app.runReminders().catch(() => {}), minute);
@@ -55,5 +62,5 @@ export async function evening(lib: Lib, o: Options): Promise<Evening> {
     await sleep(Math.max(1, minute / 3 - (at() - mine) * minute));
   }
   clearInterval(timer);
-  return { ticks, texts, red, doors };
+  return { ticks, texts, red, doors, longest };
 }

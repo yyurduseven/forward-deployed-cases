@@ -27,6 +27,7 @@ test('the evening in small: the old code goes dark, ours does not', async () => 
   assert.equal(ours.red, 0);
   assert.ok(Math.max(...ours.ticks.map(t => t.used)) <= 1);
   assert.equal(Math.max(...ours.texts.values()), 1);
+  assert.ok(old.longest > 200 && ours.longest < 20, `${old.longest} and ${ours.longest} seconds`);
 });
 
 test('a refused text is tried again on the next round', async () => {
