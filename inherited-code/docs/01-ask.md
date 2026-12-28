@@ -2,11 +2,9 @@
 
 The developer has left. What is left is his code, a page of notes, a change that waits for review, and the log of a very bad Friday. Before reading any code, we asked the owner.
 
-## The opening message
+## The owner
 
-> The man who wrote our booking has moved on, and now it's yours. Last Friday nobody got into their room for half the evening. Ilias has something waiting that he wants to put live before the weekend. And I would like to have a new thing, but first I need to sleep again.
-
-Dee, 58, runs fourteen rehearsal rooms in three houses.
+Dee, 61, played the drums in a wedding band for twenty years. Now she owns three houses with fourteen rehearsal rooms, and runs them from her phone.
 
 ## Nine questions, and what each answer changed
 
