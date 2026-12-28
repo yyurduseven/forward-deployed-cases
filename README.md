@@ -29,7 +29,7 @@ An AI coding agent asked the questions, wrote the plan, the code, the tests and 
 
 ## Rules
 
-- **Minutes are measured.** `tools/clock.ts` writes the system clock into `zaman.jsonl` in the folder of the case ("zaman" is Turkish for time). It has no way to enter a time by hand. Waiting and second rounds stay in the log.
+- **Minutes are measured.** `tools/clock.ts` writes the system clock into `timings.jsonl` in the folder of the case. It has no way to enter a time by hand. Waiting and second rounds stay in the log.
 - **Faults are real.** If nothing broke, the case says so.
 - **All data is made up.** So are the customers.
 - **No model is called when you run this.** Where a case needs an agent, it uses recorded or simulated answers and says so.

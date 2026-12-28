@@ -15,10 +15,14 @@ run('node', '--test', '--test-reporter=dot', 'tools/*.test.ts', ...cases.map(c =
 for (const c of cases) {
   const log = parse(readFileSync(join(root, c, LOG), 'utf8')), r = report(log);
   if (r.open) wrong.push(`${c}: step ${r.open} is still open`);
+  const counted = (JSON.parse(readFileSync(join(root, c, 'case.json'), 'utf8')) as { countedIn?: Record<string, number> }).countedIn ?? {};
   const docs = readdirSync(join(root, c, 'docs')).map(f => Number(f.slice(0, 2)));
   for (let step = 1; step <= 10; step++) {
     if (!docs.includes(step)) wrong.push(`${c}: step ${step} has no document`);
-    if (!r.steps.some(s => s.step === step)) wrong.push(`${c}: step ${step} is not in the log`);
+    const s = r.steps.find(x => x.step === step);
+    if (!s) wrong.push(`${c}: step ${step} is not in the log`);
+    // work takes longer than this; the clock was switched after the work was done
+    else if (s.workMs + s.waitMs < 5000 && !(String(step) in counted)) wrong.push(`${c}: step ${step} took ${s.workMs} ms, so the clock was switched too late`);
   }
   await bundle(join(root, c)).catch((e: Error) => wrong.push(`${c}: ${e.message}`));
 }

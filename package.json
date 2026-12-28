@@ -7,7 +7,7 @@
   "scripts": {
     "clock": "node tools/clock.ts",
     "check": "node tools/check.ts",
-    "test": "node --test \"tools/**/*.test.ts\" \"refunds/**/*.test.ts\"",
+    "test": "node --test \"tools/*.test.ts\" \"*/test/*.test.ts\"",
     "types": "tsc --noEmit",
     "export": "node tools/export.ts"
   },

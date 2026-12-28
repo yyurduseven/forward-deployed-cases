@@ -1,4 +1,4 @@
-// The stopwatch. It appends what happened to <case>/zaman.jsonl ("zaman" is Turkish for time).
+// The stopwatch. It appends what happened to <case>/timings.jsonl.
 //
 //   npm run clock -- refunds start 5            open step 5
 //   npm run clock -- refunds wait reviewer "…"  the clock keeps running, but as waiting
@@ -17,7 +17,7 @@ export interface Entry { at: string; step: number; event: Kind; on?: string; not
 export interface StepTime { step: number; rounds: number; workMs: number; waitMs: number }
 export interface Report { steps: StepTime[]; workMs: number; waitMs: number; elapsedMs: number; from: string; to: string; open: number | null }
 
-export const LOG = 'zaman.jsonl';
+export const LOG = 'timings.jsonl';
 
 export function parse(text: string): Entry[] {
   return text.split('\n').filter(l => l.trim()).map(l => JSON.parse(l) as Entry);

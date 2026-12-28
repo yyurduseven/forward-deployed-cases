@@ -31,7 +31,7 @@ Break the payment company, refund the fern, then press again.
 | 9 | [Ship](docs/09-ship.md): why it is not production yet |
 | 10 | [Defend](docs/10-defend.md): the hard questions |
 
-The minutes are in [zaman.jsonl](zaman.jsonl). `npm run clock -- refunds report` in the folder above adds them up.
+The minutes are in [timings.jsonl](timings.jsonl). `npm run clock -- refunds report` in the folder above adds them up.
 
 ## Where to start in the code
 
