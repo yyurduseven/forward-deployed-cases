@@ -7,6 +7,7 @@
   "open": "Open the case and live through the Friday",
   "verdict": "All nine faults found, and the real cause of the Friday. The review found two more that nobody had hidden.",
   "fiction": "The firm, its code, its people and its bad evening are made up.",
+  "countedIn": { "3": 2 },
   "date": "2026-12-28",
   "cast": [
     ["The former developer", "is a separate agent. It wrote the code, hid the faults, simulated the evening and sealed the answers."],
