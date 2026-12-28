@@ -86,3 +86,16 @@ export function monthRange(month: string, zone: string): { from: Ms; to: Ms } {
   const next = number === 12 ? `${year + 1}-01` : `${year}-${String(number + 1).padStart(2, '0')}`;
   return { from, to: startOfDay(`${next}-01`, zone) };
 }
+
+/** Gives up after a while. What is under way can still arrive. */
+export async function withTimeout<T>(work: Promise<T>, limit: Ms): Promise<T> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const tooLong = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => reject(new Error('no answer')), limit);
+  });
+  try {
+    return await Promise.race([work, tooLong]);
+  } finally {
+    clearTimeout(timer);
+  }
+}

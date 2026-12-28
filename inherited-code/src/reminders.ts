@@ -1,5 +1,5 @@
 import { findRoom } from './houses.ts';
-import { dayOf, timeOf, toLocal } from './time.ts';
+import { dayOf, timeOf, toLocal, withTimeout } from './time.ts';
 import type { Booking, Ctx, Ms } from './types.ts';
 
 // The text on the day before. The timer calls this every minute. A text that the
@@ -18,19 +18,6 @@ function textFor(ctx: Ctx, booking: Booking): string {
   const local = toLocal(booking.start, ctx.settings.zone);
   const what = `${booking.band}: ${house.name}, ${room.name}, ${dayOf(local)} at ${timeOf(local)}.`;
   return `${what} Your door code is ${booking.doorCode}.`;
-}
-
-/** Gives up after a while. A text that is under way can still arrive. */
-async function withTimeout(work: Promise<void>, limit: Ms): Promise<void> {
-  let timer: ReturnType<typeof setTimeout> | undefined;
-  const tooLong = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('no answer')), limit);
-  });
-  try {
-    await Promise.race([work, tooLong]);
-  } finally {
-    clearTimeout(timer);
-  }
 }
 
 type Answer = 'sent' | 'refused' | 'no-answer';

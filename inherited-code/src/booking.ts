@@ -4,7 +4,7 @@ import { findMember } from './members.ts';
 import { sendRefund } from './payments.ts';
 import { percentOf, priceOf } from './pricing.ts';
 import { newId } from './store.ts';
-import { HOUR, MINUTE, toEpoch, toLocal } from './time.ts';
+import { HOUR, MINUTE, toEpoch, toLocal, withTimeout } from './time.ts';
 import { BookingError } from './types.ts';
 import type { Booking, BookingView, BookRequest, Ctx, House } from './types.ts';
 import type { Ms, Quote, QuoteRequest, Refund } from './types.ts';
@@ -111,7 +111,7 @@ export async function book(ctx: Ctx, request: BookRequest) {
   const order = { reference: booking.id, amountCents: booking.priceCents };
   const answer = await ctx.outside(async () => {
     try {
-      return await ctx.provider.createPayment(order);
+      return await withTimeout(ctx.provider.createPayment(order), ctx.settings.cardTimeout);
     } catch (err) {
       return { failed: String(err) };
     }

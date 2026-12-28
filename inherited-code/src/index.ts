@@ -47,13 +47,13 @@ export function createApp(options: AppOptions) {
   const clock = options.clock ?? systemClock;
   const write = options.log ?? (() => {});
   const sessions = new Sessions(settings.sessions, settings.sessionWait);
-  const shared: Omit<Ctx, 'log' | 'outside'> = {
+  const locks = new Locks();
+  const shared: Omit<Ctx, 'log' | 'outside' | 'locks'> = {
     store: options.store ?? new MemoryStore(),
     clock,
     provider: options.provider,
     messages: options.messages,
     settings,
-    locks: new Locks(),
     days: new Cache(clock, settings.slotsKeptFor),
   };
 
@@ -80,7 +80,8 @@ export function createApp(options: AppOptions) {
     try {
       const result = await sessions.use((outside) => {
         began = clock.now();
-        return work({ ...shared, log, outside });
+        const inLine = { run: <R>(key: string, job: () => Promise<R>) => locks.run(key, job, outside) };
+        return work({ ...shared, log, outside, locks: inLine });
       });
       const told = tell(result);
       log(told ? 'info' : 'debug', op, { ...about, ...told, ...times() });

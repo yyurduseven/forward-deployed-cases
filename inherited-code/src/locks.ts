@@ -1,16 +1,22 @@
 import { BookingError } from './types.ts';
 import type { Ms } from './types.ts';
 
+/** Runs something without holding a session, and takes one again afterwards. */
+export type Outside = <T>(wait: () => Promise<T>) => Promise<T>;
+
 /**
  * One at a time per key, in the order they came. Always take them in this
  * order: booking, then room, then codes. Not reentrant.
+ *
+ * Whoever waits for a turn does it `outside`, without a database session.
+ * Otherwise a few impatient clicks on the same booking hold all of them.
  */
 export class Locks {
   readonly #last = new Map<string, Promise<void>>();
 
-  async run<T>(key: string, work: () => Promise<T>): Promise<T> {
-    const before = this.#last.get(key) ?? Promise.resolve();
-    const mine = before.then(work);
+  async run<T>(key: string, work: () => Promise<T>, outside: Outside = (wait) => wait()): Promise<T> {
+    const before = this.#last.get(key);
+    const mine = (before ? outside(() => before) : Promise.resolve()).then(work);
     const ignore = () => {};
     const done = mine.then(ignore, ignore);
     this.#last.set(key, done);
@@ -23,9 +29,6 @@ export class Locks {
 }
 
 type Waiting = { start: () => void; timer: ReturnType<typeof setTimeout> };
-
-/** Runs something without holding a session, and takes one again afterwards. */
-export type Outside = <T>(wait: () => Promise<T>) => Promise<T>;
 
 /**
  * The database gives us a fixed number of sessions. Whoever comes when all

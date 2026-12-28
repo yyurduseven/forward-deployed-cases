@@ -3,7 +3,7 @@
 import type * as before from '../before/src/index.ts';
 
 /** What both versions have in common. */
-export type Lib = Pick<typeof before, 'createApp' | 'settableClock' | 'MemoryStore'>;
+export type Lib = Pick<typeof before, 'createApp' | 'settableClock' | 'MemoryStore' | 'BookingError'>;
 export interface Outcome { lines: string[]; right: boolean }
 export interface Scene { id: string; title: string; rule: string; where: string; cause: string; run(lib: Lib): Promise<Outcome> }
 

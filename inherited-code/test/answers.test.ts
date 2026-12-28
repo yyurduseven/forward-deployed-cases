@@ -31,7 +31,7 @@ async function walk(lib: Lib): Promise<string[]> {
   type B = Awaited<ReturnType<typeof book>>;
 
   await say('houses', () => app.listHouses());
-  await say('settings', () => { const { doorEarly: _, ...rest } = app.settings; return rest; });
+  await say('settings', () => { const { doorEarly: _, ...rest } = app.settings; delete (rest as { cardTimeout?: number }).cardTimeout; return rest; });
   await say('health', () => app.health());
   for (const [room, day] of [['canal-2', '2026-11-18'], ['depot-1', '2026-11-16'], ['depot-1', '2026-11-17'], ['mill-1', '2026-11-20'], ['canal-1', '2026-11-22'], ['nowhere', '2026-11-18'], ['canal-2', 'someday']] as const) await say(`free ${room} ${day}`, () => app.freeSlots(room, day));
   const member = await say('member', () => app.addMember({ name: ' Ada ', plan: 'resident', validUntil: '2026-11-20' })) as { id: string };

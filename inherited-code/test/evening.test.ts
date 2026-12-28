@@ -7,7 +7,7 @@ import * as now from '../src/index.ts';
 import { evening } from '../demo/evening.ts';
 import type { Lib } from '../demo/scenes.ts';
 import { holders, readLog, red, rounds } from '../tools/friday.ts';
-import { at, setup } from './helper.ts';
+import { at, setup, withCode } from './helper.ts';
 
 const never = () => new Promise<never>(() => {}), soon = (ms = 5) => new Promise<void>(r => setTimeout(r, ms));
 /** Bookings for the same hour tomorrow, all paid, and an app whose gateway does what we want. */
@@ -97,17 +97,44 @@ test('the list of bands to call ends with the rehearsal', async () => {
 });
 
 test('nobody holds a connection while a refund is under way', async () => {
-  const s = setup('2026-11-10T09:00', { provider: { createPayment: async () => ({ payUrl: '' }), refund: never } }), b = await s.paid('2026-11-18T19:00');
+  const s = setup('2026-11-10T09:00', { settings: { cardTimeout: 300 }, provider: { createPayment: async () => ({ payUrl: '' }), refund: never } }), b = await s.paid('2026-11-18T19:00');
   void s.app.cancelBooking(b.id, 'band'); await soon();
   assert.equal(s.app.health().sessionsUsed, 0);
 });
 
 test('nobody holds a connection while waiting for the card company', async () => {
-  const s = setup('2026-11-10T09:00', { settings: { sessionWait: 30 }, provider: { createPayment: () => never(), refund: () => never() } });
+  const s = setup('2026-11-10T09:00', { settings: { sessionWait: 30, cardTimeout: 300 }, provider: { createPayment: () => never(), refund: () => never() } });
   for (let i = 0; i < 6; i++) void s.app.book(s.request(`2026-11-${11 + i}T19:00`)).catch(() => {});
   await soon();
   assert.equal(s.app.health().sessionsUsed, 0);
   assert.equal((await s.app.freeSlots('canal-2', '2026-11-18')).length > 0, true);
+});
+
+test('six clicks on "cancel" while the card company is slow: the doors do not notice', async () => {
+  const go: (() => void)[] = [], s = setup('2026-11-10T09:00', { settings: { sessionWait: 30 }, provider: { createPayment: async () => ({ payUrl: '' }), refund: () => new Promise<void>(r => go.push(r)) } });
+  const b = await s.paid('2026-11-18T19:00'), clicks = Array.from({ length: 6 }, () => s.app.cancelBooking(b.id, 'band'));
+  await soon();
+  assert.deepEqual(s.app.health(), { sessionsUsed: 0, sessionsWaiting: 0 });
+  assert.equal((await s.app.checkDoor({ houseId: 'canal', door: 'front', code: '11111' })).open, false);
+  go[0]!();
+  assert.deepEqual((await Promise.all(clicks)).map(c => c.refund?.state), Array(6).fill('sent'));
+  assert.equal(go.length, 1, 'one refund, not six');
+});
+
+test('a card company that never answers: the refund stays open, and the job is free for the next round', async () => {
+  let hang = true; const sent: string[] = [];
+  const s = setup('2026-11-10T09:00', { settings: { cardTimeout: 15 }, provider: { createPayment: async () => ({ payUrl: '' }), refund: o => { sent.push(o.key); return hang ? never() : Promise.resolve(); } } }), b = await s.paid('2026-11-18T19:00');
+  assert.equal((await s.app.cancelBooking(b.id, 'band')).refund?.state, 'open');
+  assert.equal(await s.app.retryRefunds(), 0);
+  hang = false;
+  assert.equal(await s.app.retryRefunds(), 1);
+  assert.deepEqual(new Set(sent).size, 1, 'always the same key');
+});
+
+test('no payment page within the time: nothing is booked, and the room is free', async () => {
+  const s = setup('2026-11-10T09:00', { settings: { cardTimeout: 15 }, provider: { createPayment: () => never(), refund: async () => {} } });
+  await assert.rejects(s.app.book(s.request('2026-11-18T19:00')), withCode('card-provider'));
+  assert.ok((await s.app.freeSlots('canal-2', '2026-11-18')).includes('2026-11-18T19:00'));
 });
 
 test('coming back from outside and finding no free connection does not break the counting', async () => {

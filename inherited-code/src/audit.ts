@@ -25,7 +25,7 @@ export function audit(data: StoreData, now: Ms, zone: string): Finding[] {
   for (const b of bookings) {
     const found = { booking: b.id, house: b.houseId };
     if (b.refund && b.refund.state !== 'done' && !back.has(b.id) && now - b.start > -30 * DAY) {
-      const why = `refund is "${b.refund.state}", and the card company never said that it arrived`;
+      const why = `refund is "${b.refund.state}", and the card company has not said that it arrived`;
       out.push({ ...found, kind: 'refund-lost', cents: b.refund.cents, why });
     }
     // We do not keep who canceled. If it was us, the band should have got everything.

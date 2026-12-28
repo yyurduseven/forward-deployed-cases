@@ -1,6 +1,7 @@
 import { forgetDay, isFree } from './availability.ts';
 import { newDoorCode } from './doors.ts';
 import { newId } from './store.ts';
+import { withTimeout } from './time.ts';
 import { BookingError } from './types.ts';
 import type { Booking, CardEvent, Cents, Ctx, LedgerEntry, Refund } from './types.ts';
 
@@ -15,7 +16,8 @@ export async function sendRefund(ctx: Ctx, bookingId: string, cents: Cents): Pro
   const key = `refund-${bookingId}`;
   const failed = await ctx.outside(async () => {
     try {
-      await ctx.provider.refund({ reference: bookingId, amountCents: cents, key });
+      const order = { reference: bookingId, amountCents: cents, key };
+      await withTimeout(ctx.provider.refund(order), ctx.settings.cardTimeout);
       return null;
     } catch (err) {
       return String(err);

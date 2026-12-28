@@ -132,7 +132,7 @@ export interface Ctx {
   provider: CardProvider;
   messages: MessageGateway;
   settings: Settings;
-  locks: Locks;
+  locks: Pick<Locks, 'run'>;
   /** Everything that waits for the card provider or the text gateway goes in here. */
   outside: Outside;
   /** Bookings per room and day, for the free slots. */
