@@ -22,3 +22,6 @@
 {"at":"2026-12-28T16:59:02.567Z","step":6,"event":"end"}
 {"at":"2026-12-28T16:59:02.935Z","step":5,"event":"start","note":"second round: only the build notes"}
 {"at":"2026-12-28T16:59:14.530Z","step":5,"event":"end"}
+{"at":"2026-12-28T16:59:14.899Z","step":7,"event":"start","note":"attack the working system"}
+{"at":"2026-12-28T17:03:36.154Z","step":7,"event":"wait","on":"machine","note":"36 deliberate breaks, each with the full test run"}
+{"at":"2026-12-28T17:04:45.034Z","step":7,"event":"resume"}

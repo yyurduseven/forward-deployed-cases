@@ -59,6 +59,7 @@ export function decide(o: Order, u: Unit, harm: Harm, reported: Day, today: Day,
     const until = p.late ? earlier(addDays(reported, s.sadWaitDays), last) : last;
     return { what: 'wait', why: `Water it and wait. If it dies, we pay when we hear by ${nice(until)}.` };
   }
+  if (harm !== 'died' && harm !== 'broken') return { what: 'no', why: 'Nobody knows what happened to it.' };
   return { what: 'pay', why: `It came ${how} on ${nice(p.on)} and was reported in time.` };
 }
 

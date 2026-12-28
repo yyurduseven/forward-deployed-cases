@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { next, parse, report, type Entry, type Kind } from './clock.ts';
+import { next, parse, report, spans, type Entry, type Kind } from './clock.ts';
 
 const at = (m: number) => new Date(Date.UTC(2026, 0, 1, 10, m));
 const run = (...events: [number, Kind, object?][]): Entry[] => {
@@ -29,6 +29,13 @@ test('a step opened twice is two rounds, and the gap is in the elapsed time only
 test('a note does not change any duration', () => {
   const r = report(run([0, 'start', { step: 5 }], [3, 'note', { note: 'halfway' }], [6, 'end']));
   assert.equal(r.workMs, 6 * 60000);
+});
+
+test('the stretches keep their order and add up to the report', () => {
+  const log = run([0, 'start', { step: 1 }], [2, 'wait', { on: 'customer' }], [5, 'resume'], [6, 'end'], [9, 'start', { step: 2 }], [10, 'end'], [10, 'start', { step: 1 }], [12, 'end']);
+  assert.deepEqual(spans(log).map(s => [s.step, s.kind, s.ms / 60000]), [[1, 'work', 2], [1, 'wait', 3], [1, 'work', 1], [2, 'work', 1], [1, 'work', 2]]);
+  const r = report(log);
+  assert.equal(spans(log).reduce((n, s) => n + s.ms, 0), r.workMs + r.waitMs);
 });
 
 test('the log cannot be made to lie', () => {

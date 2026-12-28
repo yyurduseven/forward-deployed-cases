@@ -44,7 +44,7 @@ function localApi(): Api {
 }
 function remoteApi(base: string): Api {
   const call = (m: string) => async (...args: unknown[]) => {
-    const r = await fetch(base + m, { method: 'POST', body: JSON.stringify(args) });
+    const r = await fetch(base + m, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(args) });
     const out = await r.json() as { error?: string };
     if (!r.ok) throw new Error(out.error);
     return out;

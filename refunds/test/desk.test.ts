@@ -194,6 +194,8 @@ for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () =
       await app.settle('A-R1-card', INES, 'paid-outside');
       assert.equal(await sent('A'), 1900);
       assert.equal(await head('A'), 'Yes');
+      await app.refund(ask('A', { A2: 'died' }));
+      assert.equal(await sent('A'), 3800, 'the same outside refund does not stop the second fern');
     });
 
     test('a lost parcel pays everything with the delivery fee, after a yes', async () => {

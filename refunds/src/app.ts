@@ -1,6 +1,7 @@
 // Everything the screen may ask for. The browser demo calls it directly, the server exposes the same methods.
 import { answer, type Answer } from './answer.ts';
-import { Desk, DeskError, type Outcome, type Person, type Preview } from './desk.ts';
+import { DeskError } from './ask.ts';
+import { Desk, type Outcome, type Person, type Preview } from './desk.ts';
 import { Refused, StandIn, type Mode, type Payment } from './payments.ts';
 import { parcel, type Parcel } from './rules.ts';
 import type { Store } from './store.ts';
@@ -64,6 +65,7 @@ export class App {
   async setMode(mode: Mode) { this.card.mode = mode; }
   /** Lets time pass, one minute at a time, as the real program would live through it. */
   async skip(minutes: number) {
+    if (!Number.isInteger(minutes) || minutes < 1 || minutes > 7 * 24 * 60) throw new DeskError('Between one minute and a week, please.');
     for (let i = 0; i < minutes; i++) { this.skipped += 60_000; await this.desk.sweep(); }
   }
   /** Somebody uses the payment company's own page, past the desk. */

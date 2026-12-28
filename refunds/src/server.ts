@@ -3,7 +3,7 @@ import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { App, METHODS } from './app.ts';
-import { DeskError } from './desk.ts';
+import { DeskError } from './ask.ts';
 import { madeUpOrders, PEOPLE } from './orders.ts';
 import { SqliteStore } from './sqlite.ts';
 import { bundle } from '../../tools/demo.ts';
@@ -20,16 +20,21 @@ setInterval(() => { app.sweep().catch(e => console.error(e)); }, 60_000).unref()
 const site = await bundle(root);
 const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' };
 
-createServer(async (req, res) => {
+const server = createServer(async (req, res) => {
   const path = new URL(req.url ?? '/', 'http://x').pathname;
   const send = (code: number, type: string, body: string | Buffer) => { res.writeHead(code, { 'content-type': type }).end(body); };
   try {
     if (req.method === 'POST' && path.startsWith('/api/')) {
       const method = path.slice(5) as (typeof METHODS)[number];
       if (!METHODS.includes(method)) return send(404, 'application/json', '{"error":"no such method"}');
+      // A page on another website can make a browser send plain text here, but not JSON.
+      if (req.headers['content-type'] !== 'application/json') return send(415, 'application/json', '{"error":"JSON only"}');
       let raw = '';
       for await (const chunk of req) { raw += chunk; if (raw.length > 20_000) return send(413, 'application/json', '{"error":"too long"}'); }
-      const out = await (app[method] as (...a: unknown[]) => Promise<unknown>)(...(JSON.parse(raw || '[]') as unknown[]));
+      let args: unknown;
+      try { args = JSON.parse(raw); } catch { args = null; }
+      if (!Array.isArray(args)) return send(400, 'application/json', '{"error":"This request cannot be read."}');
+      const out = await (app[method] as (...a: unknown[]) => Promise<unknown>).apply(app, args);
       return send(200, 'application/json', JSON.stringify(out ?? null));
     }
     const file = path === '/' ? 'index.html' : path.slice(1);
@@ -41,4 +46,4 @@ createServer(async (req, res) => {
     if (!known) console.error(e);
     send(known ? 409 : 500, 'application/json', JSON.stringify({ error: known ? e.message : 'Something went wrong at the desk.' }));
   }
-}).listen(PORT, '127.0.0.1', () => console.log(`The refund desk is open: http://localhost:${PORT}`));
+}).listen(PORT, '127.0.0.1', () => console.log(`The refund desk is open: http://localhost:${(server.address() as { port: number }).port}`));

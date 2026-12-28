@@ -1,4 +1,5 @@
 // The refund desk: takes a request, reserves the units, and moves each payment to an end it can prove.
+import { DeskError, readAsk } from './ask.ts';
 import { Refused, type PaymentCompany } from './payments.ts';
 import { decide, decideNeverCame, SETTINGS, split, type Settings, type Verdict } from './rules.ts';
 import type { Store } from './store.ts';
@@ -16,9 +17,6 @@ export interface Person { name: string; maySayYes: boolean }
 export interface Line { unit: string; name: string; cents: number; verdict: Verdict; takenBy?: string }
 export interface Preview { lines: Line[]; cents: number; card: number; voucher: number; needsYes: boolean }
 export interface Outcome { refund: Refund | null; repeated: boolean; preview: Preview }
-
-/** Something the person at the desk can understand and act on. */
-export class DeskError extends Error {}
 
 export class Desk {
   private store: Store;
@@ -45,7 +43,8 @@ export class Desk {
   private write(order: string, who: string, text: string) { this.store.write({ at: this.now(), order, who, text }); }
 
   /** What would be paid, and why, without doing anything. */
-  preview(ask: Ask): Preview {
+  preview(raw: Ask): Preview {
+    const ask = readAsk(raw);
     const o = this.order(ask.order), today = this.today();
     if (ask.reported > today) throw new DeskError('The customer cannot have written tomorrow.');
     const lines: Line[] = [];
@@ -70,7 +69,8 @@ export class Desk {
   }
 
   /** Reserves the units and sends the money. Pressing twice returns the first refund. */
-  async refund(ask: Ask): Promise<Outcome> {
+  async refund(raw: Ask): Promise<Outcome> {
+    const ask = readAsk(raw);
     this.person(ask.by);
     const body = JSON.stringify([ask.order, ask.neverCame, ask.reported, Object.entries(ask.harms).sort()]);
     const out = this.store.tx((): Outcome => {
@@ -203,13 +203,13 @@ export class Desk {
     const leg = this.store.leg(id);
     if (!leg || leg.state !== 'person') throw new DeskError('This payment is not waiting for a person.');
     if (!this.person(by).maySayYes) throw new DeskError(`${by} cannot settle this.`);
+    const list = await this.pay[leg.to].list(leg.order).catch(() => { throw new DeskError('The payment company does not answer. Try again later.'); });
+    for (const p of list) if (p.key !== leg.id) this.store.addKnown(leg.order, p.id);
     if (how === 'paid-outside') {
       this.store.move(leg, { state: 'paid', doneAt: this.now(), maybe: false, why: `Paid outside the desk, says ${by}.` });
       this.write(leg.order, by, `marked ${euro(leg.cents)} to the ${leg.to} as paid outside the desk`);
       return;
     }
-    const list = await this.pay[leg.to].list(leg.order).catch(() => { throw new DeskError('The payment company does not answer. Try again later.'); });
-    for (const p of list) if (p.key !== leg.id) this.store.addKnown(leg.order, p.id);
     this.store.move(leg, { state: 'ready', firstSent: null, lastSent: null, next: this.now(), why: '' });
     this.write(leg.order, by, `looked at it and told the desk to pay ${euro(leg.cents)} to the ${leg.to}`);
     await this.forward(id);

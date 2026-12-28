@@ -37,6 +37,10 @@ const MUTANTS: [what: string, file: string, from: string, to: string][] = [
   ['an old version can be saved (SQLite)', 'sqlite', "WHERE id=? AND version=?',", "WHERE id=? AND version>=?-9',"],
   ['a failed transaction is kept (memory)', 'store', 'catch (e) { this.t = before; throw e; }', 'catch (e) { throw e; }'],
   ['a failed transaction is kept (SQLite)', 'sqlite', "this.db.exec('ROLLBACK'); throw e;", "this.db.exec('COMMIT'); throw e;"],
+  ['an unknown harm gets through the door', 'ask', "if (typeof harm !== 'string' || !HARMS.includes(harm))", 'if (false)'],
+  ['any text is a day', 'ask', '/^\\d{4}-\\d\\d-\\d\\d$/.test(x)', 'true'],
+  ['a day that does not exist is a day', 'ask', ' && new Date(x).toISOString().startsWith(x)', ''],
+  ['another website can press the button', 'server', "if (req.headers['content-type'] !== 'application/json')", 'if (false)'],
   ['the answer says yes too early', 'answer', 'paid.length === live.length', 'paid.length > 0'],
 ];
 

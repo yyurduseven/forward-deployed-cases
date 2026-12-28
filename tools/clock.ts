@@ -75,6 +75,25 @@ export function report(log: Entry[]): Report {
   };
 }
 
+export interface Span { step: number; kind: 'work' | 'wait'; on?: string; ms: number }
+
+/** The log as one line of stretches, in the order they happened. The time between two steps is not in it. */
+export function spans(log: Entry[]): Span[] {
+  const out: Span[] = [];
+  let since = 0, waiting: string | null = null;
+  const close = (step: number, t: number) => {
+    if (t > since) out.push({ step, kind: waiting === null ? 'work' : 'wait', ...(waiting ? { on: waiting } : {}), ms: t - since });
+    since = t;
+  };
+  for (const e of log) {
+    const t = Date.parse(e.at);
+    if (e.event === 'start') { since = t; waiting = null; }
+    if (e.event === 'wait') { close(e.step, t); waiting = e.on ?? ''; }
+    if (e.event === 'resume' || e.event === 'end') { close(e.step, t); waiting = null; }
+  }
+  return out;
+}
+
 export const min = (ms: number) => (ms / 60000).toFixed(1);
 
 if (import.meta.main) {
