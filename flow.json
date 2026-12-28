@@ -1,0 +1,85 @@
+[
+  {
+    "step": 1,
+    "id": "ask",
+    "name": "Ask",
+    "what": "Ask the customer what they need before designing anything.",
+    "output": "The questions, the answers, and what each answer changed.",
+    "from": [{ "who": "Canva", "url": "https://www.canva.dev/blog/engineering/ai-interview-success/" }]
+  },
+  {
+    "step": 2,
+    "id": "plan",
+    "name": "Plan",
+    "what": "Write a plan, let a second agent attack it, and answer every objection.",
+    "output": "The plan, the objections, and which of them changed the plan.",
+    "from": [{ "who": "Sierra", "url": "https://sierra.ai/blog/the-ai-native-interview" }]
+  },
+  {
+    "step": 3,
+    "id": "one-page",
+    "name": "One page",
+    "what": "Cut the plan down to one page that the customer could sign.",
+    "output": "The user, one main flow, what is left out on purpose, and the measure of success.",
+    "from": []
+  },
+  {
+    "step": 4,
+    "id": "design",
+    "name": "Design",
+    "what": "Decide the data model and list where it can break.",
+    "output": "The data model, the states, and a table of failures.",
+    "from": [{ "who": "Applied Intuition", "url": "https://www.appliedintuition.com/engineering-blog/hiring-engineers-age-of-agents" }]
+  },
+  {
+    "step": 5,
+    "id": "build",
+    "name": "Build",
+    "what": "Build inside a fixed time box, and stop halfway to decide: carry on, or cut.",
+    "output": "Working code, and the halfway decision in writing.",
+    "from": [{ "who": "Sierra", "url": "https://sierra.ai/blog/the-ai-native-interview" }]
+  },
+  {
+    "step": 6,
+    "id": "test",
+    "name": "Test",
+    "what": "Test the result, then test the tests: break the code on purpose and see which tests notice.",
+    "output": "The test list, and every deliberate break the tests missed.",
+    "from": [{ "who": "Cerebras", "url": "https://www.cerebras.ai/blog/hiring-engineers-for-an-ai-native-world" }]
+  },
+  {
+    "step": 7,
+    "id": "break",
+    "name": "Break and fix",
+    "what": "Attack the working system, find the real faults, and fix them.",
+    "output": "What broke, why, and the fix.",
+    "from": [{ "who": "Meta", "url": "https://www.metacareers.com/hiring-process/" }]
+  },
+  {
+    "step": 8,
+    "id": "review",
+    "name": "Review",
+    "what": "Hand the code to an agent that has never seen it and ask for the case against it.",
+    "output": "The findings, and what changed because of them.",
+    "from": [{ "who": "Omnea", "url": "https://www.omnea.co/blog/how-we-redesigned-our-technical-coding-interview-for-the-ai-era" }]
+  },
+  {
+    "step": 9,
+    "id": "ship",
+    "name": "Ship",
+    "what": "Put it where anyone can try it in a browser.",
+    "output": "A working demo, and the list of reasons it is not production yet.",
+    "from": [
+      { "who": "DigitalOcean", "url": "https://digitalocean.com/blog/ai-native-engineering-interview" },
+      { "who": "AngelList", "url": "https://angellist.com/blog/the-interview-that-ships-to-production" }
+    ]
+  },
+  {
+    "step": 10,
+    "id": "defend",
+    "name": "Defend",
+    "what": "Answer the hard questions in writing.",
+    "output": "At least eight questions and answers, including where the AI was wrong.",
+    "from": [{ "who": "Sierra", "url": "https://sierra.ai/blog/the-ai-native-interview" }]
+  }
+]
