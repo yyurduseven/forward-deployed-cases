@@ -1,0 +1,12 @@
+{
+  "name": "long-conversation",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/run.ts && node ../tools/serve.ts long-conversation",
+    "card": "node src/run.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts long-conversation",
+    "pack": "node src/pack.ts"
+  }
+}

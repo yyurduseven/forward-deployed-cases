@@ -5,3 +5,22 @@
 {"at":"2026-12-28T18:35:39.545Z","step":1,"event":"resume","note":"nine answers back"}
 {"at":"2026-12-28T18:36:23.311Z","step":1,"event":"wait","on":"author","note":"a separate agent writes the long conversation and a sealed list of questions about it"}
 {"at":"2026-12-28T18:46:58.136Z","step":1,"event":"resume","note":"the conversation and the sealed questions are ready"}
+{"at":"2026-12-28T18:46:58.456Z","step":1,"event":"end"}
+{"at":"2026-12-28T18:46:58.673Z","step":2,"event":"start"}
+{"at":"2026-12-28T18:47:13.506Z","step":2,"event":"wait","on":"challenger","note":"a second agent attacks the plan"}
+{"at":"2026-12-28T18:48:21.110Z","step":2,"event":"resume","note":"eight objections back"}
+{"at":"2026-12-28T18:48:29.410Z","step":2,"event":"wait","on":"customer","note":"four follow-up questions raised by the objections"}
+{"at":"2026-12-28T18:48:41.403Z","step":2,"event":"resume","note":"four answers back"}
+{"at":"2026-12-28T18:48:55.129Z","step":2,"event":"end"}
+{"at":"2026-12-28T18:48:55.356Z","step":3,"event":"start"}
+{"at":"2026-12-28T18:49:03.489Z","step":3,"event":"end"}
+{"at":"2026-12-28T18:49:03.694Z","step":4,"event":"start"}
+{"at":"2026-12-28T18:49:34.296Z","step":4,"event":"end"}
+{"at":"2026-12-28T18:49:34.502Z","step":5,"event":"start","note":"the box is 60 minutes"}
+{"at":"2026-12-28T18:52:23.647Z","step":5,"event":"note","note":"Halfway by scope: fetching survives every fault we could think of, and the rules of the house are in code. Decision: carry on with the screen. Cut: a real connection to a message system, photos, and more than one conversation. The two readers are still reading."}
+{"at":"2026-12-28T18:52:36.523Z","step":5,"event":"wait","on":"readers","note":"two agents mark the conversation, each on its own"}
+{"at":"2026-12-28T18:53:11.385Z","step":5,"event":"resume","note":"both readers are done"}
+{"at":"2026-12-28T18:53:52.188Z","step":5,"event":"note","note":"The first card has 5086 words where 400 were asked for. Nothing is lost, and nobody can read it. Decision: leave the screen alone and go back to the card. The readers have to point to the words inside a message, not only to the message, and say which marks are about the same matter. Three of our rules are stricter than the owner's words, so we ask again."}
+{"at":"2026-12-28T18:53:52.387Z","step":5,"event":"wait","on":"readers","note":"second round of the readers, and three more questions to the owner"}
+{"at":"2026-12-28T18:53:56.914Z","step":5,"event":"resume","note":"the readers are still at it, the card is changed meanwhile"}
+{"at":"2026-12-28T18:58:21.393Z","step":5,"event":"note","note":"Second card: 1312 words, and it lost the most important number of the whole conversation. Marta's message of 12 May was marked twice, as a danger and as a no. The card quoted it once, with the words of the danger only, and '1.0 bar at the most' was gone. Now all pieces of a message are quoted together. The important things still need three times the two minutes, so the card gets a first part of 400 words: what touches the open question. The rest stands below it."}
