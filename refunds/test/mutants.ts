@@ -1,0 +1,63 @@
+// Tests the tests. Each entry breaks one line on purpose in a copy of the code; a break that no test notices "survives".
+//   npm run mutants
+import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const MUTANTS: [what: string, file: string, from: string, to: string][] = [
+  ['late from one working day', 'rules', 'lateAfterWorkingDays: 2', 'lateAfterWorkingDays: 1'],
+  ['lost a day too late', 'rules', 'today >= lostOn', 'today > lostOn'],
+  ['frost days ignored', 'rules', 'addDays(o.promised, o.frostDays)', 'o.promised'],
+  ['weekends count as working days', 'rules', 'if (wd !== 0 && wd !== 6) n++', 'n++'],
+  ['last day to report is one day longer', 'rules', 'if (reported > last)', 'if (reported > addDays(last, 1))'],
+  ['a sad plant is paid', 'rules', "return { what: 'wait', why: `Water", "return { what: 'pay', why: `Water"],
+  ['a sad plant can wait past the last day', 'rules', 'earlier(addDays(reported, s.sadWaitDays), last)', 'addDays(reported, s.sadWaitDays)'],
+  ['voucher paid back first', 'rules', 'const card = Math.min(cents, cardLeft);', 'const card = Math.max(0, cents - voucherLeft);'],
+  ['a repeated request is a new one', 'desk', 'if (same) {', 'if (same && false) {'],
+  ['a repeated request may have other contents', 'desk', 'if (same.body !== body)', 'if (false)'],
+  ['taken units are not checked in the preview', 'desk', 'const verdict: Verdict = takenBy', 'const verdict: Verdict = takenBy && false'],
+  ['the €60 looks at this refund only', 'desk', 'before + cents > this.s.yesNeededOver', 'cents > this.s.yesNeededOver'],
+  ['the €60 limit is included', 'desk', 'before + cents > this.s.yesNeededOver', 'before + cents >= this.s.yesNeededOver'],
+  ['people may approve their own request', 'desk', 'if (r.by === by)', 'if (false)'],
+  ['anybody may say yes', 'desk', 'if (!this.person(by).maySayYes) throw new DeskError(`${by} cannot say yes', 'if (false) throw new DeskError(`${by} cannot say yes'],
+  ['a declined refund keeps the plants', 'desk', 'this.store.release(r.id);', ''],
+  ['our own payment on the list is ignored', 'desk', 'if (list.some(p => p.key === leg.id))', 'if (false)'],
+  ['refunds from outside are ignored', 'desk', 'if (strange) return', 'if (false) return'],
+  ['"not found" is believed at once', 'desk', 't - leg.lastSent < QUIET', 'false'],
+  ['the key is trusted for ever', 'desk', 't - leg.firstSent > KEY_LIFE', 'false'],
+  ['the first send time is forgotten on a retry', 'desk', 'firstSent: leg.firstSent ?? t', 'firstSent: t'],
+  ['an unknown error counts as a no', 'desk', 'if (e instanceof Refused)', 'if (e instanceof Error)'],
+  ['a lost answer is not marked as "may have left"', 'desk', "state: 'checking', maybe: true, next: this.now() + MINUTE", "state: 'checking', maybe: false, next: this.now() + MINUTE"],
+  ['recovery forgets payments that were being sent', 'desk', "for (const l of this.store.legsIn('sending'))", "for (const l of this.store.legsIn('held'))"],
+  ['a stuck call is recovered at once', 'desk', 'this.recover(STUCK);', 'this.recover(0);'],
+  ['a stuck call is never recovered by the sweep', 'desk', 'this.recover(STUCK);', ''],
+  ['known outside refunds are not remembered', 'desk', 'if (p.key !== leg.id) this.store.addKnown(leg.order, p.id);', ''],
+  ['an old version can be saved (memory)', 'store', 'if (this.t.legs.get(before.id)?.version !== before.version) return null;', ''],
+  ['an old version can be saved (SQLite)', 'sqlite', "WHERE id=? AND version=?',", "WHERE id=? AND version>=?-9',"],
+  ['a failed transaction is kept (memory)', 'store', 'catch (e) { this.t = before; throw e; }', 'catch (e) { throw e; }'],
+  ['a failed transaction is kept (SQLite)', 'sqlite', "this.db.exec('ROLLBACK'); throw e;", "this.db.exec('COMMIT'); throw e;"],
+  ['the answer says yes too early', 'answer', 'paid.length === live.length', 'paid.length > 0'],
+];
+
+const root = join(import.meta.dirname, '..', '..');
+const survivors: string[] = [];
+const work = mkdtempSync(join(tmpdir(), 'mutants-'));
+cpSync(join(root, 'refunds'), join(work, 'refunds'), { recursive: true, filter: f => !/dist|\.db/.test(f) });
+cpSync(join(root, 'tools'), join(work, 'tools'), { recursive: true });
+cpSync(join(root, 'package.json'), join(work, 'package.json'));
+symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'));
+
+for (const [what, file, from, to] of MUTANTS) {
+  const path = join(work, 'refunds', 'src', file + '.ts'), good = readFileSync(path, 'utf8');
+  if (good.split(from).length !== 2) { console.error(`cannot place: ${what}`); process.exitCode = 1; continue; }
+  writeFileSync(path, good.replace(from, () => to));
+  const run = spawnSync('node', ['--test', '--test-timeout=20000', 'refunds/test/*.test.ts'], { cwd: work, encoding: 'utf8' });
+  writeFileSync(path, good);
+  const caught = run.status !== 0;
+  if (!caught) survivors.push(what);
+  console.log(`${caught ? 'caught  ' : 'SURVIVED'}  ${what}`);
+}
+writeFileSync(join(import.meta.dirname, 'mutants.json'), JSON.stringify({ made: MUTANTS.length, caught: MUTANTS.length - survivors.length, survivors }, null, 2) + '\n');
+console.log(`${MUTANTS.length - survivors.length} of ${MUTANTS.length} caught`);
+if (survivors.length) process.exitCode = 1;
