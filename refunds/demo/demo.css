@@ -105,5 +105,12 @@
   .rd-bank { order: -2; }
   .rd-wire { order: -1; width: 100px; height: 100px; margin: -14px auto; transform: rotate(-90deg); }
   .rd-modes { grid-template-columns: 1fr 1fr; }
+  .rd-modes span { height: 100%; min-height: 44px; }
+  /* all five orders are in sight, none is cut off at the edge */
+  .rd-tabs { display: grid; grid-template-columns: 1fr 1fr; overflow: visible; }
+  .rd-tabs b { white-space: normal; line-height: 1.25; }
+  .rd .rd-tabs button:last-child:nth-child(odd) { grid-column: 1 / -1; }
+  .rd-pick { display: grid; grid-template-columns: 1fr 1fr; }
+  .rd-pick span { min-height: 44px; display: flex; align-items: center; justify-content: center; }
   .rd-modes legend { grid-column: 1 / -1; }
 }

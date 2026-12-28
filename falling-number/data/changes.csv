@@ -1,0 +1,20 @@
+date,time,area,change,reported_by
+2026-10-13,10:00,agent,"Release 3.6 on all channels: shorter greetings, better at reading addresses",agent team
+2026-10-15,,marketing,Autumn newsletter sent to all customers,marketing
+2026-10-20,10:00,agent,Release 3.7 on all channels: can add a courier note to an order; language codes in the messenger log now lower case,agent team
+2026-10-21,01:00,data,Maintenance of the tool log until 07:00,data team
+2026-10-22,,order service,Search by postcode is faster,shop engineering
+2026-10-25,03:00,general,Clocks go back one hour,
+2026-10-29,,products,14 new winter recipes and a vegan breakfast box,products
+2026-11-02,,agent,Agent now answers in Dutch as well,agent team
+2026-11-03,11:00,data,Time stamps in the messenger log corrected,data team
+2026-11-04,,account,Login code for new devices comes by text message instead of email,shop engineering
+2026-11-05,,order service,Database moved to new hardware during the night,shop engineering
+2026-11-06,,delivery,"Courier reports delays in the north region, expected to last about a week",logistics
+2026-11-08,,order service,"Packaging material and weight added to order lines, needed for the yearly recycling report",shop engineering
+2026-11-09,,marketing,"Welcome offer for new customers starts: 30% off the first box, until 22 November",marketing
+2026-11-09,,staffing,Evening shift in customer service: people answer until 22:00 (before: 20:00),customer service
+2026-11-09,10:00,agent,"Release 3.8 starts on app: newer version of the language model, friendlier tone. Web follows on 11 November, messenger on 13 November",agent team
+2026-11-10,,policy,Agent refunds up to EUR 30 by itself (before: EUR 40),finance
+2026-11-10,14:00,help articles,"Help articles rewritten, shorter and in plain language",customer service
+2026-11-11,13:10,delivery,Parcel tracking of the courier not available until 16:40,logistics
