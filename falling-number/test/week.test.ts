@@ -60,8 +60,11 @@ test('every number in the answer for Helen comes from the data', () => {
     `${p(rate(d.newCustomers[0]))}% solved, now ${p(rate(d.newCustomers[1]))}%`,
     `about ${(d.queue.after - d.queue.before).toFixed(0)} more conversations than usual, and ${d.queue.more.toFixed(0)} of those came from more customers writing at all, ${d.queue.newMore.toFixed(0)} of them new`,
     `the old release solves ${p(rate(d.byRelease['3.7']!.cut))}% and the new one ${p(rate(d.byRelease['3.8']!.cut))}%`,
+    `Before, ${p(rate(d.fifths[0][2]!.solved))}% of their conversations were solved and no list was cut. Now every list is cut, and ${p(rate(d.fifths[1][2]!.solved))}% are solved`,
+    `nearly doubled, from ${d.newList[0]} to ${d.newList[1]} characters`,
+    `in ${d.reason[0]!.k} of ${d.reason[0]!.n} such conversations before, in ${d.reason[1]!.k} of ${d.reason[1]!.n} on Monday, and in ${d.reason[2]!.k} of ${d.reason[2]!.n} from Tuesday on`,
     `explains ${d.refundsAtMost.toFixed(1)} points at most`,
-    `worked ${d.rescue.oneOrder.solved} times out of ${d.rescue.oneOrder.n}`, `worked ${d.rescue.again.solved} times out of ${d.rescue.again.n}`,
+    `worked ${d.rescue.oneOrder.solved} times out of ${d.rescue.oneOrder.n}`, `worked ${d.rescue.again.solved} times out of ${d.rescue.again.n}`, `Do not expect ${p(rate(d.rescue.oneOrder), 0)}% for everyone`,
     `${p(d.cameBack.cut, 0)}% wrote again within three days. Normally it is ${p(d.cameBack.whole, 0)}%`,
     `cost about ${(d.cutShare[0] * (rate(d.wholeSolved[0]) - rate(d.cutSolved[0])) * 100).toFixed(1)} points every week`,
   ]) assert.ok(text.includes(said), said);

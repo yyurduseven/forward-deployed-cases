@@ -10,7 +10,7 @@ The most important test is the quiet one. In 30 weeks in which nothing happened,
 
 ## The text is tested too
 
-Twelve sentences in the answer for Helen contain numbers. One test works them out again from the files and looks for exactly those words. If the data or the code changes, the test fails until the text is right.
+The sentences with numbers in the answer for Helen are checked too. One test works each number out again from the files and looks for exactly those words. If the data or the code changes, the test fails until the text is right.
 
 ## Testing the tests
 

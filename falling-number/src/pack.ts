@@ -11,7 +11,7 @@ export const TOOLS = ['order_lookup', 'parcel_tracking', 'delivery_slots', 'deli
 
 /** Columns with a short list of values: each value becomes one letter, in the order of how often it appears. */
 const NAMED: Record<string, (t: Talk) => string> = {
-  customer: t => t.customer, channel: t => t.channel, topic: t => t.topic.replace(/ /g, '_'), language: t => t.language, region: t => t.region, release: t => t.release,
+  customer: t => t.customer, channel: t => t.channel, topic: t => t.topic, language: t => t.language, region: t => t.region, release: t => t.release,
   length: t => { const n = longest(t, 'order_lookup'); return !looked(t) ? 'no order lookup' : cut(t) ? 'exactly 8,000' : n < 2000 ? 'under 2,000' : n < 4000 ? '2,000 to 3,999' : n < 6000 ? '4,000 to 5,999' : '6,000 to 7,999'; },
 };
 

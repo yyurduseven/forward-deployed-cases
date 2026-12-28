@@ -54,7 +54,8 @@ export function load(conversations: string, toolCalls: string): Loaded {
     const at = toUtc(r['started_at']!), w = wall(at), mine = (calls.get(id) ?? []).sort((a, b) => a.at - b.at);
     talks.push({
       id, at, solved: r['handed_over'] === 'no', channel: r['channel'] || '?', language: (r['language'] || '?').toLowerCase(), region: r['region'] || '?',
-      topic: r['topic'] || '?', customer: r['customer_type'] || '?', release: r['agent_release'] || '?', messages: Number(r['messages']),
+      topic: (r['topic'] || '?').replace(/ /g, '_'), // some rows spell it "order status", some "order_status"
+      customer: r['customer_type'] || '?', release: r['agent_release'] || '?', messages: Number(r['messages']),
       reason: r['handover_reason'] ?? '', back: r['came_back_3d'] ?? '', rating: r['rating'] ? Number(r['rating']) : null,
       day: w.toISOString().slice(0, 10), hour: w.getUTCHours(), weekday: (w.getUTCDay() + 6) % 7,
       calls: mine, tools: [...new Set(mine.map(c => c.tool))].sort().join('+') || 'none',

@@ -75,7 +75,7 @@ function mount(root: HTMLElement) {
     const weeks = h('div', { class: 'fn-weeks', 'aria-hidden': 'true' }, ...[0, 7, 14, 21, 28].map(d => h('span', {}, date(d).slice(4).replace(/(\d+ \w{3})\w*/, '$1'))));
     const log = h('ol', { class: 'fn-log' }, ...DATA.changes.map(c => h('li', { class: `d${c.day}` }, h('button', { type: 'button', 'data-k': `log${c.day}${c.text.slice(0, 9)}`, 'aria-label': `${date(c.day)}: ${c.text}`, click: () => { note = `${date(c.day)}${c.time ? `, ${c.time}` : ''}: ${c.text}. Reported by ${c.by || 'nobody'}.`; draw(); } }))));
     chart.replaceChildren(
-      h('figcaption', { role: 'status' }, h('b', {}, filters.length ? filters.map(([, v]) => nice(v)).join(', ') : 'Everyone'), ` ${pct(rate(b))} solved without a human before, `, h('b', {}, pct(rate(a))), ' in the bad week'),
+      h('figcaption', { role: 'status' }, h('b', {}, filters.length ? filters.map(([, v]) => nice(v)).join(', ') : 'Everyone'), b.n ? ` ${pct(rate(b))} solved without a human before, ` : ' did not exist before, ', h('b', {}, a.n ? pct(rate(a)) : 'none'), ' in the bad week'),
       plot, weeks, log, h('p', { class: 'fn-note', role: 'status' }, note || 'The dots are the company\'s change log. Tap one to read it.'),
       Object.assign(h('details', {}, h('summary', { 'data-k': 'whole' }, `The whole change log, ${DATA.changes.length} entries`), h('ul', {}, ...DATA.changes.map(c => h('li', {}, h('b', {}, `${date(c.day)}${c.time ? `, ${c.time}` : ''}. `), `${c.text}. `, h('span', { class: 'fn-note' }, c.by || 'nobody'))))), { open: chart.querySelector('details')?.open ?? false }));
   }
@@ -88,13 +88,13 @@ function mount(root: HTMLElement) {
       h('h3', {}, 'Cut the drop'),
       h('div', { class: 'fn-chips', role: 'group', 'aria-label': 'Column' }, ...COLUMNS.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(id === column), 'data-k': 'col' + id, click: () => { column = id; draw(); } }, label))),
       filters.length ? h('p', { class: 'fn-filters' }, 'Only: ', ...filters.map(([c, v], i) => h('button', { type: 'button', 'data-k': 'off' + c, 'aria-label': `Remove ${nice(v)}`, click: () => { filters.splice(i, 1); draw(); } }, `${nice(v)} ×`))) : '',
-      h('ul', { class: 'fn-parts' }, ...parts.map(p => {
+      b.length < 30 || a.length < 30 ? h('p', { class: 'fn-note' }, 'There is too little of this on one of the two sides, so there is nothing to compare. Remove a filter.') : h('ul', { class: 'fn-parts' }, ...parts.map(p => {
         const only = filters.some(([c, v]) => c === column && v === p.key), bar = h('i', {}); bar.style.width = `${Math.min(100, Math.abs(cost(p)) / worst * 100)}%`;
         return h('li', { 'data-down': String(cost(p) > 0) }, h('button', { type: 'button', disabled: only, 'data-k': 'part' + p.key, click: () => { filters = [...filters.filter(([c]) => c !== column), [column, p.key]]; draw(); } }, nice(p.key)),
           h('span', {}, p.before.n ? pct(rate(p.before)) : 'none', ' to ', h('b', {}, p.after.n ? pct(rate(p.after)) : 'none')), h('span', { class: 'fn-bar' }, bar),
           h('small', {}, `${pct(p.before.n / Math.max(1, b.length))} of conversations before, ${pct(p.after.n / Math.max(1, a.length))} in the bad week. ${cost(p) > 0 ? 'Costs' : 'Gains'} ${Math.abs(cost(p)).toFixed(1)} points`));
       })),
-      h('p', { class: 'fn-mix' }, `Of ${Math.abs(s.change).toFixed(1)} points here, ${Math.abs(s.mix).toFixed(1)} come from a different mix of these groups, ${Math.abs(s.worse).toFixed(1)} from worse results inside them.`));
+      b.length < 30 || a.length < 30 ? '' : h('p', { class: 'fn-mix' }, `Of ${Math.abs(s.change).toFixed(1)} points here, ${Math.abs(s.mix).toFixed(1)} come from a different mix of these groups, ${Math.abs(s.worse).toFixed(1)} from worse results inside them.`));
   }
 
   function drawCourt() {
