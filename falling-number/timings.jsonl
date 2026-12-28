@@ -1,3 +1,10 @@
 {"at":"2026-12-28T17:58:53.856Z","step":1,"event":"start"}
 {"at":"2026-12-28T17:58:54.071Z","step":1,"event":"wait","on":"data-maker","note":"a separate agent invents the company, the data and the hidden cause, and seals the cause"}
 {"at":"2026-12-28T18:08:38.541Z","step":1,"event":"resume","note":"data and seal are ready"}
+{"at":"2026-12-28T18:08:38.740Z","step":1,"event":"wait","on":"customer","note":"a separate agent plays the head of customer service"}
+{"at":"2026-12-28T18:08:55.973Z","step":1,"event":"resume"}
+{"at":"2026-12-28T18:09:07.422Z","step":1,"event":"wait","on":"customer","note":"nine questions sent"}
+{"at":"2026-12-28T18:09:38.852Z","step":1,"event":"resume"}
+{"at":"2026-12-28T18:09:39.081Z","step":1,"event":"end"}
+{"at":"2026-12-28T18:09:39.278Z","step":2,"event":"start"}
+{"at":"2026-12-28T18:09:44.085Z","step":2,"event":"note","note":"Correction to the log: in step 1 the clock went back to work only after the notes were written. About half a minute of that waiting was work. The total is right."}
