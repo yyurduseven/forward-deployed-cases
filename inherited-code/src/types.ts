@@ -72,6 +72,9 @@ export interface Booking extends Omit<BookingView, 'start' | 'end'> {
   remindedAt: Ms | null;
   /** We asked the gateway to send the text and never heard back. */
   textUnsure?: boolean;
+  /** How often the gateway said no, and when it did so last. */
+  textRefused?: number;
+  textRefusedAt?: Ms;
 }
 
 export interface QuoteRequest {
@@ -103,6 +106,16 @@ export interface CardProvider {
 }
 
 export type MessageGateway = { send(phone: string, text: string): Promise<void> };
+
+/** A band that somebody should call. */
+export interface UnsureText {
+  id: string;
+  band: string;
+  houseId: string;
+  roomId: string;
+  start: string;
+  why: 'no-answer' | 'refused';
+}
 
 export interface LedgerEntry {
   id: string;

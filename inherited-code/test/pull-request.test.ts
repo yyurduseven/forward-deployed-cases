@@ -53,22 +53,43 @@ test('3. two bookings in the same moment, and one of them is free', async () => 
   assert.equal((await app.getPass(pass.id)).minutesLeft, 300);
 });
 
-test('4. the phone number is in the log', async () => {
-  const { app, lines } = open(); await app.sellPass(order);
+test('4. the phone number is in the log, and `getPass` hands it to the page', async () => {
+  const { app, lines } = open(), pass = await app.sellPass(order);
   assert.ok(JSON.stringify(lines).includes('555-0133'));
+  assert.ok(JSON.stringify(await app.getPass(pass.id)).includes('555-0133'));
 });
 
-test('5. the year of the pass begins by the clock of the computer', async () => {
-  const { app, clock } = open('2020-01-10T09:00'), pass = await app.sellPass(order);
-  assert.ok(pass.validUntil - clock.now() > 5 * 365 * 24 * 3600_000);
-});
-
-test('6. if the server stops half way, the hours are gone and the room is not booked', async () => {
+test('5. if the server stops half way, the hours are gone and the room is not booked', async () => {
   const { app, clock, store } = open(), pass = await app.sellPass(order), all = store.bookingsWith.bind(store);
   store.bookingsWith = async s => { if (s === 'paid') throw new Error('stopped'); return all(s); };
   await assert.rejects(app.bookWithPass({ ...order, start: '2026-11-18T19:00', minutes: 120, passId: pass.id }));
   store.bookingsWith = all; clock.advance(16 * 60_000); await app.releaseHolds();
   assert.equal((await app.getPass(pass.id)).minutesLeft, 540, 'it should be 660');
+});
+
+test('6. a store that does not know passes yet breaks on the first sale', async () => {
+  const { app, store } = open(); (store as unknown as { putPass: undefined }).putPass = undefined;
+  await assert.rejects(app.sellPass(order), TypeError);
+});
+
+test('7. `book` answers with another error than before', async () => {
+  const old = await import('../before/src/index.ts'), ask = { roomId: 'canal-2', start: '2026-11-18T23:00', minutes: 60, ...band, memberId: 'm-nobody' };
+  const first = old.createApp({ clock: old.settableClock(at('2026-11-10T09:00')), provider: { createPayment: async () => ({ payUrl: '' }), refund: async () => {} }, messages: { send: async () => {} } });
+  await assert.rejects(first.book(ask), { code: 'closed' });
+  await assert.rejects(open().app.book(ask), { code: 'unknown-member' });
+});
+
+test('8. the year of the pass begins by the clock of the computer', async () => {
+  const { app, clock } = open('2020-01-10T09:00'), pass = await app.sellPass(order);
+  assert.ok(pass.validUntil - clock.now() > 5 * 365 * 24 * 3600_000);
+});
+
+test('9. `validUntil` is a number', async () => assert.equal(typeof (await open().app.sellPass(order)).validUntil, 'number'));
+
+test('question: a pass booking can be moved to a dearer room, and past the end of the pass', async () => {
+  const { app, clock } = open('2026-11-10T09:00'), pass = await app.sellPass(order), b = await app.bookWithPass({ ...order, start: '2026-11-18T19:00', minutes: 60, passId: pass.id });
+  clock.advance(1000);
+  assert.equal((await app.moveBooking(b.id, { roomId: 'canal-5', start: '2028-12-04T19:00' })).roomId, 'canal-5');
 });
 
 test('looks wrong and is fine: 660 minutes, the price of zero, the id of a pass in the ledger', async () => {

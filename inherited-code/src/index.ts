@@ -72,14 +72,24 @@ export function createApp(options: AppOptions) {
     const req = newId(caller);
     const came = clock.now();
     let began: number | null = null;
+    let out = 0;
 
     const log: Ctx['log'] = (level, what, fields = {}) =>
       write({ t: new Date(clock.now()).toISOString(), level, req, op: what, ...fields });
-    const times = () => ({ wait: (began ?? clock.now()) - came, ms: clock.now() - came });
+    // `out` is the part of `ms` without a session: waiting for somebody else, or for a turn.
+    const times = () => ({ wait: (began ?? clock.now()) - came, ms: clock.now() - came, ...(out && { out }) });
 
     try {
-      const result = await sessions.use((outside) => {
+      const result = await sessions.use((leave) => {
         began = clock.now();
+        const outside: Ctx['outside'] = async (wait) => {
+          const left = clock.now();
+          try {
+            return await leave(wait);
+          } finally {
+            out += clock.now() - left;
+          }
+        };
         const inLine = { run: <R>(key: string, job: () => Promise<R>) => locks.run(key, job, outside) };
         return work({ ...shared, log, outside, locks: inLine });
       });
@@ -173,9 +183,8 @@ export function createApp(options: AppOptions) {
         run('job', 'retryRefunds', {}, bookings.retryRefunds, (n) => (n ? { sent: n } : null)),
       ),
 
-    /** New: bookings whose text got no answer. Somebody should call them. */
-    unsureTexts: () =>
-      run('web', 'unsureTexts', {}, async (ctx) => (await unsureTexts(ctx)).map((b) => bookings.viewOf(ctx, b))),
+    /** New: bands that may not have got their text. Somebody should call them. */
+    unsureTexts: () => run('web', 'unsureTexts', {}, unsureTexts),
 
     /** For the metrics, once a minute. Does not need a session. */
     health: () => sessions.count(),

@@ -17,7 +17,7 @@
 .ic button { font: inherit; cursor: pointer; }
 .ic button:focus-visible { outline: 3px solid var(--ic-sig); outline-offset: 2px; }
 .ic .ic-main { background: var(--ic-ink); color: var(--ic-face); border: 0; border-radius: 8px; min-height: 48px; padding: 10px 20px; font-weight: 600; margin: 16px 0; min-width: 270px; }
-.ic .ic-main:disabled { background: var(--ic-mute); cursor: default; }
+.ic .ic-main[aria-disabled="true"] { background: var(--ic-mute); cursor: default; }
 .ic-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }
 
 .ic-panel { background: var(--ic-face); border: 1px solid var(--ic-grid); border-radius: 6px; padding: 18px 22px; }
@@ -54,6 +54,9 @@
 .ic-faults .ic-two { margin: 4px 0 14px 32px; }
 .ic-faults .ic-two > div { background: var(--ic-face); border: 1px solid var(--ic-grid); border-left: 7px solid var(--ic-ok); border-radius: 6px; padding: 14px 18px; }
 .ic-faults .ic-two > div[data-right="false"] { border-left-color: var(--ic-line); }
+.ic-faults .ic-two h4 { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 14px; }
+.ic-faults .ic-two h4 span { font-size: 14px; color: var(--ic-ok); }
+.ic-faults .ic-two [data-right="false"] h4 span { color: var(--ic-sig); }
 .ic-faults .ic-two p { font-variant-numeric: tabular-nums; padding: 2px 0; }
 .ic-faults .differs { font-weight: 700; }
 .ic-faults [data-right="false"] .differs { color: var(--ic-sig); }

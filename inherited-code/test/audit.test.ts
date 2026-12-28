@@ -52,3 +52,31 @@ test('two bands in one room, and an evening sold for Thanksgiving', async () => 
   assert.equal(found.find(f => f.kind === 'holiday')!.booking, holiday.id);
   assert.ok(!JSON.stringify(found).includes('Secret') && !JSON.stringify(found).includes('555-'));
 });
+
+test('a booking that was moved keeps its old price, and nobody is on the list for that', async () => {
+  const w = await damage(), big = await w.paid('canal-5', '2026-11-24T12:00'), late = await w.paid('canal-1', '2026-11-24T19:00');
+  await w.app.moveBooking(big.id, { roomId: 'canal-1', start: '2026-11-24T12:00' });
+  await w.app.moveBooking(late.id, { roomId: 'canal-1', start: '2026-11-24T16:00' });
+  assert.deepEqual(w.find('2026-11-21T09:00').filter(f => f.kind === 'paid-too-much'), []);
+});
+
+test('a lost refund is on the list, however far away the rehearsal is', async () => {
+  const w = await damage(), b = await w.paid('canal-2', '2027-01-20T12:00');
+  w.fail(true); await w.app.cancelBooking(b.id, 'band');
+  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['refund-lost', b.id, b.priceCents]]);
+});
+
+test('too dear, and then half of it back: the band is owed the other half of the difference', async () => {
+  const w = await damage(); await w.app.quote({ roomId: 'mill-3', start: '2026-11-10T19:00', minutes: 60 });
+  const b = await w.paid('canal-2', '2026-11-12T19:00'); w.clock.set(at('2026-11-12T09:00')); await w.app.cancelBooking(b.id, 'band'); await w.pay(b.id, b.priceCents / 2, 'refund.succeeded');
+  assert.deepEqual([b.priceCents, ...short(w.find('2026-11-21T09:00')).flat()], [5720, 'paid-too-much', b.id, 220]);
+});
+
+test('the payment event came again after the cancellation, and the old code sent all the money back', async () => {
+  const w = await damage(), a = await w.app.book({ roomId: 'canal-2', start: '2026-11-10T12:00', minutes: 120, band: 'x', phone: '555-0142' }), e = { id: 'e', type: 'payment.succeeded' as const, reference: a.id, amountCents: a.priceCents, at: w.clock.now() };
+  await w.app.cardEvent({ ...e, delivery: '1' });
+  w.clock.set(at('2026-11-10T11:00')); assert.equal((await w.app.cancelBooking(a.id, 'band')).refund, null, 'one hour before: nothing is due');
+  await w.app.cardEvent({ ...e, delivery: '2' });
+  assert.equal((await w.app.getBooking(a.id))!.refund?.cents, 4400);
+  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['counted-twice', a.id, 4400], ['refund-too-high', a.id, 4400]]);
+});

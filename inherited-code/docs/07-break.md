@@ -18,13 +18,13 @@ The old code did the same. Friday could have happened on any day with a slow car
 
 ## What did not break
 
-We let 150 random weekends run on both programs. Up to four things at once, a card company that fails every third time, events that come late, twice and in the wrong order, and always the Sunday on which the clocks change. At the end four things have to be true.
+We let 150 random weekends run on both programs (`node tools/weekends.ts 150`). Up to four things at once, a card company that fails every third time, events that come late, twice and in the wrong order, and always the Sunday on which the clocks change. At the end four things have to be true.
 
 | | The code we got | Ours |
 |---|---|---|
 | Weekends in which the paper and the bank disagree | 150 of 150 | 0 |
-| Wrong starts on the page | 2,964 | 0 |
-| Refunds that never went out | 235 | 0 |
+| Wrong starts on the page | 2,589 | 0 |
+| Refunds that never went out | 150 | 0 |
 | Two bands in one room | 0 | 0 |
 
 The last line is a warning. The old code does have the fault with two bands in one room, we can show it. But 150 random weekends did not hit that moment once. A random test that finds nothing proves little. The small story that aims at the exact moment proves more.

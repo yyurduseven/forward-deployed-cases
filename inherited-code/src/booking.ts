@@ -16,7 +16,7 @@ import type { Ms, Quote, QuoteRequest, Refund } from './types.ts';
 // expired   nobody paid in time. Late money can still make it paid.
 // canceled  by the band or by us, or late money that we sent back
 
-export function viewOf(ctx: Ctx, booking: Booking): BookingView {
+function viewOf(ctx: Ctx, booking: Booking): BookingView {
   const { id, houseId, roomId, status, priceCents, refund } = booking;
   const start = toLocal(booking.start, ctx.settings.zone);
   const end = toLocal(booking.end, ctx.settings.zone);
@@ -175,7 +175,7 @@ export async function moveBooking(ctx: Ctx, bookingId: string, to: Place) {
       }
       const place = { roomId: room.id, start, end: start + length };
       const firstStart = Math.min(booking.firstStart, start);
-      const next: Booking = { ...booking, ...place, firstStart, remindedAt: null, textUnsure: false };
+      const next: Booking = { ...booking, ...place, firstStart, remindedAt: null, textUnsure: false, textRefused: 0 };
       await ctx.store.putBooking(next);
       return next;
     });

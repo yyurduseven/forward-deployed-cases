@@ -86,7 +86,7 @@ export const SCENES: Scene[] = [
   },
   {
     id: 'twice', title: 'The paper says more than the bank', rule: 'A card event counts once, no matter how often it comes.', where: 'payments.ts, report.ts',
-    cause: 'The code remembered the number of the delivery, and that is new each time. The number of the event stays the same.',
+    cause: 'The code remembered the number of the delivery, and that is new each time. The number of the event stays the same. If the band had canceled in between, the second event even sent all the money back.',
     async run(lib) {
       const { app, event } = open(lib, at('2026-11-10T09:00')), b = await app.book({ roomId: 'canal-2', start: '2026-11-18T19:00', minutes: 120, band: 'The Late Trams', phone: '555-0142' });
       const e = event('payment.succeeded', b.id, b.priceCents);

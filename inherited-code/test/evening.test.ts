@@ -6,7 +6,7 @@ import { MemoryStore, createApp, type LogLine } from '../src/index.ts';
 import * as now from '../src/index.ts';
 import { evening } from '../demo/evening.ts';
 import type { Lib } from '../demo/scenes.ts';
-import { holders, readLog, red, rounds } from '../tools/friday.ts';
+import { holders, held, lost, minutes, readLog, red, rounds } from '../tools/friday.ts';
 import { at, setup, withCode } from './helper.ts';
 
 const never = () => new Promise<never>(() => {}), soon = (ms = 5) => new Promise<void>(r => setTimeout(r, ms));
@@ -48,8 +48,52 @@ test('a text without an answer is never sent twice, and the band is on a list', 
   assert.equal(tried, 2);
   const list = await app.unsureTexts();
   assert.deepEqual(list.map(b => b.id).sort(), [...ids].sort());
+  assert.deepEqual(list.map(b => [b.band, b.why]).sort(), [['Band 1', 'no-answer'], ['Band 2', 'no-answer']]);
+  assert.ok(!JSON.stringify(list).includes('doorCode'));
   assert.ok(!JSON.stringify([list, lines]).includes('555-'), 'no phone numbers in lists or in the log');
   assert.equal(lines.filter(l => l.level === 'warn' && l['answer'] === 'no-answer').length, 2);
+});
+
+test('a number that is always refused: less and less often, and on the list after three times', async () => {
+  let tried = 0;
+  const { app, clock, ids } = await tomorrow(1, async () => { tried++; throw new Error('no such number'); });
+  await app.runReminders(); await app.runReminders();
+  assert.equal(tried, 2, 'the second try comes at once');
+  assert.deepEqual(await app.unsureTexts(), []);
+  await app.runReminders(); assert.equal(tried, 2);
+  clock.advance(60_000); await app.runReminders(); assert.equal(tried, 3);
+  assert.deepEqual((await app.unsureTexts()).map(t => [t.id, t.band, t.why]), [[ids[0], 'Band 1', 'refused']]);
+  for (let i = 0; i < 22 * 60; i++) { clock.advance(60_000); await app.runReminders(); }
+  assert.ok(tried > 20 && tried < 40, `${tried} tries in a day, not 1,440`);
+});
+
+test('a gateway that breaks in a new way for one band does not take the text from the others', async () => {
+  const got: string[] = [];
+  const { app } = await tomorrow(3, ((_: string, text: string) => { if (text.startsWith('Band 1')) throw new Error('at once, not as an answer'); got.push(text); return Promise.resolve(); }));
+  assert.deepEqual(await app.runReminders(), { due: 3, sent: 2 });
+  assert.equal(got.length, 2);
+});
+
+test('another room while the text was under way: the new room gets its own text', async () => {
+  const got: string[] = []; let hold: (() => void) | null = null;
+  const { app, ids } = await tomorrow(1, (_, text) => new Promise<void>(r => { got.push(text); if (got.length === 1) hold = r; else r(); }), { messageTimeout: 1500 });
+  const round = app.runReminders(); await soon();
+  await app.moveBooking(ids[0]!, { roomId: 'canal-3', start: '2026-11-21T19:00' });
+  hold!(); await round; await app.runReminders();
+  assert.match(got.at(-1)!, /Room 3/);
+  assert.deepEqual(await app.unsureTexts(), []);
+});
+
+test('the log tells the time without a connection from the time with one', async () => {
+  const wait = 40, s = setup('2026-11-10T09:00', { clock: now.systemClock, provider: { createPayment: async () => { await soon(wait); return { payUrl: '' }; }, refund: async () => {} } });
+  const lines: LogLine[] = [], app = createApp({ log: l => lines.push(l), provider: { createPayment: async () => { await soon(wait); return { payUrl: '' }; }, refund: async () => {} }, messages: { send: async () => {} } });
+  const day = new Date(Date.now() + 40 * 864e5).toISOString().slice(0, 10), slot = (await app.freeSlots('canal-2', day))[0]!;
+  await app.book({ roomId: 'canal-2', start: slot, minutes: 60, band: 'x', phone: '555-0142' });
+  const l = lines.find(x => x.op === 'book')!;
+  assert.ok(Number(l['out']) >= wait - 2 && Number(l['ms']) >= Number(l['out']));
+  const h = held(l as unknown as Parameters<typeof held>[0]);
+  assert.ok(h.to - h.from < wait / 2, 'the reading of the log does not blame it');
+  assert.equal(s.app.health().sessionsUsed, 0);
 });
 
 test('if the server stops while a text is under way, the next one does not send it again', async () => {
@@ -137,18 +181,17 @@ test('no payment page within the time: nothing is booked, and the room is free',
   assert.ok((await s.app.freeSlots('canal-2', '2026-11-18')).includes('2026-11-18T19:00'));
 });
 
-test('coming back from outside and finding no free connection does not break the counting', async () => {
-  const gate: (() => void)[] = [], s = setup('2026-11-10T09:00', { settings: { sessions: 1, sessionWait: 10 }, provider: { createPayment: () => new Promise(r => gate.push(() => r({ payUrl: 'x' }))), refund: async () => {} } });
+test('coming back from outside waits as long as it has to, because something has already happened out there', async () => {
+  const gate: (() => void)[] = [];
   let free: (() => void) | null = null;
   const slow = new MemoryStore(); slow.getMember = () => new Promise(r => { free = () => r(null); });
   const one = setup('2026-11-10T09:00', { store: slow, settings: { sessions: 1, sessionWait: 10 }, provider: { createPayment: () => new Promise(r => gate.push(() => r({ payUrl: 'x' }))), refund: async () => {} } });
   const booking = one.app.book(one.request('2026-11-18T19:00')); await soon();
   const blocker = one.app.quote({ roomId: 'canal-2', start: '2026-11-18T19:00', minutes: 60, memberId: 'm' }); await soon();
-  gate[0]!();
-  await assert.rejects(booking, /store busy/);
+  gate[0]!(); await soon(40);
   free!(); await assert.rejects(blocker);
+  assert.equal((await booking).payUrl, 'x');
   assert.deepEqual(one.app.health(), { sessionsUsed: 0, sessionsWaiting: 0 });
-  assert.equal(s.app.health().sessionsUsed, 0);
 });
 
 // ---- what the log says
@@ -161,8 +204,19 @@ test('the reminder job held the connections, the card events did not', () => {
   assert.equal(Math.round(h['runReminders']!.seconds), 31438);
 });
 
-test('every red door falls into a time in which eight or more texts were waiting, or just after', () => {
-  const r = rounds(log);
-  for (const d of red(log).filter(d => d.tries > 1)) assert.ok(r.some(x => x.due >= 7 && x.from <= d.to && x.to >= d.from), `${d.house} ${d.door}`);
+test('every light that was red because of the connections falls into a time with seven or more texts', () => {
+  const r = rounds(log), busy = red(log).filter(d => d.why === 'busy' && minutes(d) >= 1);
+  assert.equal(busy.length, 13);
+  // A call writes its line when it is over, so the rounds that the restart cut off are not in the log.
+  const stop = Date.parse(log.find(l => l.op === 'stop')!.t), cutOff = (d: { from: number; to: number }) => d.from > stop - 5 * 60_000 && d.from < stop;
+  for (const d of busy) assert.ok(r.some(x => x.due >= 7 && x.from <= d.to && x.to >= d.from) || cutOff(d), `${d.house} ${d.door}`);
   assert.ok(Math.min(...r.filter(x => x.to - x.from > 20_000).map(x => x.from)) < Date.parse('2026-11-21T00:50:00Z'), 'it began before the card company had its problem');
+});
+
+test('what the page for the owner says about the evening', () => {
+  assert.equal(log.filter(l => l.reason === 'too-early').length, 38);
+  assert.ok(Math.max(...red(log).map(minutes)) < 7, 'no light was red for ten minutes without a break');
+  assert.deepEqual(lost(log).filter(l => l.op === 'cancelBooking').map(l => l.booking), ['b-208d8e8f']);
+  const last = log.filter(l => l.msg?.startsWith('store busy')).map(l => l.t).filter(t => t < '2026-11-21T03:00');
+  assert.equal(last.at(-1)!.slice(0, 19), '2026-11-21T02:46:41', 'the errors stopped before the events were turned away at 20:50');
 });

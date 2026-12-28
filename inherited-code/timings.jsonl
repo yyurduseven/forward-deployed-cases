@@ -21,3 +21,7 @@
 {"at":"2026-12-28T20:18:37.358Z","step":6,"event":"start"}
 {"at":"2026-12-28T20:21:33.353Z","step":6,"event":"end"}
 {"at":"2026-12-28T20:21:33.560Z","step":7,"event":"start"}
+{"at":"2026-12-28T20:26:40.943Z","step":7,"event":"end"}
+{"at":"2026-12-28T20:26:41.137Z","step":8,"event":"start"}
+{"at":"2026-12-28T20:26:41.269Z","step":8,"event":"wait","on":"reviewer","note":"a fresh agent finds the faults on its own, then reads our repairs"}
+{"at":"2026-12-28T20:35:37.258Z","step":8,"event":"resume","note":"fourteen findings"}

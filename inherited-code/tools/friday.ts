@@ -3,15 +3,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 
-export interface Line { t: string; level: string; op: string; ms?: number; wait?: number; msg?: string; due?: number; sent?: number; house?: string; door?: string; open?: boolean; reason?: string; booking?: string; type?: string; event?: string; delivery?: string }
+export interface Line { t: string; level: string; op: string; ms?: number; wait?: number; msg?: string; due?: number; sent?: number; house?: string; door?: string; open?: boolean; reason?: string; booking?: string; out?: number }
 export interface Span { from: number; to: number }
 
 const folder = join(import.meta.dirname, '..', 'incident');
 export const readLog = (path = join(folder, 'log.ndjson')) => readFileSync(path, 'utf8').trim().split('\n').map(l => JSON.parse(l) as Line);
 export const house = (at: number) => new Date(at - 6 * 3600_000).toISOString().slice(11, 16);
 
-/** While a call has a connection: from the end of its wait to the end of the call. */
-export const held = (l: Line): Span => ({ from: Date.parse(l.t) - (l.ms ?? 0) + (l.wait ?? 0), to: Date.parse(l.t) });
+/** While a call has a connection: from the end of its wait to the end of the call. Our code also writes down the time without one, as `out`. */
+export const held = (l: Line): Span => ({ from: Date.parse(l.t) - (l.ms ?? 0) + (l.wait ?? 0) + (l.out ?? 0), to: Date.parse(l.t) });
 export const busy = (l: Line) => l.msg?.startsWith('store busy') === true;
 
 export function holders(log: Line[]): Record<string, { calls: number; seconds: number; longest: number }> {
@@ -37,22 +37,26 @@ export function atOnce(spans: Span[], from: number, to: number): { at: number; n
   return out;
 }
 
-/** Somebody types a code, gets a red light because the database has no room, and tries until it opens or they stop. */
-export function red(log: Line[]): { house: string; door: string; from: number; to: number; tries: number; opened: boolean }[] {
-  const out: { house: string; door: string; from: number; to: number; tries: number; opened: boolean }[] = [];
-  const open = new Map<string, (typeof out)[number]>();
+export interface Red { house: string; door: string; from: number; to: number; tries: number; why: 'busy' | 'too-early'; opened: boolean }
+/** Red lights without a break. A stretch ends when the door opens, or when nobody has tried for five minutes. */
+export function red(log: Line[]): Red[] {
+  const out: Red[] = [], open = new Map<string, Red>();
   for (const l of log) {
     if (l.op !== 'checkDoor') continue;
-    const key = `${l.house} ${l.door}`, at = Date.parse(l.t), now = open.get(key);
-    if (now && at - now.to > 5 * 60_000) open.delete(key);
-    if (busy(l)) {
-      const o = open.get(key) ?? { house: l.house!, door: l.door!, from: at - (l.ms ?? 0), to: at, tries: 0, opened: false };
-      if (!open.has(key)) { open.set(key, o); out.push(o); }
-      o.to = at; o.tries++;
-    } else if (l.open && open.has(key)) { const o = open.get(key)!; o.to = at; o.opened = true; if (key.endsWith('front')) continue; open.delete(key); }
+    const key = `${l.house} ${l.door}`, at = Date.parse(l.t), last = open.get(key), why = busy(l) ? 'busy' : l.reason === 'too-early' ? 'too-early' : null;
+    if (last && (at - last.to > 5 * 60_000 || (why && why !== last.why))) open.delete(key);
+    const now = open.get(key);
+    if (why) {
+      const r = now ?? { house: l.house!, door: l.door!, from: at - (l.ms ?? 0), to: at, tries: 0, why, opened: false };
+      if (!now) { open.set(key, r); out.push(r); }
+      r.to = at; r.tries++;
+    } else if (l.open && now) { now.to = at; now.opened = true; open.delete(key); }
   }
   return out;
 }
+export const minutes = (r: Span) => (r.to - r.from) / 60_000;
+/** What people asked for and did not get, apart from the doors. */
+export const lost = (log: Line[]) => log.filter(l => busy(l) && (l.op === 'cancelBooking' || l.op === 'book'));
 
 if (import.meta.main) {
   const log = readLog(), h = holders(log), all = Object.values(h).reduce((n, x) => n + x.seconds, 0);
@@ -60,6 +64,9 @@ if (import.meta.main) {
   for (const [op, x] of Object.entries(h).sort((a, b) => b[1].seconds - a[1].seconds)) console.log(`  ${op.padEnd(14)} ${String(x.calls).padStart(4)} calls ${x.seconds.toFixed(1).padStart(9)}  ${(x.seconds / all * 100).toFixed(2).padStart(6)} %   longest ${x.longest.toFixed(1)}`);
   const r = rounds(log), slow = r.filter(x => x.to - x.from > 60_000);
   console.log(`\nReminder rounds: ${r.length}, longer than a minute: ${slow.length}, first ${house(slow[0]!.from)}, last ${house(slow.at(-1)!.to)}. Texts tried: ${r.reduce((n, x) => n + x.due, 0)}, sent: ${r.reduce((n, x) => n + x.sent, 0)}`);
-  console.log('\nRed doors, longer than one try:');
-  for (const d of red(log).filter(d => d.tries > 1)) console.log(`  ${d.house.padEnd(6)} ${d.door.padEnd(8)} ${house(d.from)} to ${house(d.to)}  ${((d.to - d.from) / 60_000).toFixed(1).padStart(5)} min, ${d.tries} tries${d.opened ? '' : ', never opened'}`);
+  console.log('\nRed lights of a minute or more, without a break:');
+  for (const d of red(log).filter(d => minutes(d) >= 1)) console.log(`  ${d.why.padEnd(9)} ${d.house.padEnd(6)} ${d.door.padEnd(8)} ${house(d.from)} to ${house(d.to)}  ${minutes(d).toFixed(1).padStart(5)} min, ${d.tries} tries`);
+  console.log(`\nCodes that were right and "too early": ${log.filter(l => l.reason === 'too-early').length}`);
+  console.log('\nNot booked, not canceled:');
+  for (const l of lost(log)) console.log(`  ${house(Date.parse(l.t))} ${l.op} ${l.booking ?? ''}`);
 }

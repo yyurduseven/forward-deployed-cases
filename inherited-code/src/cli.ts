@@ -9,7 +9,8 @@ import { emptyData } from './store.ts';
 const HELP = `node src/cli.ts houses
 node src/cli.ts slots canal-2 2026-11-20
 node src/cli.ts report 2026-11
-node src/cli.ts wronged`;
+node src/cli.ts wronged
+node src/cli.ts texts`;
 
 const nothing = async (): Promise<never> => {
   throw new Error('The command line does not touch cards or phones');
@@ -33,6 +34,11 @@ async function main(command?: string, first = '', second = ''): Promise<string> 
     }
     case 'report':
       return reportAsText(await app.monthReport(first));
+    case 'texts': {
+      const list = await app.unsureTexts();
+      const line = (t: (typeof list)[number]) => `${t.start.replace('T', ' ')}  ${t.roomId.padEnd(8)} ${t.band}  (${t.why})`;
+      return list.map(line).join('\n') || 'every band has its text';
+    }
     case 'wronged': {
       const data = JSON.parse(await readFile(env['ROOMS_DATA'] ?? 'rooms.json', 'utf8'));
       const found = audit({ ...emptyData(), ...data }, Date.now(), DEFAULT_SETTINGS.zone);

@@ -46,6 +46,13 @@ test('a refund that the old code counted is not counted again either', async () 
   assert.equal((await app.monthReport('2026-11')).netCents, 0);
 });
 
+test('the payment event again after a late cancellation: no money goes out', async () => {
+  const { app, clock, event, request, refunds } = setup(), b = await app.book(request('2026-11-18T19:00')), e = event('payment.succeeded', b.id, b.priceCents);
+  await app.cardEvent(e); clock.set(at('2026-11-18T18:00')); await app.cancelBooking(b.id, 'band');
+  await app.cardEvent({ ...e, delivery: 'again' });
+  assert.deepEqual([refunds, (await app.getBooking(b.id))!.refund], [[], null]);
+});
+
 test('an event that the old code counted is not counted again after the repair', async () => {
   const store = new before.MemoryStore(), clock = before.settableClock(at('2026-11-10T09:00'));
   const old = before.createApp({ store, clock, provider: { createPayment: async () => ({ payUrl: '' }), refund: async () => {} }, messages: { send: async () => {} } });

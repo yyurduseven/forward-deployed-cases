@@ -36,11 +36,13 @@ So the repair is not a number. It is three rules:
 | Thing | What it is | Why like this |
 |---|---|---|
 | slot | band, room, weekday, start as house time ("19:00"), length, first day, last day or none, saved card | the time is a time on the wall, not a moment. Otherwise the band has to come at 18:00 after the clocks change |
-| evening | one normal booking with `slotId` | door, reminder, moving, canceling and the report work without a change. There is no second kind of booking |
+| evening | one booking with `slotId`, and until the card is charged with a new status, `reserved` | once it is paid it is a booking like any other: door, reminder, moving, canceling and the report work without a change |
 | exception | day, and why: skipped, taken, closed, card failed, moved | an evening that does not take place is a fact and not a hole |
 | price | the price of the room, with the day from which it counts | "what's charged already stays" |
 
-**Eight weeks ahead.** A job makes the evenings of the next eight weeks into bookings, once a night. Not a year: a price can change, and a slot can end. Not on demand: somebody else would take the room.
+**Eight weeks ahead.** A job makes the evenings of the next eight weeks into bookings, once a night. Not a year: a slot can end. Not on demand: somebody else would take the room.
+
+**Why a new status.** Today an unpaid booking is let go after 15 minutes, cannot be moved, and gets no text. All of that is right for a hold and wrong for a Tuesday. `reserved` keeps the room, can be moved and skipped, and has no door code. The page has never seen this word, so the page has to learn it first.
 
 | Dee said | In the design |
 |---|---|
@@ -48,10 +50,13 @@ So the repair is not a number. It is three rules:
 | the page shows it before they say yes | a preview call that changes nothing and lists the eight evenings |
 | another room at the price of their own | the evening keeps the price of the slot |
 | three skips in three months, then she calls | count, tell Dee, and do nothing else |
-| charge two days before, again the next day | a job by the day, and each try is written down before it goes out |
+| a new price four weeks before | the day of the new price has to be at least 28 days away. Evenings from that day on that are `reserved` get the new price, also the ones that exist already. Paid ones never change |
+| free until 24 hours before | the card is charged two days before, so on the last day a free skip is a refund |
+| charge two days before, text at once if it fails, again the next day | a job by the day. Each try is written down before it goes out |
 | 24 hours before, still no money: the room is free again | the evening ends as "card failed", and the band gets a text |
 | two weeks in a row: stop, but she calls first | a list for Dee and a button. The computer stops nothing |
-| two weeks' notice, one button | the last day is set. Evenings before it stay |
+| two weeks' notice, one button | the last day is set. Evenings before it stay, `reserved` ones after it are let go at once |
+| no surprise | if an evening later than the first eight is taken, the band hears it on the day we find out, not on the day itself |
 
 **What we cannot build yet.** Today a card is charged when somebody opens a payment page. A charge without the band needs a saved card, a sentence that the band agrees to, and a provider who offers it. That is the first question, before any code, because without it the feature is only a reminder to pay.
 

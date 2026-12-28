@@ -1,14 +1,20 @@
 import { HOUSES, closedForAll } from './houses.ts';
-import { priceOf } from './pricing.ts';
+import { priceOf, rulesFor } from './pricing.ts';
+import type { PriceRules } from './pricing.ts';
 import type { StoreData } from './store.ts';
-import { DAY, HOUR, toLocal } from './time.ts';
-import type { Cents, Ms } from './types.ts';
+import { MINUTE, toLocal } from './time.ts';
+import type { Booking, Cents, Ms } from './types.ts';
 
 // Who was wronged by the faults of 2026? This only reads. It prints booking ids and
 // amounts, no names and no phone numbers, and it moves no money. A person decides.
+//
+// Bookings do not say who canceled them, or that they were moved. So where the file
+// can not prove something, the finding is called "to check" and says what to look for.
 
 export interface Finding {
-  kind: 'refund-lost' | 'refund-to-check' | 'counted-twice' | 'paid-too-much' | 'two-bands' | 'holiday';
+  kind:
+    | ('refund-lost' | 'refund-to-check' | 'refund-too-high')
+    | ('counted-twice' | 'paid-too-much' | 'two-bands' | 'holiday');
   booking: string;
   house: string;
   cents: Cents;
@@ -18,63 +24,82 @@ export interface Finding {
 export function audit(data: StoreData, now: Ms, zone: string): Finding[] {
   const out: Finding[] = [];
   const bookings = Object.values(data.bookings);
-  const byId = new Map(bookings.map((booking) => [booking.id, booking]));
-  const back = new Set(data.ledger.filter((e) => e.kind === 'refund').map((e) => e.bookingId));
-
-  // The card company tells us when money is back. If it never did, the money is not back.
-  for (const b of bookings) {
-    const found = { booking: b.id, house: b.houseId };
-    if (b.refund && b.refund.state !== 'done' && !back.has(b.id) && now - b.start > -30 * DAY) {
-      const why = `refund is "${b.refund.state}", and the card company has not said that it arrived`;
-      out.push({ ...found, kind: 'refund-lost', cents: b.refund.cents, why });
-    }
-    // We do not keep who canceled. If it was us, the band should have got everything.
-    if (b.status === 'canceled' && !b.refund && b.paidCents > 0) {
-      const why = 'canceled less than two hours before the start, nothing went back. Was it us?';
-      out.push({ ...found, kind: 'refund-to-check', cents: b.paidCents, why });
-    }
-    if (b.status === 'paid') {
-      const right = priceNow(data, b.id, zone);
-      if (right !== null && b.paidCents > right) {
-        out.push({ ...found, kind: 'paid-too-much', cents: b.paidCents - right, why: `paid ${b.paidCents}, by the rules ${right}` });
-      }
-      const day = toLocal(b.start, zone).slice(0, 10);
-      if (b.start > now && closedForAll(day)) {
-        out.push({ ...found, kind: 'holiday', cents: b.paidCents, why: `booked for ${day}, when we are closed` });
-      }
-    }
-  }
+  const add = (kind: Finding['kind'], b: Booking, cents: Cents, why: string) =>
+    out.push({ kind, booking: b.id, house: b.houseId, cents, why });
 
   // Same booking, same moment, same kind: one event that came more than once.
   const seen = new Set<string>();
+  const again = new Set<string>();
   for (const e of [...data.ledger].sort((a, b) => a.at - b.at)) {
     const key = `${e.kind} ${e.bookingId} ${e.at}`;
     if (seen.has(key)) {
       const why = `${e.kind} counted again in the month report of ${toLocal(e.at, zone).slice(0, 7)}`;
-      out.push({ kind: 'counted-twice', booking: e.bookingId, house: byId.get(e.bookingId)?.houseId ?? e.houseId, cents: e.cents, why });
+      out.push({ kind: 'counted-twice', booking: e.bookingId, house: e.houseId, cents: e.cents, why });
+      if (e.kind === 'payment') again.add(e.bookingId);
     }
     seen.add(key);
+  }
+
+  const back = new Set(data.ledger.filter((e) => e.kind === 'refund').map((e) => e.bookingId));
+  for (const b of bookings) {
+    const { refund } = b;
+    if (b.status === 'canceled' && again.has(b.id) && refund?.cents === b.paidCents) {
+      // The second event found a canceled booking and ordered all the money back, whatever the rules said.
+      const why = back.has(b.id) ? 'all of it went back' : `all of it was ordered back, the state is "${refund.state}"`;
+      add('refund-too-high', b, refund.cents, `the payment came twice, and ${why}. How much was due when they canceled?`);
+    } else if (refund && refund.state !== 'done' && !back.has(b.id)) {
+      // The card company tells us when money is back. If it never did, the money is not back.
+      add('refund-lost', b, refund.cents, `refund is "${refund.state}", and the card company has not said that it arrived`);
+    }
+    if (b.status === 'canceled' && !refund && b.paidCents > 0) {
+      add('refund-to-check', b, b.paidCents, 'canceled less than two hours before the start, nothing went back. Was it us?');
+    }
+
+    const tooMuch = overcharged(data, b, zone);
+    // Whoever canceled got a part of the wrong price back, so only the rest is open.
+    const kept = refund && b.paidCents > 0 ? 1 - refund.cents / b.paidCents : 1;
+    if (tooMuch && kept > 0) {
+      add('paid-too-much', b, Math.round(tooMuch.cents * kept), `paid ${b.paidCents}, by the rules ${b.paidCents - tooMuch.cents}: ${tooMuch.why}`);
+    }
+
+    const day = toLocal(b.start, zone).slice(0, 10);
+    if (b.status === 'paid' && b.start > now && closedForAll(day)) {
+      add('holiday', b, b.paidCents, `booked for ${day}, when we are closed`);
+    }
   }
 
   const paid = bookings.filter((b) => b.status === 'paid').sort((a, b) => a.start - b.start);
   paid.forEach((a, i) => {
     for (const b of paid.slice(i + 1)) {
       if (b.start >= a.end) break;
-      if (b.roomId === a.roomId) {
-        out.push({ kind: 'two-bands', booking: b.id, house: b.houseId, cents: b.paidCents, why: `same room and time as ${a.id}, ${toLocal(b.start, zone)}` });
-      }
+      if (b.roomId === a.roomId) add('two-bands', b, b.paidCents, `same room and time as ${a.id}, ${toLocal(b.start, zone)}`);
     }
   });
   return out;
 }
 
-/** What the booking would cost today by the rules. Null for a moved one: it keeps its old price. */
-function priceNow(data: StoreData, id: string, zone: string): Cents | null {
-  const b = data.bookings[id]!;
-  if (b.firstStart !== b.start) return null;
+/**
+ * Not "is this the right price": a booking that was moved keeps its old price, and the file does not say
+ * that it was moved. The question is: is this exactly what one of the two price faults makes of it?
+ */
+function overcharged(data: StoreData, b: Booking, zone: string): { cents: Cents; why: string } | null {
   const house = HOUSES.find((h) => h.id === b.houseId);
   const room = house?.rooms.find((r) => r.id === b.roomId);
-  if (!house || !room) return null;
+  if (!house || !room || b.paidCents === 0) return null;
   const member = b.memberId ? (data.members[b.memberId] ?? null) : null;
-  return priceOf(house, room, b.start, (b.end - b.start) / (HOUR / 60), member, zone).totalCents;
+  const minutes = (b.end - b.start) / MINUTE;
+  const price = (rules: PriceRules) => priceOf(house, room, b.start, minutes, member, zone, rules).totalCents;
+
+  const rules = rulesFor(house);
+  const mill = { ...rules, evening: { ...rules.evening, percent: 30 } };
+  const above = (r: PriceRules) => ({ ...r, long: { ...r.long, minutes: r.long.minutes + 1 } });
+  const right = price(rules);
+  for (const [wrong, why] of [
+    [price(mill), 'the evening price of Mill Yard'],
+    [price(above(rules)), 'four hours without the discount'],
+    [price(above(mill)), 'the evening price of Mill Yard, and four hours without the discount'],
+  ] as const) {
+    if (wrong > right && b.paidCents === wrong) return { cents: wrong - right, why };
+  }
+  return null;
 }

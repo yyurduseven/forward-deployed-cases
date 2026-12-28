@@ -2,7 +2,7 @@ import { memberPercent } from './members.ts';
 import { dayOf, timeOf, toLocal, weekdayOf } from './time.ts';
 import type { Cents, House, Member, Ms, Quote, Room } from './types.ts';
 
-interface PriceRules {
+export interface PriceRules {
   evening: { from: string; percent: number };
   weekend: { days: readonly number[]; percent: number };
   long: { minutes: number; percent: number };
@@ -14,7 +14,7 @@ const USUAL_RULES: PriceRules = {
   long: { minutes: 4 * 60, percent: 10 },
 };
 
-function rulesFor(house: House): PriceRules {
+export function rulesFor(house: House): PriceRules {
   // A copy of `evening` too. Changing the shared one would change every house.
   const evening = { ...USUAL_RULES.evening, percent: house.eveningPercent ?? USUAL_RULES.evening.percent };
   return { ...USUAL_RULES, evening };
@@ -45,8 +45,8 @@ export function priceOf(
   minutes: number,
   member: Member | null,
   zone: string,
+  rules: PriceRules = rulesFor(house),
 ): Quote {
-  const rules = rulesFor(house);
   const local = toLocal(start, zone);
   const day = dayOf(local);
 

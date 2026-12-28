@@ -22,7 +22,7 @@ function friday(root: HTMLElement) {
     const picture = svg('svg', { viewBox: `0 0 ${W} ${LANE * 4 + 34}`, role: 'img', 'aria-label': `${title}: four connections over the evening` });
     const lanes = [0, 1, 2, 3].map(i => { const y = 14 + i * LANE; picture.append(svg('path', { d: `M0 ${y} H${W}`, class: 'ic-lane' })); const p = svg('path', { d: '', class: 'ic-held' }); picture.append(p); return { p, y, d: '' }; });
     const doors = svg('g', {}); picture.append(doors);
-    const light = h('b', { class: 'ic-light' }, 'waiting'), texts = h('b', {}, '0'), time = h('b', {}, clockAt(0)), sum = h('p', { class: 'ic-sum' });
+    const light = h('b', { class: 'ic-light' }, 'waiting'), texts = h('b', {}, '0'), time = h('b', {}, clockAt(0)), sum = h('p', { class: 'ic-sum', role: 'status' });
     const el = h('section', { class: 'ic-panel', 'aria-label': title }, h('h4', {}, title), picture, h('dl', {}, h('div', {}, h('dt', {}, 'Time'), h('dd', {}, time)), h('div', {}, h('dt', {}, 'Door, with the right code'), h('dd', {}, light)), h('div', {}, h('dt', {}, 'Texts to one band'), h('dd', {}, texts))), sum);
     const go = async () => {
       for (const l of lanes) { l.d = ''; l.p.setAttribute('d', ''); } doors.replaceChildren(); sum.textContent = ''; let last = 0;
@@ -38,9 +38,9 @@ function friday(root: HTMLElement) {
     return { el, go };
   };
   const old = panel('The code we got', before), ours = panel('Ours', now as unknown as Lib);
-  const button = h('button', { type: 'button', class: 'ic-main', 'data-k': 'evening', click: async () => { if (running) return; running = true; button.setAttribute('disabled', ''); button.textContent = 'It is running, 200 times faster'; await Promise.all([old.go(), ours.go()]); running = false; button.removeAttribute('disabled'); button.textContent = 'Live through it again'; } }, 'Live through Friday evening');
+  const button = h('button', { type: 'button', class: 'ic-main', 'data-k': 'evening', click: async () => { if (running) return; running = true; button.setAttribute('aria-disabled', 'true'); button.textContent = 'It is running, 200 times faster'; await Promise.all([old.go(), ours.go()]); running = false; button.removeAttribute('aria-disabled'); button.textContent = 'Live through it again'; } }, 'Live through Friday evening');
   root.append(h('section', { class: 'ic-friday', 'aria-label': 'Friday evening' }, h('h3', {}, 'Friday evening, seven o\'clock'),
-    h('p', {}, 'Eight bands play tomorrow at seven, so eight texts are due. The company that carries the texts delivers them and does not answer. There are four connections to the database. At the door of Mill Yard, somebody types the right code every twenty seconds.'),
+    h('p', {}, 'Two texts are still waiting, and six more bands play tomorrow at seven. So eight texts are due. The company that carries them delivers them and does not answer. There are four connections to the database. At the door of Mill Yard, somebody types the right code every twenty seconds.'),
     button, h('div', { class: 'ic-two' }, old.el, ours.el),
     h('ul', { class: 'ic-legend' }, h('li', { class: 'held' }, 'connection in use'), h('li', { class: 'green' }, 'door opens'), h('li', { class: 'red' }, 'red light')), h('p', { class: 'ic-note' }, 'Both programs really run in this page, with a small stand-in for the text company.')));
   return () => { stop = true; };
@@ -54,7 +54,7 @@ function faults(root: HTMLElement) {
     const order = [...SCENES].sort((a, b) => Number(a.id === 'price') - Number(b.id === 'price'));
     for (const s of order) results.set(s.id, [await s.run(before), await s.run(now as unknown as Lib)]);
   })();
-  const column = (title: string, o: Outcome, other: Outcome) => h('div', { 'data-right': String(o.right) }, h('h4', {}, title), ...o.lines.map((l, i) => h('p', { class: l === other.lines[i] ? '' : 'differs' }, l)));
+  const column = (title: string, o: Outcome, other: Outcome) => h('div', { 'data-right': String(o.right) }, h('h4', {}, title, h('span', {}, o.right ? 'keeps the rule' : 'breaks the rule')), ...o.lines.map((l, i) => h('p', { class: l === other.lines[i] ? '' : 'differs' }, l)));
   const draw = () => {
     list.replaceChildren(...SCENES.map((s: Scene) => {
       const r = results.get(s.id), on = open === s.id;

@@ -1,7 +1,10 @@
 import { BookingError } from './types.ts';
 import type { Ms } from './types.ts';
 
-/** Runs something without holding a session, and takes one again afterwards. */
+/**
+ * Runs something without holding a session, and takes one again afterwards. Coming
+ * back never fails: something has already happened outside, and it has to be written down.
+ */
 export type Outside = <T>(wait: () => Promise<T>) => Promise<T>;
 
 /**
@@ -28,7 +31,7 @@ export class Locks {
   }
 }
 
-type Waiting = { start: () => void; timer: ReturnType<typeof setTimeout> };
+type Waiting = { start: () => void; timer?: ReturnType<typeof setTimeout> };
 
 /**
  * The database gives us a fixed number of sessions. Whoever comes when all
@@ -51,22 +54,18 @@ export class Sessions {
 
   async use<T>(work: (outside: Outside) => Promise<T>): Promise<T> {
     await this.#enter();
-    let mine = true;
     const outside: Outside = async (wait) => {
       this.#leave();
-      mine = false;
       try {
         return await wait();
       } finally {
-        await this.#enter();
-        mine = true;
+        await this.#comeBack();
       }
     };
     try {
       return await work(outside);
     } finally {
-      // Not if we came back from outside and found no free session.
-      if (mine) this.#leave();
+      this.#leave();
     }
   }
 
@@ -83,6 +82,15 @@ export class Sessions {
       const me: Waiting = { start: resolve, timer };
       this.#line.push(me);
     });
+  }
+
+  /** To the front of the line, and with all the time in the world. */
+  #comeBack(): Promise<void> {
+    if (this.#used < this.#max) {
+      this.#used += 1;
+      return Promise.resolve();
+    }
+    return new Promise((resolve) => void this.#line.unshift({ start: resolve }));
   }
 
   #leave(): void {

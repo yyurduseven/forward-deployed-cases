@@ -1,16 +1,25 @@
 import { findRoom } from './houses.ts';
-import { dayOf, timeOf, toLocal, withTimeout } from './time.ts';
-import type { Booking, Ctx, Ms } from './types.ts';
+import { MINUTE, dayOf, timeOf, toLocal, withTimeout } from './time.ts';
+import type { Booking, Ctx, Ms, UnsureText } from './types.ts';
 
 // The text on the day before. The timer calls this every minute. A text that the
-// gateway refused is tried again on the next round. A text without an answer may
-// well have arrived, so it is not sent twice: the booking goes on a list instead.
+// gateway refused is tried again on the next round, and then less and less often. A
+// text without an answer may well have arrived, so it is not sent twice. Both kinds
+// go on a list, so that a person can call the band.
 
 function isDue(ctx: Ctx, booking: Booking, now: Ms): boolean {
   if (booking.status !== 'paid' || booking.remindedAt !== null) return false;
+  if (now < nextTry(booking)) return false;
   const from = booking.start - ctx.settings.remindBefore;
   // Who booked later than that has just seen the code on the page.
   return booking.createdAt <= from && now >= from && now < booking.start;
+}
+
+/** After the first no at once, then after 1, 2, 4 minutes, and at most an hour. */
+function nextTry(booking: Booking): Ms {
+  const times = booking.textRefused ?? 0;
+  if (times < 2) return 0;
+  return (booking.textRefusedAt ?? 0) + Math.min(60, 2 ** (times - 2)) * MINUTE;
 }
 
 function textFor(ctx: Ctx, booking: Booking): string {
@@ -24,7 +33,8 @@ type Answer = 'sent' | 'refused' | 'no-answer';
 
 async function ask(ctx: Ctx, booking: Booking): Promise<Answer> {
   let refused = false;
-  const text = ctx.messages.send(booking.phone, textFor(ctx, booking)).catch(() => {
+  const send = async () => ctx.messages.send(booking.phone, textFor(ctx, booking));
+  const text = send().catch(() => {
     refused = true;
   });
   try {
@@ -42,7 +52,9 @@ export async function sendReminders(ctx: Ctx): Promise<{ due: number; sent: numb
   let sent = 0;
   for (const { id } of due) {
     // Written down before it goes out. If we stop half way, nobody gets it twice.
-    const booking = await note(ctx, id, (b) => isDue(ctx, b, ctx.clock.now()), true);
+    const booking = await change(ctx, id, (b) =>
+      isDue(ctx, b, ctx.clock.now()) ? { remindedAt: ctx.clock.now(), textUnsure: true } : null,
+    );
     if (!booking) continue;
 
     const began = ctx.clock.now();
@@ -52,32 +64,41 @@ export async function sendReminders(ctx: Ctx): Promise<{ due: number; sent: numb
     else ctx.log('warn', 'text', { booking: id, ok: false, answer, ms });
     if (answer === 'no-answer') continue;
 
-    // Moved while the text was under way: the new time needs its own text.
-    await note(ctx, id, (b) => b.start === booking.start, false, answer === 'refused');
+    // If it was moved in the meantime, moveBooking has cleared `remindedAt`, and the new time gets its own text.
+    await change(ctx, id, (b) => {
+      if (answer === 'sent') return { textUnsure: false };
+      const textRefused = (b.textRefused ?? 0) + 1;
+      return { remindedAt: null, textUnsure: false, textRefused, textRefusedAt: ctx.clock.now() };
+    });
     if (answer === 'sent') sent += 1;
   }
   return { due: due.length, sent };
 }
 
-/** Remembers on the booking that its text is out, and whether we are sure of it. */
-async function note(
+/** Changes a booking under its lock. Gives back the booking as it was, or null if there was nothing to do. */
+async function change(
   ctx: Ctx,
   id: string,
-  when: (booking: Booking) => boolean,
-  textUnsure: boolean,
-  again = false,
+  what: (booking: Booking) => Partial<Booking> | null,
 ): Promise<Booking | null> {
   return ctx.locks.run(`booking:${id}`, async () => {
     const booking = await ctx.store.getBooking(id);
-    if (!booking || !when(booking)) return null;
-    const remindedAt = again ? null : ctx.clock.now();
-    await ctx.store.putBooking({ ...booking, remindedAt, textUnsure });
+    const next = booking && what(booking);
+    if (!next) return null;
+    await ctx.store.putBooking({ ...booking, ...next });
     return booking;
   });
 }
 
-/** Bands that may or may not have got their text. For a person to call, so no phone number here. */
-export async function unsureTexts(ctx: Ctx): Promise<Booking[]> {
-  const paid = await ctx.store.bookingsWith('paid');
-  return paid.filter((booking) => booking.textUnsure && booking.start > ctx.clock.now());
+const OFTEN = 3;
+
+/** Who may not have got their text: no answer, or refused three times. Which band, but no phone number and no code. */
+export async function unsureTexts(ctx: Ctx): Promise<UnsureText[]> {
+  const coming = (await ctx.store.bookingsWith('paid')).filter((b) => b.start > ctx.clock.now());
+  return coming
+    .filter((b) => b.textUnsure || (b.remindedAt === null && (b.textRefused ?? 0) >= OFTEN))
+    .map(({ id, band, houseId, roomId, start, textUnsure }) => {
+      const why = textUnsure ? 'no-answer' : 'refused';
+      return { id, band, houseId, roomId, start: toLocal(start, ctx.settings.zone), why };
+    });
 }
