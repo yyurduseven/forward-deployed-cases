@@ -24,6 +24,28 @@ test('both days on which the clocks change have the right starts', async () => {
   }
 });
 
+test('on the day the clocks change, what is booked is what the page leaves out', async () => {
+  const { app } = setup('2026-10-20T09:00');
+  await app.book({ roomId: 'canal-2', start: '2026-11-01T14:00', minutes: 60, band: 'x', phone: '555-0142' });
+  const slots = await app.freeSlots('canal-2', '2026-11-01'), all = Array.from({ length: 23 }, (_, i) => `2026-11-01T${String(10 + (i >> 1))}:${i % 2 ? '30' : '00'}`);
+  assert.deepEqual(all.filter(s => !slots.includes(s)), ['2026-11-01T13:30', '2026-11-01T14:00', '2026-11-01T14:30']);
+});
+
+test('the same event with a new delivery is not handled again, not even a declined card', async () => {
+  const { app, event, request, lines } = setup(), b = await app.book(request('2026-11-18T19:00')), e = event('payment.failed', b.id, b.priceCents);
+  await app.cardEvent(e); await app.cardEvent({ ...e, delivery: 'again' });
+  assert.equal(lines.filter(l => l.op === 'cardDeclined').length, 1);
+});
+
+test('a refund that the old code counted is not counted again either', async () => {
+  const store = new MemoryStore(), { app, event, paid, clock } = setup('2026-11-10T09:00', { store }), b = await paid('2026-11-18T19:00');
+  await app.cancelBooking(b.id, 'band'); clock.advance(60_000);
+  const e = event('refund.succeeded', b.id, b.priceCents);
+  await store.addToLedger({ id: 'l-old', kind: 'refund', bookingId: b.id, houseId: 'canal', cents: b.priceCents, at: e.at });
+  await app.cardEvent(e);
+  assert.equal((await app.monthReport('2026-11')).netCents, 0);
+});
+
 test('an event that the old code counted is not counted again after the repair', async () => {
   const store = new before.MemoryStore(), clock = before.settableClock(at('2026-11-10T09:00'));
   const old = before.createApp({ store, clock, provider: { createPayment: async () => ({ payUrl: '' }), refund: async () => {} }, messages: { send: async () => {} } });

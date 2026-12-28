@@ -83,6 +83,25 @@ test('moved while the text was under way: the new time gets its own text', async
   assert.deepEqual(await app.unsureTexts(), []);
 });
 
+test('nobody holds a connection while waiting for a text', async () => {
+  const { app } = await tomorrow(1, never, { messageTimeout: 200 }), round = app.runReminders(); await soon();
+  assert.equal(app.health().sessionsUsed, 0);
+  await round;
+});
+
+test('the list of bands to call ends with the rehearsal', async () => {
+  const { app, clock } = await tomorrow(1, never); await app.runReminders();
+  assert.equal((await app.unsureTexts()).length, 1);
+  clock.set(at('2026-11-21T19:01'));
+  assert.deepEqual(await app.unsureTexts(), []);
+});
+
+test('nobody holds a connection while a refund is under way', async () => {
+  const s = setup('2026-11-10T09:00', { provider: { createPayment: async () => ({ payUrl: '' }), refund: never } }), b = await s.paid('2026-11-18T19:00');
+  void s.app.cancelBooking(b.id, 'band'); await soon();
+  assert.equal(s.app.health().sessionsUsed, 0);
+});
+
 test('nobody holds a connection while waiting for the card company', async () => {
   const s = setup('2026-11-10T09:00', { settings: { sessionWait: 30 }, provider: { createPayment: () => never(), refund: () => never() } });
   for (let i = 0; i < 6; i++) void s.app.book(s.request(`2026-11-${11 + i}T19:00`)).catch(() => {});

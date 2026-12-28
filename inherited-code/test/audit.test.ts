@@ -21,6 +21,7 @@ test('nothing to find if nothing went wrong', async () => {
   const w = await damage();
   await w.paid('canal-2', '2026-11-10T19:00');
   const b = await w.paid('canal-3', '2026-11-11T19:00'); await w.app.cancelBooking(b.id, 'band'); await w.pay(b.id, b.priceCents, 'refund.succeeded');
+  const hold = await w.app.book({ roomId: 'canal-4', start: '2026-11-12T19:00', minutes: 60, band: 'x', phone: '555-0101' }); await w.app.cancelBooking(hold.id, 'band');
   assert.deepEqual(w.find('2026-11-21T09:00'), []);
 });
 
