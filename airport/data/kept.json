@@ -1,0 +1,7 @@
+{
+ "at": "2026-12-28T22:19:40.768Z",
+ "sha256": {
+  "tools/days-kept.json": "5fde891a61ee4aa828ad12dd3aaed618d47fa9e75d201edd2f8ab9d68ce06104",
+  "tools/make-days.ts": "9960a0d72509c3d06eda1bd206f0454b09ebbba4d5b724ece579e02af9d104bc"
+ }
+}

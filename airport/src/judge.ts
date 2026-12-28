@@ -31,7 +31,7 @@ export function judge(log: Log): Verdict {
     if (e.kind === 'vacated' || e.kind === 'airborne') { const s = open.get(e.flight); if (s) { s.to = e.t; open.delete(e.flight); } const b = blocked.get(e.flight); if (b) { b.to = e.t; blocked.delete(e.flight); } }
     if (e.kind === 'stopped') { const s = { flight: e.flight, strip: STRIP[e.runway], from: e.t, to: Infinity }; blocked.set(e.flight, s); standing.push(s); if (!e.onCrossing) s.flight = `${e.flight}|exit`; }
     if (e.kind === 'closed') closed.push({ strip: e.strip, from: e.t, to: Infinity, heard: Infinity });
-    if (e.kind === 'opened') { const c = closed.findLast(c => c.strip === e.strip); if (c) c.to = e.t; }
+    if (e.kind === 'opened') for (const c of closed) if (c.strip === e.strip) c.to = Math.min(c.to, e.t); // open is open, however many closings were announced
     if (e.kind === 'heard' && e.report.kind === 'runway' && !e.report.open) { const { strip, at } = e.report, c = closed.find(c => c.strip === strip && c.from === at); if (c) c.heard = Math.min(c.heard, e.t); }
   }
   const quiet = (id: string, t: number) => (silent.get(id) ?? Infinity) <= t, both = (a: string, b: string, t: number) => quiet(a, t) && quiet(b, t);

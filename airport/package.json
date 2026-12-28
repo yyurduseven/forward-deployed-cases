@@ -1,0 +1,14 @@
+{
+  "name": "airport",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts airport",
+    "day": "node world/run.ts day-5 src/person.ts",
+    "days": "node tools/days.ts",
+    "luck": "node tools/luck.ts",
+    "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts airport",
+    "pack": "node tools/pack.ts"
+  }
+}
