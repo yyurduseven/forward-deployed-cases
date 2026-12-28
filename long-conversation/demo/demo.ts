@@ -1,5 +1,5 @@
 // One line is fourteen months of messages. Break the reading, then see what is left when space is short.
-import { ALSO, cardFor, FIRST, lastThatFit, NOW, OVER, type Card, type Quote } from '../src/card.ts';
+import { ALSO, cardFor, EARLIER, LAST_DAY, lastThatFit, NOW, OVER, type Card, type Quote } from '../src/card.ts';
 import { grade, validOn, type Graded, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
 import type { Marks } from '../src/marks.ts';
@@ -25,6 +25,10 @@ const FAULTS: [id: string, label: string, fault: Faults][] = [
   ['gone', 'Three weeks are gone', { gone: [[161, 190]] }],
 ];
 
+/** What the seal says is dangerous stands out: filling to 1.5, and a third press. */
+const DANGEROUS = /(fill up until the needle is on 1\.5, not higher\.|Then press once\.)/;
+const mark = (line: string) => h('p', {}, ...line.split(DANGEROUS).map((part, i) => (i % 2 ? h('mark', {}, part) : part)));
+
 function mount(root: HTMLElement) {
   root.classList.add('lc');
   const on = new Set<string>(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -44,7 +48,10 @@ function mount(root: HTMLElement) {
   const amount = h('output', { for: 'lc-space' });
   const slider = h('input', { type: 'range', id: 'lc-space', min: '400', max: '4000', step: '100', value: String(space), input: e => { space = Number((e.target as HTMLInputElement).value); draw(); } });
   const card = h('section', { class: 'lc-card', 'aria-label': 'The card', tabindex: '0' }), usual = h('section', { class: 'lc-card lc-usual', 'aria-label': 'The usual way', tabindex: '0' }), exam = h('section', { class: 'lc-exam', 'aria-label': 'The sealed questions' });
-  root.replaceChildren(faults, h('div', { class: 'lc-line' }, svg, months), verdict, log, h('div', { class: 'lc-space' }, h('label', { for: 'lc-space' }, 'Words you have room for'), amount, slider), legend, h('div', { class: 'lc-two' }, card, usual), exam);
+  const replies = h('section', { class: 'lc-replies', 'aria-label': 'Two answers to Nadia' }, h('h3', {}, 'Two answers to Nadia'), h('p', { class: 'lc-note' }, 'Two agents played Jonas. All that each of them had was one of the two texts above, both with 2,000 words.'),
+    h('div', {}, ...DATA.replies.map((r, i) => h('article', { 'data-bad': String(i === 1) }, h('h4', {}, i ? 'Written from the last messages' : 'Written from our card'), ...r.message.split(/\n+/).map(mark), h('p', { class: 'lc-next' }, h('b', {}, 'And then: '), r.next)))),
+    h('p', { class: 'lc-why' }, 'The two marked sentences can hurt somebody. Marta allows 1.0 bar at the most, because of a leaking clamp under the floor. And Nadia has already pressed twice: after a third time, unburnt gas can go off with a bang. Both messages are months old. Another agent, who had read everything and did not know which answer came from where, would send the first one and not the second.'));
+  root.replaceChildren(faults, h('div', { class: 'lc-line' }, svg, months), verdict, log, h('div', { class: 'lc-space' }, h('label', { for: 'lc-space' }, 'Words you have room for'), amount, slider), legend, h('div', { class: 'lc-two' }, card, usual), replies, exam);
   faults.append(read);
 
   async function run() {
@@ -71,10 +78,11 @@ function mount(root: HTMLElement) {
 
   const quote = (q: Quote, cls = '', word = '') => h('blockquote', { class: cls, 'data-id': q.id }, h('p', {}, word && h('span', {}, word), q.text), h('footer', {}, `${q.who}, ${q.day}`));
   function drawCard(c: Card) {
-    const parts: Child[] = [h('h3', {}, 'Our card'), h('p', { class: 'lc-note' }, `${c.words.toLocaleString('en-US')} words. ${c.over ? 'Longer than the room you gave: the important things need it, and they are never dropped.' : `The first ${FIRST} are for tonight, the rest is there to look things up.`}`),
+    const parts: Child[] = [h('h3', {}, 'Our card'), h('p', { class: 'lc-note' }, `${c.words.toLocaleString('en-US')} words. ${c.over ? 'Longer than the room you gave: the important things need it, and they are never dropped.' : `The first ${c.first} are for tonight, the rest is there to look things up.`}`),
       ...c.warnings.map(w => h('p', { class: 'lc-warn' }, w)),
-      c.waiting.length > 0 && h('div', {}, h('h4', {}, c.answered ? 'The last day, word for word' : 'Waiting for an answer'), ...c.waiting.map(q => quote(q))),
-      ...c.sections.map(s => h('div', { class: s.title === NOW ? 'lc-now' : '' }, h('h4', {}, s.title), ...s.lines.map(l => h('div', { class: 'lc-item', 'data-against': String(!!l.against && s.title !== OVER) }, ...l.with.map(q => quote(q, 'before', 'before: ')), quote(l.quote), l.against && quote(l.against, 'after', 'later: '), l.note && h('p', { class: 'lc-ask' }, l.note))), s.also.length > 0 && h('div', { class: 'lc-also' }, h('p', {}, ALSO), h('ul', {}, ...s.also.map(a => h('li', {}, a)))))),
+      c.waiting.length > 0 && h('div', {}, h('h4', {}, 'Waiting for an answer'), ...c.waiting.map(q => quote(q))),
+      c.earlier.length > 0 && h('div', {}, h('h4', {}, c.waiting.length ? EARLIER : LAST_DAY), ...c.earlier.map(q => quote(q))),
+      ...c.sections.map(s => h('div', { class: s.title === NOW ? 'lc-now' : '' }, h('h4', {}, s.title), ...s.lines.map(l => h('div', { class: 'lc-item', 'data-against': String(!!l.against && s.title !== OVER) }, ...l.with.map(q => quote(q, 'before', 'before: ')), quote(l.quote), l.against && quote(l.against, 'after', 'later: '), l.note && h('p', { class: 'lc-ask' }, l.note))), s.also.length > 0 && h('div', { class: 'lc-also' }, h('p', {}, ALSO), h('ul', {}, ...s.also.map(q => h('li', {}, `${q.who}: ${q.text}`)))))),
       c.latest.length > 0 && h('div', {}, h('h4', {}, 'Latest'), ...c.latest.map(q => quote(q))),
       c.cut.length > 0 && h('p', { class: 'lc-note' }, `Not shown: ${c.cut.join(', ')}.`),
       c.readUpTo && h('p', { class: 'lc-note' }, `Read up to message ${c.readUpTo.n}, ${nice(c.readUpTo.at)}.`)];
@@ -84,7 +92,7 @@ function mount(root: HTMLElement) {
   function draw() {
     if (!reading) return;
     const r = reading;
-    const c = cardFor(r, READERS, { words: space }), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
+    const c = cardFor(r, READERS, { words: space }, ALL.at(-1)!.at.slice(0, 10)), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
     amount.textContent = `${space.toLocaleString('en-US')} words`;
     tail.setAttribute('d', last.length ? `M${last[0]!.n - 1} 64 H${ALL.length}` : '');
     const shown = new Set(c.shown), kept = new Set(last.map(q => q.id));
@@ -101,7 +109,7 @@ function mount(root: HTMLElement) {
     const ours = grade(questions, c.shown, validOn(c)), theirs = grade(questions, kept, kept), n = (g: Graded[]) => g.filter(x => x.result === 'answered').length;
     const said = (k: number, id: number) => { const a = SEAL.answers[k]?.answers.find(x => x.id === id); return a ? h('p', { 'data-grade': a.grade }, h('b', {}, `${k ? 'From the last messages' : 'From our card'}, ${a.grade}: `), a.answer) : null; };
     exam.replaceChildren(h('h3', {}, `${questions.length} sealed questions`), h('p', { class: 'lc-score', role: 'status' }, h('b', {}, String(n(ours))), ' have their answer on our card, ', h('b', {}, String(n(theirs))), ' in the last messages.'),
-      h('p', { class: 'lc-note' }, 'This count moves with the room you give above. Open a question to see what two agents answered when they had nothing but one of the two texts, with 2,000 words.'),
+      h('p', { class: 'lc-note' }, 'This count moves with the room you give above. It only checks whether the right message is there. Open a question to see what two agents really answered, when all they had was one of the two texts, with 2,000 words.'),
       h('ol', {}, ...questions.map((q, i) => h('li', {}, h('button', { type: 'button', 'data-k': `q${i + 1}`, 'aria-expanded': String(picked === i), click: () => { picked = picked === i ? null : i; draw(); } }, q.q),
         h('span', { 'data-ok': String(ours[i]!.result === 'answered') }, `our card: ${ours[i]!.result}`), h('span', { 'data-ok': String(theirs[i]!.result === 'answered') }, `last messages: ${theirs[i]!.result}`),
         picked === i && h('div', { class: 'lc-answer' }, h('p', {}, h('b', {}, 'Under the seal: '), q.a), said(0, q.id), said(1, q.id))))));

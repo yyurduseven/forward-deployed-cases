@@ -1,16 +1,16 @@
 // Fits what matters into the space there is. The worst comes first, and nothing is left out in silence.
 import { warning, type Reading } from './fetch.ts';
-import { fit, join, pieces, today, unmarked, unread, type Item, type Kind, type Marks, type Piece } from './marks.ts';
+import { fit, join, pieces, unmarked, unread, type Item, type Kind, type Marks, type Piece } from './marks.ts';
 import { name, nice, ourSide, role, words, type Message } from './types.ts';
 
 export interface Quote { id: string; n: number; who: string; day: string; text: string }
 export interface Line { quote: Quote; /** Earlier messages that belong to it. */ with: Quote[]; /** A newer message that says otherwise, or the one that ended it. */ against: Quote | null; note: string }
-export interface Section { title: string; lines: Line[]; /** Named here because there was no room; the quotes stand further down. */ also: string[] }
+export interface Section { title: string; lines: Line[]; /** Named here in a few words of the message, because there was no room; the whole quote stands further down. */ also: Quote[] }
 export interface Card {
-  warnings: string[]; waiting: Quote[]; /** One of us wrote in between. Whether that was an answer is for a person to say. */ answered: boolean; sections: Section[]; latest: Quote[];
+  warnings: string[]; /** Since one of us last wrote. */ waiting: Quote[]; /** The rest of the last day. One of us wrote in it; whether that was an answer is for a person to say. */ earlier: Quote[]; sections: Section[]; latest: Quote[];
   /** What did not fit, in plain words. */ cut: string[];
   /** Everything a reader of this card has seen. */ shown: string[];
-  words: number; /** Longer than asked, because the important things need it. */ over: boolean;
+  words: number; /** Words up to the end of the part that is for the open question. */ first: number; /** Longer than asked, because the important things need it. */ over: boolean;
   readUpTo: { n: number; at: string } | null;
 }
 
@@ -18,7 +18,7 @@ export interface Card {
 const quote = (m: Message, pieces: string[] = [m.text]): Quote => ({ id: m.id, n: m.n, who: name(m), day: nice(m.at), text: pieces.join(' … ') });
 const of = (p: Piece) => quote(p.message, p.words);
 const TITLES: Record<Kind, string> = { danger: 'Can hurt somebody or break', no: 'We said no', promise: 'Promised and still open', person: 'Cannot sit in the cold', approval: 'Who may say yes to money', access: 'How to get in', tried: 'Already tried' };
-export const OVER = 'No longer true', NOW = 'Before you answer this', ALSO = 'Also dangerous or promised, quoted further down:';
+export const OVER = 'No longer true', NOW = 'Before you answer this', ALSO = 'More that is dangerous, forbidden or promised, in full further down:', UNREAD = 'Not read by any reader yet', EARLIER = 'Earlier on the same day', LAST_DAY = 'The last day. One of us wrote last. Was it an answer?';
 /** A word that was written only once weighs 1. Two fairly rare words in common are enough. */
 const NEAR = 1.3;
 /** Never cut, whatever the space. */
@@ -29,7 +29,7 @@ const ORDER: Kind[] = [...MUST, 'tried'];
 export const FIRST = 400;
 
 /** One message with everything that was marked in it. A message can be a danger and a no at the same time. */
-interface Entry { message: Message; kind: Kind; words: string[]; with: Piece[]; by: Piece | null; why: Item['why']; ask: string; readers: number; moved: Item['moved']; about: string; label: string; edited: boolean; late: string | null; /** Something is forbidden here, not only reported. */ no: boolean }
+interface Entry { message: Message; kind: Kind; words: string[]; with: Piece[]; by: Piece | null; why: Item['why']; ask: string; readers: number; moved: Item['moved']; about: string; label: string; edited: boolean; late: string | null; /** Both readers say that this is about somebody who needs care. */ care: boolean; /** Something is forbidden here, not only reported. */ no: boolean }
 function group(items: Item[]): Entry[] {
   const by = new Map<string, Item[]>();
   for (const i of items) by.set(i.message.id, [...(by.get(i.message.id) ?? []), i]);
@@ -39,7 +39,7 @@ function group(items: Item[]): Entry[] {
       message: worst.message, kind: worst.mark.kind, words: pieces(worst.message, list.flatMap(i => i.mark.words)),
       with: [...new Map(list.flatMap(i => i.with).map(p => [p.message.id, p])).values()].sort((a, b) => a.message.n - b.message.n),
       by: open?.by ?? list.find(i => i.by)?.by ?? null, why: open?.why ?? '', ask: open?.ask ?? worst.ask, readers: Math.max(...list.map(i => i.readers)),
-      moved: list.find(i => i.moved.times)?.moved ?? { times: 0, byUs: 0 }, about: list.map(i => `${i.mark.about} ${i.mark.matter}`).join(' '), label: (list.find(i => i.mark.kind === 'no') ?? worst).mark.about, edited: list.some(i => i.mark.edited), late: list.find(i => i.late)?.late ?? null, no: list.some(i => i.mark.kind === 'no' || (i.mark.kind === 'danger' && role(i.message) === 'senior')),
+      moved: list.find(i => i.moved.times)?.moved ?? { times: 0, byUs: 0 }, about: list.map(i => `${i.mark.about} ${i.mark.matter}`).join(' '), label: (list.find(i => i.mark.kind === 'no' && i.mark.short) ?? list.find(i => i.mark.short))?.mark.short ?? '', care: list.some(i => i.mark.kind === 'person' && i.readers > 1), edited: list.some(i => i.mark.edited), late: list.find(i => i.late)?.late ?? null, no: list.some(i => i.mark.kind === 'no' || (i.mark.kind === 'danger' && role(i.message) === 'senior')),
     };
   });
 }
@@ -53,14 +53,14 @@ export function related(messages: Message[], question: Message[]): (text: string
 }
 
 /**
- * Everything since one of us last wrote, and everything since the first question of the last day.
- * An answer of ours stays visible next to the question: it may have been chatter.
+ * What waits for an answer: everything since one of us last wrote. And the rest of the last day, from its first question on:
+ * something of ours came after it, but that may have been chatter.
  */
-export function waiting(messages: Message[]): Message[] {
+export function waiting(messages: Message[]): { open: Message[]; earlier: Message[] } {
   const last = messages.at(-1), ours = (m: Message) => ourSide(role(m));
-  if (!last) return [];
-  const open = messages.findLastIndex(ours) + 1, lately = messages.findIndex(m => !ours(m) && Date.parse(last.at) - Date.parse(m.at) < 24 * 3600_000);
-  return messages.slice(lately < 0 ? open : Math.min(open, lately));
+  if (!last) return { open: [], earlier: [] };
+  const from = messages.findLastIndex(ours) + 1, lately = messages.findIndex(m => !ours(m) && Date.parse(last.at) - Date.parse(m.at) < 24 * 3600_000);
+  return { open: messages.slice(from), earlier: lately < 0 ? [] : messages.slice(lately, from) };
 }
 
 function note(i: Entry): string {
@@ -99,14 +99,14 @@ export function makeCard(reading: Reading, items: Item[], extra: { unread?: Mess
   const cut: string[] = [], shown = new Set<string>(), sections: Section[] = [];
   let used = warnings.reduce((n, w) => n + words(w), 0);
   const see = (q: Quote) => { shown.add(q.id); used += cost(q); return q; };
-  const asked = [...new Map([...fresh, ...waiting(messages)].map(m => [m.id, m])).values()].sort((a, b) => a.n - b.n), open = asked.map(m => see(quote(m)));
+  const day = waiting(messages), asked = [...day.open, ...day.earlier], open = day.open.map(m => see(quote(m))), earlier = day.earlier.map(m => see(quote(m)));
 
   const entries = group(live), near = related(messages, asked.filter(m => !ourSide(role(m)))), score = new Map(entries.map(e => [e, near(`${e.words.join(' ')} ${e.about}`)]));
   /** Late and contested ones first, then the newest: what somebody is about to get wrong stands on top. */
-  const first = (e: Entry) => (e.late || e.why === 'right' ? 1 : 0);
-  const order = (k: Kind) => entries.filter(i => i.kind === k).sort((a, b) => (k === 'tried' ? score.get(b)! - score.get(a)! : first(b) - first(a)) || b.message.n - a.message.n);
+  const urgent = (e: Entry) => (e.late || e.why === 'right' ? 1 : 0);
+  const order = (k: Kind) => entries.filter(i => i.kind === k).sort((a, b) => (k === 'tried' ? score.get(b)! - score.get(a)! : urgent(b) - urgent(a)) || b.message.n - a.message.n);
   // What stands on the card as somebody's answer or as a reason is not repeated on a line of its own.
-  const quoted = new Set(open.map(q => q.id));
+  const quoted = new Set(asked.map(m => m.id));
   const put = (l: Line) => { used += size(l); for (const q of [l.quote, ...l.with, ...(l.against ? [l.against] : [])]) { shown.add(q.id); quoted.add(q.id); } return l; };
   /** Adds a section line by line and stops at the first line for which there is no room. The rest is counted on the card. */
   function add(title: string, list: Entry[], fits: (l: Line) => boolean) {
@@ -121,35 +121,39 @@ export function makeCard(reading: Reading, items: Item[], extra: { unread?: Mess
     if (rest) cut.push(`${rest} of ${lines.length + rest} under "${title}"`);
   }
   if (asked.length) {
-    // People first, always. Then the owner's order: dangers, noes, promises, the rest, as far as two minutes reach.
-    const rank = (e: Entry) => (e.kind === 'person' ? -1 : ORDER.indexOf(e.kind));
-    const list = entries.filter(e => !quoted.has(e.message.id) && (e.kind === 'person' || score.get(e)! >= NEAR)).sort((a, b) => rank(a) - rank(b) || score.get(b)! - score.get(a)! || b.message.n - a.message.n);
+    // People who need care first, always. Then the owner's order: dangers, noes, promises, the rest, as far as two minutes reach.
+    const rank = (e: Entry) => (e.care ? -1 : ORDER.indexOf(e.kind));
+    const list = entries.filter(e => !quoted.has(e.message.id) && (e.care || score.get(e)! >= NEAR)).sort((a, b) => rank(a) - rank(b) || score.get(b)! - score.get(a)! || b.message.n - a.message.n);
     // Every danger, and whatever touches the question, is at least named here, on top of the two minutes.
-    const named = new Set([...order('danger').filter(e => !quoted.has(e.message.id)), ...list.filter(e => rank(e) < ORDER.indexOf('approval'))]), lines: Line[] = [];
+    const named = new Set([...order('danger').filter(e => !quoted.has(e.message.id)), ...list.filter(e => rank(e) < ORDER.indexOf('person'))]), lines: Line[] = [];
     for (const e of list) {
       if (quoted.has(e.message.id)) continue;
       const l = line(e, shown, gap);
       if (used + size(l) <= FIRST) lines.push(put(l));
     }
-    const also = [...named].filter(e => !quoted.has(e.message.id)).map(e => e.label);
-    used += also.reduce((n, a) => n + words(a), 0);
+    const also = [...named].filter(e => !quoted.has(e.message.id)).map(e => quote(e.message, e.label ? [e.label] : e.words));
+    used += also.reduce((n, q) => n + words(q.text) + 1, 0);
     if (lines.length || also.length) sections.push({ title: NOW, lines, also });
   }
+  const first = used;
+  // New messages take no room from the first part: there may be twenty of them, and what the readers found is still true.
+  const later = fresh.filter(m => !quoted.has(m.id));
+  if (later.length) sections.push({ title: UNREAD, lines: later.map(m => { quoted.add(m.id); return { quote: see(quote(m)), with: [], against: null, note: '' }; }), also: [] });
   for (const k of MUST) add(TITLES[k], order(k), () => true);
   if (extra.unmarked?.length) sections.push({ title: 'Sounds like a no, and no reader marked it', lines: extra.unmarked.map(p => ({ quote: see(of(p)), with: [], against: null, note: '' })), also: [] });
   const over = used > space.words, room = (l: Line) => space.words - used >= size(l);
   add(TITLES.tried, order('tried'), room);
-  add(OVER, group(items.filter(i => i.status === 'over' && (i.mark.kind === 'danger' || i.mark.kind === 'no' || i.mark.kind === 'person'))).reverse(), room);
+  add(OVER, group(items.filter(i => i.status === 'over' && i.mark.kind !== 'tried' && i.mark.kind !== 'access')).reverse(), room);
 
   const latest: Quote[] = [];
   for (const m of [...messages].reverse()) { if (shown.has(m.id)) continue; const q = quote(m); if (space.words - used < cost(q) || latest.length === 8) break; latest.unshift(see(q)); }
   const last = messages.at(-1);
-  return { warnings, waiting: open, answered: asked.some(m => ourSide(role(m))), sections, latest, cut, shown: [...shown], words: used, over, readUpTo: last ? { n: last.n, at: last.at } : null };
+  return { warnings, waiting: open, earlier, sections, latest, cut, shown: [...shown], words: used, first, over, readUpTo: last ? { n: last.n, at: last.at } : null };
 }
 
 /** From what was fetched and what the readers marked to the card. The program and the screen both go this way. */
-export function cardFor(reading: Reading, readers: Marks[], space: Space): Card {
-  const { messages, holes } = reading, items = join(messages, readers.map(r => fit(r, messages)), today(messages), holes);
+export function cardFor(reading: Reading, readers: Marks[], space: Space, /** The day on which the card is read, not the day of the last message: a promise can be late while everybody is silent. */ today: string): Card {
+  const { messages, holes } = reading, items = join(messages, readers.map(r => fit(r, messages)), today, holes);
   return makeCard(reading, items, { unmarked: unmarked(messages, items), unread: unread(messages, readers) }, space);
 }
 
@@ -165,8 +169,9 @@ export function lastThatFit(messages: Message[], space: Space): Quote[] {
 export function asText(c: Card): string {
   const q = (x: Quote) => `${x.who}, ${x.day}: "${x.text}"`, out: string[] = [];
   for (const w of c.warnings) out.push(`WARNING: ${w}`);
-  if (c.waiting.length) out.push(c.answered ? 'THE LAST DAY, WORD FOR WORD' : 'WAITING FOR AN ANSWER', ...c.waiting.map(q));
-  for (const s of c.sections) { out.push('', s.title.toUpperCase()); for (const l of s.lines) { for (const w of l.with) out.push(`  before: ${q(w)}`); out.push(`- ${q(l.quote)}`); if (l.against) out.push(`  later: ${q(l.against)}`); if (l.note) out.push(`  ${l.note}`); } if (s.also.length) out.push(`${ALSO} ${s.also.join('; ')}.`); }
+  if (c.waiting.length) out.push('WAITING FOR AN ANSWER', ...c.waiting.map(q));
+  if (c.earlier.length) out.push('', (c.waiting.length ? EARLIER : LAST_DAY).toUpperCase(), ...c.earlier.map(q));
+  for (const s of c.sections) { out.push('', s.title.toUpperCase()); for (const l of s.lines) { for (const w of l.with) out.push(`  before: ${q(w)}`); out.push(`- ${q(l.quote)}`); if (l.against) out.push(`  later: ${q(l.against)}`); if (l.note) out.push(`  ${l.note}`); } if (s.also.length) out.push(ALSO, ...s.also.map(q)); }
   if (c.latest.length) out.push('', 'LATEST', ...c.latest.map(q));
   if (c.cut.length) out.push('', `Not shown: ${c.cut.join(', ')}.`);
   if (c.readUpTo) out.push('', `Read up to message ${c.readUpTo.n}, ${nice(c.readUpTo.at)}.`);

@@ -18,5 +18,5 @@ export function grade(questions: Question[], shown: Iterable<string>, asValid: I
   });
 }
 
-export const validOn = (c: Card): string[] => [...c.waiting.map(q => q.id), ...c.latest.map(q => q.id), ...c.sections.filter(s => s.title !== OVER).flatMap(s => s.lines.filter(l => !l.against).flatMap(l => [l.quote.id, ...l.with.map(q => q.id)]))];
+export const validOn = (c: Card): string[] => [...c.waiting.map(q => q.id), ...c.earlier.map(q => q.id), ...c.latest.map(q => q.id), ...c.sections.filter(s => s.title !== OVER).flatMap(s => s.lines.filter(l => !l.against).flatMap(l => [l.quote.id, ...l.with.map(q => q.id)]))];
 export const passed = (g: Graded[]) => g.every(x => x.result === 'answered' || !SERIOUS.includes(x.question.kind));

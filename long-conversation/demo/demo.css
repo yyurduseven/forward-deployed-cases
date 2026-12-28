@@ -67,6 +67,13 @@
 .lc-card:focus-visible { outline: 3px solid var(--lc-sig); outline-offset: 2px; }
 .lc-ask { font-weight: 600; font-size: 15px; color: var(--lc-sig); }
 
+.lc-replies { margin-top: 40px; border-top: 7px solid var(--lc-line); padding-top: 20px; }
+.lc-replies > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 14px; align-items: start; }
+.lc-replies article { background: var(--lc-face); border: 1px solid var(--lc-grid); border-radius: 6px; padding: 4px 24px 22px; display: grid; gap: 10px; }
+.lc-replies article h4 { margin-bottom: 0; }
+.lc-replies mark { background: var(--lc-line); color: #101827; font-weight: 700; padding: 1px 5px; border-radius: 3px; box-decoration-break: clone; }
+.lc .lc-why { margin-top: 14px; }
+.lc-next { border-top: 1px solid var(--lc-grid); padding-top: 10px; color: var(--lc-mute); }
 .lc-exam { margin-top: 40px; border-top: 7px solid var(--lc-line); padding-top: 20px; }
 .lc .lc-score { font-size: 19px; margin-bottom: 14px; max-width: none; }
 .lc-score b { font: 800 1.9em/1 var(--lc-show); letter-spacing: -.02em; }
@@ -82,7 +89,8 @@
 .lc-exam .lc-note { margin-bottom: 14px; }
 
 @media (max-width: 760px) {
-  .lc-two { grid-template-columns: minmax(0, 1fr); }
+  .lc-two, .lc-replies > div { grid-template-columns: minmax(0, 1fr); }
+  .lc-replies article { padding: 2px 16px 18px; }
   .lc-card { padding: 16px 16px 70px; height: 680px; }
   .lc-usual { height: 420px; }
   .lc-exam li { grid-template-columns: auto 1fr; padding-bottom: 8px; }

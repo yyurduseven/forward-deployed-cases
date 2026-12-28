@@ -8,7 +8,8 @@ const read = (root: string, ...p: string[]) => readFileSync(join(root, ...p), 'u
 
 export function pack(root: string): string {
   const messages = JSON.parse(read(root, 'data', 'conversation.json')) as Message[], marks = ['a', 'b'].map(x => JSON.parse(read(root, 'data', `marks-${x}.json`)) as unknown);
-  return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ words: messages.reduce((n, m) => n + words(m.text), 0), messages, marks })};\n`;
+  const replies = JSON.parse(read(root, 'data', 'replies.json')) as unknown;
+  return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ replies, words: messages.reduce((n, m) => n + words(m.text), 0), messages, marks })};\n`;
 }
 export function packSeal(root: string): string {
   const seal = JSON.parse(read(root, 'data', 'seal.json')) as { exam_sha256: string; sealed_at: string }, open = existsSync(join(root, 'sealed', 'exam.json')), sat = existsSync(join(root, 'sealed', 'answers.json'));

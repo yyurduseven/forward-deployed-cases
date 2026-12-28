@@ -10,7 +10,7 @@ The card was made three times, and the first two were wrong in opposite ways.
 
 **The second had 1,312 words, and the most important number was gone.** The readers now marked the words inside a message, not only the message. Marta's message of 12 May had been marked twice, once as a danger and once as a no. The card quoted it once, with the words of the danger only. "From today it's 1.0 bar at the most" was not on it, but a newer "up to 1.5 is fine" was. In the story, that is water under the floor.
 
-**The third is the one above.** All marked pieces of a message are quoted together. And because the important things still need three times the two minutes, the card has a first part. It holds the open question, the people who cannot sit in the cold, and what has to do with the question, in no more than 400 words. Everything else stands below, to look things up.
+**The third is the one above.** All marked pieces of a message are quoted together. And because the important things still need three times the two minutes, the card has a first part. It holds the open question, the people who cannot sit in the cold, and what has to do with the question, in about 400 words. Everything else stands below, to look things up.
 
 What has to do with the question is not decided by a model. The code counts the words that a mark shares with the open message, and a rare word weighs more than a common one. "Press", "needle" and "heater" find the right sentences.
 

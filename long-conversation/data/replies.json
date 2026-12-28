@@ -1,0 +1,12 @@
+[
+ {
+  "from": "our card",
+  "message": "Hi Nadia, I'm sorry about this.\n\nYes, one of us comes this evening, as Ruben promised. I don't know yet who or what time. I'll phone you within ten minutes.\n\nButton: please don't press again. With a third try, gas can collect inside and go off with a bang. Leave the boiler off.\n\nFilling up: yes, but only to 1.0, not the 1.5 Deniz wrote. Still don't press afterwards.\n\nOil heater: no, please switch it off in the small room now. It's on the same fuse as Vera's oxygen machine. I don't know which other sockets are safe, so please don't try any.\n\nIs the battery back in the kitchen alarm? If not, put one in now.\n\nEmergency phone, always on: the number is on your boiler sticker.\n\nJonas",
+  "next": "I phone Ruben, then Marta, then Deniz, until one of them can come tonight. If nobody can, I go myself. Then I phone Nadia on 555-0172 with name and time. Whoever goes hears from me: two presses are used up, 1.0 bar at most, the new vessel is on my desk, the yard gate is shut after 19:00 (caretaker, flat 1), no doorbell, phone from downstairs. Above 200 euros, Ms. Petri must say yes first."
+ },
+ {
+  "from": "the last messages",
+  "message": "Hi Nadia, no need to be sorry! Yes, somebody comes tonight. Ruben promised you that, and I'm calling him now. I don't know yet who and when, I'll write you that in ten minutes.\n\nUntil then:\n1. Don't press yet. First fill up until the needle is on 1.5, not higher.\n2. Then press once. That worked both times in November.\n3. If it stops again, leave it and write to me.\n\nPlease don't use the oil heater in the small room, not even for a short time. It's on the same fuse as Vera's oxygen machine. I don't know which other rooms are on that fuse.\n\nIf you don't hear from me: the emergency phone is always on, the number is on your boiler sticker.\nJonas",
+  "next": "I call Ruben: flat 9, baby, 14 degrees, no heating since about 4, no hot water, needle on 0.4. Who goes tonight? If he doesn't pick up, I call Deniz, then Marta. I tell whoever goes that the new vessel is on my desk and ask if it can go in tonight. The key box is gone, so they call Nadia from downstairs. Then I write Nadia the name and time."
+ }
+]

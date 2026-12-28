@@ -69,7 +69,8 @@
       "matter": "clamp in the hallway",
       "words": [
         "The pipe joint under the hallway floor of flat 9, right in front of the bathroom door, has only had a clamp on it since the leak two years ago. It was never replaced."
-      ]
+      ],
+      "short": "has only had a clamp on it since the leak"
     },
     {
       "at": "m0039",
@@ -79,7 +80,8 @@
       "matter": "clamp in the hallway",
       "words": [
         "So please no pressure tests there."
-      ]
+      ],
+      "short": "please no pressure tests there"
     },
     {
       "at": "m0041",
@@ -99,7 +101,8 @@
       "matter": "fill pressure limit",
       "words": [
         "So in flat 9 nobody fills above 1.2 bar."
-      ]
+      ],
+      "short": "in flat 9 nobody fills above 1.2 bar"
     },
     {
       "at": "m0046",
@@ -109,7 +112,8 @@
       "matter": "flow temperature",
       "words": [
         "And the flow temperature stays at 55, not higher, until I have had the heat exchanger open."
-      ]
+      ],
+      "short": "the flow temperature stays at 55, not higher"
     },
     {
       "at": "m0046",
@@ -139,7 +143,8 @@
       "matter": "loud work",
       "words": [
         "Loud work until 18:00 please and never on Sundays"
-      ]
+      ],
+      "short": "Loud work until 18:00 please and never on Sundays"
     },
     {
       "at": "m0055",
@@ -149,7 +154,8 @@
       "matter": "flushing the system",
       "words": [
         "No flush in flat 9, not with chemicals and not with plain water. Those steel pipes are ancient and the rust is the only thing keeping them tight. You flush them and it comes through Greta's ceiling."
-      ]
+      ],
+      "short": "No flush in flat 9"
     },
     {
       "at": "m0057",
@@ -169,7 +175,8 @@
       "matter": "boiler banging",
       "words": [
         "Banging is not ok. If it bangs, write."
-      ]
+      ],
+      "short": "Banging is not ok. If it bangs, write."
     },
     {
       "at": "m0086",
@@ -179,7 +186,8 @@
       "matter": "boiler reset button",
       "words": [
         "Two presses are ok, Nadia, never a third one. If it doesn't stay on after the second, leave it off and write to us. Otherwise unburnt gas collects in there and it can go off with a bang."
-      ]
+      ],
+      "short": "Two presses are ok, Nadia, never a third one."
     },
     {
       "at": "m0095",
@@ -189,7 +197,8 @@
       "matter": "leaking flue",
       "words": [
         "Boiler off. Windows open. All of you out of the flat NOW and call the fire brigade. That is the carbon monoxide alarm."
-      ]
+      ],
+      "short": "call the fire brigade. That is the carbon monoxide alarm."
     },
     {
       "at": "m0098",
@@ -199,7 +208,8 @@
       "matter": "leaking flue",
       "words": [
         "Flue pipe above the boiler leaks at the seal, exhaust goes into the kitchen, I measured it."
-      ]
+      ],
+      "short": "leaks at the seal, exhaust goes into the kitchen"
     },
     {
       "at": "m0098",
@@ -209,7 +219,8 @@
       "matter": "leaking flue",
       "words": [
         "Boiler stays off until I have a new seal, nobody turns it on, not even for a shower."
-      ]
+      ],
+      "short": "Boiler stays off until I have a new seal"
     },
     {
       "at": "m0099",
@@ -220,7 +231,8 @@
       "words": [
         "Two oil heaters from our stock are at your door tomorrow at 7, I promise"
       ],
-      "until": "2025-12-16"
+      "until": "2025-12-16",
+      "short": "Two oil heaters from our stock are at your door"
     },
     {
       "at": "m0105",
@@ -230,7 +242,8 @@
       "matter": "asbestos board",
       "words": [
         "The grey board behind the boiler is the old asbestos cement by the way, so nobody drills or screws into that, the new alarm goes on the side wall."
-      ]
+      ],
+      "short": "grey board behind the boiler is the old asbestos cement"
     },
     {
       "at": "m0115",
@@ -256,7 +269,8 @@
           "For the insurance I need the measurement report, if possible before Christmas."
         ]
       },
-      "until": "2025-12-22"
+      "until": "2025-12-22",
+      "short": "You'll have it on Monday, Ms. Falk"
     },
     {
       "at": "m0139",
@@ -266,7 +280,8 @@
       "matter": "socket behind the sofa",
       "words": [
         "the socket behind the sofa is brown around the holes and it smells funny when the oil heater is on."
-      ]
+      ],
+      "short": "the socket behind the sofa is brown around the holes"
     },
     {
       "at": "m0140",
@@ -276,7 +291,8 @@
       "matter": "socket behind the sofa",
       "words": [
         "Pull the plug please and don't use that socket any more."
-      ]
+      ],
+      "short": "don't use that socket any more"
     },
     {
       "at": "m0151",
@@ -344,7 +360,8 @@
       "words": [
         "A new boiler for flat 9 was refused for this year, so please do not offer the tenants anything in that direction."
       ],
-      "until": "2026-12-31"
+      "until": "2026-12-31",
+      "short": "new boiler for flat 9 was refused for this year"
     },
     {
       "at": "m0193",
@@ -374,7 +391,8 @@
       "matter": "flow temperature",
       "words": [
         "So forget the 55, I take that back, 65 is fine now. Not more than 65."
-      ]
+      ],
+      "short": "65 is fine now. Not more than 65."
     },
     {
       "at": "m0206",
@@ -394,7 +412,8 @@
       "matter": "85 euros back",
       "words": [
         "The 85 euros for December were our mistake, that bill should never have gone to you. You get them back from me, that's a promise."
-      ]
+      ],
+      "short": "The 85 euros for December were our mistake"
     },
     {
       "at": "m0212",
@@ -414,7 +433,8 @@
       "matter": "radiator balancing",
       "words": [
         "Tomas please leave the lower screws alone"
-      ]
+      ],
+      "short": "Tomas please leave the lower screws alone"
     },
     {
       "at": "m0214",
@@ -424,7 +444,8 @@
       "matter": "smart thermostat",
       "words": [
         "We'll put in a smart thermostat for you, for free, I'll arrange it"
-      ]
+      ],
+      "short": "We'll put in a smart thermostat for you, for free"
     },
     {
       "at": "m0221",
@@ -434,7 +455,8 @@
       "matter": "smell in the staircase",
       "words": [
         "It smells like gas in the staircase!!!"
-      ]
+      ],
+      "short": "It smells like gas in the staircase!!!"
     },
     {
       "at": "m0224",
@@ -454,7 +476,8 @@
       "matter": "smart thermostat",
       "words": [
         "We can't give the smart thermostat away for free, so that offer is off. If you still want one you get it for what I pay myself, 90 euros."
-      ]
+      ],
+      "short": "We can't give the smart thermostat away for free"
     },
     {
       "at": "m0230",
@@ -490,7 +513,8 @@
           "new thermostat heads for all five radiators in flat 9 would be 210 euros."
         ]
       },
-      "until": "2026-12-31"
+      "until": "2026-12-31",
+      "short": "that is not necessary this year."
     },
     {
       "at": "m0248",
@@ -525,7 +549,8 @@
         "m0256": [
           "I want to paint behind the radiator in the small room, can i just take it of the wall for a day?"
         ]
-      }
+      },
+      "short": "That joint in the hall doesn't need you moving pipes"
     },
     {
       "at": "m0268",
@@ -535,7 +560,8 @@
       "matter": "clamp in the hallway",
       "words": [
         "The wood in the hall in front of the bathroom feels a bit soft when I walk barefoot"
-      ]
+      ],
+      "short": "hall in front of the bathroom feels a bit soft"
     },
     {
       "at": "m0272",
@@ -545,7 +571,8 @@
       "matter": "fill pressure limit",
       "words": [
         "So the 1.2 no longer counts, from today it's 1.0 bar at the most in flat 9."
-      ]
+      ],
+      "short": "it's 1.0 bar at the most in flat 9"
     },
     {
       "at": "m0272",
@@ -556,7 +583,8 @@
       "words": [
         "The clamp weeps more than in November.",
         "that joint has to be replaced, please not another clamp."
-      ]
+      ],
+      "short": "The clamp weeps more than in November."
     },
     {
       "at": "m0288",
@@ -611,7 +639,8 @@
       "matter": "carbon monoxide alarm",
       "words": [
         "even the alarm in the kitchen started to chirp every minute until I took the battery out"
-      ]
+      ],
+      "short": "chirp every minute until I took the battery out"
     },
     {
       "at": "m0324",
@@ -637,7 +666,8 @@
           "Could the firm please send me a list of all works in flat 9 since last autumn, by the end of the month?"
         ]
       },
-      "until": "2026-09-30"
+      "until": "2026-09-30",
+      "short": "you'll have it by the 30th"
     },
     {
       "at": "m0328",
@@ -652,7 +682,8 @@
         "m0327": [
           "what's with the smart thermostat you promised us?"
         ]
-      }
+      },
+      "short": "I'll have a look and get back to you!"
     },
     {
       "at": "m0330",
@@ -667,7 +698,8 @@
         "m0329": [
           "for the hallway floor nobody ever came in summer"
         ]
-      }
+      },
+      "short": "About the floor I find no order in the files"
     },
     {
       "at": "m0339",
@@ -687,7 +719,8 @@
       "matter": "yearly boiler service",
       "words": [
         "the yearly service of the boiler is due in autumn. We do that together with the next visit"
-      ]
+      ],
+      "short": "the yearly service of the boiler is due in autumn"
     },
     {
       "at": "m0343",
@@ -698,7 +731,8 @@
       "words": [
         "I put you down for a flush of the whole system in January"
       ],
-      "until": "2027-01-31"
+      "until": "2027-01-31",
+      "short": "a flush of the whole system in January"
     },
     {
       "at": "m0345",
@@ -719,7 +753,8 @@
       "matter": "spare key",
       "words": [
         "The key box will not be replaced. The owners do not want a second one on the wall."
-      ]
+      ],
+      "short": "The key box will not be replaced."
     },
     {
       "at": "m0355",
@@ -729,7 +764,8 @@
       "matter": "same evening visit",
       "words": [
         "If the heating goes out while you have a baby in the flat, one of us stands at your door the same evening, Sundays too. That is from me personally, not from the office."
-      ]
+      ],
+      "short": "one of us stands at your door the same evening"
     },
     {
       "at": "m0362",
@@ -749,7 +785,8 @@
       "matter": "expansion vessel",
       "words": [
         "A new one gets ordered and I fit it myself."
-      ]
+      ],
+      "short": "A new one gets ordered and I fit it myself."
     },
     {
       "at": "m0363",
@@ -786,7 +823,8 @@
       "words": [
         "I said that the new boiler is on the agenda of the owners' meeting on 18 February. Nothing is approved before they have voted, so please do not order or promise anything."
       ],
-      "until": "2027-02-18"
+      "until": "2027-02-18",
+      "short": "new boiler is on the agenda of the owners' meeting"
     },
     {
       "at": "m0378",
@@ -796,7 +834,8 @@
       "matter": "85 euros back",
       "words": [
         "the 85 euros from Ruben are also still not here"
-      ]
+      ],
+      "short": "the 85 euros from Ruben are also still not here"
     },
     {
       "at": "m0381",
@@ -826,7 +865,8 @@
         "m0376": [
           "needle diary"
         ]
-      }
+      },
+      "short": "I'll show it to Marta"
     },
     {
       "at": "m0386",
@@ -836,7 +876,8 @@
       "matter": "oil heater fuse",
       "words": [
         "I wanted to make the small room extra warm and switched on the oil heater at 2, and bang, everything dark, because it is on the same fuse as Vera's oxygen machine, and that started to beep like crazy."
-      ]
+      ],
+      "short": "it is on the same fuse as Vera's oxygen machine"
     },
     {
       "at": "m0386",
@@ -902,7 +943,8 @@
       "words": [
         "Marta comes on Tuesday 15 December in the morning"
       ],
-      "until": "2026-12-15"
+      "until": "2026-12-15",
+      "short": "Marta comes on Tuesday 15 December in the morning"
     },
     {
       "at": "m0414",
@@ -924,7 +966,8 @@
       "words": [
         "the 15th doesn't work, Marta has a big job in another house. Friday the 18th, between 8 and 10?"
       ],
-      "until": "2026-12-18"
+      "until": "2026-12-18",
+      "short": "Friday the 18th, between 8 and 10?"
     },
     {
       "at": "m0421",
@@ -940,7 +983,8 @@
           "the vessel is here, it's on my desk!"
         ]
       },
-      "until": "2026-12-22"
+      "until": "2026-12-22",
+      "short": "I come on Tuesday the 22nd, between 10 and 12"
     },
     {
       "at": "m0427",
@@ -971,7 +1015,8 @@
       "words": [
         "The heating is off since about 4 and now there is no hot water either.",
         "It's 14 degrees in the small room and they say minus 9 tonight."
-      ]
+      ],
+      "short": "The heating is off since about 4"
     }
   ],
   "endings": [

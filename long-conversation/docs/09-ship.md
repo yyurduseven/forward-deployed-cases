@@ -2,7 +2,7 @@
 
 The screen above has the same 435 messages, the same marks and the same code that the tests run. It works in your browser, nothing is sent anywhere, and no model is called. The two readers did their work before, and their files are part of the case.
 
-Switch on "Three weeks are gone" and look at the top of the card. Then make the room smaller and see what stays.
+Switch on "Three weeks are gone" and look at the top of the card. Then make the room smaller and see what stays. Further down are two answers to Nadia, one written from our card and one from the last messages.
 
 ## I would not put this live yet
 

@@ -189,6 +189,7 @@ test('a file of marks with a mistake in it is refused as a whole', () => {
   assert.throws(bad({ marks: [mark('m1', 'maybe' as Kind)] }), /not a kind/);
   assert.throws(bad({ marks: [mark('m1', 'no', 'other', { words: [] })] }), /quotes nothing/);
   assert.throws(bad({ marks: [mark('m1', 'no', 'other', { until: 'soon' })] }), /not a day/);
+  assert.throws(bad({ marks: [mark('m1', 'no', 'other', { short: 'my own words' })] }), /is not in the words of the mark/);
   assert.throws(bad({ marks: [mark('m1', 'no', 'other', { with: { m2: ['text 2'] } })] }), /does not come before/);
   assert.throws(bad({ endings: [end('m2', 'm1')] }), /came before it/);
   assert.throws(bad({ endings: [end('m1', 'm2', 'ends', 'm7')] }), /does not exist/);

@@ -4,12 +4,12 @@ import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join as path } from 'node:path';
 import { test } from 'node:test';
-import { asText, cardFor, FIRST, lastThatFit, makeCard, NOW, OVER, related, waiting, type Card } from '../src/card.ts';
+import { asText, cardFor, FIRST, lastThatFit, makeCard, NOW, OVER, related, UNREAD, waiting, type Card } from '../src/card.ts';
 import { grade, passed, validOn, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
-import { check, fit, join, today, unmarked, unread, type Mark, type Marks } from '../src/marks.ts';
+import { check, fit, join, unmarked, unread, type Mark, type Marks } from '../src/marks.ts';
 import { pack, packSeal } from '../src/pack.ts';
-import { load } from '../src/run.ts';
+import { load, TODAY } from '../src/run.ts';
 import { StandIn } from '../src/source.ts';
 import { words, type Message } from '../src/types.ts';
 
@@ -17,7 +17,7 @@ const say = (n: number, from: string, text: string, at = `2026-02-${String(n).pa
 const T = 'Nadia (tenant)', M = 'Marta (senior technician)', F = 'Ms. Falk (building manager)', J = 'Jonas (office)';
 const mark = (at: string, kind: Mark['kind'], words: string[], more: Partial<Mark> = {}): Mark => ({ at, kind, area: 'other', about: '', matter: at, words, ...more });
 const whole = (messages: Message[], more: Partial<Reading> = {}): Reading => ({ messages, newest: messages.length, holes: [], complete: true, log: [], ...more });
-const card = (messages: Message[], marks: Marks, space = 1000, more: Partial<Reading> = {}): Card => { const items = join(messages, [marks, marks], today(messages)); return makeCard(whole(messages, more), items, { unmarked: unmarked(messages, items) }, { words: space }); };
+const card = (messages: Message[], marks: Marks, space = 1000, more: Partial<Reading> = {}): Card => { const items = join(messages, [marks, marks], messages.at(-1)!.at.slice(0, 10)); return makeCard(whole(messages, more), items, { unmarked: unmarked(messages, items) }, { words: space }); };
 const titles = (c: Card) => c.sections.map(s => s.title);
 
 test('a message that is a danger and a no at once keeps the words of both', () => {
@@ -76,10 +76,10 @@ test('a late promise stands on top of the others', () => {
 
 test('a danger that has nothing to do with the question is at least named in the first part', () => {
   const messages = [say(1, M, 'No drilling into the grey board.'), say(2, J, 'ok'), say(20, T, 'Shall I press the button?')];
-  const c = card(messages, { marks: [mark('m1', 'danger', [messages[0]!.text], { about: 'asbestos board, never drill' })], endings: [] });
+  const c = card(messages, { marks: [mark('m1', 'danger', [messages[0]!.text], { about: 'something else', short: 'No drilling' })], endings: [] });
   assert.equal(c.sections[0]!.title, NOW);
-  assert.deepEqual(c.sections[0]!.also, ['asbestos board, never drill']);
-  assert.match(asText(c), /quoted further down: asbestos board, never drill\./);
+  assert.deepEqual(c.sections[0]!.also.map(q => [q.who, q.text]), [['Marta', 'No drilling']], 'in the words of the message, never in the words of the reader');
+  assert.ok(!asText(c).includes('something else'));
 });
 
 test('when there is no room for a line, a shorter and less useful one does not take its place', () => {
@@ -113,20 +113,21 @@ test('messages nobody has read yet are shown whole, with a warning', () => {
   assert.deepEqual(unread(messages, [read(2), read(1)].map(r => fit(r, messages))).map(m => m.id), ['m2'], 'both have to have read it');
   const c = makeCard(whole(messages), [], { unread: unread(messages, [read(1)]) }, { words: 100 });
   assert.match(c.warnings[0]!, /^1 new message has not been read/);
-  assert.equal(c.waiting[0]!.text, 'brand new');
+  assert.deepEqual(c.sections.map(s => [s.title, s.lines.map(l => l.quote.text)]), [[UNREAD, ['brand new']]]);
 });
 
 test('the question that is still open: everything since one of us last wrote, whoever sent it', () => {
   const m = (n: number, from: string, hour: number, day = '17') => say(n, from, `t${n}`, `2026-12-${day}T${String(hour).padStart(2, '0')}:00:00+01:00`);
-  assert.deepEqual(waiting([m(1, T, 8, '15'), m(2, J, 9, '15'), m(3, T, 18), m(4, T, 19)]).map(x => x.n), [3, 4]);
-  assert.deepEqual(waiting([m(1, T, 8, '10'), m(2, T, 19)]).map(x => x.n), [1, 2], 'an old question is still a question');
-  assert.deepEqual(waiting([m(1, T, 8, '10'), m(2, J, 9, '10'), m(3, J, 9)]), []);
-  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, J, 19)]).map(x => x.n), [2, 3], 'our chatter does not push the question away');
-  assert.equal(card([m(1, J, 7), m(2, T, 18), m(3, J, 19)], { marks: [], endings: [] }).answered, true);
   const G = 'Greta (neighbor)', P = "Tomas (tenant's partner)", S = 'Ms. Petri (stand-in)';
-  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, P, 19)]).map(x => x.n), [2, 3], 'the partner does not push the question away');
-  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, S, 19)]).map(x => x.n), [2, 3], 'somebody we do not know is not one of us');
-  assert.deepEqual(waiting([m(1, J, 7), m(2, G, 18)]).map(x => x.n), [2], 'water through the ceiling is a question too');
+  const see = (...list: Message[]) => { const w = waiting(list); return [w.open.map(x => x.n), w.earlier.map(x => x.n)]; };
+  assert.deepEqual(see(m(1, T, 8, '15'), m(2, J, 9, '15'), m(3, T, 18), m(4, T, 19)), [[3, 4], []]);
+  assert.deepEqual(see(m(1, T, 8, '10'), m(2, T, 19)), [[1, 2], []], 'an old question is still a question');
+  assert.deepEqual(see(m(1, T, 8, '10'), m(2, J, 9, '10'), m(3, J, 9)), [[], []]);
+  assert.deepEqual(see(m(1, J, 7), m(2, T, 18), m(3, J, 19)), [[], [2, 3]], 'our chatter does not push the question away');
+  assert.deepEqual(see(m(1, P, 7), m(2, J, 8), m(3, T, 19)), [[3], [1, 2]], 'a joke in the morning does not answer the emergency in the evening');
+  assert.deepEqual(see(m(1, J, 7), m(2, T, 18), m(3, P, 19)), [[2, 3], []], 'the partner does not push the question away');
+  assert.deepEqual(see(m(1, J, 7), m(2, T, 18), m(3, S, 19)), [[2, 3], []], 'somebody we do not know is not one of us');
+  assert.deepEqual(see(m(1, J, 7), m(2, G, 18)), [[2], []], 'water through the ceiling is a question too');
 });
 
 test('what touches the open question comes first, and a rare word weighs more', () => {
@@ -176,13 +177,13 @@ test('with a gap, everything older says so: the newer number may be in the gap',
 // ---- the real conversation
 const { messages, readers } = load();
 const reading = await fetchAll(new StandIn(messages, 40, { fails: { 4: 2 }, broken: { 7: 1 }, overlap: 6, end: 'circle' }), { wait: async () => {} });
-const items = join(reading.messages, readers, today(messages)), real = (space: number) => cardFor(reading, readers, { words: space });
+const items = join(reading.messages, readers, TODAY), real = (space: number, day = TODAY) => cardFor(reading, readers, { words: space }, day);
 
 test('the marks quote the conversation letter by letter', () => { for (const r of readers) check(r, messages); });
 
 test('every quote on the card is in the conversation, letter by letter', () => {
   const at = new Map(messages.map(m => [m.id, m.text])), c = real(3000);
-  const quotes = [...c.waiting, ...c.latest, ...c.sections.flatMap(s => s.lines).flatMap(l => [l.quote, ...l.with, ...(l.against ? [l.against] : [])])];
+  const quotes = [...c.waiting, ...c.earlier, ...c.sections.flatMap(s => s.also), ...c.latest, ...c.sections.flatMap(s => s.lines).flatMap(l => [l.quote, ...l.with, ...(l.against ? [l.against] : [])])];
   assert.ok(quotes.length > 40);
   for (const q of quotes) for (const piece of q.text.split(' … ')) assert.ok(at.get(q.id)!.includes(piece), `${q.id}: ${piece}`);
 });
@@ -198,12 +199,35 @@ test('nothing important is lost at any size: it is on the card, replaced, over, 
 test('the first part can be read in two minutes, and it is about tonight', () => {
   const c = real(2000), first = c.sections[0]!;
   assert.equal(first.title, NOW);
-  const n = [...c.waiting, ...first.lines.flatMap(l => [l.quote, ...l.with, ...(l.against ? [l.against] : [])])].reduce((n, q) => n + words(q.text) + 4, 0);
+  const n = [...c.waiting, ...c.earlier, ...first.lines.flatMap(l => [l.quote, ...l.with, ...(l.against ? [l.against] : [])])].reduce((n, q) => n + words(q.text) + 4, 0);
   assert.ok(n <= FIRST, String(n));
-  const text = [...first.lines.map(l => l.quote.text), ...first.also].join(' ');
-  for (const must of ['never a third one', '1.0 bar at the most', 'Mila is here', 'Vera is back']) assert.ok(text.includes(must), must);
-  const shown = new Set([...c.waiting.map(q => q.id), ...first.lines.map(l => l.quote.id)]);
-  for (const i of items) if (i.mark.kind === 'danger' && i.status !== 'over' && i.status !== 'replaced') assert.ok(shown.has(i.message.id) || first.lines.some(l => l.with.some(q => q.id === i.message.id)) || first.also.length > 0, i.message.id);
+  const text = [...first.lines.map(l => l.quote.text), ...first.also.map(q => q.text)].join(' ');
+  for (const must of ['never a third one', '1.0 bar at the most', 'Mila is here', 'Vera is back', "same fuse as Vera's oxygen machine"]) assert.ok(text.includes(must), must);
+  const shown = new Set([...c.waiting.map(q => q.id), ...first.lines.flatMap(l => [l.quote.id, ...l.with.map(q => q.id)]), ...first.also.map(q => q.id)]);
+  for (const i of items) if (i.mark.kind === 'danger' && i.status !== 'over' && i.status !== 'replaced') assert.ok(shown.has(i.message.id), i.message.id);
+});
+
+test('a promise is late by the calendar, not by the last message', () => {
+  const late = (day: string) => real(2000, day).sections.flatMap(s => s.lines).filter(l => /^Late|\. Late|Late:/.test(l.note)).map(l => l.quote.id);
+  assert.deepEqual(late('2026-12-22'), []);
+  assert.deepEqual(late('2026-12-28'), ['m0421']);
+});
+
+test('twenty messages nobody has read take no room from the first part', () => {
+  const now = real(2000), behind = cardFor(reading, readers.map(r => ({ ...r, read_up_to: 415, marks: r.marks.filter(m => Number(m.at.slice(1)) <= 415), endings: r.endings.filter(e => [e.of, e.by, e.undone, e.done].every(id => !id || Number(id.slice(1)) <= 415)) })), { words: 2000 }, TODAY);
+  assert.equal(now.sections[0]!.title, NOW);
+  assert.equal(behind.sections[0]!.title, NOW);
+  assert.ok(behind.sections[0]!.lines.length >= now.sections[0]!.lines.length);
+  assert.equal(behind.sections[1]!.title, UNREAD);
+  assert.equal(behind.sections[1]!.lines.length + behind.waiting.length + behind.earlier.length, 20);
+});
+
+test('a promise that was ended is not gone: it is listed, or counted as cut', () => {
+  const messages = [say(1, 'Ruben (owner)', 'You get them back from me.'), say(8, J, 'The 85 euros are on their way!'), say(20, J, 'ok')];
+  const marks: Marks = { marks: [mark('m1', 'promise', ['You get them back from me.'])], endings: [{ of: 'm1', by: 'm8', how: 'ends', words: ['The 85 euros are on their way!'] }] };
+  const big = card(messages, marks), small = card(messages, marks, 3);
+  assert.deepEqual(big.sections.map(s => [s.title, s.lines.map(l => [l.quote.id, l.against!.id])]), [[OVER, [['m1', 'm8']]]]);
+  assert.deepEqual(small.cut, [`1 of 1 under "${OVER}"`]);
 });
 
 test('what is over is not shown as if it still held', () => {
@@ -217,9 +241,9 @@ test('the sealed exam: the fingerprint is the one from before the work, and the 
   assert.equal(createHash('sha256').update(file).digest('hex'), (JSON.parse(readFileSync(path(root, 'data', 'seal.json'), 'utf8')) as { exam_sha256: string }).exam_sha256);
   const { questions } = JSON.parse(file.toString()) as { questions: Question[] }, c = real(2000), last = lastThatFit(messages, { words: 2000 }).map(q => q.id);
   const right = (g: ReturnType<typeof grade>) => g.filter(x => x.result === 'answered').length, ours = grade(questions, c.shown, validOn(c));
-  assert.deepEqual([right(ours), passed(ours), right(grade(questions, last, last))], [23, true, 6]);
+  assert.deepEqual([right(ours), passed(ours), right(grade(questions, last, last))], [24, true, 6]);
   const least = real(400), small = grade(questions, least.shown, validOn(least));
-  assert.deepEqual([right(small), passed(small), least.words], [22, false, 1810]);
+  assert.deepEqual([right(small), passed(small), least.words], [22, false, 1736]);
   const sat = JSON.parse(readFileSync(path(root, 'sealed', 'answers.json'), 'utf8')) as { answers: { grade: string }[] }[];
   assert.deepEqual(sat.map(s => s.answers.filter(a => a.grade === 'right').length), [23, 7]);
   assert.deepEqual(sat.map(s => s.answers.filter(a => a.grade === 'wrong').length), [0, 1]);

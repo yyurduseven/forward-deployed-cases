@@ -70,3 +70,13 @@ A reviewer read the whole conversation and compared it with the card. Both reade
 - `until` is the last day of something that ends by itself, or the day by which a promise is due.
 - `read_up_to` stays as it is.
 
+---
+
+## The fourth round
+
+`about` was shown on the card where a quote had no room, and that was a mistake: they are the reader's words, and nobody checks them. So both readers added one more field to every mark of the kinds `danger`, `no` and `promise`:
+
+- `short`: at most ten words, copied letter by letter from `words`, in one piece. It has to say the thing itself, so that somebody who reads only this knows what is meant or what must not be done. A piece out of the middle of a sentence is fine.
+
+This round came after the seal was opened. The readers were not told anything about the questions.
+

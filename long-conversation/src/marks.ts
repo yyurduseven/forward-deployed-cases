@@ -1,5 +1,5 @@
 // Joins what the two readers marked, and applies the rules of the house. A reader points; the code decides.
-import { coldDays, day, inTheFlat, name, nights, ourSide, role, type Message, type Role } from './types.ts';
+import { coldDays, inTheFlat, name, nights, ourSide, role, type Message, type Role } from './types.ts';
 
 export type Kind = 'danger' | 'no' | 'promise' | 'person' | 'approval' | 'access' | 'tried';
 export const KINDS: Kind[] = ['danger', 'no', 'promise', 'person', 'approval', 'access', 'tried'];
@@ -7,6 +7,7 @@ export interface Mark {
   at: string; kind: Kind; about: string; matter: string; area: 'pipes' | 'people' | 'other';
   /** The pieces of the message that matter, letter by letter. */ words: string[];
   /** Earlier messages without which this one cannot be understood, and their pieces. */ with?: Record<string, string[]>;
+  /** At most ten words out of `words`, for the places where the quote has no room. */ short?: string;
   until?: string;
   /** The message was changed after it was read, so it is quoted whole. */ edited?: boolean;
 }
@@ -56,6 +57,7 @@ export function check(marks: Marks, messages: Message[]): Marks {
     if (!KINDS.includes(m.kind)) throw new MarksError(`${m.at} is marked as "${m.kind}", which is not a kind`);
     if (!m.words?.length) throw new MarksError(`The mark at ${m.at} quotes nothing`);
     pieces(message, m.words);
+    if (m.short !== undefined && !m.words.some(w => w.includes(m.short!))) throw new MarksError(`"${m.short}" is not in the words of the mark at ${m.at}`);
     for (const [id, words] of Object.entries(m.with ?? {})) { const w = known(id, `The mark at ${m.at}`); if (w.n >= message.n) throw new MarksError(`${id} does not come before ${m.at}`); pieces(w, words); }
     if (m.until !== undefined && !/^\d{4}-\d\d-\d\d$/.test(m.until)) throw new MarksError(`${m.at} is valid until "${m.until}", which is not a day`);
   }
@@ -79,8 +81,8 @@ export function fit(marks: Marks, messages: Message[]): Marks {
   return {
     ...marks,
     marks: marks.marks.filter(m => here(m.at)).map(m => {
-      const words = now(m.at, m.words);
-      return { ...m, words, with: Object.fromEntries(Object.entries(m.with ?? {}).filter(([id]) => here(id)).map(([id, w]) => [id, now(id, w)])), ...(words !== m.words ? { edited: true } : {}) };
+      const words = now(m.at, m.words), { short, ...rest } = m;
+      return { ...rest, words, ...(short !== undefined && words.some(w => w.includes(short)) ? { short } : {}), with: Object.fromEntries(Object.entries(m.with ?? {}).filter(([id]) => here(id)).map(([id, w]) => [id, now(id, w)])), ...(words !== m.words ? { edited: true } : {}) };
     }),
     // If the message that took an ending back is missing, the ending goes too. Better too much on the card than too little.
     endings: marks.endings.filter(e => here(e.of) && here(e.by) && (!e.undone || here(e.undone))).map(({ done, undone, undone_words, ...e }) => ({
@@ -131,6 +133,7 @@ export function join(messages: Message[], readers: Marks[], today: string, holes
       // The stricter view wins: "pipes" has the tighter rule, and a last day counts only if both saw the same one.
       if (m.area === 'pipes') old.mark.area = 'pipes';
       if (m.edited) old.mark.edited = true;
+      if (m.short !== undefined) old.mark.short ??= m.short;
       if (old.mark.until !== m.until) delete old.mark.until;
     }
   });
@@ -195,4 +198,3 @@ export function unmarked(messages: Message[], items: Item[]): Piece[] {
 
 /** Messages that came after the marks were made. Nobody has judged them, so the card shows them whole. */
 export const unread = (messages: Message[], readers: Marks[]) => { const upTo = Math.min(...readers.map(r => r.read_up_to ?? Infinity)); return messages.filter(m => m.n > upTo); };
-export const today = (messages: Message[]) => day(messages.at(-1)?.at ?? '');

@@ -42,3 +42,4 @@
 {"at":"2026-12-28T19:20:21.914Z","step":10,"event":"resume","note":"the grader is at work, the defense gets written"}
 {"at":"2026-12-28T19:21:26.283Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions for the defense"}
 {"at":"2026-12-28T19:23:37.133Z","step":10,"event":"resume","note":"ten questions, and six of them prove that something is still wrong. Those get fixed, not explained"}
+{"at":"2026-12-28T19:30:02.401Z","step":10,"event":"end"}
