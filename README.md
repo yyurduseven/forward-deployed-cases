@@ -6,6 +6,7 @@ Customer problems, worked from the first question to the last hard one. Every ca
 |---|---|
 | [Has she had her money?](refunds/) | Refunds for orders that came late, or never came |
 | [Why did the number drop?](falling-number/) | An automated support agent that needs people more often, and a cause under seal |
+| [Read the whole conversation](long-conversation/) | Fourteen months of messages, fetched page by page and put on one card, with a sealed exam |
 
 ## Who did what
 
@@ -40,7 +41,7 @@ An AI coding agent asked the questions, wrote the plan, the code, the tests and 
 Node 24 or newer.
 
 ```sh
-cd refunds && npm start          # or: cd falling-number && npm start
+cd refunds && npm start          # the other folders work the same way
 ```
 
 To check everything in the repository, with the types: `npm install && npm run check`.

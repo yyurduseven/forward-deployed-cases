@@ -33,3 +33,5 @@
 {"at":"2026-12-28T19:04:26.299Z","step":8,"event":"wait","on":"reviewer","note":"a fresh agent reads the conversation and the code"}
 {"at":"2026-12-28T19:09:38.705Z","step":8,"event":"resume","note":"the review is here"}
 {"at":"2026-12-28T19:10:44.942Z","step":8,"event":"note","note":"The review has eleven findings, five of them dangerous. The readers get a third round while the code is changed, and the owner gets four more questions"}
+{"at":"2026-12-28T19:19:03.601Z","step":8,"event":"end"}
+{"at":"2026-12-28T19:19:04.118Z","step":9,"event":"start"}

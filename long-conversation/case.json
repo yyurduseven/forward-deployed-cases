@@ -1,0 +1,17 @@
+{
+  "slug": "long-conversation",
+  "title": "Read the whole conversation",
+  "subject": "Fourteen months of messages between a heating firm and one flat",
+  "summary": "The heating is off at minus 9 degrees, and the answer depends on sentences from last winter. The system fetches 435 messages page by page, proves that none is missing, and puts what matters on one card.",
+  "try": "Break the reading, take away the room, and compare our card with the last messages.",
+  "open": "Open the case and break the reading",
+  "fiction": "The firm, the people and every message are made up.",
+  "date": "2026-12-28",
+  "cast": [
+    ["The author", "is a separate agent. It invented the conversation and 24 questions about it, and sealed the questions."],
+    ["The customer", "is a second agent, playing the owner of the heating firm. It has not seen the questions."],
+    ["The challenger", "is a third agent. It attacked the plan before anything was built."],
+    ["The two readers", "are two more agents. Each one marked the conversation on its own."],
+    ["The reviewer", "is a sixth agent. It read all 435 messages before it looked at the card."]
+  ]
+}
