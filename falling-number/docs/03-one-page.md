@@ -29,6 +29,8 @@ Helen, on Thursday, in front of management. After that, whoever sees the number 
 
 The cause is sealed. When the diagnosis is finished and published, the seal is opened, and one of three words is written on this page: found, partly found, or missed. The size counts too: the points we give the cause against the points it really had.
 
+**The word is: found.** Our 9.7 points against 9.65. Step 10 has the comparison, and what we missed.
+
 ## What would stop us
 
 If the rows cannot be put on one clock, "what came first" cannot be answered, and with several changes in three days that is the only question that matters. Check that first.

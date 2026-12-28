@@ -4,6 +4,7 @@
   "subject": "Refunds for orders that came late, or never came",
   "summary": "A small plant shop paid some customers twice and could not say who had been paid at all. The desk pays every plant once, even when the payment company takes the money and never answers.",
   "try": "Break the payment company, refund the fern, then press again.",
+  "open": "Open the case and break it yourself",
   "fiction": "The shop, its customers and its orders are made up.",
   "countedIn": { "3": 2 },
   "date": "2026-12-28",

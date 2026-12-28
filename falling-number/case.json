@@ -4,6 +4,8 @@
   "subject": "An automated support agent that needs people more often than last week",
   "summary": "For weeks the agent solved 71% of conversations on its own, then 61%. The real cause was invented and sealed by another agent before anyone looked at the data.",
   "try": "Cut the drop, test the suspects, read a conversation. When you are sure, open the seal.",
+  "open": "Open the case and look for the cause yourself",
+  "verdict": "Found. The answer said about 9.7 points, the sealed text says 9.65.",
   "fiction": "The company, its customers and every conversation are made up.",
   "date": "2026-12-28",
   "cast": [

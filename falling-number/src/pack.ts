@@ -1,6 +1,6 @@
 // Packs the conversations into one short string per column, so the browser can load all of them.
 //   npm run pack   writes demo/data.ts
-import { readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { cut, diagnose, looked, read } from './diagnose.ts';
 import { csv, longest, type Talk } from './load.ts';
@@ -33,8 +33,16 @@ export function pack(root: string): string {
   return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ day, hour, solved, asked, columns, changes, transcripts, doubles, effects: d.effects })};\n`;
 }
 
+/** The sealed text, once it has been opened, for the button at the end of the screen. */
+export function packSeal(root: string): string {
+  const seal = JSON.parse(readFileSync(join(root, 'data', 'seal.json'), 'utf8')) as { cause_sha256: string; sealed_at: string }, file = join(root, 'sealed', 'cause.md');
+  const open = existsSync(file), verdict = open ? (JSON.parse(readFileSync(join(root, 'case.json'), 'utf8')) as { verdict: string }).verdict : null;
+  return `// Made by "npm run pack". Until the seal is opened there is only its fingerprint.\nexport const SEAL: { sha256: string; sealedAt: string; text: string | null; verdict: string | null } = ${JSON.stringify({ sha256: seal.cause_sha256, sealedAt: seal.sealed_at, text: open ? readFileSync(file, 'utf8') : null, verdict }, null, 1)};\n`;
+}
+
 if (import.meta.main) {
   const root = join(import.meta.dirname, '..'), text = pack(root);
   writeFileSync(join(root, 'demo', 'data.ts'), text);
+  writeFileSync(join(root, 'demo', 'seal.ts'), packSeal(root));
   console.log(`demo/data.ts: ${Math.round(text.length / 1024)} KB`);
 }

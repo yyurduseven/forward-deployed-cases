@@ -1,11 +1,14 @@
 // This one week: reading the files, the clocks, and that the documents say what the data says.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { mkdtempSync, readFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { cut, diagnose, looked, read } from '../src/diagnose.ts';
 import { csv, load, toUtc, wall } from '../src/load.ts';
-import { pack } from '../src/pack.ts';
+import { pack, packSeal } from '../src/pack.ts';
 import { rate } from '../src/rates.ts';
 
 const root = join(import.meta.dirname, '..'), file = (...p: string[]) => readFileSync(join(root, ...p), 'utf8');
@@ -86,6 +89,18 @@ test('every number in the answer for Helen comes from the data', () => {
 
 test('the browser gets the same data, and the seal is the published one', () => {
   assert.equal(file('demo', 'data.ts'), pack(root), 'run "npm run pack"');
-  assert.ok(file('demo', 'seal.ts').includes((JSON.parse(file('data', 'seal.json')) as { cause_sha256: string }).cause_sha256));
+  assert.equal(file('demo', 'seal.ts'), packSeal(root), 'run "npm run pack"');
   assert.equal(talks.filter(cut).length, 251 + 19 + 682);
+});
+
+describe('the seal', () => {
+  const seal = JSON.parse(file('data', 'seal.json')) as { cause_sha256: string; make_sha256: string }, print = (text: string) => createHash('sha256').update(text).digest('hex');
+  test('the opened text and the program are the ones that were sealed', () => assert.deepEqual([print(file('sealed', 'cause.md')), print(file('sealed', 'make.ts'))], [seal.cause_sha256, seal.make_sha256]));
+  test('the program makes exactly the files that were diagnosed', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'falling-'));
+    const run = spawnSync('node', [join(root, 'sealed', 'make.ts'), dir], { encoding: 'utf8' });
+    assert.equal(run.status, 0, run.stderr);
+    for (const f of ['conversations.csv', 'tool_calls.csv', 'changes.csv', 'transcripts.jsonl', 'dictionary.md']) assert.equal(print(readFileSync(join(dir, f), 'utf8')), print(file('data', f)), f);
+  });
+  test('the size in the answer covers the sealed one', () => { const e = d.effects['cut lists']!, truth = Number(/61\.28%[^|]*\| ([\d.]+) \|/.exec(file('sealed', 'cause.md'))![1]); assert.equal(truth, 9.65); assert.ok(e.low < truth && truth < e.high); });
 });
