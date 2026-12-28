@@ -13,7 +13,10 @@ export interface Reading {
   log: string[];
 }
 
-export interface Options { tries?: number; wait?: (ms: number) => Promise<void>; watch?: (r: { page: number; messages: Message[]; note?: string }) => void }
+export interface Options {
+  tries?: number; /** No answer after so many milliseconds counts as a failure. */ patience?: number; /** After so many requests we stop and say so. */ most?: number;
+  wait?: (ms: number) => Promise<void>; watch?: (r: { page: number; messages: Message[]; note?: string }) => void;
+}
 
 const sleep = (ms: number) => new Promise<void>(r => setTimeout(r, ms));
 
@@ -28,13 +31,16 @@ export function readPage(page: Page): Message[] {
 }
 
 export async function fetchAll(source: Source, options: Options = {}): Promise<Reading> {
-  const tries = options.tries ?? 5, wait = options.wait ?? sleep, log: string[] = [], got = new Map<number, Message>();
-  let double = 0;
+  const tries = options.tries ?? 5, patience = options.patience ?? 10_000, most = options.most ?? 1000, wait = options.wait ?? sleep, log: string[] = [], got = new Map<number, Message>();
+  let double = 0, requests = 0;
+  const inTime = <T>(asked: Promise<T>) => { let clock: ReturnType<typeof setTimeout>; return Promise.race([asked, new Promise<never>((_, no) => { clock = setTimeout(() => no(new Error('no answer')), patience); })]).finally(() => clearTimeout(clock)); };
 
   /** Asks again and again, with longer pauses. Null when it stays broken. */
   async function stubborn<T>(what: string, ask: () => Promise<T>): Promise<T | null> {
     for (let i = 1; i <= tries; i++) {
-      try { const r = await ask(); if (i > 1) log.push(`${what} worked at try ${i}`); return r; }
+      if (requests >= most) return null;
+      requests++;
+      try { const r = await inTime(ask()); if (i > 1) log.push(`${what} worked at try ${i}`); return r; }
       catch (e) { if (i === tries) log.push(`${what} failed ${tries} times: ${(e as Error).message}`); else await wait(200 * 2 ** (i - 1)); }
     }
     return null;
@@ -51,7 +57,9 @@ export async function fetchAll(source: Source, options: Options = {}): Promise<R
     return fresh;
   }
 
-  const first = await stubborn('Asking for the newest number', () => source.newest());
+  /** The proof hangs on this number, so nonsense counts as no answer. */
+  const newest = async () => { const n = await source.newest(); if (!Number.isInteger(n) || n < Math.max(0, ...got.keys())) throw new Error(`"${n}" cannot be the newest number`); return n; };
+  const first = await stubborn('Asking for the newest number', newest);
   const seen = new Set<string>();
   let cursor: string | null = null, idle = 0, step = 1;
   for (let page = 1; ; page++) {
@@ -74,16 +82,18 @@ export async function fetchAll(source: Source, options: Options = {}): Promise<R
     for (let n = 1; n <= upTo; n++) if (!got.has(n)) { const last = out.at(-1); if (last && last[1] === n - 1) last[1] = n; else out.push([n, n]); }
     return out;
   };
-  let upTo = Math.max(first ?? 0, ...got.keys());
+  let upTo = Math.max(first ?? 0, ...got.keys()), sure = false, dead = 0;
   for (let round = 0; round < 3; round++) {
-    const newest = await stubborn('Asking for the newest number again', () => source.newest());
-    if (newest !== null && newest > upTo) { log.push(`${newest - upTo} new message${newest - upTo === 1 ? '' : 's'} arrived while reading`); upTo = newest; }
+    const last = await stubborn('Asking for the newest number again', newest);
+    sure = last !== null;
+    if (last !== null && last > upTo) { log.push(`${last - upTo} new message${last - upTo === 1 ? '' : 's'} arrived while reading`); upTo = last; }
     const open = gaps(upTo);
     if (!open.length) break;
     let fresh = 0;
-    for (const [from, to] of open) for (let n = from; n <= to;) {
+    for (const [from, to] of open) for (let n = from; n <= to && dead < 3;) {
       const r = await stubborn(`Asking for message ${n}`, async () => readPage(await source.from(n)));
-      if (!r) break;
+      if (!r) { dead++; break; }
+      dead = 0;
       fresh += keep(r.filter(m => m.n <= to));
       // An empty answer means that one page of numbers is gone. What comes behind it may still be there.
       n = Math.max(n + (r.length ? 1 : step), (r.at(-1)?.n ?? 0) + 1);
@@ -92,10 +102,12 @@ export async function fetchAll(source: Source, options: Options = {}): Promise<R
     if (!fresh) break;
   }
 
+  if (dead >= 3) log.push('Asking by number failed three times in a row, so we stopped asking');
+  if (requests >= most) log.push(`We stopped after ${most} requests`);
   if (double) log.push(`${double} message${double === 1 ? '' : 's'} came twice and count once`);
   const messages = [...got.values()].sort((a, b) => a.n - b.n);
   const holes = gaps(upTo).map(([from, to]): Hole => ({ from, to, after: got.get(from - 1)?.at ?? null, before: got.get(to + 1)?.at ?? null }));
-  return { messages, newest: first === null && !messages.length ? null : upTo || null, holes, complete: first !== null && holes.length === 0, log };
+  return { messages, newest: first === null && !messages.length ? null : upTo || null, holes, complete: sure && holes.length === 0, log };
 }
 
 /** The warning for the top of the card. Names the days, because nobody reads "may be incomplete". */
@@ -104,6 +116,6 @@ export function warning(r: Reading): string[] {
     const n = h.to - h.from + 1, what = `${n} message${n === 1 ? ' is' : 's are'} missing`;
     return h.after && h.before ? `${what}, between ${nice(h.after)} and ${nice(h.before)}.` : h.after ? `${what} after ${nice(h.after)}, up to now.` : h.before ? `${what}, from the beginning to ${nice(h.before)}.` : `${what}.`;
   });
-  if (!r.holes.length && !r.complete) out.push('The message system did not say how many messages there are, so nobody knows if some are missing.');
+  if (!r.holes.length && !r.complete) out.push('The message system did not say how many messages there are, so nobody knows if the newest ones are missing.');
   return out;
 }

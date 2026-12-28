@@ -123,6 +123,44 @@ test('if the system never says how many there are, nothing is called complete', 
   assert.match(warning(r)[0]!, /nobody knows/);
 });
 
+test('a newest number that makes no sense proves nothing', async () => {
+  for (const answer of [undefined, NaN, 0, -1, 4.5, '95'] as unknown as number[]) {
+    const source: Source = { newest: async () => answer, page: async () => ({ messages: talk(12), next: null }), from: async () => ({ messages: [], next: null }) };
+    const r = await fetchAll(source, { wait });
+    assert.equal(r.messages.length, 12);
+    assert.equal(r.complete, false, String(answer));
+  }
+});
+
+test('the newest number has to be known at the end, not only at the beginning', async () => {
+  let asked = 0;
+  const source: Source = { newest: async () => { if (asked++) throw new Error('down'); return 5; }, page: async () => ({ messages: talk(5), next: null }), from: async () => ({ messages: [], next: null }) };
+  assert.equal((await fetchAll(source, { wait })).complete, false);
+});
+
+test('no answer at all is a failure too', async () => {
+  const never = () => new Promise<never>(() => {}), full = new StandIn(talk(30), 10);
+  let hung = 0;
+  const source: Source = { newest: () => full.newest(), page: c => (hung++ < 2 ? never() : full.page(c)), from: n => full.from(n) };
+  const r = await fetchAll(source, { wait, patience: 5 });
+  assert.equal(r.complete, true);
+  assert.match(r.log.join(), /Page 1 worked at try 3/);
+});
+
+test('it never asks for ever: a wild newest number, or a system that answers no question by number', async () => {
+  let calls = 0;
+  const full = talk(30), base = { page: async () => { calls++; return { messages: full.filter(m => m.n % 2), next: null }; } };
+  const wild = await fetchAll({ ...base, newest: async () => 1_000_000, from: async () => { calls++; return { messages: [], next: null }; } }, { wait, most: 200 });
+  assert.ok(calls <= 200, String(calls));
+  assert.equal(wild.complete, false);
+  assert.match(wild.log.join(), /stopped after 200 requests/);
+  calls = 0; waits.length = 0;
+  const deaf = await fetchAll({ ...base, newest: async () => 30, from: async () => { calls++; throw new Error('no'); } }, { wait });
+  assert.ok(calls <= 16, String(calls));
+  assert.equal(deaf.holes.length, 15);
+  assert.match(deaf.log.join(), /stopped asking/);
+});
+
 test('if nothing works at all, the result is empty and says so', async () => {
   const no = async () => { throw new Error('down'); };
   const r = await fetchAll({ newest: no, page: no, from: no }, { wait });

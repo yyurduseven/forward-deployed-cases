@@ -1,7 +1,7 @@
 // The rules of the house, each with a small conversation of its own.
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { check, join, pieces, unmarked, type Ending, type Item, type Kind, type Mark, type Marks } from '../src/marks.ts';
+import { check, fit, join, pieces, unmarked, type Ending, type Item, type Kind, type Mark, type Marks } from '../src/marks.ts';
 import type { Message } from '../src/types.ts';
 
 const WHO = { nadia: 'Nadia (tenant)', tomas: "Tomas (tenant's partner)", marta: 'Marta (senior technician)', deniz: 'Deniz (technician)', jonas: 'Jonas (office)', ruben: 'Ruben (owner)', falk: 'Ms. Falk (building manager)', dorn: 'Mr. Dorn (building manager)' };
@@ -41,6 +41,9 @@ test('a danger that is not ours is closed by the manager; one with gas is not', 
   assert.equal(i('other', 'jonas'), 'contested');
   assert.equal(i('pipes', 'falk'), 'contested');
   assert.equal(i('pipes', 'tomas'), 'contested');
+  const asbestos = (who: keyof typeof WHO) => one(talk(['marta', '2026-01-08'], [who, '2026-03-11']), mark('m1', 'danger', 'people'), [end('m1', 'm2')]).status;
+  assert.equal(asbestos('tomas'), 'contested', 'a tenant cannot end what the technician warned of');
+  assert.equal(asbestos('marta'), 'over');
 });
 
 test('a sick person or a baby: only the people in the flat can end it', () => {
@@ -85,16 +88,40 @@ test('silence does not count if messages are missing after it', () => {
   assert.equal(status([{ from: 1 }]), 'over');
 });
 
-test('another promise ends with the one who made it, the one it was made to, or the owner', () => {
-  const i = (who: keyof typeof WHO) => one(talk(['jonas', '2026-03-05'], [who, '2026-03-18']), mark('m1', 'promise'), [end('m1', 'm2')], '2026-03-20').status;
-  for (const who of ['jonas', 'nadia', 'tomas', 'falk', 'ruben'] as const) assert.equal(i(who), 'over', who);
-  assert.equal(i('deniz'), 'contested');
+test('bringing something is done when one of us writes that it is done; "fixed" is not', () => {
+  const i = (who: keyof typeof WHO, area: Mark['area'] = 'other') => one(talk(['jonas', '2026-03-05'], [who, '2026-03-06']), mark('m1', 'promise', area), [end('m1', 'm2')], '2026-03-08').status;
+  for (const who of ['jonas', 'deniz', 'nadia', 'tomas', 'falk', 'ruben'] as const) assert.equal(i(who), 'over', who);
+  for (const who of ['jonas', 'deniz', 'marta', 'ruben'] as const) assert.equal(i(who, 'pipes'), 'contested', who);
 });
 
-test('"delivered", written by us, counts after three quiet weeks of cold', () => {
-  const i = (today: string) => one(talk(['jonas', '2025-12-15'], ['deniz', '2025-12-16']), mark('m1', 'promise'), [end('m1', 'm2')], today).status;
-  assert.equal(i('2026-01-05'), 'contested');
-  assert.equal(i('2026-01-06'), 'over');
+test('a promise whose day has passed stays, and is late', () => {
+  const m = mark('m1', 'promise', 'other', { until: '2026-09-30' }), messages = talk(['jonas', '2026-09-16'], ['jonas', '2026-10-02']);
+  assert.deepEqual([one(messages, m, []).status, one(messages, m, []).late], ['stands', '2026-09-30']);
+  assert.equal(one(messages, m, [], '2026-09-30').late, null);
+  assert.equal(one(messages, m, [end('m1', 'm2')]).status, 'over');
+});
+
+test("the tenant cannot give away the manager's money", () => {
+  const i = (who: keyof typeof WHO) => one(talk(['falk', '2026-01-01'], [who, '2026-05-01']), mark('m1', 'approval'), [end('m1', 'm2', 'replaces')]);
+  assert.equal(i('dorn').status, 'replaced');
+  for (const who of ['nadia', 'tomas', 'jonas', 'marta'] as const) assert.equal(i(who).status, 'contested', who);
+  assert.equal(i('tomas').ask, 'the building manager');
+});
+
+test('what was taken back ends nothing, even if only one reader noticed', () => {
+  const messages = talk(['marta', '2026-10-28'], ['nadia', '2026-11-25'], ['nadia', '2026-11-27']), m = [mark('m1', 'promise', 'pipes')];
+  const plain = end('m1', 'm2'), back: Ending = { ...plain, undone: 'm3', undone_words: ['text 3'] };
+  const i = run(messages, { marks: m, endings: [back] }, { marks: m, endings: [plain] })[0]!;
+  assert.equal(i.status, 'stands');
+  assert.equal(i.why, '');
+  assert.deepEqual(i.by!.words, ['text 3']);
+  assert.throws(() => check({ marks: m, endings: [{ ...plain, by: 'm3', undone: 'm2' }] }, messages), /cannot take back/);
+});
+
+test('if the message that took something back is missing, the thing still stands', () => {
+  const messages = talk(['falk', '2026-01-01'], ['falk', '2026-02-01'], ['falk', '2026-03-01']), a: Marks = { marks: [mark('m1', 'no')], endings: [{ ...end('m1', 'm2'), undone: 'm3', undone_words: ['text 3'] }] };
+  assert.equal(run(messages, a)[0]!.status, 'stands');
+  assert.equal(run(messages.slice(0, 2), fit(a, messages.slice(0, 2)))[0]!.status, 'stands');
 });
 
 test('a no that was said because of a danger ends with the danger, by the same message', () => {
@@ -114,8 +141,8 @@ test('a new date replaces the old one only if it is marked itself, and the moves
   assert.equal(run(messages, { marks: marks.slice(0, 2), endings })[1]!.status, 'contested');
 });
 
-test('the newest approval, key and phone number counts, whoever wrote it', () => {
-  for (const kind of ['approval', 'access', 'tried'] as const) assert.equal(one(talk(['falk', '2026-01-01'], ['nadia', '2026-05-01']), mark('m1', kind), [end('m1', 'm2', 'replaces')]).status, 'replaced');
+test('the newest key and phone number count, whoever wrote it', () => {
+  for (const kind of ['access', 'tried'] as const) assert.equal(one(talk(['falk', '2026-01-01'], ['nadia', '2026-05-01']), mark('m1', kind), [end('m1', 'm2', 'replaces')]).status, 'replaced');
 });
 
 test('what only sounds like a yes never ends anything', () => {
@@ -168,9 +195,10 @@ test('a file of marks with a mistake in it is refused as a whole', () => {
   assert.throws(bad({ endings: [{ ...end('m1', 'm2'), words: ['never said'] }] }), /is not in m2/);
 });
 
-test('plain words that sound like a no are caught if nobody marked them', () => {
-  const messages = talk(['falk', '2026-01-01', 'Nobody touches the valve without calling me.'], ['nadia', '2026-01-02', 'I never drink tea'], ['marta', '2026-01-03', 'All good.']);
-  assert.deepEqual(unmarked(messages, []).map(m => m.id), ['m1']);
-  const items = run(messages, { marks: [mark('m1', 'no', 'other', { words: ['Nobody touches the valve'] })], endings: [] });
-  assert.deepEqual(unmarked(messages, items), []);
+test('plain words that sound like a no are caught, sentence by sentence, if nobody marked them', () => {
+  const messages = talk(['falk', '2026-01-01', 'I come tonight. Never open the red valve.'], ['nadia', '2026-01-02', 'I never drink tea.'], ['marta', '2026-01-03', 'Do not touch the boiler. Don\'t worry.']);
+  const found = (marks: Mark[]) => unmarked(messages, run(messages, { marks, endings: [] })).map(p => [p.message.id, ...p.words]);
+  assert.deepEqual(found([]), [['m1', 'Never open the red valve.'], ['m3', 'Do not touch the boiler.']]);
+  assert.deepEqual(found([mark('m1', 'promise', 'other', { words: ['I come tonight.'] })]), [['m1', 'Never open the red valve.'], ['m3', 'Do not touch the boiler.']]);
+  assert.deepEqual(found([mark('m1', 'no', 'pipes', { words: ['Never open the red valve.'] }), mark('m3', 'no', 'pipes', { words: ['Do not touch the boiler'] })]), []);
 });

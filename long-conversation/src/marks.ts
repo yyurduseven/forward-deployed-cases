@@ -8,9 +8,12 @@ export interface Mark {
   /** The pieces of the message that matter, letter by letter. */ words: string[];
   /** Earlier messages without which this one cannot be understood, and their pieces. */ with?: Record<string, string[]>;
   until?: string;
-  /** The message was edited after it was read, so it is quoted whole. */ edited?: boolean;
+  /** The message was changed after it was read, so it is quoted whole. */ edited?: boolean;
 }
-export interface Ending { of: string; by: string; how: 'ends' | 'replaces' | 'sounds'; words: string[]; done?: string }
+export interface Ending {
+  of: string; by: string; how: 'ends' | 'replaces' | 'sounds'; words: string[]; /** The message in which the work was reported as done. */ done?: string;
+  /** A later message that takes `by` back: "it went off again". */ undone?: string; undone_words?: string[];
+}
 export interface Marks { /** The number of the last message this reader has seen. */ read_up_to?: number; marks: Mark[]; endings: Ending[] }
 
 /**
@@ -27,6 +30,7 @@ export interface Item {
   status: Status; /** The message that ended or contradicts it. */ by: Piece | null;
   why: '' | 'right' | 'reader'; /** Who can settle it. */ ask: string;
   /** How often a promise was moved before it got this day, and how often that was us. */ moved: { times: number; byUs: number };
+  /** A promise whose day has passed. A day going by does not mean that we did it. */ late: string | null;
 }
 
 export class MarksError extends Error {}
@@ -58,6 +62,7 @@ export function check(marks: Marks, messages: Message[]): Marks {
   for (const e of marks.endings) {
     const of = known(e.of, 'An ending'), by = known(e.by, 'An ending');
     if (e.done) known(e.done, 'An ending');
+    if (e.undone) { const u = known(e.undone, 'An ending'); if (u.n <= by.n) throw new MarksError(`${e.undone} cannot take back ${e.by}: it came before it`); pieces(u, e.undone_words ?? []); }
     if (by.n <= of.n) throw new MarksError(`${e.by} cannot end ${e.of}: it came before it`);
     pieces(by, e.words ?? []);
   }
@@ -65,19 +70,22 @@ export function check(marks: Marks, messages: Message[]): Marks {
 }
 
 /**
- * The marks were made once, the messages are fetched again and again. In between, somebody may have edited a message,
- * and a part may be missing this time. What points into the missing part is left out; an edited message is quoted whole.
+ * The marks were made once, the messages are fetched again and again. In between, somebody may have changed a message,
+ * and a part may be missing this time. What points into the missing part is left out; a changed message is quoted whole.
  */
 export function fit(marks: Marks, messages: Message[]): Marks {
-  const at = new Map(messages.map(m => [m.id, m])), here = (id: string) => at.has(id);
-  const now = (id: string, words: string[]) => { const m = at.get(id)!; return m.edited && words.some(w => !m.text.includes(w)) ? [m.text] : words; };
+  const at = new Map(messages.map(m => [m.id, m])), here = (id: string) => at.has(id), readAt = messages.findLast(m => m.n <= (marks.read_up_to ?? Infinity))?.at ?? '';
+  const now = (id: string, words: string[]) => { const m = at.get(id)!; return (m.edited && Date.parse(m.edited) > Date.parse(readAt)) || words.some(w => !m.text.includes(w)) ? [m.text] : words; };
   return {
     ...marks,
     marks: marks.marks.filter(m => here(m.at)).map(m => {
       const words = now(m.at, m.words);
       return { ...m, words, with: Object.fromEntries(Object.entries(m.with ?? {}).filter(([id]) => here(id)).map(([id, w]) => [id, now(id, w)])), ...(words !== m.words ? { edited: true } : {}) };
     }),
-    endings: marks.endings.filter(e => here(e.of) && here(e.by) && (!e.done || here(e.done))).map(e => ({ ...e, words: now(e.by, e.words) })),
+    // If the message that took an ending back is missing, the ending goes too. Better too much on the card than too little.
+    endings: marks.endings.filter(e => here(e.of) && here(e.by) && (!e.undone || here(e.undone))).map(({ done, undone, undone_words, ...e }) => ({
+      ...e, words: now(e.by, e.words), ...(done && here(done) ? { done } : {}), ...(undone ? { undone, undone_words: now(undone, undone_words ?? []) } : {}),
+    })),
   };
 }
 
@@ -91,22 +99,25 @@ export interface Since { /** The day work was done, if known. */ done: Message |
 export function mayEnd(mark: Mark, said: Message, by: Message, since: Since): boolean {
   const who = role(by), author = role(said);
   if ((mark.kind === 'no' || mark.kind === 'danger') && mark.area === 'pipes') return who === 'senior';
-  if (mark.kind === 'person' || mark.area === 'people') return inTheFlat(who);
+  if (mark.kind === 'person') return inTheFlat(who);
   if (mark.kind === 'no') return same(who, author);
   // What is not our trade, such as a socket, is closed when the building manager says so.
   if (mark.kind === 'danger') return same(who, author) || who === 'senior' || who === 'manager';
   if (mark.kind === 'promise') {
+    // Bringing something is done when one of us writes that it is done. "Fixed" is not ours to say.
+    if (mark.area !== 'pipes') return ourSide(who) || inTheFlat(who) || who === 'manager';
     // "Nobody sits in the cold for months and keeps quiet about it."
     if (!since.again && coldDays(by.at, since.today) >= QUIET_COLD_DAYS && (inTheFlat(who) || ourSide(who))) return true;
-    if (mark.area === 'pipes') return inTheFlat(who) && nights((since.done ?? said).at, by.at) >= WARM_NIGHTS;
-    return same(who, author) || inTheFlat(who) || who === 'manager' || (who === 'owner' && ourSide(author));
+    return inTheFlat(who) && nights((since.done ?? said).at, by.at) >= WARM_NIGHTS;
   }
+  // The tenant cannot give away the manager's money.
+  if (mark.kind === 'approval') return who === 'manager';
   return true;
 }
 
 const ask = (mark: Mark, said: Message) =>
-  (mark.kind === 'no' || mark.kind === 'danger') && mark.area === 'pipes' ? 'Marta' : mark.kind === 'person' || mark.area === 'people' ? 'the people in the flat'
-    : mark.kind === 'promise' ? 'the tenant' : name(said);
+  (mark.kind === 'no' || mark.kind === 'danger') && mark.area === 'pipes' ? 'Marta' : mark.kind === 'person' ? 'the people in the flat'
+    : mark.kind === 'promise' ? 'our own people' : mark.kind === 'approval' ? 'the building manager' : name(said);
 
 export function join(messages: Message[], readers: Marks[], today: string, holes: { from: number }[] = []): Item[] {
   const at = new Map(messages.map(m => [m.id, m])), items = new Map<string, { mark: Mark; readers: Set<number> }>();
@@ -131,9 +142,12 @@ export function join(messages: Message[], readers: Marks[], today: string, holes
   });
 
   const out = [...items.values()].map(({ mark, readers: by }): Item => {
-    const message = at.get(mark.at)!, claims = readers.map(r => r.endings.filter(e => e.of === mark.at)), all = claims.flat().sort((a, b) => at.get(b.by)!.n - at.get(a.by)!.n);
+    const message = at.get(mark.at)!, every = readers.map(r => r.endings.filter(e => e.of === mark.at)), taken = every.flat().filter(e => e.undone), back = new Set(taken.map(e => e.by));
+    // What was taken back ends nothing and contradicts nothing, even if only one reader noticed.
+    const claims = every.map(list => list.filter(e => !back.has(e.by))), all = claims.flat().sort((a, b) => at.get(b.by)!.n - at.get(a.by)!.n);
+    const late = mark.kind === 'promise' && mark.until && mark.until < today ? mark.until : null;
     const base = {
-      mark, readers: by.size, message, words: pieces(message, mark.words), ask: ask(mark, message), why: '' as const, moved: { times: 0, byUs: 0 },
+      mark, readers: by.size, message, words: pieces(message, mark.words), ask: ask(mark, message), why: '' as const, moved: { times: 0, byUs: 0 }, late,
       with: Object.entries(mark.with!).map(([id, words]) => ({ message: at.get(id)!, words: pieces(at.get(id)!, words) })).sort((a, b) => a.message.n - b.message.n),
     };
     const piece = (id: string): Piece => ({ message: at.get(id)!, words: pieces(at.get(id)!, all.filter(e => e.by === id).flatMap(e => e.words)) });
@@ -149,7 +163,8 @@ export function join(messages: Message[], readers: Marks[], today: string, holes
     const agreed = readers.every((r, i) => !r.marks.some(m => m.at === mark.at && m.kind === mark.kind) || claims[i]!.some(e => e.how !== 'sounds'));
     if (valid && agreed) return { ...base, status: valid.how === 'replaces' ? 'replaced' : 'over', by: piece(valid.by) };
     if (all.length) return { ...base, status: 'contested', by: piece((valid ?? all[0]!).by), why: valid ? 'reader' : 'right' };
-    if (mark.until && mark.until < today) return { ...base, status: 'expired', by: null };
+    if (taken.length) { const id = taken.map(e => e.undone!).sort((a, b) => at.get(b)!.n - at.get(a)!.n)[0]!; return { ...base, status: 'stands', by: { message: at.get(id)!, words: pieces(at.get(id)!, taken.filter(e => e.undone === id).flatMap(e => e.undone_words ?? [])) } }; }
+    if (mark.until && mark.until < today && !late) return { ...base, status: 'expired', by: null };
     return { ...base, status: 'stands', by: null };
   }).sort((a, b) => a.message.n - b.message.n);
 
@@ -168,10 +183,14 @@ export function join(messages: Message[], readers: Marks[], today: string, holes
 }
 
 /** Plain words that usually mean a no or a danger. A net under the two readers, not a third one. */
-const NET = /\b(never|must not|mustn't|not allowed|forbidden|dangerous|nobody (turns|touches|fills|drills)|stop (using|heating)|call me first|ask me first|without (asking|calling))\b/i;
-export function unmarked(messages: Message[], items: Item[]): Message[] {
-  const covered = new Set(items.flatMap(i => [i.message.id, ...i.with.map(p => p.message.id), ...(i.by ? [i.by.message.id] : [])]));
-  return messages.filter(m => NET.test(m.text) && !covered.has(m.id) && (ourSide(role(m)) || role(m) === 'manager'));
+const NET = /\b(never|must not|mustn't|not allowed|forbidden|dangerous|nobody (turns|touches|fills|drills|presses|opens)|(do not|don't) (touch|turn|switch|press|open|fill|drill|use|order|run|heat|start|move|close)|stop (it|using|heating)|(call|ask|phone) me first|without (asking|calling))\b/i;
+/** Sentence by sentence: a message can be marked for its first sentence and forbid something in its second. */
+export function unmarked(messages: Message[], items: Item[]): Piece[] {
+  const seen = new Map<string, string[]>(), add = (p: Piece) => seen.set(p.message.id, [...(seen.get(p.message.id) ?? []), ...p.words]);
+  for (const i of items) { add(i); i.with.forEach(add); if (i.by) add(i.by); }
+  return messages.filter(m => ourSide(role(m)) || role(m) === 'manager').map(message => ({
+    message, words: (message.text.match(/[^.!?]+[.!?]*/g) ?? []).map(s => s.trim()).filter(s => NET.test(s) && !(seen.get(message.id) ?? []).some(w => w.includes(s) || s.includes(w))),
+  })).filter(p => p.words.length);
 }
 
 /** Messages that came after the marks were made. Nobody has judged them, so the card shows them whole. */

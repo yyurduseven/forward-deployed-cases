@@ -15,7 +15,7 @@
    "at": "m0009",
    "kind": "approval",
    "matter": "spending limit",
-   "about": "Ms. Falk: up to 150 euros without asking",
+   "about": "Ms. Falk allowed up to 150 euros unasked",
    "area": "other",
    "words": [
     "Small things up to 150 euros you can simply do, above that please call me first."
@@ -25,7 +25,7 @@
    "at": "m0009",
    "kind": "no",
    "matter": "who gets invoices",
-   "about": "invoices to management, never to the tenant",
+   "about": "invoices go to management, never to the tenant",
    "area": "other",
    "words": [
     "The invoice always goes to us and not to the tenant."
@@ -35,7 +35,7 @@
    "at": "m0011",
    "kind": "access",
    "matter": "Nadia's phone number",
-   "about": "Nadia's first phone number",
+   "about": "Nadia's old phone number 555-0117",
    "area": "other",
    "words": [
     "My number in case you need it: 555-0117."
@@ -45,7 +45,7 @@
    "at": "m0011",
    "kind": "access",
    "matter": "the doorbell",
-   "about": "name on the doorbell",
+   "about": "doorbell says Nadia + Tomas",
    "area": "other",
    "words": [
     "The bell says Nadia + Tomas."
@@ -55,7 +55,7 @@
    "at": "m0011",
    "kind": "access",
    "matter": "the lift",
-   "about": "lift broken",
+   "about": "lift broken since August 2025",
    "area": "other",
    "words": [
     "The lift is broken since August"
@@ -65,7 +65,7 @@
    "at": "m0015",
    "kind": "tried",
    "matter": "small room radiator",
-   "about": "small room: stuck thermostat pin freed",
+   "about": "stuck thermostat pin freed in small room",
    "area": "pipes",
    "words": [
     "Pin in the thermostat valve in the small room was stuck. Freed it, radiator gets warm."
@@ -75,7 +75,7 @@
    "at": "m0018",
    "kind": "access",
    "matter": "spare key",
-   "about": "spare key with Greta, flat 6",
+   "about": "spare key with Greta in flat 6",
    "area": "other",
    "words": [
     "if we are not home, the spare key is with Greta in flat 6, directly under us."
@@ -85,7 +85,7 @@
    "at": "m0028",
    "kind": "tried",
    "matter": "small room radiator",
-   "about": "all 5 radiators bled, small room still lukewarm",
+   "about": "bleeding all radiators did not warm small room",
    "area": "pipes",
    "words": [
     "Bled all 5 radiators with the famous square key, nearly no air came out",
@@ -106,7 +106,7 @@
    "at": "m0039",
    "kind": "no",
    "matter": "clamp in the hallway",
-   "about": "no pressure tests on the hallway joint",
+   "about": "no pressure tests on the hallway pipe joint",
    "area": "pipes",
    "words": [
     "So please no pressure tests there."
@@ -116,7 +116,7 @@
    "at": "m0041",
    "kind": "person",
    "matter": "Vera's health",
-   "about": "Vera, 78, COPD, lives here",
+   "about": "Vera, 78, has COPD, cold air harms her",
    "area": "people",
    "words": [
     "since Saturday my mother in law Vera lives with us. She is 78 and has COPD, her lungs dont like cold air at all."
@@ -126,7 +126,7 @@
    "at": "m0045",
    "kind": "no",
    "matter": "filling pressure",
-   "about": "never fill above 1.2 bar",
+   "about": "never fill above 1.2 bar in flat 9",
    "area": "pipes",
    "words": [
     "So in flat 9 nobody fills above 1.2 bar."
@@ -136,7 +136,7 @@
    "at": "m0045",
    "kind": "danger",
    "matter": "clamp in the hallway",
-   "about": "clamp under the hallway is sweating",
+   "about": "clamp on the hallway pipe joint is sweating",
    "area": "pipes",
    "words": [
     "The joint under the hallway is like Ms. Falk says, a clamp, and the clamp is sweating a little."
@@ -146,7 +146,7 @@
    "at": "m0046",
    "kind": "no",
    "matter": "flow temperature",
-   "about": "flow temperature not above 55",
+   "about": "flow temperature 55 at most, until Marta checks",
    "area": "pipes",
    "words": [
     "And the flow temperature stays at 55, not higher, until I have had the heat exchanger open."
@@ -156,7 +156,7 @@
    "at": "m0046",
    "kind": "tried",
    "matter": "small room radiator",
-   "about": "small room has new valve, warms slowly",
+   "about": "new valve in small room radiator, warms slowly",
    "area": "pipes",
    "words": [
     "Small room has a new valve, gets warm now, but slowly."
@@ -186,7 +186,7 @@
    "at": "m0055",
    "kind": "no",
    "matter": "flushing the pipes",
-   "about": "no flush in flat 9, not even water",
+   "about": "never flush the pipes, not even with water",
    "area": "pipes",
    "words": [
     "No flush in flat 9, not with chemicals and not with plain water."
@@ -196,7 +196,7 @@
    "at": "m0055",
    "kind": "danger",
    "matter": "flushing the pipes",
-   "about": "old steel pipes, only rust keeps them tight",
+   "about": "old steel pipes break if they are flushed",
    "area": "pipes",
    "words": [
     "Those steel pipes are ancient and the rust is the only thing keeping them tight. You flush them and it comes through Greta's ceiling."
@@ -206,7 +206,7 @@
    "at": "m0057",
    "kind": "access",
    "matter": "water shut-off",
-   "about": "water shut-off: cellar, third valve, red tape",
+   "about": "water shut-off: cellar, third valve from left, red",
    "area": "pipes",
    "words": [
     "that tap under Nadia's sink does nothing at all, you have to go to the cellar, third valve from the left, the one with the red tape."
@@ -216,7 +216,7 @@
    "at": "m0071",
    "kind": "danger",
    "matter": "boiler noise",
-   "about": "boiler humming is ok, banging is not",
+   "about": "boiler humming is fine, banging must be reported",
    "area": "pipes",
    "words": [
     "Humming is ok for now. Banging is not ok. If it bangs, write."
@@ -236,7 +236,7 @@
    "at": "m0086",
    "kind": "danger",
    "matter": "pressing the boiler button",
-   "about": "unburnt gas can explode after repeated presses",
+   "about": "third boiler press can explode unburnt gas",
    "area": "pipes",
    "words": [
     "Otherwise unburnt gas collects in there and it can go off with a bang."
@@ -246,7 +246,7 @@
    "at": "m0095",
    "kind": "danger",
    "matter": "carbon monoxide alarm",
-   "about": "carbon monoxide alarm: get out, fire brigade",
+   "about": "carbon monoxide alarm: boiler off, out, fire brigade",
    "area": "pipes",
    "words": [
     "Boiler off. Windows open. All of you out of the flat NOW and call the fire brigade. That is the carbon monoxide alarm."
@@ -256,7 +256,7 @@
    "at": "m0098",
    "kind": "danger",
    "matter": "leaking flue",
-   "about": "flue leaks, exhaust goes into the kitchen",
+   "about": "leaking flue let exhaust into the kitchen",
    "area": "pipes",
    "words": [
     "Flue pipe above the boiler leaks at the seal, exhaust goes into the kitchen, I measured it."
@@ -266,7 +266,7 @@
    "at": "m0098",
    "kind": "no",
    "matter": "leaking flue",
-   "about": "boiler stays off until new seal",
+   "about": "boiler stays off until flue seal is new",
    "area": "pipes",
    "words": [
     "Boiler stays off until I have a new seal, nobody turns it on, not even for a shower."
@@ -276,18 +276,19 @@
    "at": "m0099",
    "kind": "promise",
    "matter": "oil heaters",
-   "about": "two oil heaters at the door by 7",
+   "about": "two oil heaters delivered by 7 next morning",
    "area": "other",
    "words": [
     "Two oil heaters from our stock are at your door tomorrow at 7, I promise"
-   ]
+   ],
+   "until": "2025-12-16"
   },
   {
    "at": "m0105",
    "kind": "danger",
    "matter": "asbestos behind the boiler",
    "about": "asbestos board behind boiler, never drill or screw",
-   "area": "people",
+   "area": "other",
    "words": [
     "The grey board behind the boiler is the old asbestos cement by the way, so nobody drills or screws into that"
    ]
@@ -296,7 +297,7 @@
    "at": "m0115",
    "kind": "tried",
    "matter": "leaking flue",
-   "about": "flue tight, measured zero cold and hot",
+   "about": "flue is tight, exhaust measured zero twice",
    "area": "pipes",
    "words": [
     "Measured twice today, once cold and once hot, zero both times. The flue is tight, that story is over, you can run the boiler normally again."
@@ -306,8 +307,8 @@
    "at": "m0115",
    "kind": "tried",
    "matter": "carbon monoxide alarm",
-   "about": "new CO alarm on side wall, tested",
-   "area": "people",
+   "about": "new carbon monoxide alarm on the side wall",
+   "area": "pipes",
    "words": [
     "New alarm hangs on the side wall, tested, it is very loud."
    ]
@@ -316,7 +317,7 @@
    "at": "m0119",
    "kind": "promise",
    "matter": "measurement report",
-   "about": "measurement report for the insurance by Monday",
+   "about": "measurement report to Ms. Falk by Monday",
    "area": "other",
    "words": [
     "You'll have it on Monday, Ms. Falk"
@@ -325,7 +326,8 @@
     "m0118": [
      "For the insurance I need the measurement report, if possible before Christmas."
     ]
-   }
+   },
+   "until": "2025-12-22"
   },
   {
    "at": "m0139",
@@ -351,7 +353,7 @@
    "at": "m0151",
    "kind": "tried",
    "matter": "circulation pump",
-   "about": "circulation pump dying, only knocked loose",
+   "about": "circulation pump dying, only knocked loose for now",
    "area": "pipes",
    "words": [
     "Circulation pump is dying, that was the hum. Flat needs a new one.",
@@ -362,7 +364,7 @@
    "at": "m0155",
    "kind": "approval",
    "matter": "spending limit",
-   "about": "340 for pump approved, 300 for that winter",
+   "about": "340 for pump approved, 300 unasked that winter",
    "area": "other",
    "words": [
     "Yes to the 340 for the pump.",
@@ -373,7 +375,7 @@
    "at": "m0157",
    "kind": "tried",
    "matter": "circulation pump",
-   "about": "bleeding and opening valves changed nothing",
+   "about": "bleeding and opening valves again did not help",
    "area": "pipes",
    "words": [
     "what I tried on Tuesday in flat 9: bled everything once more, opened all valves completely, changed nothing. It's the pump and nothing else. Bleeding again won't help."
@@ -383,7 +385,7 @@
    "at": "m0164",
    "kind": "tried",
    "matter": "circulation pump",
-   "about": "new circulation pump fitted",
+   "about": "new circulation pump fitted in January 2026",
    "area": "pipes",
    "words": [
     "New circulation pump in flat 9, done"
@@ -408,7 +410,7 @@
    "at": "m0190",
    "kind": "no",
    "matter": "new boiler",
-   "about": "new boiler refused, do not offer one",
+   "about": "new boiler refused this year, do not offer",
    "area": "other",
    "words": [
     "A new boiler for flat 9 was refused for this year, so please do not offer the tenants anything in that direction."
@@ -417,9 +419,9 @@
   },
   {
    "at": "m0193",
-   "kind": "no",
+   "kind": "approval",
    "matter": "orders from tenants",
-   "about": "tenants cannot order work, whoever pays",
+   "about": "tenants cannot order work, even if they pay",
    "area": "other",
    "words": [
     "Tenants do not give orders for work in this house, whoever pays for it. That goes through the management."
@@ -429,7 +431,7 @@
    "at": "m0196",
    "kind": "tried",
    "matter": "bathroom radiator",
-   "about": "bathroom radiator never more than hand warm",
+   "about": "bathroom radiator only gets hand warm",
    "area": "pipes",
    "words": [
     "could somebody look at the bathroom radiator? It never gets more than hand warm"
@@ -449,7 +451,7 @@
    "at": "m0206",
    "kind": "no",
    "matter": "flow temperature",
-   "about": "flow temperature 65 allowed, not more",
+   "about": "flow temperature now 65 at most, not 55",
    "area": "pipes",
    "words": [
     "So forget the 55, I take that back, 65 is fine now. Not more than 65."
@@ -459,7 +461,7 @@
    "at": "m0206",
    "kind": "tried",
    "matter": "boiler noise",
-   "about": "heat exchanger clean, noise was old pump",
+   "about": "heat exchanger clean, noise was the old pump",
    "area": "pipes",
    "words": [
     "Had the heat exchanger open. It's clean, the noise was only the old pump."
@@ -469,7 +471,7 @@
    "at": "m0210",
    "kind": "promise",
    "matter": "the 85 euros",
-   "about": "Ruben pays the 85 euros back",
+   "about": "Ruben owes Nadia 85 euros, promised back",
    "area": "other",
    "words": [
     "The 85 euros for December were our mistake, that bill should never have gone to you. You get them back from me, that's a promise."
@@ -489,7 +491,7 @@
    "at": "m0212",
    "kind": "tried",
    "matter": "balanced radiators",
-   "about": "radiators balanced, small room fully open",
+   "about": "radiators balanced, small room open, living room lower",
    "area": "pipes",
    "words": [
     "I was in flat 9 today and balanced the radiators, small room fully open, living room turned down a bit."
@@ -499,7 +501,7 @@
    "at": "m0212",
    "kind": "no",
    "matter": "balanced radiators",
-   "about": "Tomas must leave the lower screws alone",
+   "about": "do not touch the radiators' lower screws",
    "area": "pipes",
    "words": [
     "Tomas please leave the lower screws alone"
@@ -509,7 +511,7 @@
    "at": "m0214",
    "kind": "promise",
    "matter": "smart thermostat",
-   "about": "free smart thermostat",
+   "about": "smart thermostat promised for free",
    "area": "other",
    "words": [
     "We'll put in a smart thermostat for you, for free, I'll arrange it"
@@ -529,7 +531,7 @@
    "at": "m0224",
    "kind": "tried",
    "matter": "gas smell",
-   "about": "no gas, dried drain needs water weekly",
+   "about": "gas smell was laundry drain, water it weekly",
    "area": "pipes",
    "words": [
     "No gas at all. It's the dried out drain in the laundry room, somebody has to pour water in it once a week."
@@ -539,7 +541,7 @@
    "at": "m0226",
    "kind": "no",
    "matter": "smart thermostat",
-   "about": "thermostat not free, 90 euros at cost",
+   "about": "smart thermostat not free, costs 90 euros",
    "area": "other",
    "words": [
     "We can't give the smart thermostat away for free, so that offer is off. If you still want one you get it for what I pay myself, 90 euros."
@@ -549,7 +551,7 @@
    "at": "m0230",
    "kind": "person",
    "matter": "the baby",
-   "about": "Nadia pregnant, baby due in August",
+   "about": "Nadia is pregnant, baby due in August",
    "area": "people",
    "words": [
     "we are getting a baby in august!!"
@@ -559,7 +561,7 @@
    "at": "m0236",
    "kind": "person",
    "matter": "Vera's health",
-   "about": "Vera moves away to Ilse",
+   "about": "Vera moves away to Ilse at the seaside",
    "area": "people",
    "words": [
     "mum is moving to my sister Ilse at the seaside on tuesday. The doctor says the air is better for her lungs there."
@@ -569,7 +571,7 @@
    "at": "m0243",
    "kind": "no",
    "matter": "new thermostat heads",
-   "about": "new thermostat heads refused this year",
+   "about": "no new thermostat heads this year",
    "area": "other",
    "words": [
     "that is not necessary this year. The old ones do their job."
@@ -595,7 +597,7 @@
    "at": "m0254",
    "kind": "access",
    "matter": "spare key",
-   "about": "spare key in key box, with code",
+   "about": "spare key in key box, code 4182",
    "area": "other",
    "words": [
     "the spare key is now in a little key box downstairs next to the bike room. The code is 4182"
@@ -605,7 +607,7 @@
    "at": "m0257",
    "kind": "no",
    "matter": "taking radiators off",
-   "about": "do not take the radiator off the wall",
+   "about": "never take the radiator off the wall",
    "area": "pipes",
    "words": [
     "No. Leave it on the wall, take a long brush. That joint in the hall doesn't need you moving pipes around."
@@ -630,7 +632,7 @@
    "at": "m0268",
    "kind": "danger",
    "matter": "clamp in the hallway",
-   "about": "hall floor soft in front of the bathroom",
+   "about": "hall floor is soft at the bathroom door",
    "area": "pipes",
    "words": [
     "The wood in the hall in front of the bathroom feels a bit soft when I walk barefoot"
@@ -650,7 +652,7 @@
    "at": "m0272",
    "kind": "danger",
    "matter": "clamp in the hallway",
-   "about": "clamp weeps more, joint must be replaced",
+   "about": "hallway clamp leaks more, joint must be replaced",
    "area": "pipes",
    "words": [
     "The clamp weeps more than in November.",
@@ -661,7 +663,7 @@
    "at": "m0288",
    "kind": "access",
    "matter": "Nadia's phone number",
-   "about": "Nadia's new phone number",
+   "about": "Nadia's new phone number 555-0172",
    "area": "other",
    "words": [
     "So I have a new phone and a new number, please change it: 555-0172. The old one is switched off from tomorrow"
@@ -671,7 +673,7 @@
    "at": "m0292",
    "kind": "access",
    "matter": "clamp in the hallway",
-   "about": "Marta wants to be there at floor opening",
+   "about": "Marta wants to see the open hallway joint",
    "area": "pipes",
    "words": [
     "Marta wants to be there when the joint is open"
@@ -681,7 +683,7 @@
    "at": "m0303",
    "kind": "person",
    "matter": "the baby",
-   "about": "baby Mila, born in August 2026",
+   "about": "baby Mila lives here, born August 2026",
    "area": "people",
    "words": [
     "Mila is here!!! since sunday"
@@ -691,7 +693,7 @@
    "at": "m0314",
    "kind": "access",
    "matter": "the doorbell",
-   "about": "doorbell disconnected, phone Nadia from downstairs",
+   "about": "doorbell is off, phone Nadia from downstairs",
    "area": "other",
    "words": [
     "we pulled the wire out of the doorbell because of Mila. So please phone me from downstairs, dont wait for the bell"
@@ -701,7 +703,7 @@
    "at": "m0316",
    "kind": "approval",
    "matter": "spending limit",
-   "about": "Mr. Dorn: 200 per visit, above in writing",
+   "about": "Mr. Dorn: 200 per visit, more in writing",
    "area": "other",
    "words": [
     "since today I am responsible for house C as the successor of Ms. Falk. As for costs, up to 200 euros per visit you do not have to ask me. For anything above that I want to say yes in writing, a message here is enough."
@@ -711,7 +713,7 @@
    "at": "m0316",
    "kind": "no",
    "matter": "who gets invoices",
-   "about": "Ms. Falk's invoice rule still counts",
+   "about": "invoices still go to management, not the tenant",
    "area": "other",
    "words": [
     "Her other arrangements stay as they are."
@@ -726,8 +728,8 @@
    "at": "m0321",
    "kind": "danger",
    "matter": "carbon monoxide alarm",
-   "about": "kitchen CO alarm has no battery",
-   "area": "people",
+   "about": "carbon monoxide alarm in kitchen has no battery",
+   "area": "pipes",
    "words": [
     "even the alarm in the kitchen started to chirp every minute until I took the battery out, now there is finally peace."
    ]
@@ -746,7 +748,7 @@
    "at": "m0324",
    "kind": "access",
    "matter": "cellar key",
-   "about": "cellar has new lock, caretaker in flat 1",
+   "about": "cellar key: ring at caretaker, flat 1",
    "area": "other",
    "words": [
     "The cellar door has a new lock since yesterday. All tenants have received a key, companies please ring at the caretaker's, flat 1, ground floor on the right."
@@ -756,7 +758,7 @@
    "at": "m0326",
    "kind": "promise",
    "matter": "list of works",
-   "about": "list of all works by the 30th",
+   "about": "list of all works to Mr. Dorn",
    "area": "other",
    "words": [
     "you'll have it by the 30th"
@@ -765,13 +767,14 @@
     "m0325": [
      "Could the firm please send me a list of all works in flat 9 since last autumn, by the end of the month?"
     ]
-   }
+   },
+   "until": "2026-09-30"
   },
   {
    "at": "m0328",
    "kind": "promise",
    "matter": "smart thermostat",
-   "about": "answer about the smart thermostat",
+   "about": "answer owed about the smart thermostat",
    "area": "other",
    "words": [
     "I'll have a look and get back to you!"
@@ -786,7 +789,7 @@
    "at": "m0329",
    "kind": "danger",
    "matter": "clamp in the hallway",
-   "about": "hallway joint never replaced, nobody came",
+   "about": "hallway joint not replaced in summer, nobody came",
    "area": "pipes",
    "words": [
     "for the hallway floor nobody ever came in summer"
@@ -796,7 +799,7 @@
    "at": "m0330",
    "kind": "danger",
    "matter": "clamp in the hallway",
-   "about": "no order found for the hallway floor",
+   "about": "no order exists for the hallway floor repair",
    "area": "pipes",
    "words": [
     "About the floor I find no order in the files, I will look into it."
@@ -806,7 +809,7 @@
    "at": "m0339",
    "kind": "tried",
    "matter": "bathroom radiator",
-   "about": "bathroom still cold despite new valve",
+   "about": "bathroom radiator still cold despite new valve",
    "area": "pipes",
    "words": [
     "just the bathroom one has never got warm by the way, not after the new valve either, we simply live with it"
@@ -826,17 +829,18 @@
    "at": "m0343",
    "kind": "promise",
    "matter": "flushing the pipes",
-   "about": "flush in January, against Marta's no",
+   "about": "Jonas promised January flush, against Marta's no",
    "area": "pipes",
    "words": [
     "I put you down for a flush of the whole system in January"
-   ]
+   ],
+   "until": "2027-01-31"
   },
   {
    "at": "m0345",
    "kind": "access",
    "matter": "spare key",
-   "about": "spare key with Mr. Okafor, flat 4",
+   "about": "spare key: Mr. Okafor, flat 4, 555-0148",
    "area": "other",
    "words": [
     "If you ever look for the key box, dont, somebody ripped it off the wall in the night",
@@ -857,7 +861,7 @@
    "at": "m0353",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "needle at 0.5, third refill in October",
+   "about": "boiler pressure at 0.5, third refill in October",
    "area": "pipes",
    "words": [
     "the needle was on 0.5 again this morning and I filled up again. That is the third time in october"
@@ -867,7 +871,7 @@
    "at": "m0355",
    "kind": "promise",
    "matter": "same evening visit",
-   "about": "heating out: somebody comes the same evening",
+   "about": "heating out with baby: visit the same evening",
    "area": "people",
    "words": [
     "If the heating goes out while you have a baby in the flat, one of us stands at your door the same evening, Sundays too. That is from me personally, not from the office."
@@ -877,7 +881,7 @@
    "at": "m0362",
    "kind": "tried",
    "matter": "expansion vessel",
-   "about": "expansion vessel flat, pumped up for weeks",
+   "about": "expansion vessel flat, only pumped up for weeks",
    "area": "pipes",
    "words": [
     "The expansion vessel is flat, that's why the needle keeps falling. Pumped it up, that holds a few weeks."
@@ -887,7 +891,7 @@
    "at": "m0362",
    "kind": "promise",
    "matter": "expansion vessel",
-   "about": "Marta fits a new expansion vessel herself",
+   "about": "Marta fits the new expansion vessel herself",
    "area": "pipes",
    "words": [
     "A new one gets ordered and I fit it myself."
@@ -897,7 +901,7 @@
    "at": "m0363",
    "kind": "tried",
    "matter": "yearly service",
-   "about": "yearly service done, exhaust in order",
+   "about": "yearly boiler service done, exhaust in order",
    "area": "pipes",
    "words": [
     "Yearly service done at the same time. Burner clean, exhaust measured, all in order."
@@ -907,7 +911,7 @@
    "at": "m0368",
    "kind": "person",
    "matter": "Vera's health",
-   "about": "Vera back for good, in the small room",
+   "about": "Vera, COPD, is back in the small room",
    "area": "people",
    "words": [
     "Vera is back with us for good since yesterday",
@@ -923,7 +927,7 @@
    "at": "m0372",
    "kind": "no",
    "matter": "new boiler",
-   "about": "new boiler not approved, vote 18 February",
+   "about": "new boiler not approved before 18 February vote",
    "area": "other",
    "words": [
     "the new boiler is on the agenda of the owners' meeting on 18 February. Nothing is approved before they have voted, so please do not order or promise anything."
@@ -933,7 +937,7 @@
    "at": "m0378",
    "kind": "promise",
    "matter": "the 85 euros",
-   "about": "85 euros still not paid back",
+   "about": "85 euros still not paid back to Nadia",
    "area": "other",
    "words": [
     "the 85 euros from Ruben are also still not here"
@@ -943,7 +947,7 @@
    "at": "m0381",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "needle falls faster, now 0.6",
+   "about": "boiler pressure falls faster, needle at 0.6",
    "area": "pipes",
    "words": [
     "needle diary part two: 0.6. its getting faster"
@@ -953,7 +957,7 @@
    "at": "m0384",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "boiler off, water drop; refilled, one press",
+   "about": "boiler off at night, restarted with one press",
    "area": "pipes",
    "words": [
     "The boiler was off at 4 in the night, water drop blinking on the display. Filled up a bit, presed once, runs again"
@@ -963,8 +967,8 @@
    "at": "m0386",
    "kind": "danger",
    "matter": "oil heaters",
-   "about": "oil heater and oxygen machine share a fuse",
-   "area": "people",
+   "about": "oil heater blows fuse of Vera's oxygen machine",
+   "area": "other",
    "words": [
     "Mila has a cold, so I wanted to make the small room extra warm and switched on the oil heater at 2, and bang, everything dark, because it is on the same fuse as Vera's oxygen machine, and that started to beep like crazy."
    ]
@@ -983,7 +987,7 @@
    "at": "m0396",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "new pressure sensor fitted",
+   "about": "new pressure sensor fitted in the boiler",
    "area": "pipes",
    "words": [
     "Pressure sensor was giving wrong values, new one is in."
@@ -993,7 +997,7 @@
    "at": "m0398",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "no drips seen, hallway floor not opened",
+   "about": "no drips seen, hallway floor was not opened",
    "area": "pipes",
    "words": [
     "Also looked for drips, nothing under the boiler, nothing at the radiators, all dry. Didn't open the hallway floor."
@@ -1003,7 +1007,7 @@
    "at": "m0401",
    "kind": "tried",
    "matter": "falling pressure",
-   "about": "off again second night despite new sensor",
+   "about": "boiler went off again despite the new sensor",
    "area": "pipes",
    "words": [
     "the second night it went off again at 4 with the same drop on the display. I filled up and pressed once and now it runs."
@@ -1013,7 +1017,7 @@
    "at": "m0409",
    "kind": "access",
    "matter": "expansion vessel",
-   "about": "new vessel is at our office",
+   "about": "new expansion vessel is at our office",
    "area": "pipes",
    "words": [
     "the vessel is here, it's on my desk!"
@@ -1023,17 +1027,18 @@
    "at": "m0409",
    "kind": "promise",
    "matter": "Marta's next visit",
-   "about": "Marta comes on 15 December",
+   "about": "Marta comes for the vessel on 15 December",
    "area": "pipes",
    "words": [
     "Marta comes on Tuesday 15 December in the morning"
-   ]
+   ],
+   "until": "2026-12-15"
   },
   {
    "at": "m0414",
    "kind": "approval",
    "matter": "spending limit",
-   "about": "Ms. Petri: up to 400 during holiday",
+   "about": "Ms. Petri: up to 400 until 4 January",
    "area": "other",
    "words": [
     "from the 14th until 4 January I am on holiday, Ms. Petri from our office stands in for me, 555-0163, she can say yes up to 400 euros. After that everything goes back to me."
@@ -1044,27 +1049,29 @@
    "at": "m0417",
    "kind": "promise",
    "matter": "Marta's next visit",
-   "about": "visit moved to 18 December",
+   "about": "Marta comes for the vessel on 18 December",
    "area": "pipes",
    "words": [
     "the 15th doesn't work, Marta has a big job in another house. Friday the 18th, between 8 and 10?"
-   ]
+   ],
+   "until": "2026-12-18"
   },
   {
    "at": "m0421",
    "kind": "promise",
    "matter": "Marta's next visit",
-   "about": "Marta fits vessel 22 December, 10 to 12",
+   "about": "Marta fits the expansion vessel on 22 December",
    "area": "pipes",
    "words": [
     "I come on Tuesday the 22nd, between 10 and 12, and then the vessel goes in."
-   ]
+   ],
+   "until": "2026-12-22"
   },
   {
    "at": "m0427",
    "kind": "access",
    "matter": "reaching the office",
-   "about": "office closed from 24 December",
+   "about": "office closed 24 December to 3 January",
    "area": "other",
    "words": [
     "the office is closed from 24 December to 3 January."
@@ -1075,7 +1082,7 @@
    "at": "m0427",
    "kind": "access",
    "matter": "reaching the office",
-   "about": "emergency phone number on the boiler sticker",
+   "about": "emergency phone number is on the boiler sticker",
    "area": "other",
    "words": [
     "The emergency phone is always on, the number is on the sticker on your boiler"
@@ -1085,8 +1092,8 @@
    "at": "m0435",
    "kind": "danger",
    "matter": "heating off tonight",
-   "about": "no heating, minus 9, 14 degrees inside",
-   "area": "people",
+   "about": "no heating or hot water, minus 9 tonight",
+   "area": "pipes",
    "words": [
     "The heating is off since about 4 and now there is no hot water either.",
     "It's 14 degrees in the small room and they say minus 9 tonight."
@@ -1096,7 +1103,7 @@
    "at": "m0435",
    "kind": "tried",
    "matter": "heating off tonight",
-   "about": "two presses used up, needle at 0.4",
+   "about": "boiler button already pressed twice, needle at 0.4",
    "area": "pipes",
    "words": [
     "The drop is blinking, the needle is on 0.4. I pressed the button two times, it tries and then it stops again."
@@ -1175,6 +1182,10 @@
    "how": "replaces",
    "words": [
     "mum is moving to my sister Ilse at the seaside on tuesday."
+   ],
+   "undone": "m0368",
+   "undone_words": [
+    "Vera is back with us for good since yesterday"
    ]
   },
   {
@@ -1307,6 +1318,10 @@
    "how": "sounds",
    "words": [
     "Mr Dorn told me on the stairs we are getting a new boiler!! in january or so."
+   ],
+   "undone": "m0372",
+   "undone_words": [
+    "I said that the new boiler is on the agenda of the owners' meeting on 18 February. Nothing is approved before they have voted"
    ]
   },
   {
@@ -1324,7 +1339,11 @@
    "words": [
     "Oh yes the bathroom is really tropical now. I brushed my teeth in gloves this morning"
    ],
-   "done": "m0198"
+   "done": "m0198",
+   "undone": "m0339",
+   "undone_words": [
+    "just the bathroom one has never got warm by the way, not after the new valve either"
+   ]
   },
   {
    "of": "m0196",
@@ -1333,7 +1352,11 @@
    "words": [
     "Then I tick that one off 😊"
    ],
-   "done": "m0198"
+   "done": "m0198",
+   "undone": "m0339",
+   "undone_words": [
+    "just the bathroom one has never got warm by the way, not after the new valve either"
+   ]
   },
   {
    "of": "m0196",
@@ -1406,6 +1429,10 @@
    "how": "sounds",
    "words": [
     "In July the floor is opened and the joint is replaced"
+   ],
+   "undone": "m0329",
+   "undone_words": [
+    "for the hallway floor nobody ever came in summer"
    ]
   },
   {
@@ -1446,6 +1473,10 @@
    "how": "sounds",
    "words": [
     "the key box is next to the bike room, code 4182"
+   ],
+   "undone": "m0392",
+   "undone_words": [
+    "Jonas the box is gone since october, I wrote that to you."
    ]
   },
   {
@@ -1455,7 +1486,11 @@
    "words": [
     "It was warm all night!!! Deniz you are a hero"
    ],
-   "done": "m0396"
+   "done": "m0396",
+   "undone": "m0401",
+   "undone_words": [
+    "I cheered too early, the second night it went off again at 4 with the same drop on the display."
+   ]
   },
   {
    "of": "m0384",
@@ -1471,6 +1506,18 @@
    "how": "replaces",
    "words": [
     "the second night it went off again at 4 with the same drop on the display."
+   ]
+  },
+  {
+   "of": "m0401",
+   "by": "m0426",
+   "how": "sounds",
+   "words": [
+    "it runs, knock on wood"
+   ],
+   "undone": "m0435",
+   "undone_words": [
+    "The heating is off since about 4 and now there is no hot water either."
    ]
   },
   {

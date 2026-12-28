@@ -28,3 +28,8 @@
 {"at":"2026-12-28T19:00:40.739Z","step":6,"event":"start"}
 {"at":"2026-12-28T19:01:29.276Z","step":6,"event":"end"}
 {"at":"2026-12-28T19:01:29.506Z","step":7,"event":"start"}
+{"at":"2026-12-28T19:04:25.940Z","step":7,"event":"end"}
+{"at":"2026-12-28T19:04:26.135Z","step":8,"event":"start"}
+{"at":"2026-12-28T19:04:26.299Z","step":8,"event":"wait","on":"reviewer","note":"a fresh agent reads the conversation and the code"}
+{"at":"2026-12-28T19:09:38.705Z","step":8,"event":"resume","note":"the review is here"}
+{"at":"2026-12-28T19:10:44.942Z","step":8,"event":"note","note":"The review has eleven findings, five of them dangerous. The readers get a third round while the code is changed, and the owner gets four more questions"}

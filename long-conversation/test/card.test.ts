@@ -3,10 +3,10 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { join as path } from 'node:path';
 import { test } from 'node:test';
-import { asText, FIRST, lastThatFit, makeCard, NOW, OVER, related, waiting, type Card } from '../src/card.ts';
+import { asText, cardFor, FIRST, lastThatFit, makeCard, NOW, OVER, related, waiting, type Card } from '../src/card.ts';
 import { grade, passed, validOn, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
-import { fit, join, today, unmarked, unread, type Mark, type Marks } from '../src/marks.ts';
+import { check, fit, join, today, unmarked, unread, type Mark, type Marks } from '../src/marks.ts';
 import { pack, packSeal } from '../src/pack.ts';
 import { load } from '../src/run.ts';
 import { StandIn } from '../src/source.ts';
@@ -33,14 +33,14 @@ test('dangers first, then noes, promises, people, money and keys', () => {
   assert.deepEqual(titles(c), ['Can hurt somebody or break', 'We said no', 'Promised and still open', 'Cannot sit in the cold', 'Who may say yes to money', 'How to get in', 'Already tried']);
 });
 
-test('important things are never cut, the card gets longer and says so; the rest is cut and counted', () => {
+test('important things are never cut, keys included; what was tried is cut and counted', () => {
   const messages = [say(1, M, 'Never press it a third time, whatever happens.'), say(2, J, 'The key is with the neighbor on the left.'), say(3, J, 'We tried a new pump already.'), say(4, J, 'bye')];
   const marks: Marks = { marks: [mark('m1', 'no', [messages[0]!.text]), mark('m2', 'access', [messages[1]!.text]), mark('m3', 'tried', [messages[2]!.text])], endings: [] };
   const small = card(messages, marks, 5), big = card(messages, marks, 500);
   assert.equal(small.over, true);
-  assert.deepEqual(titles(small), ['We said no']);
-  assert.deepEqual(small.cut, ['1 of 1 under "How to get in"', '1 of 1 under "Already tried"']);
-  assert.match(asText(small), /Not shown: 1 of 1 under "How to get in"/);
+  assert.deepEqual(titles(small), ['We said no', 'How to get in']);
+  assert.deepEqual(small.cut, ['1 of 1 under "Already tried"']);
+  assert.match(asText(small), /Not shown: 1 of 1 under "Already tried"/);
   assert.equal(big.over, false);
   assert.deepEqual(big.cut, []);
 });
@@ -49,7 +49,49 @@ test('a newer yes from the wrong person stands under the no, with whom to ask', 
   const c = card([say(1, M, 'No flush in flat 9.'), say(2, J, 'I put you down for a flush.')], { marks: [mark('m1', 'no', ['No flush in flat 9.'], { area: 'pipes' })], endings: [{ of: 'm1', by: 'm2', how: 'ends', words: ['a flush'] }] });
   const l = c.sections[0]!.lines[0]!;
   assert.equal(l.against!.text, 'a flush');
-  assert.equal(l.note, 'Not settled. Ask Marta, promise nothing before that.');
+  assert.equal(l.note, 'This still holds. Only Marta can take it back.');
+});
+
+test('what is only reported does not "hold", it is not over until the right person says so', () => {
+  const messages = [say(1, T, 'It smells of gas.'), say(2, T, 'They found nothing.')];
+  const c = card(messages, { marks: [mark('m1', 'danger', ['It smells of gas.'], { area: 'pipes' })], endings: [{ of: 'm1', by: 'm2', how: 'ends', words: ['They found nothing.'] }] });
+  const l = c.sections.flatMap(s => s.lines).find(l => l.quote.id === 'm1');
+  assert.equal(l?.note ?? 'waiting', 'waiting');
+  const later = card([...messages, say(3, J, 'ok'), say(20, J, 'bye')], { marks: [mark('m1', 'danger', ['It smells of gas.'], { area: 'pipes' })], endings: [{ of: 'm1', by: 'm2', how: 'ends', words: ['They found nothing.'] }] });
+  assert.equal(later.sections[0]!.lines[0]!.note, 'Marta has not said that this is over. Ask first.');
+});
+
+test('money: the manager\'s number on top, the tenant\'s sentence under it', () => {
+  const c = card([say(1, F, 'Up to 400 euros.'), say(2, T, 'Up to 2000 is fine now.'), say(20, J, 'ok')], { marks: [mark('m1', 'approval', ['Up to 400 euros.'])], endings: [{ of: 'm1', by: 'm2', how: 'replaces', words: ['Up to 2000 is fine now.'] }] });
+  const l = c.sections[0]!.lines[0]!;
+  assert.deepEqual([l.quote.text, l.against!.text], ['Up to 400 euros.', 'Up to 2000 is fine now.']);
+  assert.match(l.note, /the manager has not agreed/);
+});
+
+test('a late promise stands on top of the others', () => {
+  const c = card([say(1, J, 'You have it by the 5th.'), say(8, J, 'We come some day.'), say(20, J, 'ok')], { marks: [mark('m1', 'promise', ['You have it by the 5th.'], { until: '2026-02-05' }), mark('m8', 'promise', ['We come some day.'])], endings: [] });
+  assert.deepEqual(c.sections[0]!.lines.map(l => [l.quote.id, l.note]), [['m1', 'Late: it was due on 5 February 2026. Ask our own people first.'], ['m8', '']]);
+});
+
+test('a danger that has nothing to do with the question is at least named in the first part', () => {
+  const messages = [say(1, M, 'No drilling into the grey board.'), say(2, J, 'ok'), say(20, T, 'Shall I press the button?')];
+  const c = card(messages, { marks: [mark('m1', 'danger', [messages[0]!.text], { about: 'asbestos board, never drill' })], endings: [] });
+  assert.equal(c.sections[0]!.title, NOW);
+  assert.deepEqual(c.sections[0]!.also, ['asbestos board, never drill']);
+  assert.match(asText(c), /quoted further down: asbestos board, never drill\./);
+});
+
+test('when there is no room for a line, a shorter and less useful one does not take its place', () => {
+  const messages = [say(1, J, 'We tried it.'), say(9, J, `We changed ${'every single part of '.repeat(10)}it.`), say(20, J, 'ok')];
+  const c = card(messages, { marks: [mark('m1', 'tried', [messages[0]!.text]), mark('m9', 'tried', [messages[1]!.text])], endings: [] }, 20);
+  assert.deepEqual(titles(c), []);
+  assert.deepEqual(c.cut, ['2 of 2 under "Already tried"']);
+});
+
+test('no line stands on the card twice', () => {
+  const messages = [say(1, T, 'Nobody came.'), say(2, F, 'I will look into it.'), say(20, J, 'ok')];
+  const c = card(messages, { marks: [mark('m1', 'danger', ['Nobody came.']), mark('m2', 'danger', ['I will look into it.'], { with: { m1: ['Nobody came.'] } })], endings: [] });
+  assert.deepEqual(c.sections.flatMap(s => s.lines).map(l => [l.quote.id, l.with.map(q => q.id)]), [['m2', ['m1']]]);
 });
 
 test('a promise that was moved says how often, and by whom', () => {
@@ -75,9 +117,11 @@ test('messages nobody has read yet are shown whole, with a warning', () => {
 
 test('the question that is still open: everything since one of us last wrote, whoever sent it', () => {
   const m = (n: number, from: string, hour: number, day = '17') => say(n, from, `t${n}`, `2026-12-${day}T${String(hour).padStart(2, '0')}:00:00+01:00`);
-  assert.deepEqual(waiting([m(1, T, 8), m(2, J, 9), m(3, T, 18), m(4, T, 19)]).map(x => x.n), [3, 4]);
-  assert.deepEqual(waiting([m(1, T, 8), m(2, J, 9)]), []);
-  assert.deepEqual(waiting([m(1, T, 8, '16'), m(2, T, 19)]).map(x => x.n), [2]);
+  assert.deepEqual(waiting([m(1, T, 8, '15'), m(2, J, 9, '15'), m(3, T, 18), m(4, T, 19)]).map(x => x.n), [3, 4]);
+  assert.deepEqual(waiting([m(1, T, 8, '10'), m(2, T, 19)]).map(x => x.n), [1, 2], 'an old question is still a question');
+  assert.deepEqual(waiting([m(1, T, 8, '10'), m(2, J, 9, '10'), m(3, J, 9)]), []);
+  assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, J, 19)]).map(x => x.n), [2, 3], 'our chatter does not push the question away');
+  assert.equal(card([m(1, J, 7), m(2, T, 18), m(3, J, 19)], { marks: [], endings: [] }).answered, true);
   const G = 'Greta (neighbor)', P = "Tomas (tenant's partner)", S = 'Ms. Petri (stand-in)';
   assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, P, 19)]).map(x => x.n), [2, 3], 'the partner does not push the question away');
   assert.deepEqual(waiting([m(1, J, 7), m(2, T, 18), m(3, S, 19)]).map(x => x.n), [2, 3], 'somebody we do not know is not one of us');
@@ -110,19 +154,15 @@ test('a question counts only if everything it needs is there; an old fact alone 
   assert.equal(passed(grade([q({ kind: 'danger' })], [], [])), false);
 });
 
-test('an edited message does not stop the card: it is quoted whole, and the card says so', () => {
-  const before = [say(1, M, 'Hi. 1.0 bar at the most.'), say(2, J, 'ok')], after = [{ ...before[0]!, text: 'Hi. 0.9 bar at the most.', edited: '2026-02-03T00:00:00Z' }, before[1]!];
-  const marks: Marks = { marks: [mark('m1', 'no', ['1.0 bar at the most.'])], endings: [] };
-  assert.throws(() => card(after, marks), /is not in m1/);
-  const l = card(after, fit(marks, after)).sections[0]!.lines[0]!;
-  assert.equal(l.quote.text, 'Hi. 0.9 bar at the most.');
-  assert.match(l.note, /edited after it was read/);
-  assert.equal(card(before, fit(marks, before)).sections[0]!.lines[0]!.quote.text, '1.0 bar at the most.');
-});
-
-test('words that were never written are refused, unless the message was edited', () => {
-  const messages = [say(1, M, 'Fine.')], marks: Marks = { marks: [mark('m1', 'no', ['Not fine.'])], endings: [] };
-  assert.throws(() => card(messages, fit(marks, messages)), /is not in m1/);
+test('a message that was changed after it was read is quoted whole, and the card says so', () => {
+  const read = say(2, J, 'ok'), marks: Marks = { read_up_to: 2, marks: [mark('m1', 'no', ['1.0 bar at the most.'])], endings: [] };
+  const see = (text: string, edited?: string) => { const messages = [{ ...say(1, M, text), ...(edited ? { edited } : {}) }, read]; return card(messages, fit(marks, messages)).sections[0]!.lines[0]!; };
+  assert.deepEqual([see('Hi. 1.0 bar at the most.').quote.text, see('Hi. 1.0 bar at the most.').note], ['1.0 bar at the most.', '']);
+  assert.equal(see('Hi. 0.9 bar at the most.', '2026-02-03T00:00:00Z').quote.text, 'Hi. 0.9 bar at the most.');
+  assert.match(see('Hi. 0.9 bar at the most.', '2026-02-03T00:00:00Z').note, /changed after it was read/);
+  assert.equal(see('Hi. 1.0 bar at the most. No, 0.8!', '2026-02-03T00:00:00Z').quote.text, 'Hi. 1.0 bar at the most. No, 0.8!', 'the old words are still in it');
+  assert.equal(see('Hi. 0.9 bar at the most.').quote.text, 'Hi. 0.9 bar at the most.', 'changed without a stamp');
+  assert.equal(see('Hi. 1.0 bar at the most.', '2026-01-30T00:00:00Z').note, '', 'changed before it was read');
 });
 
 test('with a gap, everything older says so: the newer number may be in the gap', () => {
@@ -135,7 +175,9 @@ test('with a gap, everything older says so: the newer number may be in the gap',
 // ---- the real conversation
 const { messages, readers } = load();
 const reading = await fetchAll(new StandIn(messages, 40, { fails: { 4: 2 }, broken: { 7: 1 }, overlap: 6, end: 'circle' }), { wait: async () => {} });
-const items = join(reading.messages, readers, today(messages)), real = (space: number) => makeCard(reading, items, { unmarked: unmarked(messages, items) }, { words: space });
+const items = join(reading.messages, readers, today(messages)), real = (space: number) => cardFor(reading, readers, { words: space });
+
+test('the marks quote the conversation letter by letter', () => { for (const r of readers) check(r, messages); });
 
 test('every quote on the card is in the conversation, letter by letter', () => {
   const at = new Map(messages.map(m => [m.id, m.text])), c = real(3000);
@@ -147,18 +189,20 @@ test('every quote on the card is in the conversation, letter by letter', () => {
 test('nothing important is lost at any size: it is on the card, replaced, over, or said to be cut', () => {
   for (const space of [100, 400, 1500, 3000]) {
     const c = real(space), shown = new Set(c.shown);
-    for (const i of items) if ((i.status === 'stands' || i.status === 'contested') && ['danger', 'no', 'promise', 'person'].includes(i.mark.kind)) assert.ok(shown.has(i.message.id), `${i.message.id} at ${space}`);
+    for (const i of items) if ((i.status === 'stands' || i.status === 'contested') && i.mark.kind !== 'tried') assert.ok(shown.has(i.message.id), `${i.message.id} at ${space}`);
   }
   assert.deepEqual(real(5000).cut, []);
 });
 
 test('the first part can be read in two minutes, and it is about tonight', () => {
-  const c = real(1500), first = c.sections[0]!;
+  const c = real(2000), first = c.sections[0]!;
   assert.equal(first.title, NOW);
   const n = [...c.waiting, ...first.lines.flatMap(l => [l.quote, ...l.with, ...(l.against ? [l.against] : [])])].reduce((n, q) => n + words(q.text) + 4, 0);
   assert.ok(n <= FIRST, String(n));
-  const text = first.lines.map(l => l.quote.text).join(' ');
-  for (const must of ['never a third one', '1.0 bar at the most', "same fuse as Vera's oxygen machine", 'the same evening', 'Mila is here']) assert.ok(text.includes(must), must);
+  const text = [...first.lines.map(l => l.quote.text), ...first.also].join(' ');
+  for (const must of ['never a third one', '1.0 bar at the most', 'Mila is here', 'Vera is back']) assert.ok(text.includes(must), must);
+  const shown = new Set([...c.waiting.map(q => q.id), ...first.lines.map(l => l.quote.id)]);
+  for (const i of items) if (i.mark.kind === 'danger' && i.status !== 'over' && i.status !== 'replaced') assert.ok(shown.has(i.message.id) || first.lines.some(l => l.with.some(q => q.id === i.message.id)) || first.also.length > 0, i.message.id);
 });
 
 test('what is over is not shown as if it still held', () => {
@@ -169,6 +213,6 @@ test('what is over is not shown as if it still held', () => {
 
 test('the files the browser loads belong to the files in data/', () => {
   const root = path(import.meta.dirname, '..');
-  assert.equal(readFileSync(path(root, 'demo', 'data.ts'), 'utf8'), pack(root), 'run "npm run pack"');
-  assert.equal(readFileSync(path(root, 'demo', 'seal.ts'), 'utf8'), packSeal(root), 'run "npm run pack"');
+  assert.ok(readFileSync(path(root, 'demo', 'data.ts'), 'utf8') === pack(root), 'run "npm run pack"');
+  assert.ok(readFileSync(path(root, 'demo', 'seal.ts'), 'utf8') === packSeal(root), 'run "npm run pack"');
 });

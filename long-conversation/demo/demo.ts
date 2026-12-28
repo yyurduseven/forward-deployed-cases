@@ -1,8 +1,8 @@
 // One line is fourteen months of messages. Break the reading, then see what is left when space is short.
-import { FIRST, lastThatFit, makeCard, NOW, OVER, type Card, type Quote } from '../src/card.ts';
+import { ALSO, cardFor, FIRST, lastThatFit, NOW, OVER, type Card, type Quote } from '../src/card.ts';
 import { grade, validOn, type Graded, type Question } from '../src/exam.ts';
 import { fetchAll, type Reading } from '../src/fetch.ts';
-import { fit, join, today, unmarked, unread, type Item, type Marks } from '../src/marks.ts';
+import type { Marks } from '../src/marks.ts';
 import { StandIn, type Faults } from '../src/source.ts';
 import { nice, type Message } from '../src/types.ts';
 import { DATA } from './data.ts';
@@ -28,8 +28,7 @@ const FAULTS: [id: string, label: string, fault: Faults][] = [
 function mount(root: HTMLElement) {
   root.classList.add('lc');
   const on = new Set<string>(), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let reading: Reading | null = null, space = 1500, busy = false, picked: number | null = null;
-  const items = new Map<Reading, Item[]>();
+  let reading: Reading | null = null, space = 2000, busy = false, again = false, picked: number | null = null;
 
   // ---- the line: one tick per message
   const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -43,14 +42,14 @@ function mount(root: HTMLElement) {
 
   // ---- the card
   const amount = h('output', { for: 'lc-space' });
-  const slider = h('input', { type: 'range', id: 'lc-space', min: '200', max: '3000', step: '100', value: String(space), input: e => { space = Number((e.target as HTMLInputElement).value); draw(); } });
-  const card = h('section', { class: 'lc-card', 'aria-label': 'The card' }), usual = h('section', { class: 'lc-card lc-usual', 'aria-label': 'The usual way' }), exam = h('section', { class: 'lc-exam', 'aria-label': 'The sealed questions' });
+  const slider = h('input', { type: 'range', id: 'lc-space', min: '400', max: '4000', step: '100', value: String(space), input: e => { space = Number((e.target as HTMLInputElement).value); draw(); } });
+  const card = h('section', { class: 'lc-card', 'aria-label': 'The card', tabindex: '0' }), usual = h('section', { class: 'lc-card lc-usual', 'aria-label': 'The usual way', tabindex: '0' }), exam = h('section', { class: 'lc-exam', 'aria-label': 'The sealed questions' });
   root.replaceChildren(faults, h('div', { class: 'lc-line' }, svg, months), verdict, log, h('div', { class: 'lc-space' }, h('label', { for: 'lc-space' }, 'Words you have room for'), amount, slider), legend, h('div', { class: 'lc-two' }, card, usual), exam);
   faults.append(read);
 
   async function run() {
-    if (busy) return;
-    busy = true; read.setAttribute('disabled', ''); root.dataset['busy'] = 'true';
+    if (busy) { again = true; return; }
+    busy = true; again = false; read.setAttribute('disabled', ''); root.dataset['busy'] = 'true';
     for (const t of ticks) t.setAttribute('class', '');
     log.replaceChildren(); verdict.textContent = 'Reading …';
     const faults = Object.assign({}, ...FAULTS.filter(([id]) => on.has(id)).map(f => f[2])) as Faults;
@@ -59,7 +58,10 @@ function mount(root: HTMLElement) {
     slow.page = async c => { await pause(70); return page(c); };
     const r = await fetchAll(slow, { wait: () => pause(60), watch: p => { for (const m of p.messages) ticks[m.n - 1]!.setAttribute('class', 'got'); } });
     for (const m of r.messages) ticks[m.n - 1]!.setAttribute('class', 'got');
-    reading = r; busy = false; read.removeAttribute('disabled'); root.dataset['busy'] = 'false';
+    busy = false;
+    // Somebody changed the faults while we were reading. What we have now belongs to the old ones.
+    if (again) return void run();
+    reading = r; read.removeAttribute('disabled'); root.dataset['busy'] = 'false';
     const lost = r.holes.reduce((n, x) => n + x.to - x.from + 1, 0);
     verdict.dataset['ok'] = String(r.complete);
     verdict.textContent = r.complete ? `All ${r.messages.length} messages are here, and the numbers prove it.` : `${lost} of ${r.newest} messages are missing. The first and the last one are right, so nobody would have noticed.`;
@@ -67,12 +69,12 @@ function mount(root: HTMLElement) {
     draw();
   }
 
-  const quote = (q: Quote, cls = '') => h('blockquote', { class: cls, 'data-id': q.id }, h('p', {}, q.text), h('footer', {}, `${q.who}, ${q.day}`));
+  const quote = (q: Quote, cls = '', word = '') => h('blockquote', { class: cls, 'data-id': q.id }, h('p', {}, word && h('span', {}, word), q.text), h('footer', {}, `${q.who}, ${q.day}`));
   function drawCard(c: Card) {
     const parts: Child[] = [h('h3', {}, 'Our card'), h('p', { class: 'lc-note' }, `${c.words.toLocaleString('en-US')} words. ${c.over ? 'Longer than the room you gave: the important things need it, and they are never dropped.' : `The first ${FIRST} are for tonight, the rest is there to look things up.`}`),
       ...c.warnings.map(w => h('p', { class: 'lc-warn' }, w)),
-      c.waiting.length > 0 && h('div', {}, h('h4', {}, 'Waiting for an answer'), ...c.waiting.map(q => quote(q))),
-      ...c.sections.map(s => h('div', { class: s.title === NOW ? 'lc-now' : '' }, h('h4', {}, s.title), ...s.lines.map(l => h('div', { class: 'lc-item', 'data-against': String(!!l.against && s.title !== OVER) }, ...l.with.map(q => quote(q, 'before')), quote(l.quote), l.against && quote(l.against, 'after'), l.note && h('p', { class: 'lc-ask' }, l.note))))),
+      c.waiting.length > 0 && h('div', {}, h('h4', {}, c.answered ? 'The last day, word for word' : 'Waiting for an answer'), ...c.waiting.map(q => quote(q))),
+      ...c.sections.map(s => h('div', { class: s.title === NOW ? 'lc-now' : '' }, h('h4', {}, s.title), ...s.lines.map(l => h('div', { class: 'lc-item', 'data-against': String(!!l.against && s.title !== OVER) }, ...l.with.map(q => quote(q, 'before', 'before: ')), quote(l.quote), l.against && quote(l.against, 'after', 'later: '), l.note && h('p', { class: 'lc-ask' }, l.note))), s.also.length > 0 && h('div', { class: 'lc-also' }, h('p', {}, ALSO), h('ul', {}, ...s.also.map(a => h('li', {}, a)))))),
       c.latest.length > 0 && h('div', {}, h('h4', {}, 'Latest'), ...c.latest.map(q => quote(q))),
       c.cut.length > 0 && h('p', { class: 'lc-note' }, `Not shown: ${c.cut.join(', ')}.`),
       c.readUpTo && h('p', { class: 'lc-note' }, `Read up to message ${c.readUpTo.n}, ${nice(c.readUpTo.at)}.`)];
@@ -82,13 +84,12 @@ function mount(root: HTMLElement) {
   function draw() {
     if (!reading) return;
     const r = reading;
-    if (!items.has(r)) items.set(r, join(r.messages, READERS.map(x => fit(x, r.messages)), today(r.messages), r.holes));
-    const mine = items.get(r)!, c = makeCard(r, mine, { unmarked: unmarked(r.messages, mine), unread: unread(r.messages, READERS) }, { words: space }), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
+    const c = cardFor(r, READERS, { words: space }), last = lastThatFit(r.messages, { words: Math.max(space, c.words) });
     amount.textContent = `${space.toLocaleString('en-US')} words`;
     tail.setAttribute('d', last.length ? `M${last[0]!.n - 1} 64 H${ALL.length}` : '');
     const shown = new Set(c.shown), kept = new Set(last.map(q => q.id));
     ticks.forEach((t, i) => { const got = r.messages.some(m => m.n === i + 1); t.setAttribute('class', !got ? 'lost' : shown.has(ALL[i]!.id) ? 'kept' : 'got'); });
-    legend.textContent = `The whole conversation has ${DATA.words.toLocaleString('en-US')} words. Tall ticks are the ${shown.size} messages that are on our card. The dark bar is the usual way: with the same room it keeps the last ${last.length} messages, back to ${last[0]?.day ?? 'nowhere'}.`;
+    legend.textContent = `The whole conversation has ${DATA.words.toLocaleString('en-US')} words. Tall ticks are the ${shown.size} messages that are on our card. The bar under the line is the usual way: with the same room it keeps the last ${last.length} messages, back to ${last[0]?.day ?? 'nowhere'}.`;
     drawCard(c);
     usual.replaceChildren(h('h3', {}, 'The usual way'), h('p', { class: 'lc-note' }, 'The last messages that fit into the same room, and nothing else.'), ...last.map(q => quote(q)));
     drawExam(c, last, kept);

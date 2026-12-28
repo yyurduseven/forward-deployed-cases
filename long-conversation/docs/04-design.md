@@ -16,15 +16,16 @@ The reader is an AI agent, and it can be wrong. So it may only point and copy. I
 
 | What stands | Who can end it, in writing |
 |---|---|
-| A no or a danger about pipes, pressure or gas | Marta, nobody else |
+| A no or a danger about pipes, pressure or gas | Marta, nobody else, not even the gas emergency service |
 | Another no | whoever said it, or the same role. The new manager can take back what the old one said |
 | Another danger | whoever reported it, the same role, Marta, or the building manager |
 | A sick person, a baby | only the people in the flat |
 | A promise to repair | only the people in the flat, after two warm nights, or after three weeks of cold without a word |
-| Another promise | the one who made it, the one it was made to, or the owner |
-| Approval, access, phone numbers | the newest one counts |
+| A promise to bring or send something | any of us who writes that it is done, or the one it was made to |
+| Approval to spend money | the building manager, nobody else |
+| Access, phone numbers | the newest one counts |
 
-If the wrong person says it is over, or if only one of the two readers thinks so, the thing stands. Both messages are shown, with "ask Marta" or whoever decides. (Step 5 changed three lines of this table, after three more questions to the owner.)
+If the wrong person says it is over, or if only one of the two readers thinks so, the thing stands. Both messages are shown, with "ask Marta" or whoever decides. (Steps 5 and 8 changed this table, after seven more questions to the owner.)
 
 ## Fetching
 
@@ -49,6 +50,8 @@ If the wrong person says it is over, or if only one of the two readers thinks so
 | Both readers miss something | The code looks for a few plain words, such as "never" and "must not", and lists what nobody marked |
 | The important things do not fit | The card gets longer, and says so |
 | Something was cut to save space | The card says what and how much |
+| A promise is overdue | It moves up. A day going by does not mean that we did it |
+| The message system does not answer, or tells nonsense | Every request has a time limit, and there is a limit to the number of requests |
 
 ## Files
 

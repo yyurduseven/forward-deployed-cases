@@ -57,3 +57,16 @@ The first card that was made from these marks had 5,086 words, because whole mes
 - If several marks about one matter say the same thing, keep the clearest and delete the others. If a later one replaces an earlier one, keep both and make sure there is an ending with `replaces`.
 - A promise that only says "I will look into it" is a promise only if nobody has done it yet.
 
+---
+
+## The third round
+
+A reviewer read the whole conversation and compared it with the card. Both readers went over their own file a last time, with these rules. They were not told what the reviewer had found.
+
+- A message that seems to end something may be taken back later: the writer corrects themselves, or what was fixed breaks again. Then keep the ending and add `undone`, the id of the later message, and `undone_words`, the pieces of it that count. `undone` comes after `by`.
+- Who may spend how much is always `approval`, even if it is written as a refusal. `no` is only for something that must not happen, or not without asking first. A wish is not a no.
+- `about` is now shown on the card when there is no room for the quote. It has to make sense on its own and name the thing itself, for example "steel pipes break if they are flushed", not "warning about pipes". Still at most eight words.
+- `people` is only for health, age, children. A danger in the house, such as a cable or a material, is `other`, or `pipes` if it has to do with water, pressure, gas or exhaust.
+- `until` is the last day of something that ends by itself, or the day by which a promise is due.
+- `read_up_to` stays as it is.
+
