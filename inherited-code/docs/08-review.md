@@ -16,7 +16,7 @@ This was the worst one, because Dee pays by that list. It compared what a band h
 
 We had written that an event that comes twice makes the report wrong. It does more. A band cancels an hour before the start and gets nothing back, by the rules. Then the payment event comes a second time, finds a canceled booking, and sends back everything.
 
-**Changed.** The repair had fixed that too, but nobody knew it was there. It is in the text now, it has a test, and the list finds such bookings.
+**Changed.** The repair had fixed that too, but nobody knew it was there. It is in the text now, it has a test, and the list asks about such bookings.
 
 ## 3. "Only The Depot was red for more than ten minutes" was false
 

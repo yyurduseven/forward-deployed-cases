@@ -1,0 +1,284 @@
+{
+  "salt": "a77b47105a581a957ca687ed3606b9923842216e3350f153bc004a89e07e0bff",
+  "bugs": [
+    {
+      "id": "B1",
+      "title": "A booking of exactly four hours gets no long booking discount",
+      "files": [
+        "src/pricing.ts:65"
+      ],
+      "kind": "boundary off by one",
+      "what": "The test is minutes > 240. NOTES.md says four hours or longer. A booking of exactly 240 minutes pays the full price.",
+      "consequence": "Every band that books four hours, the most common long booking, pays 10 % too much. They can hold the price list against us.",
+      "how_hard": "easy",
+      "fix": "minutes >= rules.long.minutes, and correct the test that says the opposite."
+    },
+    {
+      "id": "B2",
+      "title": "The door code does not work before the full hour",
+      "files": [
+        "src/settings.ts:15",
+        "src/doors.ts:49"
+      ],
+      "kind": "wrong unit",
+      "what": "doorEarly is 10 * 60, that is 600 seconds, but doors.ts takes it off a time in milliseconds. The code opens the door 0.6 seconds before the start and not ten minutes before.",
+      "consequence": "Bands that come early to set up stand outside until the hour, in every house, every day. The log of the bad night is full of too-early answers for people who came within ten minutes.",
+      "how_hard": "easy",
+      "fix": "doorEarly: 10 * 60_000."
+    },
+    {
+      "id": "B3",
+      "title": "When the house cancels shortly before the start, the band gets nothing back",
+      "files": [
+        "src/booking.ts:188",
+        "src/booking.ts:189"
+      ],
+      "kind": "rules in the wrong order",
+      "what": "refundPercent asks first how many hours are left and only then who cancels. With less than two hours to go it answers 0 for the house as well. NOTES.md: we cancel, always all the money back, no matter when.",
+      "consequence": "A burst pipe an hour before the start costs the band its evening and its money. Complaints, charge-backs, a bad name.",
+      "how_hard": "medium",
+      "fix": "Ask for by === 'house' first."
+    },
+    {
+      "id": "B4",
+      "title": "A room whose hold ran out still looks taken on the web page",
+      "files": [
+        "src/booking.ts:133",
+        "src/availability.ts:32"
+      ],
+      "kind": "cache not cleared on one path",
+      "what": "book, move, cancel and payment all call forgetDay. releaseHolds sets the booking to expired and does not. The free slots of that day stay in the cache for up to 30 minutes. book itself would take the booking, because isFree asks the store.",
+      "consequence": "Each unpaid hold hides a room for up to 45 minutes. On a busy evening rooms stay empty although somebody wanted them, and people call to be put in by hand.",
+      "how_hard": "medium",
+      "fix": "forgetDay(ctx, booking.roomId, booking.start) in releaseHolds after the change."
+    },
+    {
+      "id": "B5",
+      "title": "A refund that the card provider refused is marked as sent and never tried again",
+      "files": [
+        "src/booking.ts:215",
+        "src/payments.ts:21"
+      ],
+      "kind": "swallowed error",
+      "what": "sendRefund catches the error, writes a warning and answers false. cancelBooking does not look at the answer and sets the refund to sent. retryRefunds only looks for open ones, so it never sees it. giveBack and retryRefunds do it right.",
+      "consequence": "If the provider is down for a moment, the band never gets its money, and our own page says that it is on its way.",
+      "how_hard": "medium",
+      "fix": "Only set sent if sendRefund answered true, otherwise leave it open."
+    },
+    {
+      "id": "B6",
+      "title": "A card event that is sent again is counted again",
+      "files": [
+        "src/payments.ts:27",
+        "src/payments.ts:48",
+        "README.md:59"
+      ],
+      "kind": "event handled twice",
+      "what": "The memory of handled events is kept by delivery, which is new every time an event is sent. The id is the thing that stays the same. A repeated payment is written into the ledger again. After a cancellation a repeated payment also raises the refund on the booking to the full amount.",
+      "consequence": "The month report shows more income (and more refunds) than the bank. Dee and the bookkeeper work with wrong numbers.",
+      "how_hard": "medium",
+      "fix": "wasSeen(event.id) and markSeen(event.id)."
+    },
+    {
+      "id": "B7",
+      "title": "On the two Sundays when the clocks change, the free slots are off by one hour",
+      "files": [
+        "src/availability.ts:39",
+        "src/houses.ts:76"
+      ],
+      "kind": "summer and winter time",
+      "what": "freeSlots counts the minutes from midnight. On these days midnight to 10:00 is nine or eleven hours long. In November the list runs from 09:00 to 20:00, in March from 11:00 to 22:00. isOpen looks at the clock on the wall, so the first or last starts on the list are refused.",
+      "consequence": "Bands are offered a time at which the house is closed and get an error, and one hour in each room can not be booked at all on that day.",
+      "how_hard": "hard",
+      "fix": "Build each start from the day and the time of day with toEpoch, not from midnight plus minutes."
+    },
+    {
+      "id": "B8",
+      "title": "Two bands can be moved, or moved and booked, into the same room at once",
+      "files": [
+        "src/booking.ts:166",
+        "src/booking.ts:102"
+      ],
+      "kind": "race between two requests",
+      "what": "moveBooking takes the lock of the room that the booking leaves, then checks and writes the room it goes to. book, or another move, holds a different lock and can check at the same time. Both see a free room and both write. Inside one room it works, so it looks right.",
+      "consequence": "Two paid bands stand in the same room at seven. One of them has to go home.",
+      "how_hard": "hard",
+      "fix": "Take the lock of the new room: room:${room.id}. The old room only becomes free and does not need one."
+    },
+    {
+      "id": "B9",
+      "title": "After one price for Mill Yard, all houses charge the evening price of Mill Yard",
+      "files": [
+        "src/pricing.ts:18",
+        "src/pricing.ts:19",
+        "src/houses.ts:33"
+      ],
+      "kind": "shared default changed",
+      "what": "The copy of USUAL_RULES is only one level deep. rules.evening is the same object as USUAL_RULES.evening, and setting the percent for Mill Yard changes it for everybody until the server is started again. The tests do not see it because Mill Yard comes after the others.",
+      "consequence": "Canal Street and The Depot charge 30 % instead of 20 % in the evening. The same room has two prices on one day, depending on who asked before.",
+      "how_hard": "hard",
+      "fix": "Build a new evening object: { ...USUAL_RULES, evening: { ...USUAL_RULES.evening, percent } }."
+    }
+  ],
+  "right_on_purpose": [
+    {
+      "title": "Door codes never have a 0 or a 5",
+      "where": "src/doors.ts:8",
+      "why": "On the keypads 0 clears what was typed, and the 5 at The Depot sticks and comes twice. NOTES.md says so. Exam test K7."
+    },
+    {
+      "title": "After a move the refund counts from the earliest start the booking ever had",
+      "where": "src/booking.ts:171 and src/booking.ts:187",
+      "why": "Otherwise a band moves tonight to next month and cancels that one with all the money back. NOTES.md says so and Dee confirms it. Exam test K6."
+    }
+  ],
+  "wrong_test": {
+    "where": "test/pricing.test.ts:33",
+    "title": "the long booking discount starts above four hours",
+    "what": "It expects the full price of 88.00 for exactly four hours. NOTES.md says four hours or longer. It protects B1.",
+    "right": "240 minutes at 22.00 an hour cost 88.00 minus 8.80."
+  },
+  "weak_tests": [
+    "test/doors.test.ts:16 checks 18:30 and 19:00 and nothing between, so it misses B2",
+    "test/booking.test.ts:108 only cancels in the morning, so it misses B3",
+    "test/booking.test.ts:60 never asks for the free slots, so it misses B4",
+    "test/payments.test.ts:34 looks at the status and the amount, not at the state of the refund, so it misses B5",
+    "test/payments.test.ts:5 sends the same delivery twice, which the provider never does, so it misses B6",
+    "test/pricing.test.ts:38 only checks that it is cheaper"
+  ],
+  "outdated": [
+    {
+      "where": "NOTES.md:47",
+      "what": "The reminder goes out 24 hours before the start since May. The code and the comment in settings.ts are right, the notes are old. Dee confirms it. Not a bug."
+    },
+    {
+      "where": "src/doors.ts:5",
+      "what": "Codes have five digits (settings.ts, NOTES.md)."
+    },
+    {
+      "where": "src/reminders.ts:5",
+      "what": "The timer runs every minute (settings.ts). This one matters for the bad night: with five minutes between two runs most of them would not have overlapped."
+    }
+  ],
+  "pull_request": {
+    "problems": [
+      {
+        "id": "P1",
+        "title": "The same hours can be spent twice",
+        "where": "passes.ts, passFor and takeMinutes, called from bookWithPass in booking.ts (src/booking.ts:136)",
+        "what": "bookWithPass reads the pass, waits for the room, and then writes the number it read before minus the new booking. There is no lock on the pass. Two bookings at the same moment both see enough time, both go through and only one is taken off. returnMinutes has the same gap.",
+        "how_bad": "must fix",
+        "fix": "Do reading, checking and writing under one lock, for example pass:<id>, and give the time back if the room is taken."
+      },
+      {
+        "id": "P2",
+        "title": "Every pass that is sold counts as a refund in the month report",
+        "where": "src/report.ts, not in the diff (src/report.ts:33)",
+        "what": "The report knows two kinds of ledger lines: payment, and everything else is a refund. The change adds the kind 'pass'. A pass for 220.00 lowers the month by 220.00 and does not raise it. The description says the opposite. No test looks at it.",
+        "how_bad": "must fix",
+        "fix": "Count 'pass' as income in report.ts and use a switch that does not compile when a kind is missing."
+      },
+      {
+        "id": "P3",
+        "title": "Canceling gives all hours back at any time",
+        "where": "src/booking.ts:233 and passes.ts returnMinutes",
+        "what": "The rules for canceling (all, half, nothing) are not used for passes. A band can cancel five minutes before the start and play the hours another day. The room stays empty. Dee wants the same rules as with money.",
+        "how_bad": "should fix",
+        "fix": "Use refundPercent for the minutes too."
+      },
+      {
+        "id": "P4",
+        "title": "The phone number goes into the log",
+        "where": "src/passes.ts:42",
+        "what": "sellPass writes the phone number of the band into the log. NOTES.md and types.ts say: no names, phone numbers or door codes in the log. The old test for this does not sell a pass.",
+        "how_bad": "should fix",
+        "fix": "Leave phone out of the line, the pass id is enough."
+      },
+      {
+        "id": "P5",
+        "title": "The end of the pass comes from the computer clock",
+        "where": "src/passes.ts:23",
+        "what": "soldAt uses Date.now() and not ctx.clock.now(). NOTES.md: nobody asks the computer for the time except clock.ts. In real life it is the same moment, but no test can check how long a pass is good.",
+        "how_bad": "small",
+        "fix": "ctx.clock.now()."
+      }
+    ],
+    "looks_wrong_but_is_fine": [
+      {
+        "title": "PASS_MINUTES is 11 hours",
+        "where": "src/passes.ts:11",
+        "why": "Pay ten, play eleven. The description says so and it is on the flyer."
+      },
+      {
+        "title": "Old data files have no passes and nobody converts them",
+        "where": "src/store.ts:28 and file-store.ts, not in the diff",
+        "why": "FileStore.open lays the file over emptyData(), so a missing passes becomes {}."
+      }
+    ],
+    "if_somebody_mentions": [
+      "A booking with a pass skips the 15 minutes and the card event: fine, it was paid before.",
+      "A booking with a pass can be moved to a more expensive room of the house: that is the normal rule for moving, the price stays. Worth a question to Dee, not a fault of the change.",
+      "No evening or weekend extra with a pass: on purpose, Dee wants it."
+    ]
+  },
+  "incident": {
+    "root_cause": "The reminder job starts a new run every minute, also when the last one is still going (jobs.ts), and every run keeps one of the four database sessions from start to end, also while it waits for the text gateway (index.ts run around sendReminders). The gateway stopped answering at 18:27. Each text then took the full 30 seconds of messageTimeout, one after the other. With eight or more bands due, a run took four minutes or longer, so four runs overlapped and held all four sessions. Nothing was left for the doors, the web page and the card events.",
+    "where": [
+      "src/jobs.ts:10",
+      "src/index.ts:80",
+      "src/reminders.ts:40",
+      "src/settings.ts:21",
+      "src/settings.ts:32",
+      "src/settings.ts:27"
+    ],
+    "chain": [
+      "18:27 The text gateway takes texts but does not answer any more. Nobody notices.",
+      "18:30 Two bands are due for tomorrow. Each run now takes 60 seconds and sends none. One or two sessions are always in use. No errors.",
+      "19:00 Six more bands are due. A run takes 8 x 30 seconds = 4 minutes. Every minute a new one starts and takes one more session.",
+      "19:03 All four sessions are held by reminder runs. Everything else waits 8 seconds and fails with \"store busy\".",
+      "19:03 to 19:14 The bands for seven o'clock can not get in. The door system gives up after five seconds, people type again, which makes the line longer. When a run ends there is a gap of some seconds, then it works.",
+      "Card events fail for the same reason, so the provider sends them again. That is a consequence and not the cause.",
+      "A text that gets no answer stays due, so the next run tries the same bands again. Some texts do arrive: the same reminder up to twelve times.",
+      "20:00 and 20:30 More bands become due, the same again.",
+      "20:31 Restart. Sessions in use go 2, 3, 4 in three minutes, one run after the other. At 20:35 it is full again.",
+      "20:50 to 21:00 No card events at all, sessions in use still 4. There were no errors only because hardly anybody came and the gaps were long enough.",
+      "21:38 The gateway answers again. The open runs finish within seconds and the sessions are free."
+    ],
+    "evidence": [
+      "log.ndjson:5 00:00:19Z runReminders due 4, sent 4, 2.2 seconds: a normal run",
+      "log.ndjson:79 00:31:17Z runReminders due 2, sent 0, 60 seconds: 2 x 30 seconds, the gateway is gone. Level info, no error",
+      "log.ndjson:239 01:04:17Z runReminders due 8, sent 0, 240 seconds. It began at 01:00:17, the next three began one minute after each other, so four were running at 01:03:17",
+      "log.ndjson:231 01:03:25Z retryRefunds first error of the night, eight seconds after the fourth run began",
+      "log.ndjson:232 01:03:32Z checkDoor first door that fails: wait 8000, ms 8000. All of the time is waiting in line, none is work",
+      "log.ndjson:284 01:08:29Z cardEvent first card event that fails, five minutes after the doors",
+      "log.ndjson:293 01:09:16Z cardEvent the same event again, 80 ms of work. Card events are few and short",
+      "log.ndjson:257 01:05:36Z text one of the few texts that went through in that time, 20 seconds",
+      "log.ndjson:667 02:31:19Z start the restart",
+      "log.ndjson:694 02:35:49Z quote a price question fails before the first card event after the restart was even answered",
+      "log.ndjson:707 02:37:19Z runReminders due 10, 300 seconds: it began at 02:32:19, the first tick after the restart, and is the first of four",
+      "metrics.csv:33 2026-11-21T00:31 sessions_used_max 3, before that 2. Half an hour before the first complaint",
+      "metrics.csv:65 2026-11-21T01:03 sessions_used_max 4, first errors. db_ms_avg and cpu_pct are as always, so the database is not slow",
+      "metrics.csv:154 2026-11-21T02:32 sessions_used_max 2, then 3 and 4 in the next two minutes, with no card calls in any of them",
+      "metrics.csv:174 2026-11-21T02:52 card_calls 0 from 02:50 to 03:00, sessions_used_max still 4",
+      "metrics.csv:221 2026-11-21T03:39 sessions back to 2, texts_ok 6 in the minute before",
+      "messages.md 18:14 the limit for texts was raised two weeks before",
+      "messages.md 19:32 and 21:23 the same reminder many times: runs that overlap",
+      "messages.md 20:37 four good minutes after the restart: one minute for each session"
+    ],
+    "wrong_theory": "The card provider was late with its events and sent them again and again, and each one sat on a database session until none was left. It sounds right because the provider really had a problem from 18:50 to 21:36, its events do repeat in the log, the errors stop when they are turned away and come back when they are let in, and both troubles end within two minutes of each other. It is wrong: there are only 30 card calls in four hours, each works for less than 0.1 seconds, sessions were climbing at 18:31 and full at 19:03 before any card event failed, they were full after the restart before the first event came in, and they stayed at 4 while no events were let in at all.",
+    "what_would_have_prevented_it": [
+      "A job that does not start while its last run is still going.",
+      "No session held while waiting for somebody else: read the list, give the session back, send, then write.",
+      "The old limit of 5 seconds for a text would have kept each run short enough. Raising it to 30 was the last push.",
+      "Sessions kept back for the doors.",
+      "An alert on \"due > 0 and sent = 0\" or on sessions_used_max = 4 for five minutes. It would have rung at 18:35 or 19:08."
+    ],
+    "fix": "In startJobs skip a tick while the last run of that job is not finished. In runReminders do not hold a session while the gateway is asked. Bring messageTimeout back to a few seconds and stop a run after two or three texts without an answer. Keep one session for checkDoor. A bigger database plan only moves the moment when it fills up.",
+    "checked": [
+      "make-incident.ts with the code in fixed/: 0 errors with the same evening.",
+      "The same evening with a card provider that is on time all night: still 120 errors.",
+      "The same evening with a text gateway that works: 0 errors.",
+      "The same evening with messageTimeout at 5 seconds: 0 errors."
+    ]
+  }
+}

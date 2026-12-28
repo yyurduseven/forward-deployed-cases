@@ -31,7 +31,10 @@ export class Locks {
   }
 }
 
-type Waiting = { start: () => void; timer?: ReturnType<typeof setTimeout> };
+/** Who goes first when all sessions are taken: a band at a door, then whoever has already begun, then the rest. */
+export const RANK = { door: 0, back: 1, other: 2 } as const;
+type Rank = (typeof RANK)[keyof typeof RANK];
+type Waiting = { rank: Rank; start: () => void; timer?: ReturnType<typeof setTimeout> };
 
 /**
  * The database gives us a fixed number of sessions. Whoever comes when all
@@ -52,14 +55,14 @@ export class Sessions {
     return { sessionsUsed: this.#used, sessionsWaiting: this.#line.length };
   }
 
-  async use<T>(work: (outside: Outside) => Promise<T>): Promise<T> {
-    await this.#enter();
+  async use<T>(work: (outside: Outside) => Promise<T>, rank: Rank = RANK.other): Promise<T> {
+    await this.#enter(rank, this.#waitFor);
     const outside: Outside = async (wait) => {
       this.#leave();
       try {
         return await wait();
       } finally {
-        await this.#comeBack();
+        await this.#enter(RANK.back, null);
       }
     };
     try {
@@ -69,28 +72,22 @@ export class Sessions {
     }
   }
 
-  #enter(): Promise<void> {
+  #enter(rank: Rank, patience: Ms | null): Promise<void> {
     if (this.#used < this.#max) {
       this.#used += 1;
       return Promise.resolve();
     }
     return new Promise((resolve, reject) => {
-      const timer = setTimeout(() => {
-        this.#line = this.#line.filter((other) => other !== me);
-        reject(new BookingError('store-busy', 'store busy, no free session'));
-      }, this.#waitFor);
-      const me: Waiting = { start: resolve, timer };
-      this.#line.push(me);
+      const me: Waiting = { rank, start: resolve };
+      if (patience !== null) {
+        me.timer = setTimeout(() => {
+          this.#line = this.#line.filter((other) => other !== me);
+          reject(new BookingError('store-busy', 'store busy, no free session'));
+        }, patience);
+      }
+      const behind = this.#line.findIndex((other) => other.rank > rank);
+      this.#line.splice(behind < 0 ? this.#line.length : behind, 0, me);
     });
-  }
-
-  /** To the front of the line, and with all the time in the world. */
-  #comeBack(): Promise<void> {
-    if (this.#used < this.#max) {
-      this.#used += 1;
-      return Promise.resolve();
-    }
-    return new Promise((resolve) => void this.#line.unshift({ start: resolve }));
   }
 
   #leave(): void {

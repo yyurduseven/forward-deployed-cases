@@ -30,7 +30,7 @@ The box was 60 minutes. Dee's page came first, then the repairs, then the answer
 >
 > **What you get.** If you waited ten minutes or more, that hour is free. You do not have to ask. If you are not sure how long it was, tell us.
 >
-> **What we changed.** The doors open ten minutes early. They no longer have to share their lines with anybody who is waiting. And nobody gets the same text twice, not even my nephew.
+> **What we changed.** The doors open ten minutes early. They no longer have to share their lines with anybody who is waiting. And if we do not know whether a text has arrived, we do not send it again. My nephew says thank you.
 
 **For Dee only:**
 

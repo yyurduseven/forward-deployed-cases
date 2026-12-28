@@ -13,7 +13,7 @@ import type { Booking, Cents, Ms } from './types.ts';
 
 export interface Finding {
   kind:
-    | ('refund-lost' | 'refund-to-check' | 'refund-too-high')
+    | ('refund-lost' | 'refund-to-check')
     | ('counted-twice' | 'paid-too-much' | 'two-bands' | 'holiday');
   booking: string;
   house: string;
@@ -40,16 +40,20 @@ export function audit(data: StoreData, now: Ms, zone: string): Finding[] {
     seen.add(key);
   }
 
-  const back = new Set(data.ledger.filter((e) => e.kind === 'refund').map((e) => e.bookingId));
+  // What really went back, by the card company. The booking only says what we ordered.
+  const back = new Map<string, Cents>();
+  for (const e of data.ledger) if (e.kind === 'refund') back.set(e.bookingId, e.cents);
   for (const b of bookings) {
     const { refund } = b;
-    if (b.status === 'canceled' && again.has(b.id) && refund?.cents === b.paidCents) {
-      // The second event found a canceled booking and ordered all the money back, whatever the rules said.
-      const why = back.has(b.id) ? 'all of it went back' : `all of it was ordered back, the state is "${refund.state}"`;
-      add('refund-too-high', b, refund.cents, `the payment came twice, and ${why}. How much was due when they canceled?`);
-    } else if (refund && refund.state !== 'done' && !back.has(b.id)) {
-      // The card company tells us when money is back. If it never did, the money is not back.
-      add('refund-lost', b, refund.cents, `refund is "${refund.state}", and the card company has not said that it arrived`);
+    const went = back.get(b.id) ?? 0;
+    const twice = b.status === 'canceled' && again.has(b.id);
+    if (refund && refund.state !== 'done' && went === 0) {
+      const unsure = twice ? '. The payment came twice, so the amount may be too high' : '';
+      add('refund-lost', b, refund.cents, `refund is "${refund.state}", and the card company has not said that it arrived${unsure}`);
+    }
+    if (twice && went > 0 && went === b.paidCents) {
+      // The second event found a canceled booking and sent all the money back, whatever the rules said.
+      add('refund-to-check', b, went, 'the payment came twice, and all of it went back. Was all of it due when they canceled?');
     }
     if (b.status === 'canceled' && !refund && b.paidCents > 0) {
       add('refund-to-check', b, b.paidCents, 'canceled less than two hours before the start, nothing went back. Was it us?');
@@ -57,7 +61,7 @@ export function audit(data: StoreData, now: Ms, zone: string): Finding[] {
 
     const tooMuch = overcharged(data, b, zone);
     // Whoever canceled got a part of the wrong price back, so only the rest is open.
-    const kept = refund && b.paidCents > 0 ? 1 - refund.cents / b.paidCents : 1;
+    const kept = b.paidCents > 0 ? 1 - (went || (refund?.cents ?? 0)) / b.paidCents : 1;
     if (tooMuch && kept > 0) {
       add('paid-too-much', b, Math.round(tooMuch.cents * kept), `paid ${b.paidCents}, by the rules ${b.paidCents - tooMuch.cents}: ${tooMuch.why}`);
     }

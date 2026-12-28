@@ -1,10 +1,10 @@
 import { forgetDay, isFree } from './availability.ts';
-import { findRoom, isOpen } from './houses.ts';
+import { findHouse, findRoom, isOpen } from './houses.ts';
 import { findMember } from './members.ts';
 import { sendRefund } from './payments.ts';
 import { percentOf, priceOf } from './pricing.ts';
 import { newId } from './store.ts';
-import { HOUR, MINUTE, toEpoch, toLocal, withTimeout } from './time.ts';
+import { HOUR, MINUTE, nextDay, startOfDay, toEpoch, toLocal, withTimeout } from './time.ts';
 import { BookingError } from './types.ts';
 import type { Booking, BookingView, BookRequest, Ctx, House } from './types.ts';
 import type { Ms, Quote, QuoteRequest, Refund } from './types.ts';
@@ -27,6 +27,21 @@ function viewOf(ctx: Ctx, booking: Booking): BookingView {
 export async function getBooking(ctx: Ctx, bookingId: string): Promise<BookingView | null> {
   const booking = await ctx.store.getBooking(bookingId);
   return booking && viewOf(ctx, booking);
+}
+
+/** The paid bookings of one house on one day, in the order in which the bands come. No phone numbers. */
+export async function dayList(ctx: Ctx, houseId: string, day: string) {
+  const house = findHouse(houseId);
+  if (!house) throw new BookingError('unknown-room', `There is no house ${houseId}`);
+  const { zone } = ctx.settings;
+  const from = startOfDay(day, zone);
+  const to = startOfDay(nextDay(day), zone);
+  const all = [];
+  for (const room of house.rooms) all.push(...(await ctx.store.bookingsInRoom(room.id, from, to)));
+  return all
+    .filter((booking) => booking.status === 'paid')
+    .sort((a, b) => a.start - b.start || a.roomId.localeCompare(b.roomId))
+    .map((booking) => ({ ...viewOf(ctx, booking), band: booking.band }));
 }
 
 async function mustFind(ctx: Ctx, bookingId: string): Promise<Booking> {

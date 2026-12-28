@@ -78,5 +78,14 @@ test('the payment event came again after the cancellation, and the old code sent
   w.clock.set(at('2026-11-10T11:00')); assert.equal((await w.app.cancelBooking(a.id, 'band')).refund, null, 'one hour before: nothing is due');
   await w.app.cardEvent({ ...e, delivery: '2' });
   assert.equal((await w.app.getBooking(a.id))!.refund?.cents, 4400);
-  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['counted-twice', a.id, 4400], ['refund-too-high', a.id, 4400]]);
+  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['counted-twice', a.id, 4400], ['refund-lost', a.id, 4400]], 'ordered, but the card company has not said that it went');
+  await w.pay(a.id, 4400, 'refund.succeeded');
+  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['counted-twice', a.id, 4400], ['refund-to-check', a.id, 4400]]);
+});
+
+test('the payment event came twice, and then the refund was refused: the band is still owed all of it', async () => {
+  const w = await damage(), a = await w.app.book({ roomId: 'canal-2', start: '2026-11-10T12:00', minutes: 120, band: 'x', phone: '555-0142' }), e = { id: 'e', type: 'payment.succeeded' as const, reference: a.id, amountCents: a.priceCents, at: w.clock.now() };
+  await w.app.cardEvent({ ...e, delivery: '1' }); await w.app.cardEvent({ ...e, delivery: '2' });
+  w.fail(true); await w.app.cancelBooking(a.id, 'band');
+  assert.deepEqual(short(w.find('2026-11-21T09:00')), [['counted-twice', a.id, 4400], ['refund-lost', a.id, 4400]]);
 });

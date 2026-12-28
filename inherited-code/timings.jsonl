@@ -27,3 +27,9 @@
 {"at":"2026-12-28T20:35:37.258Z","step":8,"event":"resume","note":"fourteen findings"}
 {"at":"2026-12-28T20:44:01.203Z","step":8,"event":"end"}
 {"at":"2026-12-28T20:44:01.396Z","step":9,"event":"start"}
+{"at":"2026-12-28T20:44:55.933Z","step":9,"event":"end"}
+{"at":"2026-12-28T20:44:56.163Z","step":10,"event":"start"}
+{"at":"2026-12-28T20:45:45.458Z","step":10,"event":"note","note":"The seal is open: nine of nine faults, five of five problems in the change, both odd things left alone, the same cause for Friday. One of 33 hidden tests fails: it books a room on Thanksgiving, and we have closed that day"}
+{"at":"2026-12-28T20:45:45.572Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions for the defense"}
+{"at":"2026-12-28T20:49:54.626Z","step":10,"event":"resume","note":"ten questions, and six of them prove something that is still wrong"}
+{"at":"2026-12-28T20:55:23.430Z","step":10,"event":"end"}

@@ -46,6 +46,32 @@ test('a refund that the old code counted is not counted again either', async () 
   assert.equal((await app.monthReport('2026-11')).netCents, 0);
 });
 
+test('door codes: the last free one is found, wherever the search begins', async () => {
+  for (let round = 0; round < 10; round++) {
+    const { paid } = setup('2026-11-10T09:00', { settings: { codeLength: 1 } }), codes = new Set<string>();
+    for (let i = 0; i < 8; i++) codes.add((await paid(`2026-11-${11 + i}T19:00`)).doorCode);
+    assert.equal(codes.size, 8);
+  }
+});
+
+test('door codes: when none is left the server does not freeze', async () => {
+  const { app, event, request, paid } = setup('2026-11-10T09:00', { settings: { codeLength: 1 } }), codes = new Set<string>();
+  for (let i = 0; i < 8; i++) codes.add((await paid(`2026-11-${11 + i}T19:00`)).doorCode);
+  assert.deepEqual([...codes].sort().join(''), '12346789');
+  const b = await app.book(request('2026-11-20T19:00'));
+  await assert.rejects(app.cardEvent(event('payment.succeeded', b.id, b.priceCents)), /no door code is free/);
+  assert.equal((await app.monthReport('2026-11')).houses[0]!.payments, 8, 'not counted, so that it is taken again when the event comes back');
+});
+
+test('the list on paper: who comes, when, where, with which code, and no phone number', async () => {
+  const { app, paid } = setup(), late = await paid('2026-11-18T21:00', { band: 'Paper Lions' }), early = await paid('2026-11-18T10:00', { roomId: 'canal-4' });
+  await paid('2026-11-19T10:00'); await paid('2026-11-18T10:00', { roomId: 'mill-1' }); const gone = await paid('2026-11-18T14:00'); await app.cancelBooking(gone.id, 'band');
+  const list = await app.dayList('canal', '2026-11-18');
+  assert.deepEqual(list.map(b => [b.id, b.band, b.doorCode]), [[early.id, 'The Late Trams', early.doorCode], [late.id, 'Paper Lions', late.doorCode]]);
+  assert.ok(!JSON.stringify(list).includes('555-'));
+  await assert.rejects(app.dayList('nowhere', '2026-11-18'), withCode('unknown-room'));
+});
+
 test('the payment event again after a late cancellation: no money goes out', async () => {
   const { app, clock, event, request, refunds } = setup(), b = await app.book(request('2026-11-18T19:00')), e = event('payment.succeeded', b.id, b.priceCents);
   await app.cardEvent(e); clock.set(at('2026-11-18T18:00')); await app.cancelBooking(b.id, 'band');

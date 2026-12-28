@@ -7,9 +7,13 @@ import type { Ctx, DoorAnswer, DoorRequest } from './types.ts';
 
 const DIGITS = '12346789';
 
-function randomCode(length: number): string {
-  const bytes = crypto.getRandomValues(new Uint8Array(length));
-  return Array.from(bytes, (byte) => DIGITS[byte % DIGITS.length]).join('');
+/** Code number n of all codes with that many digits. */
+function codeNumber(n: number, length: number): string {
+  let code = '';
+  for (let rest = n; code.length < length; rest = Math.floor(rest / DIGITS.length)) {
+    code += DIGITS[rest % DIGITS.length];
+  }
+  return code;
 }
 
 /** A code that no coming booking has. Call it under the 'codes' lock. */
@@ -20,10 +24,14 @@ export async function newDoorCode(ctx: Ctx): Promise<string> {
       .filter((booking) => booking.end + ctx.settings.doorLate >= now)
       .map((booking) => booking.doorCode),
   );
-  for (;;) {
-    const code = randomCode(ctx.settings.codeLength);
+  // From a random place through all of them, so that this ends even when none is left.
+  const all = DIGITS.length ** ctx.settings.codeLength;
+  const [from = 0] = crypto.getRandomValues(new Uint32Array(1));
+  for (let i = 0; i < all; i += 1) {
+    const code = codeNumber((from + i * 7919) % all, ctx.settings.codeLength);
     if (!inUse.has(code)) return code;
   }
+  throw new Error(`no door code is free, all ${all} are in use`);
 }
 
 /**

@@ -5,7 +5,7 @@ import { systemClock } from './clock.ts';
 import type { Clock } from './clock.ts';
 import { checkDoor } from './doors.ts';
 import { HOUSES } from './houses.ts';
-import { Locks, Sessions } from './locks.ts';
+import { Locks, RANK, Sessions } from './locks.ts';
 import { addMember } from './members.ts';
 import { handleCardEvent } from './payments.ts';
 import { sendReminders, unsureTexts } from './reminders.ts';
@@ -92,7 +92,7 @@ export function createApp(options: AppOptions) {
         };
         const inLine = { run: <R>(key: string, job: () => Promise<R>) => locks.run(key, job, outside) };
         return work({ ...shared, log, outside, locks: inLine });
-      });
+      }, caller === 'door' ? RANK.door : RANK.other);
       const told = tell(result);
       log(told ? 'info' : 'debug', op, { ...about, ...told, ...times() });
       return result;
@@ -182,6 +182,10 @@ export function createApp(options: AppOptions) {
       once('retryRefunds', () =>
         run('job', 'retryRefunds', {}, bookings.retryRefunds, (n) => (n ? { sent: n } : null)),
       ),
+
+    /** New: who comes on that day, with codes. For the list on paper, in case the doors fail. */
+    dayList: (house: string, day: string) =>
+      run('web', 'dayList', { house, day }, (ctx) => bookings.dayList(ctx, house, day)),
 
     /** New: bands that may not have got their text. Somebody should call them. */
     unsureTexts: () => run('web', 'unsureTexts', {}, unsureTexts),

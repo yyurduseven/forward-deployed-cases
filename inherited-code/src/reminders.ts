@@ -31,17 +31,27 @@ function textFor(ctx: Ctx, booking: Booking): string {
 
 type Answer = 'sent' | 'refused' | 'no-answer';
 
+/** The client of the gateway has a time limit of its own. If that runs out, the text may have arrived. */
+function isTimeout(err: unknown): boolean {
+  const { code, name, status } = (err ?? {}) as { code?: unknown; name?: unknown; status?: unknown };
+  const words = `${String(code)} ${String(name)} ${String(status)}`;
+  return /TIMEDOUT|TIMEOUT|ECONNRESET|EPIPE|AbortError|\b(408|502|504)\b/i.test(words);
+}
+
 async function ask(ctx: Ctx, booking: Booking): Promise<Answer> {
   let refused = false;
+  let lost = false;
   const send = async () => ctx.messages.send(booking.phone, textFor(ctx, booking));
-  const text = send().catch(() => {
-    refused = true;
+  const text = send().catch((err: unknown) => {
+    if (isTimeout(err)) lost = true;
+    else refused = true;
   });
   try {
     await withTimeout(text, ctx.settings.messageTimeout);
   } catch {
     return 'no-answer';
   }
+  if (lost) return 'no-answer';
   return refused ? 'refused' : 'sent';
 }
 

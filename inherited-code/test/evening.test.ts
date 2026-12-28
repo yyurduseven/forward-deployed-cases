@@ -54,6 +54,35 @@ test('a text without an answer is never sent twice, and the band is on a list', 
   assert.equal(lines.filter(l => l.level === 'warn' && l['answer'] === 'no-answer').length, 2);
 });
 
+test('the gateway delivers, and then its own client runs out of time: that is no "no"', async () => {
+  for (const err of [Object.assign(new Error('x'), { code: 'ETIMEDOUT' }), Object.assign(new Error('x'), { name: 'TimeoutError' }), Object.assign(new Error('x'), { status: 504 }), Object.assign(new Error('x'), { code: 'ECONNRESET' })]) {
+    let got = 0;
+    const { app, clock } = await tomorrow(1, async () => { got++; throw err; });
+    for (let i = 0; i < 30; i++) { await app.runReminders(); clock.advance(30 * 60_000); }
+    assert.equal(got, 1, 'the nephew');
+  }
+  const { app } = await tomorrow(1, async () => { throw Object.assign(new Error('x'), { status: 504 }); });
+  await app.runReminders();
+  assert.deepEqual((await app.unsureTexts()).map(t => t.why), ['no-answer']);
+});
+
+test('a band at a door goes before everybody who waits, also before those who come back', async () => {
+  const store = new MemoryStore(), order: string[] = [], slow = store.bookingsByCode.bind(store), gate: (() => void)[] = [];
+  store.getMember = () => new Promise(r => gate.push(() => { order.push('page'); r(null); }));
+  store.bookingsByCode = async (h, c) => { order.push('door'); return slow(h, c); };
+  const refunds: (() => void)[] = [], s = setup('2026-11-10T09:00', { store, settings: { sessions: 1, sessionWait: 500 }, provider: { createPayment: async () => ({ payUrl: '' }), refund: () => new Promise<void>(r => refunds.push(r)) } });
+  const b = await s.paid('2026-11-18T19:00'), put = store.putBooking.bind(store);
+  const cancel = s.app.cancelBooking(b.id, 'band'); await soon();
+  store.putBooking = async x => { order.push('refund'); return put(x); };
+  const ask = () => s.app.quote({ roomId: 'canal-2', start: '2026-11-18T12:00', minutes: 60, memberId: 'm' }).catch(() => {});
+  const first = ask(); await soon(); const second = ask();
+  refunds[0]!(); await soon();
+  const door = s.app.checkDoor({ houseId: 'canal', door: 'front', code: '11111' }); await soon();
+  gate[0]!(); await soon(); gate[1]?.();
+  await Promise.all([first, second, cancel, door]);
+  assert.deepEqual(order, ['page', 'door', 'refund', 'page']);
+});
+
 test('a number that is always refused: less and less often, and on the list after three times', async () => {
   let tried = 0;
   const { app, clock, ids } = await tomorrow(1, async () => { tried++; throw new Error('no such number'); });
