@@ -1,6 +1,6 @@
 # Read the whole conversation
 
-A heating firm and the people of one flat have been writing to each other for fourteen months. At minus 9 degrees the heating goes out, and somebody has two minutes to answer. What do they have to know? And is the conversation complete in the first place?
+A heating firm and the people of one flat have been writing to each other for fourteen months. On a night with minus 9 degrees the heating goes out, and somebody has two minutes to answer. What do they have to know? And is the conversation complete in the first place?
 
 Everything is made up. One agent invented the conversation and 24 questions about it, and sealed the questions with a fingerprint before the work began ([data/seal.json](data/seal.json)).
 

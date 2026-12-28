@@ -71,18 +71,22 @@
 .lc .lc-score { font-size: 19px; margin-bottom: 14px; max-width: none; }
 .lc-score b { font: 800 1.9em/1 var(--lc-show); letter-spacing: -.02em; }
 .lc-exam ol { margin: 0; padding: 0; list-style: none; }
-.lc-exam li { display: grid; grid-template-columns: minmax(0, 1fr) 130px 190px; gap: 0 18px; align-items: center; border-top: 1px solid var(--lc-grid); }
+.lc-exam li { display: grid; grid-template-columns: minmax(0, 1fr) 160px 200px; gap: 0 16px; align-items: center; border-top: 1px solid var(--lc-grid); }
 .lc-exam li button { text-align: left; background: none; border: 0; padding: 10px 0; color: var(--lc-ink); font-weight: 500; }
 .lc-exam li button:hover { color: var(--lc-sig); }
 .lc-exam li span { font-size: 15px; font-weight: 600; color: var(--lc-sig); }
 .lc-exam li span[data-ok="true"] { color: var(--lc-ok); }
-.lc-exam li p { grid-column: 1 / -1; color: var(--lc-mute); padding-bottom: 12px; }
+.lc-answer { grid-column: 1 / -1; padding-bottom: 14px; display: grid; gap: 8px; }
+.lc-answer p { border-left: 3px solid var(--lc-grid); padding-left: 12px; }
+.lc-answer p[data-grade="wrong"] { border-left: 7px solid var(--lc-line); }
+.lc-exam .lc-note { margin-bottom: 14px; }
 
 @media (max-width: 760px) {
   .lc-two { grid-template-columns: minmax(0, 1fr); }
   .lc-card { padding: 16px 16px 70px; height: 680px; }
   .lc-usual { height: 420px; }
-  .lc-exam li { grid-template-columns: 1fr 1fr; padding-bottom: 8px; }
+  .lc-exam li { grid-template-columns: auto 1fr; padding-bottom: 8px; }
+  .lc-exam li span { font-size: 14px; }
   .lc-exam li button { grid-column: 1 / -1; }
   .lc-faults label, .lc-faults button { flex: 1 1 100%; }
 }

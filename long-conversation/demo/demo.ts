@@ -99,10 +99,12 @@ function mount(root: HTMLElement) {
     if (!SEAL.text) { exam.replaceChildren(h('h3', {}, '24 sealed questions'), h('p', { class: 'lc-note' }, 'Their author has sealed them. They will be here when the seal is open.')); return; }
     const questions = (JSON.parse(SEAL.text) as { questions: Question[] }).questions;
     const ours = grade(questions, c.shown, validOn(c)), theirs = grade(questions, kept, kept), n = (g: Graded[]) => g.filter(x => x.result === 'answered').length;
-    exam.replaceChildren(h('h3', {}, `${questions.length} sealed questions`), h('p', { class: 'lc-score', role: 'status' }, h('b', {}, String(n(ours))), ' can be answered from our card, ', h('b', {}, String(n(theirs))), ' from the last messages.'),
+    const said = (k: number, id: number) => { const a = SEAL.answers[k]?.answers.find(x => x.id === id); return a ? h('p', { 'data-grade': a.grade }, h('b', {}, `${k ? 'From the last messages' : 'From our card'}, ${a.grade}: `), a.answer) : null; };
+    exam.replaceChildren(h('h3', {}, `${questions.length} sealed questions`), h('p', { class: 'lc-score', role: 'status' }, h('b', {}, String(n(ours))), ' have their answer on our card, ', h('b', {}, String(n(theirs))), ' in the last messages.'),
+      h('p', { class: 'lc-note' }, 'This count moves with the room you give above. Open a question to see what two agents answered when they had nothing but one of the two texts, with 2,000 words.'),
       h('ol', {}, ...questions.map((q, i) => h('li', {}, h('button', { type: 'button', 'data-k': `q${i + 1}`, 'aria-expanded': String(picked === i), click: () => { picked = picked === i ? null : i; draw(); } }, q.q),
-        h('span', { 'data-ok': String(ours[i]!.result === 'answered') }, `card: ${ours[i]!.result}`), h('span', { 'data-ok': String(theirs[i]!.result === 'answered') }, `last messages: ${theirs[i]!.result}`),
-        picked === i && h('p', {}, q.a, ' ', q.why ?? '')))));
+        h('span', { 'data-ok': String(ours[i]!.result === 'answered') }, `our card: ${ours[i]!.result}`), h('span', { 'data-ok': String(theirs[i]!.result === 'answered') }, `last messages: ${theirs[i]!.result}`),
+        picked === i && h('div', { class: 'lc-answer' }, h('p', {}, h('b', {}, 'Under the seal: '), q.a), said(0, q.id), said(1, q.id))))));
   }
   void run();
 }

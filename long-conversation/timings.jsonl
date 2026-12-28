@@ -35,3 +35,10 @@
 {"at":"2026-12-28T19:10:44.942Z","step":8,"event":"note","note":"The review has eleven findings, five of them dangerous. The readers get a third round while the code is changed, and the owner gets four more questions"}
 {"at":"2026-12-28T19:19:03.601Z","step":8,"event":"end"}
 {"at":"2026-12-28T19:19:04.118Z","step":9,"event":"start"}
+{"at":"2026-12-28T19:19:18.834Z","step":9,"event":"end"}
+{"at":"2026-12-28T19:19:19.127Z","step":10,"event":"start"}
+{"at":"2026-12-28T19:19:40.580Z","step":10,"event":"note","note":"The fingerprint is right. The code says 23 of 24 with 2,000 words, 22 with the least room, and 6 from the last messages. But it only checks if the right message is on the card. So two fresh agents now answer the questions from the text alone, and a third one grades them"}
+{"at":"2026-12-28T19:19:40.705Z","step":10,"event":"wait","on":"examinees","note":"two agents answer, one grades"}
+{"at":"2026-12-28T19:20:21.914Z","step":10,"event":"resume","note":"the grader is at work, the defense gets written"}
+{"at":"2026-12-28T19:21:26.283Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions for the defense"}
+{"at":"2026-12-28T19:23:37.133Z","step":10,"event":"resume","note":"ten questions, and six of them prove that something is still wrong. Those get fixed, not explained"}

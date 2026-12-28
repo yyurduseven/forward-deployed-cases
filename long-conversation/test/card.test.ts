@@ -1,5 +1,6 @@
 // The card: what is on it, in which order, and what it says about itself. Then the real conversation.
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { join as path } from 'node:path';
 import { test } from 'node:test';
@@ -209,6 +210,19 @@ test('what is over is not shown as if it still held', () => {
   const c = real(5000), over = c.sections.find(s => s.title === OVER)!;
   const live = new Set(validOn(c));
   for (const l of over.lines) { assert.ok(l.against, l.quote.id); assert.ok(!live.has(l.quote.id), l.quote.id); }
+});
+
+test('the sealed exam: the fingerprint is the one from before the work, and the numbers in the text are right', () => {
+  const root = path(import.meta.dirname, '..'), file = readFileSync(path(root, 'sealed', 'exam.json'));
+  assert.equal(createHash('sha256').update(file).digest('hex'), (JSON.parse(readFileSync(path(root, 'data', 'seal.json'), 'utf8')) as { exam_sha256: string }).exam_sha256);
+  const { questions } = JSON.parse(file.toString()) as { questions: Question[] }, c = real(2000), last = lastThatFit(messages, { words: 2000 }).map(q => q.id);
+  const right = (g: ReturnType<typeof grade>) => g.filter(x => x.result === 'answered').length, ours = grade(questions, c.shown, validOn(c));
+  assert.deepEqual([right(ours), passed(ours), right(grade(questions, last, last))], [23, true, 6]);
+  const least = real(400), small = grade(questions, least.shown, validOn(least));
+  assert.deepEqual([right(small), passed(small), least.words], [22, false, 1810]);
+  const sat = JSON.parse(readFileSync(path(root, 'sealed', 'answers.json'), 'utf8')) as { answers: { grade: string }[] }[];
+  assert.deepEqual(sat.map(s => s.answers.filter(a => a.grade === 'right').length), [23, 7]);
+  assert.deepEqual(sat.map(s => s.answers.filter(a => a.grade === 'wrong').length), [0, 1]);
 });
 
 test('the files the browser loads belong to the files in data/', () => {

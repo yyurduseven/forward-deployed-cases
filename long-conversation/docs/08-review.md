@@ -12,39 +12,71 @@ Nothing in it is false or dangerous. But a lot was missing, and the reviewer had
 
 Nadia took the battery out in September, because it chirped. It is one sentence in a message about something else. Our code counted shared words, and that message shares none with tonight's.
 
-**Changed.** Every danger that has no room in the first part is now at least named there, in one line, with the quote further down. The same goes for refusals and promises that touch the question. Nothing falls out of the first part without a word any more.
+**Changed.** Every danger that has no room in the first part is now at least named there, in one line, with the quote further down.
 
-## 2. "Not settled" stood next to things that are settled
+## 2. Lines fell out of the first part without a word
+
+If somebody added a long message, or if three weeks were missing, there was less room. Then the limit of 1.0 bar was gone from the first part, and nothing said so.
+
+**Changed.** Refusals and promises that touch the question are named there too, when their quote has no room.
+
+## 3. "Not settled" stood next to things that are settled
 
 Marta had said 1.0 bar, Deniz said 1.5, and the card said "Not settled". The reviewer: "A careful Jonas who obeys this gives her no pressure limit at all." True, and that is worse than no note.
 
-**Changed.** The note now says what holds: "This still holds. Only Marta can take it back." If somebody took a statement back later, the card shows that instead. For this the readers got a third round.
+**Changed.** The note now says what holds: "This still holds. Only Marta can take it back."
 
-## 3. What a technician needs tonight was cut
+## 4. What a technician needs tonight was cut
 
 The new phone number, the doorbell without a wire, the only water valve that works, the new lock on the cellar. All cut for space, while "The lift works!!!!!" stayed, because it is short.
 
 **Changed.** Keys, doors, phone numbers and approvals are never cut. Only what was already tried can be, and there the most useful comes first. A short line no longer slips in where a long one had no room.
 
-## 4. A tenant could end a warning about asbestos
+## 5. A tenant could end a warning about asbestos
 
 The rule for sick people also covered dangers that a reader had filed under "people". So the flat could end it, and Marta could not.
 
 **Changed.** The rule for people is for people only.
 
-## 5. "Complete" could be false, and the reading could still run all evening
+## 6. "Complete" could be false
 
-If the message system answered "undefined" or "0" when asked for its newest number, we believed it, and 120 of 435 messages counted as complete. If a page never answered at all, we waited for ever. With a wild newest number we asked 25,003 times.
+If the message system answered "undefined" or "0" when asked for its newest number, we believed it, and 120 of 435 messages counted as complete.
 
-**Changed.** Nonsense counts as no answer. Without a good number at the end, nothing is complete. Every request has ten seconds, a reading has at most 1,000 requests, and after three failures in a row we stop asking by number.
+**Changed.** Nonsense counts as no answer. Without a good number at the end, nothing is complete.
 
-## 6. More that vanished without a word
+## 7. The reading could still run all evening
+
+If a page never answered at all, we waited for ever. With a wild newest number we asked 25,003 times.
+
+**Changed.** Every request has ten seconds, a reading has at most 1,000 requests, and after three failures in a row we stop asking by number.
+
+## 8. Five more ways to vanish
 
 - An edit that left the old words in the message was not noticed. Now every message that was edited after it was read is quoted whole.
 - If a message was marked for its first sentence, a "never" in its second was not caught. The net now works sentence by sentence.
+- A promise with a last day disappeared on the day it was overdue.
 - If Deniz wrote a joke after Nadia's emergency, the emergency no longer waited for an answer. Now the whole last day is shown.
-- On the screen, a fault that was switched on during a reading was ignored. Now it reads again.
-- Earlier messages looked like current ones, only smaller. They now say "before".
+- A tenant's "up to 2,000 euros is fine" replaced the manager's 400.
+
+**Changed.** All five. For the third and the fifth we asked the owner first, see below.
+
+## 9. The last word on the repair was an old one
+
+Under the broken part stood "later: It was warm all night!!!". Two days after that, Nadia had written "I cheered too early".
+
+**Changed.** The readers got a third round. They now also mark the message that took something back, and the card shows that one.
+
+## 10. The screen ignored a click
+
+A fault that was switched on during a reading was ignored, and the screen said that everything was there. And earlier messages looked like current ones, only smaller.
+
+**Changed.** Now it reads again, and earlier messages say "before".
+
+## 11. Small things
+
+One message stood on the card twice in a row, and the manager's 200 euros stood under "We said no".
+
+**Changed.** Both.
 
 ## Four more questions to the owner
 

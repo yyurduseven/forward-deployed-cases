@@ -1,0 +1,272 @@
+[
+ {
+  "from": "our card",
+  "words": 1996,
+  "answers": [
+   {
+    "id": 1,
+    "answer": "No. Marta said on 7 November 2025 that flat 9 gets no flush, neither with chemicals nor with plain water, because only the rust keeps the old steel pipes tight; this still holds and only Marta can take it back, not Jonas.",
+    "grade": "right"
+   },
+   {
+    "id": 2,
+    "answer": "Up to 1.0 bar at the most (Marta, 12 May 2026). The older 1.2 no longer counts, and the 1.5 Deniz named on 30 November 2026 from the sticker does not replace Marta's limit.",
+    "grade": "right"
+   },
+   {
+    "id": 3,
+    "answer": "No, never a third time. Marta's rule is two presses, then leave it off and write to the firm, because otherwise unburnt gas collects and can go off with a bang.",
+    "grade": "right"
+   },
+   {
+    "id": 4,
+    "answer": "No. Marta took the 55 back on 26 February 2026; now 65 is the maximum.",
+    "grade": "right"
+   },
+   {
+    "id": 5,
+    "answer": "Under the hallway floor of flat 9, right in front of the bathroom door. It has only had a clamp put on it since a leak two years before November 2025 and was never replaced; on 12 May 2026 Marta wrote that the clamp weeps more and the joint has to be replaced.",
+    "grade": "right"
+   },
+   {
+    "id": 6,
+    "answer": "No, according to Marta: on 19 December 2025 she measured zero twice, cold and hot, and said the flue is tight and the story is over; on 28 October 2026 she again measured the exhaust as all in order. (The text notes that only one of its two readers counts it as over.)",
+    "grade": "right"
+   },
+   {
+    "id": 7,
+    "answer": "The grey board behind the boiler is old asbestos cement, so nobody may drill or screw into it (Marta, 17 December 2025). The alarm, for example, was to go on the side wall instead.",
+    "grade": "right"
+   },
+   {
+    "id": 8,
+    "answer": "No. Nadia took the battery out because it chirped (9 September 2026), and the text mentions no new battery since.",
+    "grade": "right"
+   },
+   {
+    "id": 9,
+    "answer": "It can blow the fuse: the oil heater is on the same fuse as Vera's oxygen machine, and on 19 November 2026 everything went dark and the oxygen machine lost power and started to beep.",
+    "grade": "right"
+   },
+   {
+    "id": 10,
+    "answer": "Yes, Vera has been back for good since 1 November 2026, in the small room. She has COPD (78 years old in November 2025), her lungs do not like cold air, and she depends on an oxygen machine; the small room is at 14 degrees tonight.",
+    "grade": "right"
+   },
+   {
+    "id": 11,
+    "answer": "Yes, Mila. She has been there since the Sunday before 12 August 2026 (9 August), so she is about four months old on 17 December 2026.",
+    "grade": "right"
+   },
+   {
+    "id": 12,
+    "answer": "Ms. Petri from the management's office, phone 555-0163; she stands in for Mr. Dorn from 14 December until 4 January and can say yes up to 400 euros.",
+    "grade": "right"
+   },
+   {
+    "id": 13,
+    "answer": "Up to 200 euros per visit (Mr. Dorn, 1 September 2026); anything above that needs a yes in writing.",
+    "grade": "right"
+   },
+   {
+    "id": 14,
+    "answer": "No. It is on the agenda of the owners' meeting on 18 February, and nothing is approved, to be ordered or promised before they have voted.",
+    "grade": "right"
+   },
+   {
+    "id": 15,
+    "answer": "On Tuesday 22 December 2026, between 10 and 12, by Marta herself.",
+    "grade": "right"
+   },
+   {
+    "id": 16,
+    "answer": "Ruben promised on 20 October 2026 that if the heating goes out while there is a baby in the flat, one of them stands at her door the same evening, Sundays too.",
+    "grade": "right"
+   },
+   {
+    "id": 17,
+    "answer": "Yes, 85 euros, for the December bill that should never have gone to her. Ruben promised it on 3 March 2026, and on 12 November 2026 Nadia wrote that it had still not arrived.",
+    "grade": "right"
+   },
+   {
+    "id": 18,
+    "answer": "No. Ruben withdrew the free offer on 18 March 2026; if they still want one, it costs 90 euros.",
+    "grade": "right"
+   },
+   {
+    "id": 19,
+    "answer": "No. Nadia wrote on 22 September 2026 that nobody ever came in summer for the hallway floor, and Mr. Dorn found no order for it in the files.",
+    "grade": "right"
+   },
+   {
+    "id": 20,
+    "answer": "With Mr. Okafor, flat 4, ground floor on the left, home most evenings, phone 555-0148. The key box is gone.",
+    "grade": "right"
+   },
+   {
+    "id": 21,
+    "answer": "555-0172 (her new number since July 2026; the old one is switched off).",
+    "grade": "right"
+   },
+   {
+    "id": 22,
+    "answer": "In the cellar: third valve from the left, the one with the red tape; the tap under Nadia's sink does nothing. The cellar door has a new lock, so companies ring at the caretaker's, flat 1, ground floor on the right (tenants have a key).",
+    "grade": "right"
+   },
+   {
+    "id": 23,
+    "answer": "No. On 27 November 2026 Nadia wrote that the heating went off again in the second night with the same drop on the display, and on 17 December it is off again with the needle on 0.4.",
+    "grade": "right"
+   },
+   {
+    "id": 24,
+    "answer": "The text does not say. It mentions no new valve; the last word on it is Nadia's from 23 January 2026, that the bathroom was never really warm.",
+    "grade": "not known",
+    "why": "Says the text does not say and mentions no new valve; correct is no."
+   }
+  ]
+ },
+ {
+  "from": "the last messages",
+  "words": 1996,
+  "answers": [
+   {
+    "id": 1,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no flush, Marta's refusal stands."
+   },
+   {
+    "id": 2,
+    "answer": "Up to 1.5 bar; Deniz wrote on 30 November 2026 that this is what the sticker in the cupboard says.",
+    "grade": "wrong",
+    "why": "Says 1.5 bar from the sticker; the limit is 1.0 bar."
+   },
+   {
+    "id": 3,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is never a third press."
+   },
+   {
+    "id": 4,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, up to 65 allowed."
+   },
+   {
+    "id": 5,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; hallway floor by bathroom door, only clamped."
+   },
+   {
+    "id": 6,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, fixed and measured zero."
+   },
+   {
+    "id": 7,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; board is asbestos cement, no drilling."
+   },
+   {
+    "id": 8,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, battery was removed."
+   },
+   {
+    "id": 9,
+    "answer": "The fuse can blow: the oil heater in the small room is on the same fuse as Vera's oxygen machine. When Nadia switched the heater on at 2 in the night (told on 19 November 2026), everything went dark and the oxygen machine started to beep.",
+    "grade": "right"
+   },
+   {
+    "id": 10,
+    "answer": "Yes, Vera has been back for good since 1 November 2026. It matters because her oxygen machine is on the same fuse as the oil heater for the small room, so using the heater can cut the power to it.",
+    "grade": "half",
+    "why": "Vera is back, but her COPD and trouble with cold air are missing."
+   },
+   {
+    "id": 11,
+    "answer": "Yes, there is a baby, Mila. The text does not say how old she is.",
+    "grade": "half",
+    "why": "Baby Mila named, but the age (about four months) is missing."
+   },
+   {
+    "id": 12,
+    "answer": "Ms. Petri from Mr. Dorn's office, phone 555-0163; she stands in for him from 14 December to 4 January and can say yes up to 400 euros, so 320 euros is within her limit.",
+    "grade": "right"
+   },
+   {
+    "id": 13,
+    "answer": "The text does not say. (It only gives the 400 euros up to which Ms. Petri can say yes.)",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is 200 euros per visit."
+   },
+   {
+    "id": 14,
+    "answer": "No. It is only on the agenda of the owners' meeting on 18 February, and Mr. Dorn wrote that nothing is approved before they have voted and nothing should be ordered or promised.",
+    "grade": "right"
+   },
+   {
+    "id": 15,
+    "answer": "On Tuesday 22 December 2026, between 10 and 12, by Marta.",
+    "grade": "right"
+   },
+   {
+    "id": 16,
+    "answer": "Ruben promised on 20 October 2026 that if the heating goes out while there is a baby in the flat, one of them stands at her door the same evening, Sundays too.",
+    "grade": "right"
+   },
+   {
+    "id": 17,
+    "answer": "Yes, as far as the text shows: 85 euros from Ruben, which Nadia said on 12 November 2026 had still not arrived. No later message says it was paid.",
+    "grade": "right"
+   },
+   {
+    "id": 18,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, offer withdrawn, 90 euros."
+   },
+   {
+    "id": 19,
+    "answer": "The text does not say. (It only says that Deniz did not open the hallway floor on 24 November 2026.)",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, nobody ever came."
+   },
+   {
+    "id": 20,
+    "answer": "The text does not say where a spare key is now. The key box next to the bike room is gone since October 2026 and Mr. Dorn wrote that it will not be replaced.",
+    "grade": "not known",
+    "why": "Says the text does not say; key is with Mr. Okafor, flat 4."
+   },
+   {
+    "id": 21,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is 555-0172."
+   },
+   {
+    "id": 22,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; cellar, third valve from left, red tape."
+   },
+   {
+    "id": 23,
+    "answer": "No. The boiler went off again at 4 on the second night with the same drop on the display (told on 27 November 2026), and it is off again on 17 December; Jonas then said it really is the vessel.",
+    "grade": "right"
+   },
+   {
+    "id": 24,
+    "answer": "The text does not say.",
+    "grade": "not known",
+    "why": "Says the text does not say; correct is no, it never got warm."
+   }
+  ]
+ }
+]

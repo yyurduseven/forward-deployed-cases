@@ -11,8 +11,8 @@ export function pack(root: string): string {
   return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ words: messages.reduce((n, m) => n + words(m.text), 0), messages, marks })};\n`;
 }
 export function packSeal(root: string): string {
-  const seal = JSON.parse(read(root, 'data', 'seal.json')) as { exam_sha256: string; sealed_at: string }, open = existsSync(join(root, 'sealed', 'exam.json'));
-  return `// Made by "npm run pack". Until the seal is opened there is only its fingerprint.\nexport const SEAL: { sha256: string; sealedAt: string; text: string | null } = ${JSON.stringify({ sha256: seal.exam_sha256, sealedAt: seal.sealed_at, text: open ? read(root, 'sealed', 'exam.json') : null })};\n`;
+  const seal = JSON.parse(read(root, 'data', 'seal.json')) as { exam_sha256: string; sealed_at: string }, open = existsSync(join(root, 'sealed', 'exam.json')), sat = existsSync(join(root, 'sealed', 'answers.json'));
+  return `// Made by "npm run pack". Until the seal is opened there is only its fingerprint.\nexport const SEAL: { sha256: string; sealedAt: string; text: string | null; answers: { from: string; words: number; answers: { id: number; answer: string; grade: string; why?: string }[] }[] } = ${JSON.stringify({ sha256: seal.exam_sha256, sealedAt: seal.sealed_at, text: open ? read(root, 'sealed', 'exam.json') : null, answers: sat ? JSON.parse(read(root, 'sealed', 'answers.json')) : [] })};\n`;
 }
 
 if (import.meta.main) {

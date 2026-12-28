@@ -2,9 +2,10 @@
   "slug": "long-conversation",
   "title": "Read the whole conversation",
   "subject": "Fourteen months of messages between a heating firm and one flat",
-  "summary": "The heating is off at minus 9 degrees, and the answer depends on sentences from last winter. The system fetches 435 messages page by page, proves that none is missing, and puts what matters on one card.",
+  "summary": "The heating is off, the night will have minus 9 degrees, and the right answer depends on sentences from last winter. The system fetches 435 messages page by page, proves that none is missing, and puts what matters on one card.",
   "try": "Break the reading, take away the room, and compare our card with the last messages.",
   "open": "Open the case and break the reading",
+  "verdict": "With only our card, an agent answered 23 of 24 questions. With the last messages it got 7, and one of its answers was dangerous.",
   "fiction": "The firm, the people and every message are made up.",
   "date": "2026-12-28",
   "cast": [
