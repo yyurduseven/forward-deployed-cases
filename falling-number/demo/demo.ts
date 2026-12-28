@@ -76,7 +76,7 @@ function mount(root: HTMLElement) {
     const log = h('ol', { class: 'fn-log' }, ...DATA.changes.map(c => h('li', { class: `d${c.day}` }, h('button', { type: 'button', 'data-k': `log${c.day}${c.text.slice(0, 9)}`, 'aria-label': `${date(c.day)}: ${c.text}`, click: () => { note = `${date(c.day)}${c.time ? `, ${c.time}` : ''}: ${c.text}. Reported by ${c.by || 'nobody'}.`; draw(); } }))));
     chart.replaceChildren(
       h('figcaption', { role: 'status' }, h('b', {}, filters.length ? filters.map(([, v]) => nice(v)).join(', ') : 'Everyone'), b.n ? ` ${pct(rate(b))} solved without a human before, ` : ' did not exist before, ', h('b', {}, a.n ? pct(rate(a)) : 'none'), ' in the bad week'),
-      plot, weeks, log, h('p', { class: 'fn-note', role: 'status' }, note || 'The dots are the company\'s change log. Tap one to read it.'),
+      plot, weeks, log, h('p', { class: 'fn-note', role: 'status' }, note || 'The dots are the company\'s change log. It is written out below.'),
       h('p', { class: 'fn-note' }, `Before is 12 October to 7 November, the bad week is shaded. Sunday 8 November is on neither side, because the first signs appear that evening. ${DATA.doubles} double rows were thrown away.`),
       Object.assign(h('details', {}, h('summary', { 'data-k': 'whole' }, `The whole change log, ${DATA.changes.length} entries`), h('ul', {}, ...DATA.changes.map(c => h('li', {}, h('b', {}, `${date(c.day)}${c.time ? `, ${c.time}` : ''}. `), `${c.text}. `, h('span', { class: 'fn-note' }, c.by || 'nobody'))))), { open: chart.querySelector('details')?.open ?? false }));
   }
