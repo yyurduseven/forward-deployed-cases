@@ -17,9 +17,9 @@
 
 **In a 60 minute box.** Rules 10, storage and states 20, payment stand-in and recovery 15, screen and demo 15.
 
-## Eight objections from the second agent
+## Eight objections from the challenger
 
-The second agent saw only the customer's answers and the plan above. Its job was to find where the plan would still pay twice, pay wrong, or leave somebody without their money.
+The challenger, another agent, saw only the customer's answers and the plan above. Its job was to find where the plan would still pay twice, pay wrong, or leave somebody without their money.
 
 ### 1. Refunds made outside the system stay invisible
 

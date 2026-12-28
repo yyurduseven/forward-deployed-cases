@@ -86,7 +86,7 @@ function mount(root: HTMLElement) {
     const cost = (p: { mix: number; worse: number }) => -(p.mix + p.worse);
     const parts = s.parts.filter(p => p.before.n + p.after.n >= 40), worst = Math.max(1, ...parts.map(p => Math.abs(cost(p))));
     cuts.replaceChildren(
-      h('h3', {}, 'Cut the drop'),
+      h('h3', {}, 'Cut the drop'), h('p', { class: 'fn-note fn-hint' }, 'Choose a column. Then press a group to look only at that group, here and in the curve above.'),
       h('div', { class: 'fn-chips', role: 'group', 'aria-label': 'Column' }, ...COLUMNS.map(([id, label]) => h('button', { type: 'button', 'aria-pressed': String(id === column), 'data-k': 'col' + id, click: () => { column = id; draw(); } }, label))),
       filters.length ? h('p', { class: 'fn-filters' }, 'Only: ', ...filters.map(([c, v], i) => h('button', { type: 'button', 'data-k': 'off' + c, 'aria-label': `Remove ${nice(v)}`, click: () => { filters.splice(i, 1); draw(); } }, `${nice(v)} ×`))) : '',
       b.length < 30 || a.length < 30 ? h('p', { class: 'fn-note' }, 'There is too little of this on one of the two sides, so there is nothing to compare. Remove a filter.') : h('ul', { class: 'fn-parts' }, ...parts.map(p => {
@@ -95,16 +95,16 @@ function mount(root: HTMLElement) {
           h('span', {}, p.before.n ? pct(rate(p.before)) : 'none', ' to ', h('b', {}, p.after.n ? pct(rate(p.after)) : 'none')), h('span', { class: 'fn-bar' }, bar),
           h('small', {}, `${pct(p.before.n / Math.max(1, b.length))} of conversations before, ${pct(p.after.n / Math.max(1, a.length))} in the bad week. ${cost(p) > 0 ? 'Costs' : 'Gains'} ${Math.abs(cost(p)).toFixed(1)} points`));
       })),
-      b.length < 30 || a.length < 30 ? '' : h('p', { class: 'fn-mix' }, `${s.change < 0 ? 'Down' : 'Up'} ${Math.abs(s.change).toFixed(1)} points here. A different mix of these groups ${s.mix < 0 ? 'cost' : 'gained'} ${Math.abs(s.mix).toFixed(1)}, ${s.worse < 0 ? 'worse results inside them cost' : 'better results inside them gained'} ${Math.abs(s.worse).toFixed(1)}.`));
+      b.length < 30 || a.length < 30 ? '' : parts.length === 1 ? h('p', { class: 'fn-mix' }, 'Only this group is left. Choose another column to look inside it.') : h('p', { class: 'fn-mix' }, `${s.change < 0 ? 'Down' : 'Up'} ${Math.abs(s.change).toFixed(1)} points here. A different mix of these groups ${s.mix < 0 ? 'cost' : 'gained'} ${Math.abs(s.mix).toFixed(1)}, ${s.worse < 0 ? 'worse results inside them cost' : 'better results inside them gained'} ${Math.abs(s.worse).toFixed(1)}.`));
   }
 
   function drawCourt() {
     const row = SUSPECTS.find(x => x[0] === tested), e = row && EFFECTS[row[0]]!, seen = !!e && e.low > 0;
-    court.replaceChildren(h('h3', {}, 'Test a suspect'), h('div', { class: 'fn-suspects' }, ...SUSPECTS.map(([name, label]) => h('button', { type: 'button', 'aria-pressed': String(name === tested), 'data-k': 't' + name, click: () => { tested = name; draw(); } }, label))),
+    court.replaceChildren(h('h3', {}, 'Test a suspect'), h('p', { class: 'fn-note fn-hint' }, 'Eight things changed at about the same time. Press one to see how much of the drop it can explain.'), h('div', { class: 'fn-suspects' }, ...SUSPECTS.map(([name, label]) => h('button', { type: 'button', 'aria-pressed': String(name === tested), 'data-k': 't' + name, click: () => { tested = name; draw(); } }, label))),
       row && e ? h('div', { class: 'fn-verdict', role: 'status', 'data-hit': String(e.points > total / 2) },
         h('strong', {}, seen ? `Costs about ${e.points.toFixed(1)} of ${total.toFixed(1)} points` : 'No loss that we can see'),
         h('p', {}, `${seen ? `Likely between ${e.low.toFixed(1)} and ${e.high.toFixed(1)}` : `Somewhere between ${points(e.low)} and ${points(e.high)}`} points, with all other suspects held still. ${row[2]}: ${e.touched} in the bad week.`))
-        : h('p', { class: 'fn-note' }, 'Each one changed at about the same time. How much of the drop can it explain?'));
+        : '');
   }
 
   function drawTalk() {

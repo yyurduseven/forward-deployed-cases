@@ -29,9 +29,9 @@
 
 **In a 60 minute box.** Cleaning and the hour 10, suspects 25, sizing 10, the tool and the screen 15.
 
-## Eight objections from the second agent
+## Eight objections from the challenger
 
-The second agent saw the answers, the plan, the change log and the description of the columns. It did not see the data. Its job was to find where this plan would lead to a confident wrong answer.
+The challenger, another agent, saw the answers, the plan, the change log and the description of the columns. It did not see the data. Its job was to find where this plan would lead to a confident wrong answer.
 
 ### 1. A Sunday start does not clear Monday's suspects
 
