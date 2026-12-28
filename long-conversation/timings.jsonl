@@ -1,0 +1,7 @@
+{"at":"2026-12-28T18:34:46.555Z","step":1,"event":"start"}
+{"at":"2026-12-28T18:34:46.936Z","step":1,"event":"wait","on":"customer","note":"a separate agent plays the owner of a heating repair firm and writes the opening message"}
+{"at":"2026-12-28T18:35:01.009Z","step":1,"event":"resume"}
+{"at":"2026-12-28T18:35:07.567Z","step":1,"event":"wait","on":"customer","note":"nine questions sent"}
+{"at":"2026-12-28T18:35:39.545Z","step":1,"event":"resume","note":"nine answers back"}
+{"at":"2026-12-28T18:36:23.311Z","step":1,"event":"wait","on":"author","note":"a separate agent writes the long conversation and a sealed list of questions about it"}
+{"at":"2026-12-28T18:46:58.136Z","step":1,"event":"resume","note":"the conversation and the sealed questions are ready"}
