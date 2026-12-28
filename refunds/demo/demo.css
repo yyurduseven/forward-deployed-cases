@@ -1,4 +1,4 @@
-/* The refund desk. Colours come from the page around it and fall back to these. */
+/* The refund desk. Colors come from the page around it and fall back to these. */
 .rd {
   --rd-ink: var(--ink, #101827); --rd-mute: var(--mute, #5b6476); --rd-line: var(--line, #ff4a1c); --rd-sig: var(--sig, #c2360c);
   --rd-face: var(--surface, #f8f9fb); --rd-grid: var(--grid, #d5dbe6); --rd-soft: var(--soft, #dfe4ee); --rd-ok: var(--de, #00805f);
@@ -23,7 +23,6 @@
 .rd-top label, .rd-day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
 .rd-top span, .rd-day span { color: var(--rd-mute); }
 .rd input[type="search"], .rd input[type="date"], .rd select { font: inherit; color: var(--rd-ink); background: var(--rd-face); border: 1.5px solid var(--rd-mute); border-radius: 8px; padding: 6px 10px; min-height: 44px; }
-.rd-tabs { min-height: 70px; }
 .rd-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 3px; margin: 0 -3px 14px; scrollbar-width: thin; }
 .rd .rd-tabs button { flex: 1 0 auto; text-align: left; border-color: transparent; background: var(--rd-soft); padding: 8px 14px; }
 .rd .rd-tabs button[aria-pressed="true"] { background: var(--rd-face); border-color: var(--rd-line); }
@@ -59,7 +58,8 @@
 .rd-do small { font-size: 15px; color: var(--rd-mute); }
 .rd-hint { flex: 1 1 100%; color: var(--rd-mute); }
 .rd .rd-item > button { margin-top: 8px; }
-.rd-open { flex: 1 1 100%; display: grid; gap: 8px; justify-items: start; }
+.rd-open { flex: 1 1 100%; border-top: 1px solid var(--rd-grid); padding-top: 14px; display: grid; gap: 8px; justify-items: start; }
+.rd .rd-open .rd-listname { border: 0; padding: 0; }
 .rd-open li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
 .rd-open li span { color: var(--rd-mute); }
 .rd .rd-link { border: 0; padding: 0; min-height: 36px; text-decoration: underline; text-decoration-color: var(--rd-line); text-underline-offset: 3px; }

@@ -41,7 +41,7 @@ The second agent saw only the customer's answers and the plan above. Its job was
 
 ### 4. "Checking" and "refused" have no ending
 
-> The system asks, and the payment company says "no such refund" because it is still working on it. If that counts as "not paid" and the refund is sent again, she may be paid twice. The unchanging key only helps if the payment company honours it, and some forget keys after about a day.
+> The system asks, and the payment company says "no such refund" because it is still working on it. If that counts as "not paid" and the refund is sent again, she may be paid twice. The unchanging key only helps if the payment company honors it, and some forget keys after about a day.
 
 **Changed the plan.** "Not found" is believed only after 15 quiet minutes. It is sent again only while the key is surely still remembered, for 12 hours. After that, and after a plain refusal, it goes to a person.
 

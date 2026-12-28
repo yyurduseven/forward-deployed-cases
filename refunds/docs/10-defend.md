@@ -18,7 +18,7 @@ Say the card part is refused and the voucher part goes through. The refund says 
 
 Before the call, the payment is saved as "sending" with its key and the time. The answer never comes, so it becomes "checking". A minute later the desk reads the list. The payment is not on it yet. The line that matters says: sent less than 15 minutes ago, so "not found" means nothing, wait.
 
-If the list is still empty after 15 minutes, the desk sends again with the same key. If the first one did go through, the payment company recognises the key and does nothing. So two things have to fail at once before money leaves twice.
+If the list is still empty after 15 minutes, the desk sends again with the same key. If the first one did go through, the payment company recognizes the key and does nothing. So two things have to fail at once before money leaves twice.
 
 ## 4. Where do the 15 minutes and the 12 hours come from?
 

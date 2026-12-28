@@ -34,7 +34,7 @@ export function madeUpOrders(today: Day): Order[] {
     {
       id: '4104', customer: 'Sam Whitlock', email: 'sam@example.com',
       handed: ago(8), promised: ago(6), frostFrom: ago(6), frostTo: ago(2), lastSeen: ago(1), arrived: ago(1), checked: today, card: 3380, voucher: 0,
-      units: units('4104', ['Lemon balm', 'plant', 890], ['Fertiliser', 'other', 2000], ['Delivery', 'fee', 490]),
+      units: units('4104', ['Lemon balm', 'plant', 890], ['Fertilizer', 'other', 2000], ['Delivery', 'fee', 490]),
     },
     {
       id: '4105', customer: 'Priya Lindqvist', email: 'priya@example.com',

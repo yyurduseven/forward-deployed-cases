@@ -2,7 +2,7 @@
   "name": "forward-deployed-cases",
   "private": true,
   "type": "module",
-  "description": "Customer problems worked end to end in ten timed steps: code, tests, what broke, and the defence.",
+  "description": "Customer problems worked end to end in ten timed steps: code, tests, what broke, and the defense.",
   "engines": { "node": ">=24" },
   "scripts": {
     "clock": "node tools/clock.ts",

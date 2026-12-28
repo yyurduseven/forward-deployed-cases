@@ -10,7 +10,7 @@ Customer problems, worked from the first question to the last hard one. Every ca
 
 Yunus Yurduseven set the process, the time box and the bar for what counts as done.
 
-An AI coding agent asked the questions, wrote the plan, the code, the tests and the defence. Other agents played the customer, attacked the plan, and reviewed code they had never seen. The commits name the agent as the author.
+An AI coding agent asked the questions, wrote the plan, the code, the tests and the defense. Other agents played the customer, attacked the plan, and reviewed code they had never seen. The commits name the agent as the author.
 
 ## The ten steps
 

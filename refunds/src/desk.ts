@@ -6,9 +6,9 @@ import type { Store } from './store.ts';
 import { euro, type Ask, type Day, type Leg, type Order, type Refund } from './types.ts';
 
 const MINUTE = 60_000;
-/** How long "not found" is not believed after a payment was sent. */
+/** How long "not found" is not believed after a payment was sent. A guess, until a real company's list has been watched for a week. */
 export const QUIET = 15 * MINUTE;
-/** How long we trust the payment company to remember a key. It promises a day; we use half. */
+/** How long we trust the payment company to remember a key. The stand-in keeps it for a day; we use half. A guess too. */
 export const KEY_LIFE = 12 * 60 * MINUTE;
 /** A payment that has been "sending" this long belongs to a program that stopped. */
 export const STUCK = 2 * MINUTE;
