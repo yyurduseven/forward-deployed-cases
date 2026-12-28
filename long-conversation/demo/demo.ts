@@ -39,19 +39,27 @@ function mount(root: HTMLElement) {
   svg.setAttribute('viewBox', `0 0 ${ALL.length} 68`); svg.setAttribute('preserveAspectRatio', 'none'); svg.setAttribute('aria-hidden', 'true');
   const ticks = ALL.map(m => { const p = document.createElementNS(svg.namespaceURI, 'path') as SVGPathElement; p.setAttribute('d', `M${m.n - .5} 30 h1`); svg.append(p); return p; });
   const tail = document.createElementNS(svg.namespaceURI, 'path') as SVGPathElement; tail.setAttribute('class', 'usual'); svg.append(tail);
-  const legend = h('p', { class: 'lc-note' }), log = h('ul', { class: 'lc-log' }), verdict = h('p', { class: 'lc-verdict', role: 'status' });
+  const legend = h('ul', { class: 'lc-legend' }), log = h('ul', { class: 'lc-log' }), verdict = h('p', { class: 'lc-verdict', role: 'status' });
   const months = h('div', { class: 'lc-months', 'aria-hidden': 'true' }, h('span', {}, nice(ALL[0]!.at)), h('span', {}, nice(ALL.at(-1)!.at)));
   const read = h('button', { type: 'button', class: 'lc-main', click: () => void run() }, 'Read it again');
-  const faults = h('fieldset', { class: 'lc-faults' }, h('legend', {}, 'Break the reading'), ...FAULTS.map(([id, label]) => h('label', {}, h('input', { type: 'checkbox', 'data-k': id, change: e => { (e.target as HTMLInputElement).checked ? on.add(id) : on.delete(id); void run(); } }), h('span', {}, label))));
+  const faults = h('fieldset', { class: 'lc-faults' }, h('legend', {}, h('b', {}, 'Break the reading.'), ' Tick one or more. It starts again at once.'), ...FAULTS.map(([id, label]) => h('label', {}, h('input', { type: 'checkbox', 'data-k': id, change: e => { (e.target as HTMLInputElement).checked ? on.add(id) : on.delete(id); void run(); } }), h('span', {}, label))));
 
   // ---- the card
   const amount = h('output', { for: 'lc-space' });
   const slider = h('input', { type: 'range', id: 'lc-space', min: '400', max: '4000', step: '100', value: String(space), input: e => { space = Number((e.target as HTMLInputElement).value); draw(); } });
   const card = h('section', { class: 'lc-card', 'aria-label': 'The card', tabindex: '0' }), usual = h('section', { class: 'lc-card lc-usual', 'aria-label': 'The usual way', tabindex: '0' }), exam = h('section', { class: 'lc-exam', 'aria-label': 'The sealed questions' });
+  /** A box that scrolls has to say so. The button goes away at the end. */
+  const box = (inside: HTMLElement) => {
+    const more = h('button', { type: 'button', class: 'lc-more', click: () => inside.scrollBy({ top: inside.clientHeight * .8, behavior: still ? 'auto' : 'smooth' }) }, 'Scroll for more');
+    const look = () => { more.hidden = inside.scrollTop + inside.clientHeight >= inside.scrollHeight - 40; };
+    inside.addEventListener('scroll', look, { passive: true });
+    new MutationObserver(look).observe(inside, { childList: true });
+    return h('div', { class: 'lc-box' }, inside, more);
+  };
   const replies = h('section', { class: 'lc-replies', 'aria-label': 'Two answers to Nadia' }, h('h3', {}, 'Two answers to Nadia'), h('p', { class: 'lc-note' }, 'Two agents played Jonas. All that each of them had was one of the two texts above, both with 2,000 words.'),
     h('div', {}, ...DATA.replies.map((r, i) => h('article', { 'data-bad': String(i === 1) }, h('h4', {}, i ? 'Written from the last messages' : 'Written from our card'), ...r.message.split(/\n+/).map(mark), h('p', { class: 'lc-next' }, h('b', {}, 'And then: '), r.next)))),
     h('p', { class: 'lc-why' }, 'The two marked sentences can hurt somebody. Marta allows 1.0 bar at the most, because of a leaking clamp under the floor. And Nadia has already pressed twice: after a third time, unburnt gas can go off with a bang. Both messages are months old. Another agent, who had read everything and did not know which answer came from where, would send the first one and not the second.'));
-  root.replaceChildren(faults, h('div', { class: 'lc-line' }, svg, months), verdict, log, h('div', { class: 'lc-space' }, h('label', { for: 'lc-space' }, 'Words you have room for'), amount, slider), legend, h('div', { class: 'lc-two' }, card, usual), replies, exam);
+  root.replaceChildren(faults, h('div', { class: 'lc-line' }, svg, months), legend, verdict, log, h('div', { class: 'lc-space' }, h('label', { for: 'lc-space' }, 'Words you have room for'), amount, slider), h('p', { class: 'lc-note' }, `The whole conversation has ${DATA.words.toLocaleString('en-US')}.`), h('div', { class: 'lc-two' }, box(card), box(usual)), replies, exam);
   faults.append(read);
 
   async function run() {
@@ -97,7 +105,7 @@ function mount(root: HTMLElement) {
     tail.setAttribute('d', last.length ? `M${last[0]!.n - 1} 64 H${ALL.length}` : '');
     const shown = new Set(c.shown), kept = new Set(last.map(q => q.id));
     ticks.forEach((t, i) => { const got = r.messages.some(m => m.n === i + 1); t.setAttribute('class', !got ? 'lost' : shown.has(ALL[i]!.id) ? 'kept' : 'got'); });
-    legend.textContent = `The whole conversation has ${DATA.words.toLocaleString('en-US')} words. Tall ticks are the ${shown.size} messages that are on our card. The bar under the line is the usual way: with the same room it keeps the last ${last.length} messages, back to ${last[0]?.day ?? 'nowhere'}.`;
+    legend.replaceChildren(h('li', { class: 'tick' }, `On our card: ${shown.size} messages`), h('li', { class: 'bar' }, `The last messages, with the same room: ${last.length}, back to ${last[0]?.day ?? 'nowhere'}`), ...(r.complete ? [] : [h('li', { class: 'gap' }, 'Missing')]));
     drawCard(c);
     usual.replaceChildren(h('h3', {}, 'The usual way'), h('p', { class: 'lc-note' }, 'The last messages that fit into the same room, and nothing else.'), ...last.map(q => quote(q)));
     drawExam(c, last, kept);

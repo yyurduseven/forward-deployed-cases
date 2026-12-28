@@ -23,7 +23,7 @@
 .lc-faults legend { padding: 0; margin-bottom: 8px; color: var(--lc-mute); }
 .lc-faults label { position: relative; cursor: pointer; }
 .lc-faults input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.lc-faults label span { display: flex; align-items: center; min-height: 44px; border: 1.5px solid var(--lc-grid); border-radius: 8px; padding: 8px 14px; }
+.lc-faults label span { display: flex; align-items: center; min-height: 44px; border: 1.5px solid var(--lc-mute); border-radius: 8px; padding: 8px 14px; }
 .lc-faults input:checked + span { border-color: var(--lc-line); box-shadow: inset 5px 0 0 var(--lc-line); font-weight: 600; }
 .lc-faults input:focus-visible + span { outline: 3px solid var(--lc-sig); outline-offset: 2px; }
 
@@ -35,9 +35,15 @@
 .lc-line path.lost { stroke: var(--lc-ink); stroke-width: 2; stroke-dasharray: 2 3; }
 .lc-line path.usual { stroke: var(--lc-ink); stroke-width: 5; }
 .lc-months { display: flex; justify-content: space-between; color: var(--lc-mute); font-size: 14px; }
-.lc .lc-verdict { font: 700 clamp(19px, 2vw, 23px)/1.3 var(--lc-show); margin: 14px 0 4px; min-height: 2.6em; }
+.lc-legend { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 4px 28px; font-size: 15px; color: var(--lc-mute); min-height: 1.5em; }
+.lc-legend li { display: flex; align-items: center; gap: 10px; }
+.lc-legend li::before { content: ""; flex: none; }
+.lc-legend .tick::before { width: 3px; height: 20px; background: var(--lc-line); }
+.lc-legend .bar::before { width: 24px; height: 5px; background: var(--lc-ink); }
+.lc-legend .gap::before { width: 24px; border-top: 2px dotted var(--lc-ink); }
+.lc .lc-verdict { font: 700 clamp(19px, 2vw, 23px)/1.3 var(--lc-show); margin: 18px 0 4px; min-height: 1.3em; }
 .lc-verdict[data-ok="false"] { color: var(--lc-sig); }
-.lc-log { list-style: none; margin: 0 0 22px; padding: 0; color: var(--lc-mute); font-size: 15px; min-height: 3em; }
+.lc-log { list-style: none; margin: 0 0 22px; padding: 0; color: var(--lc-mute); font-size: 15px; min-height: 1.5em; }
 
 .lc-space { display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-items: baseline; }
 .lc-space label { font-weight: 600; }
@@ -49,10 +55,17 @@
 .lc-space input::-moz-range-thumb { box-sizing: border-box; width: 28px; height: 28px; border: 7px solid var(--lc-line); border-radius: 50%; background: var(--bg, var(--lc-face)); }
 
 .lc-two { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 24px; margin-top: 20px; align-items: start; }
-.lc-card { background: var(--lc-face); border: 1px solid var(--lc-grid); border-radius: 6px; padding: 22px 24px 70px; height: 900px; overflow-y: auto; transition: opacity .2s; mask-image: linear-gradient(#000 calc(100% - 70px), transparent); }
+.lc-card { background: var(--lc-face); border: 1px solid var(--lc-grid); border-radius: 6px; padding: 22px 24px 70px; height: 900px; overflow-y: auto; transition: opacity .2s; mask-image: linear-gradient(#000 calc(100% - 90px), transparent); }
 .lc[data-busy="true"] .lc-card { opacity: .45; }
 .lc-usual .lc-note { margin-bottom: 14px; }
 .lc .lc-warn { background: var(--lc-ink); color: var(--lc-face); font-weight: 600; padding: 10px 14px; border-radius: 6px; margin-top: 8px; }
+.lc-box { position: relative; min-width: 0; }
+.lc .lc-more { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 18px; border: 1.5px solid var(--lc-ink); background: var(--lc-face); color: var(--lc-ink); font-size: 15px; white-space: nowrap; }
+.lc .lc-more[hidden] { display: none; }
+.lc-more::after, .lc-exam li button::before { content: ""; flex: none; width: 8px; height: 8px; border: solid var(--lc-sig); border-width: 0 2.5px 2.5px 0; transform: translateY(-2px) rotate(45deg); }
+.lc-card::-webkit-scrollbar { width: 10px; }
+.lc-card::-webkit-scrollbar-thumb { background: var(--lc-mute); border: 2px solid var(--lc-face); border-radius: 5px; }
+@supports not selector(::-webkit-scrollbar) { .lc-card { scrollbar-width: thin; scrollbar-color: var(--lc-mute) var(--lc-face); } }
 .lc-now { border-bottom: 7px solid var(--lc-line); padding-bottom: 8px; }
 .lc blockquote { margin: 0 0 10px; padding: 0; border: 0; }
 .lc blockquote p { color: var(--lc-ink); overflow-wrap: anywhere; }
@@ -71,7 +84,8 @@
 .lc-replies > div { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 14px; align-items: start; }
 .lc-replies article { background: var(--lc-face); border: 1px solid var(--lc-grid); border-radius: 6px; padding: 4px 24px 22px; display: grid; gap: 10px; }
 .lc-replies article h4 { margin-bottom: 0; }
-.lc-replies mark { background: var(--lc-line); color: #101827; font-weight: 700; padding: 1px 5px; border-radius: 3px; box-decoration-break: clone; }
+.lc-replies mark { background: var(--lc-line); color: #101827; font-weight: 700; padding: 0 5px; border-radius: 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.lc-replies p:has(mark) { line-height: 1.75; }
 .lc .lc-why { margin-top: 14px; }
 .lc-next { border-top: 1px solid var(--lc-grid); padding-top: 10px; color: var(--lc-mute); }
 .lc-exam { margin-top: 40px; border-top: 7px solid var(--lc-line); padding-top: 20px; }
@@ -79,7 +93,8 @@
 .lc-score b { font: 800 1.9em/1 var(--lc-show); letter-spacing: -.02em; }
 .lc-exam ol { margin: 0; padding: 0; list-style: none; }
 .lc-exam li { display: grid; grid-template-columns: minmax(0, 1fr) 160px 200px; gap: 0 16px; align-items: center; border-top: 1px solid var(--lc-grid); }
-.lc-exam li button { text-align: left; background: none; border: 0; padding: 10px 0; color: var(--lc-ink); font-weight: 500; }
+.lc-exam li button { display: flex; align-items: center; gap: 14px; text-align: left; background: none; border: 0; padding: 10px 0 10px 4px; color: var(--lc-ink); font-weight: 500; }
+.lc-exam li button[aria-expanded="true"]::before { transform: translateY(2px) rotate(225deg); }
 .lc-exam li button:hover { color: var(--lc-sig); }
 .lc-exam li span { font-size: 15px; font-weight: 600; color: var(--lc-sig); }
 .lc-exam li span[data-ok="true"] { color: var(--lc-ok); }
@@ -95,6 +110,7 @@
   .lc-usual { height: 420px; }
   .lc-exam li { grid-template-columns: auto 1fr; padding-bottom: 8px; }
   .lc-exam li span { font-size: 14px; }
+  .lc-exam li span:first-of-type, .lc-answer { padding-left: 26px; }
   .lc-exam li button { grid-column: 1 / -1; }
   .lc-faults label, .lc-faults button { flex: 1 1 100%; }
 }
