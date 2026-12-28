@@ -1,0 +1,80 @@
+import { BookingError } from './types.ts';
+import type { Ms } from './types.ts';
+
+/**
+ * One at a time per key, in the order they came. Always take them in this
+ * order: booking, then room, then codes. Not reentrant.
+ */
+export class Locks {
+  readonly #last = new Map<string, Promise<void>>();
+
+  async run<T>(key: string, work: () => Promise<T>): Promise<T> {
+    const before = this.#last.get(key) ?? Promise.resolve();
+    const mine = before.then(work);
+    const ignore = () => {};
+    const done = mine.then(ignore, ignore);
+    this.#last.set(key, done);
+    try {
+      return await mine;
+    } finally {
+      if (this.#last.get(key) === done) this.#last.delete(key);
+    }
+  }
+}
+
+type Waiting = { start: () => void; timer: ReturnType<typeof setTimeout> };
+
+/**
+ * The database gives us a fixed number of sessions. Whoever comes when all
+ * are taken waits in line, and gets a 'store-busy' error if it takes too long.
+ */
+export class Sessions {
+  readonly #max: number;
+  readonly #waitFor: Ms;
+  #used = 0;
+  #line: Waiting[] = [];
+
+  constructor(max: number, waitFor: Ms) {
+    this.#max = max;
+    this.#waitFor = waitFor;
+  }
+
+  count(): { sessionsUsed: number; sessionsWaiting: number } {
+    return { sessionsUsed: this.#used, sessionsWaiting: this.#line.length };
+  }
+
+  async use<T>(work: () => Promise<T>): Promise<T> {
+    await this.#enter();
+    try {
+      return await work();
+    } finally {
+      this.#leave();
+    }
+  }
+
+  #enter(): Promise<void> {
+    if (this.#used < this.#max) {
+      this.#used += 1;
+      return Promise.resolve();
+    }
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        this.#line = this.#line.filter((other) => other !== me);
+        reject(new BookingError('store-busy', 'store busy, no free session'));
+      }, this.#waitFor);
+      const me: Waiting = { start: resolve, timer };
+      this.#line.push(me);
+    });
+  }
+
+  #leave(): void {
+    const next = this.#line.shift();
+    if (!next) {
+      this.#used -= 1;
+      return;
+    }
+    // the session goes straight to the next one in line
+    clearTimeout(next.timer);
+    next.start();
+  }
+}

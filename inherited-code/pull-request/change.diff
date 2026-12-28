@@ -1,0 +1,418 @@
+--- a/README.md
++++ b/README.md
+@@ -31,6 +31,9 @@
+ | `freeSlots(roomId, day)` | a list of starts, for example `2026-11-20T19:00`, from which one hour is free |
+ | `quote({ roomId, start, minutes, memberId? })` | `{ lines, totalCents }` |
+ | `book({ roomId, start, minutes, band, phone, memberId? })` | the booking and a `payUrl` |
++| `sellPass({ roomId, band, phone })` | the pass, with `id`, `minutesLeft` and `validUntil` |
++| `getPass(id)` | the pass |
++| `bookWithPass({ roomId, start, minutes, band, phone, passId })` | the booking, already paid |
+ | `getBooking(id)` | the booking, or `null` |
+ | `moveBooking(id, { roomId, start })` | the booking |
+ | `cancelBooking(id, 'band' or 'house')` | the booking |
+@@ -75,6 +78,7 @@
+ - `availability.ts` free slots, and whether a room is free
+ - `payments.ts` card events and refunds
+ - `pricing.ts`, `members.ts` what it costs
++- `passes.ts` ten-hour passes
+ - `doors.ts` codes
+ - `reminders.ts` texts to the bands
+ - `report.ts` the month for the owner
+--- a/src/booking.ts
++++ b/src/booking.ts
+@@ -1,13 +1,14 @@
+ import { forgetDay, isFree } from './availability.ts';
+ import { findRoom, isOpen } from './houses.ts';
+ import { findMember } from './members.ts';
+-import { sendRefund } from './payments.ts';
++import { passFor, returnMinutes, takeMinutes } from './passes.ts';
++import { confirm, sendRefund } from './payments.ts';
+ import { percentOf, priceOf } from './pricing.ts';
+ import { newId } from './store.ts';
+ import { HOUR, MINUTE, toEpoch, toLocal } from './time.ts';
+ import { BookingError } from './types.ts';
+-import type { Booking, BookingView, BookRequest, Ctx, House } from './types.ts';
+-import type { Ms, Quote, QuoteRequest, Refund } from './types.ts';
++import type { Booking, BookingView, BookRequest, Cents, Ctx, House } from './types.ts';
++import type { Ms, PassRequest, Quote, QuoteRequest, Refund } from './types.ts';
+ 
+ // The life of a booking, by status:
+ //
+@@ -64,11 +65,8 @@
+   return priceOf(house, room, toEpoch(request.start, zone), request.minutes, member, zone);
+ }
+ 
+-/**
+- * Keeps the room for the band and orders the payment. The booking is only
+- * real when the card event comes in, see payments.ts.
+- */
+-export async function book(ctx: Ctx, request: BookRequest) {
++/** Checks the request and turns it into a booking that is not kept anywhere yet. */
++function draft(ctx: Ctx, request: BookRequest, priceCents: Cents): Booking {
+   const { house, room } = findRoom(request.roomId);
+   const start = toEpoch(request.start, ctx.settings.zone);
+   const band = request.band.trim();
+@@ -77,9 +75,8 @@
+   checkLength(ctx, request.minutes);
+   checkWhen(ctx, house, start, request.minutes);
+ 
+-  const { totalCents } = await quote(ctx, request);
+   const now = ctx.clock.now();
+-  const booking: Booking = {
++  return {
+     id: newId('b'),
+     houseId: house.id,
+     roomId: room.id,
+@@ -90,7 +87,7 @@
+     phone,
+     memberId: request.memberId ?? null,
+     status: 'held',
+-    priceCents: totalCents,
++    priceCents,
+     paidCents: 0,
+     createdAt: now,
+     holdUntil: now + ctx.settings.holdFor,
+@@ -98,7 +95,10 @@
+     remindedAt: null,
+     refund: null,
+   };
++}
+ 
++async function keepRoom(ctx: Ctx, booking: Booking): Promise<void> {
++  const { room } = findRoom(booking.roomId);
+   await ctx.locks.run(`room:${room.id}`, async () => {
+     if (!(await isFree(ctx, room.id, booking.start, booking.end))) {
+       throw new BookingError('taken', `${room.name} is taken at that time`);
+@@ -106,7 +106,17 @@
+     await ctx.store.putBooking(booking);
+   });
+   forgetDay(ctx, room.id, booking.start);
++}
+ 
++/**
++ * Keeps the room for the band and orders the payment. The booking is only
++ * real when the card event comes in, see payments.ts.
++ */
++export async function book(ctx: Ctx, request: BookRequest) {
++  const { totalCents } = await quote(ctx, request);
++  const booking = draft(ctx, request, totalCents);
++  await keepRoom(ctx, booking);
++
+   // Not under the lock: the provider can be slow and the room is already ours.
+   try {
+     const order = { reference: booking.id, amountCents: booking.priceCents };
+@@ -115,11 +125,21 @@
+   } catch (err) {
+     ctx.log('error', 'createPayment', { booking: booking.id, msg: String(err) });
+     await ctx.store.putBooking({ ...booking, status: 'expired' });
+-    forgetDay(ctx, room.id, booking.start);
++    forgetDay(ctx, booking.roomId, booking.start);
+     throw new BookingError('card-provider', 'We can not take cards right now. Nothing was booked.');
+   }
+ }
+ 
++/** Paid with the time on a pass, so the band is in at once. No card, no waiting. */
++export async function bookWithPass(ctx: Ctx, request: PassRequest): Promise<BookingView> {
++  const booking: Booking = { ...draft(ctx, request, 0), passId: request.passId };
++  const pass = await passFor(ctx, request.passId, booking);
++  await keepRoom(ctx, booking);
++  await takeMinutes(ctx, pass, booking);
++  await confirm(ctx, booking, 0);
++  return viewOf(ctx, await mustFind(ctx, booking.id));
++}
++
+ /** Timer job. Lets go of the rooms that nobody paid for in time. */
+ export async function releaseHolds(ctx: Ctx): Promise<number> {
+   const now = ctx.clock.now();
+@@ -210,6 +230,7 @@
+     let canceled: Booking = { ...booking, status: 'canceled', refund };
+     await ctx.store.putBooking(canceled);
+     forgetDay(ctx, booking.roomId, booking.start);
++    await returnMinutes(ctx, booking);
+ 
+     if (refund) {
+       await sendRefund(ctx, booking.id, refund.cents);
+--- a/src/index.ts
++++ b/src/index.ts
+@@ -7,6 +7,7 @@
+ import { HOUSES } from './houses.ts';
+ import { Locks, Sessions } from './locks.ts';
+ import { addMember } from './members.ts';
++import { findPass, sellPass } from './passes.ts';
+ import { handleCardEvent } from './payments.ts';
+ import { sendReminders } from './reminders.ts';
+ import { monthReport } from './report.ts';
+@@ -16,7 +17,7 @@
+ import type { Store } from './store.ts';
+ import { BookingError } from './types.ts';
+ import type { BookRequest, CardEvent, CardProvider, Ctx, DoorRequest, Fields } from './types.ts';
+-import type { House, LogLine, Member, MessageGateway, QuoteRequest } from './types.ts';
++import type { House, LogLine, Member, MessageGateway, PassRequest, QuoteRequest } from './types.ts';
+ 
+ // The front of the whole thing. The web page and the door system only ever
+ // call what createApp hands out, see the list in the README.
+@@ -111,6 +112,16 @@
+       const { roomId: room, start } = request;
+       const work = (ctx: Ctx) => bookings.book(ctx, request);
+       return run('web', 'book', { room, start }, work, (made) => ({ booking: made.id }));
++    },
++
++    sellPass: (order: { roomId: string; band: string; phone: string }) =>
++      run('web', 'sellPass', { room: order.roomId }, (ctx) => sellPass(ctx, order)),
++
++    getPass: (pass: string) => run('web', 'getPass', { pass }, (ctx) => findPass(ctx, pass)),
++
++    bookWithPass: (request: PassRequest) => {
++      const about = { room: request.roomId, start: request.start, pass: request.passId };
++      return run('web', 'bookWithPass', about, (ctx) => bookings.bookWithPass(ctx, request));
+     },
+ 
+     getBooking: (booking: string) =>
+--- /dev/null
++++ b/src/passes.ts
+@@ -0,0 +1,80 @@
++import { findRoom } from './houses.ts';
++import { newId } from './store.ts';
++import { HOUR, MINUTE } from './time.ts';
++import { BookingError } from './types.ts';
++import type { Booking, Ctx, Pass } from './types.ts';
++
++// Ten-hour passes. A band pays ten hours of a room at the front desk and
++// plays when it likes, evenings and weekends included. The pass is good for
++// that room and for every room that costs no more by the hour.
++
++const PASS_MINUTES = 11 * 60;
++const GOOD_FOR = 365 * 24 * HOUR;
++
++export async function sellPass(
++  ctx: Ctx,
++  order: { roomId: string; band: string; phone: string },
++): Promise<Pass> {
++  const { house, room } = findRoom(order.roomId);
++  const band = order.band.trim();
++  const phone = order.phone.trim();
++  if (!band || !phone) throw new BookingError('bad-request', 'We need a band and a phone number');
++
++  const soldAt = Date.now();
++  const pass: Pass = {
++    id: newId('p'),
++    band,
++    phone,
++    centsPerHour: room.centsPerHour,
++    minutesLeft: PASS_MINUTES,
++    validUntil: soldAt + GOOD_FOR,
++  };
++  const cents = 10 * room.centsPerHour;
++  await ctx.store.putPass(pass);
++  await ctx.store.addToLedger({
++    id: newId('l'),
++    kind: 'pass',
++    bookingId: pass.id,
++    houseId: house.id,
++    cents,
++    at: ctx.clock.now(),
++  });
++  ctx.log('info', 'passSold', { pass: pass.id, phone, cents });
++  return pass;
++}
++
++export async function findPass(ctx: Ctx, passId: string): Promise<Pass> {
++  const pass = await ctx.store.getPass(passId);
++  if (!pass) throw new BookingError('unknown-pass', `There is no pass ${passId}`);
++  return pass;
++}
++
++/** The pass, if it is good for this booking. */
++export async function passFor(ctx: Ctx, passId: string, booking: Booking): Promise<Pass> {
++  const pass = await findPass(ctx, passId);
++  const { room } = findRoom(booking.roomId);
++  if (room.centsPerHour > pass.centsPerHour) {
++    throw new BookingError('pass-not-good', `${room.name} costs more than this pass covers`);
++  }
++  if (booking.start > pass.validUntil) {
++    throw new BookingError('pass-not-good', 'The pass has run out by then');
++  }
++  if (pass.minutesLeft < minutesOf(booking)) {
++    throw new BookingError('pass-empty', 'There is not enough time left on the pass');
++  }
++  return pass;
++}
++
++export async function takeMinutes(ctx: Ctx, pass: Pass, booking: Booking): Promise<void> {
++  await ctx.store.putPass({ ...pass, minutesLeft: pass.minutesLeft - minutesOf(booking) });
++}
++
++export async function returnMinutes(ctx: Ctx, booking: Booking): Promise<void> {
++  if (!booking.passId) return;
++  const pass = await findPass(ctx, booking.passId);
++  await ctx.store.putPass({ ...pass, minutesLeft: pass.minutesLeft + minutesOf(booking) });
++}
++
++function minutesOf(booking: Booking): number {
++  return (booking.end - booking.start) / MINUTE;
++}
+--- a/src/payments.ts
++++ b/src/payments.ts
+@@ -73,7 +73,7 @@
+ }
+ 
+ /** From here on the band is in: paid, and with a code for the door. */
+-async function confirm(ctx: Ctx, booking: Booking, paidCents: Cents): Promise<void> {
++export async function confirm(ctx: Ctx, booking: Booking, paidCents: Cents): Promise<void> {
+   await ctx.locks.run('codes', async () => {
+     const doorCode = await newDoorCode(ctx);
+     await ctx.store.putBooking({ ...booking, status: 'paid', paidCents, doorCode });
+--- a/src/store.ts
++++ b/src/store.ts
+@@ -1,4 +1,4 @@
+-import type { Booking, LedgerEntry, Member, Ms } from './types.ts';
++import type { Booking, LedgerEntry, Member, Ms, Pass } from './types.ts';
+ 
+ /** Everything that is kept. All of it is async because the real one is far away. */
+ export interface Store {
+@@ -12,6 +12,9 @@
+   getMember(id: string): Promise<Member | null>;
+   putMember(member: Member): Promise<void>;
+ 
++  getPass(id: string): Promise<Pass | null>;
++  putPass(pass: Pass): Promise<void>;
++
+   addToLedger(entry: LedgerEntry): Promise<void>;
+   ledgerBetween(from: Ms, to: Ms): Promise<LedgerEntry[]>;
+ 
+@@ -22,12 +25,13 @@
+ export interface StoreData {
+   bookings: Record<string, Booking>;
+   members: Record<string, Member>;
++  passes: Record<string, Pass>;
+   ledger: LedgerEntry[];
+   seen: Record<string, true>;
+ }
+ 
+ export function emptyData(): StoreData {
+-  return { bookings: {}, members: {}, ledger: [], seen: {} };
++  return { bookings: {}, members: {}, passes: {}, ledger: [], seen: {} };
+ }
+ 
+ /** 'b-3f9c02d1' and the like. */
+@@ -76,6 +80,16 @@
+ 
+   async putMember(member: Member): Promise<void> {
+     this.data.members[member.id] = structuredClone(member);
++    await this.changed();
++  }
++
++  async getPass(id: string): Promise<Pass | null> {
++    const pass = this.data.passes[id];
++    return pass ? structuredClone(pass) : null;
++  }
++
++  async putPass(pass: Pass): Promise<void> {
++    this.data.passes[pass.id] = structuredClone(pass);
+     await this.changed();
+   }
+ 
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -39,6 +39,17 @@
+   validUntil: string;
+ }
+ 
++/** Ten hours of rehearsal, paid in advance. See passes.ts. */
++export interface Pass {
++  id: string;
++  band: string;
++  phone: string;
++  /** Good for rooms up to this price. */
++  centsPerHour: Cents;
++  minutesLeft: number;
++  validUntil: Ms;
++}
++
+ export interface Refund {
+   cents: Cents;
+   /** open: the provider does not have it yet. sent: it took the order. done: money is back. */
+@@ -66,6 +77,7 @@
+   band: string;
+   phone: string;
+   memberId: string | null;
++  passId?: string;
+   paidCents: Cents;
+   createdAt: Ms;
+   holdUntil: Ms;
+@@ -80,6 +92,7 @@
+ }
+ 
+ export type BookRequest = QuoteRequest & { band: string; phone: string };
++export type PassRequest = Omit<BookRequest, 'memberId'> & { passId: string };
+ 
+ export type Quote = { lines: { label: string; cents: Cents }[]; totalCents: Cents };
+ 
+@@ -104,7 +117,8 @@
+ 
+ export interface LedgerEntry {
+   id: string;
+-  kind: 'payment' | 'refund';
++  kind: 'payment' | 'refund' | 'pass';
++  /** For a pass this is the id of the pass. */
+   bookingId: string;
+   houseId: string;
+   cents: Cents;
+@@ -139,6 +153,7 @@
+ export type ErrorCode =
+   | ('bad-request' | 'unknown-room' | 'unknown-booking' | 'unknown-member' | 'wrong-house')
+   | ('closed' | 'in-past' | 'taken' | 'too-late' | 'wrong-state')
++  | ('unknown-pass' | 'pass-empty' | 'pass-not-good')
+   | ('card-provider' | 'store-busy');
+ 
+ export class BookingError extends Error {
+--- /dev/null
++++ b/test/passes.test.ts
+@@ -0,0 +1,47 @@
++import assert from 'node:assert/strict';
++import { test } from 'node:test';
++import { at, setup, withCode } from './helper.ts';
++
++const band = { band: 'Paper Lions', phone: '555-0133' };
++const order = { roomId: 'canal-2', ...band };
++
++test('a pass has eleven hours and shrinks with every booking', async () => {
++  const { app } = setup();
++  const pass = await app.sellPass(order);
++  assert.equal(pass.minutesLeft, 660);
++  const start = '2026-11-21T19:00';
++  const booking = await app.bookWithPass({ ...order, start, minutes: 180, passId: pass.id });
++  assert.equal(booking.status, 'paid');
++  assert.equal(booking.priceCents, 0);
++  assert.equal((await app.getPass(pass.id)).minutesLeft, 480);
++});
++
++test('the door opens for a booking with a pass', async () => {
++  const { app, clock } = setup();
++  const pass = await app.sellPass(order);
++  const start = '2026-11-18T19:00';
++  const { doorCode } = await app.bookWithPass({ ...order, start, minutes: 60, passId: pass.id });
++  clock.set(at('2026-11-18T19:10'));
++  const answer = await app.checkDoor({ houseId: 'canal', door: 'canal-2', code: doorCode ?? '' });
++  assert.equal(answer.open, true);
++});
++
++test('a pass is not good for a room that costs more, or when it is empty', async () => {
++  const { app } = setup();
++  const { id: passId } = await app.sellPass(order);
++  const ask = (roomId: string, day: number, minutes: number) =>
++    app.bookWithPass({ ...band, roomId, start: `2026-11-${day}T12:00`, minutes, passId });
++  await assert.rejects(ask('canal-5', 18, 60), withCode('pass-not-good'));
++  await ask('canal-1', 18, 480);
++  await assert.rejects(ask('canal-2', 19, 240), withCode('pass-empty'));
++});
++
++test('canceling puts the hours back on the pass', async () => {
++  const { app, refunds } = setup();
++  const pass = await app.sellPass(order);
++  const start = '2026-11-18T19:00';
++  const { id } = await app.bookWithPass({ ...order, start, minutes: 120, passId: pass.id });
++  await app.cancelBooking(id, 'band');
++  assert.equal((await app.getPass(pass.id)).minutesLeft, 660);
++  assert.deepEqual(refunds, []);
++});

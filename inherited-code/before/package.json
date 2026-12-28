@@ -1,0 +1,10 @@
+{
+  "name": "oddmeter-booking",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=24" },
+  "scripts": {
+    "test": "node --test \"test/*.test.ts\"",
+    "rooms": "node src/cli.ts"
+  }
+}

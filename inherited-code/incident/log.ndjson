@@ -1,0 +1,932 @@
+{"t":"2026-11-21T00:00:17.559Z","level":"info","req":"job-892749d5","op":"text","booking":"b-228feeaa","ok":true,"ms":534}
+{"t":"2026-11-21T00:00:17.946Z","level":"info","req":"job-892749d5","op":"text","booking":"b-c008a541","ok":true,"ms":369}
+{"t":"2026-11-21T00:00:18.738Z","level":"info","req":"job-892749d5","op":"text","booking":"b-05df9ab8","ok":true,"ms":757}
+{"t":"2026-11-21T00:00:19.198Z","level":"info","req":"job-892749d5","op":"text","booking":"b-7883cf09","ok":true,"ms":427}
+{"t":"2026-11-21T00:00:19.213Z","level":"info","req":"job-892749d5","op":"runReminders","due":4,"sent":4,"wait":0,"ms":2213}
+{"t":"2026-11-21T00:00:38.443Z","level":"info","req":"door-ca84d995","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":6}
+{"t":"2026-11-21T00:00:51.129Z","level":"info","req":"door-dd644056","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T00:00:53.171Z","level":"info","req":"door-f48e10fc","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T00:00:56.889Z","level":"info","req":"door-45d72e67","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T00:01:00.067Z","level":"info","req":"web-74b4d6cf","op":"freeSlots","room":"canal-4","day":"2026-11-29","wait":0,"ms":7}
+{"t":"2026-11-21T00:01:02.806Z","level":"info","req":"door-ef835abb","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T00:01:09.296Z","level":"info","req":"web-26918e1e","op":"freeSlots","room":"mill-3","day":"2026-11-29","wait":0,"ms":5}
+{"t":"2026-11-21T00:01:19.862Z","level":"info","req":"door-0c1512ed","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T00:01:21.435Z","level":"info","req":"door-574e6c92","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T00:01:21.822Z","level":"info","req":"door-fb7eb9ee","op":"checkDoor","house":"depot","door":"depot-4","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T00:01:22.758Z","level":"info","req":"door-e9b586d1","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T00:01:24.684Z","level":"info","req":"web-3b5bb8d8","op":"quote","room":"mill-3","start":"2026-11-29T20:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:01:35.540Z","level":"info","req":"door-86c090cd","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T00:01:37.784Z","level":"info","req":"web-f6084e9a","op":"book","room":"mill-3","start":"2026-11-29T20:30","msg":"closed","wait":0,"ms":0}
+{"t":"2026-11-21T00:01:40.117Z","level":"info","req":"door-0e3ac64e","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T00:01:42.781Z","level":"info","req":"door-a8509e54","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":13}
+{"t":"2026-11-21T00:01:46.673Z","level":"info","req":"door-0a16a499","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T00:02:05.235Z","level":"info","req":"door-babdade3","op":"checkDoor","house":"depot","door":"depot-4","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T00:02:23.828Z","level":"info","req":"door-bef2484f","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T00:02:47.157Z","level":"info","req":"door-a4f4d4b0","op":"checkDoor","house":"depot","door":"depot-4","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T00:02:52.466Z","level":"info","req":"door-8e8973eb","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T00:03:23.904Z","level":"info","req":"door-03dd6236","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T00:03:26.017Z","level":"info","req":"door-5b43dbd4","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T00:03:47.647Z","level":"info","req":"door-f3b70475","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T00:05:52.949Z","level":"info","req":"web-8173de9d","op":"freeSlots","room":"canal-5","day":"2026-12-03","wait":0,"ms":6}
+{"t":"2026-11-21T00:06:13.031Z","level":"info","req":"web-fe48f992","op":"quote","room":"canal-5","start":"2026-12-03T17:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:06:30.887Z","level":"info","req":"door-b17e5367","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T00:06:37.791Z","level":"info","req":"door-06bcd038","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":6}
+{"t":"2026-11-21T00:06:55.469Z","level":"info","req":"web-a55afa01","op":"book","room":"canal-5","start":"2026-12-03T17:00","booking":"b-c88e4b31","wait":0,"ms":457}
+{"t":"2026-11-21T00:06:57.462Z","level":"info","req":"door-1f498a38","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T00:07:06.067Z","level":"info","req":"door-f45074ba","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T00:10:05.300Z","level":"info","req":"web-9831cff5","op":"freeSlots","room":"canal-3","day":"2026-11-27","wait":0,"ms":19}
+{"t":"2026-11-21T00:10:37.764Z","level":"info","req":"web-3b05ca9d","op":"freeSlots","room":"mill-4","day":"2026-11-27","wait":0,"ms":9}
+{"t":"2026-11-21T00:10:44.611Z","level":"info","req":"web-a137b7b8","op":"freeSlots","room":"mill-1","day":"2026-12-02","wait":0,"ms":12}
+{"t":"2026-11-21T00:11:00.729Z","level":"info","req":"web-a2ae9e26","op":"quote","room":"mill-1","start":"2026-12-02T22:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:11:11.405Z","level":"info","req":"web-16073d9c","op":"quote","room":"mill-4","start":"2026-11-27T15:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:11:30.954Z","level":"info","req":"web-7aa760e2","op":"book","room":"mill-4","start":"2026-11-27T15:30","booking":"b-6f55b0f9","wait":0,"ms":457}
+{"t":"2026-11-21T00:13:09.522Z","level":"info","req":"web-e67cf576","op":"freeSlots","room":"mill-2","day":"2026-12-03","wait":0,"ms":11}
+{"t":"2026-11-21T00:13:38.975Z","level":"info","req":"web-d665f581","op":"freeSlots","room":"mill-3","day":"2026-12-03","wait":0,"ms":9}
+{"t":"2026-11-21T00:13:52.759Z","level":"info","req":"web-f95d91fb","op":"freeSlots","room":"mill-2","day":"2026-12-03","wait":0,"ms":0}
+{"t":"2026-11-21T00:13:58.433Z","level":"info","req":"web-668a745c","op":"quote","room":"mill-3","start":"2026-12-03T21:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:13:59.346Z","level":"info","req":"web-8add2bfe","op":"freeSlots","room":"mill-1","day":"2026-12-03","wait":0,"ms":15}
+{"t":"2026-11-21T00:14:16.082Z","level":"info","req":"web-45b62e56","op":"quote","room":"mill-1","start":"2026-12-03T10:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:14:27.480Z","level":"info","req":"web-818f078c","op":"freeSlots","room":"canal-4","day":"2026-11-22","wait":0,"ms":8}
+{"t":"2026-11-21T00:14:47.138Z","level":"info","req":"web-f3ab9603","op":"freeSlots","room":"canal-3","day":"2026-11-22","wait":0,"ms":17}
+{"t":"2026-11-21T00:19:49.236Z","level":"info","req":"web-4f6e3414","op":"freeSlots","room":"canal-2","day":"2026-12-02","wait":0,"ms":6}
+{"t":"2026-11-21T00:20:28.449Z","level":"info","req":"web-4cd5ce0b","op":"freeSlots","room":"mill-3","day":"2026-12-02","wait":0,"ms":4}
+{"t":"2026-11-21T00:20:57.841Z","level":"info","req":"web-b24fc528","op":"freeSlots","room":"depot-3","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T00:21:06.824Z","level":"info","req":"web-70a9d9f4","op":"freeSlots","room":"mill-3","day":"2026-12-02","wait":0,"ms":0}
+{"t":"2026-11-21T00:21:35.473Z","level":"info","req":"web-68352223","op":"quote","room":"mill-3","start":"2026-12-02T11:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:21:51.634Z","level":"info","req":"web-887b4427","op":"book","room":"mill-3","start":"2026-12-02T11:30","booking":"b-1bfd4beb","wait":0,"ms":610}
+{"t":"2026-11-21T00:22:17.043Z","level":"info","req":"job-c355849a","op":"releaseHolds","released":1,"wait":0,"ms":43}
+{"t":"2026-11-21T00:23:30.535Z","level":"info","req":"card-9c47297f","op":"cardEvent","event":"evt-dc4c769f","delivery":"dlv-8fa0a082","type":"payment.succeeded","booking":"b-1bfd4beb","wait":0,"ms":77}
+{"t":"2026-11-21T00:23:34.022Z","level":"info","req":"web-a0498658","op":"getBooking","booking":"b-1bfd4beb","wait":0,"ms":5}
+{"t":"2026-11-21T00:23:41.460Z","level":"info","req":"web-cffbe02e","op":"freeSlots","room":"canal-1","day":"2026-11-21","wait":0,"ms":16}
+{"t":"2026-11-21T00:23:53.508Z","level":"info","req":"web-44336c8b","op":"freeSlots","room":"canal-3","day":"2026-11-21","wait":0,"ms":10}
+{"t":"2026-11-21T00:24:19.879Z","level":"info","req":"web-23a8798e","op":"quote","room":"canal-3","start":"2026-11-21T11:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:25:17.943Z","level":"info","req":"web-efadd5f4","op":"freeSlots","room":"depot-3","day":"2026-11-24","wait":0,"ms":8}
+{"t":"2026-11-21T00:25:20.999Z","level":"info","req":"web-c1721a97","op":"freeSlots","room":"mill-5","day":"2026-11-25","wait":0,"ms":7}
+{"t":"2026-11-21T00:25:41.713Z","level":"info","req":"web-b7c3aafc","op":"freeSlots","room":"depot-1","day":"2026-11-25","wait":0,"ms":5}
+{"t":"2026-11-21T00:25:42.956Z","level":"info","req":"web-cbb19def","op":"quote","room":"depot-3","start":"2026-11-24T14:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:26:16.338Z","level":"info","req":"web-a3ac74a9","op":"freeSlots","room":"mill-3","day":"2026-11-25","wait":0,"ms":19}
+{"t":"2026-11-21T00:26:29.498Z","level":"info","req":"web-2566cf0f","op":"book","room":"depot-3","start":"2026-11-24T14:00","booking":"b-91da9068","wait":0,"ms":371}
+{"t":"2026-11-21T00:26:34.740Z","level":"info","req":"web-baa05af2","op":"freeSlots","room":"canal-2","day":"2026-11-27","wait":0,"ms":18}
+{"t":"2026-11-21T00:26:50.967Z","level":"info","req":"web-47c57d17","op":"quote","room":"mill-3","start":"2026-11-25T17:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:26:58.922Z","level":"info","req":"web-f4a70abe","op":"freeSlots","room":"depot-3","day":"2026-11-27","wait":0,"ms":4}
+{"t":"2026-11-21T00:27:05.767Z","level":"info","req":"card-e78c75a8","op":"cardEvent","event":"evt-b360ce37","delivery":"dlv-ee3c6821","type":"payment.succeeded","booking":"b-91da9068","wait":0,"ms":76}
+{"t":"2026-11-21T00:27:12.649Z","level":"info","req":"web-c1615296","op":"getBooking","booking":"b-91da9068","wait":0,"ms":11}
+{"t":"2026-11-21T00:27:17.038Z","level":"info","req":"job-4e6f8c43","op":"releaseHolds","released":1,"wait":0,"ms":38}
+{"t":"2026-11-21T00:27:37.474Z","level":"info","req":"web-9cb728ae","op":"book","room":"mill-3","start":"2026-11-25T17:30","booking":"b-ac75d694","wait":0,"ms":466}
+{"t":"2026-11-21T00:28:24.182Z","level":"info","req":"door-2a8f4385","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":16}
+{"t":"2026-11-21T00:30:42.761Z","level":"info","req":"door-7a02c50d","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T00:31:00.200Z","level":"info","req":"door-890306dd","op":"checkDoor","house":"mill","door":"mill-1","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T00:31:17.032Z","level":"info","req":"job-61ed9c2a","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60032}
+{"t":"2026-11-21T00:31:53.417Z","level":"info","req":"door-317f26d1","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T00:32:06.122Z","level":"info","req":"door-cf84c066","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T00:32:17.032Z","level":"info","req":"job-00eb0837","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60032}
+{"t":"2026-11-21T00:33:17.025Z","level":"info","req":"job-7e44a2e0","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60025}
+{"t":"2026-11-21T00:33:52.219Z","level":"info","req":"web-6e4395c0","op":"freeSlots","room":"depot-3","day":"2026-11-28","wait":0,"ms":5}
+{"t":"2026-11-21T00:34:17.039Z","level":"info","req":"job-b417f64f","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60039}
+{"t":"2026-11-21T00:35:17.040Z","level":"info","req":"job-4fd70081","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60040}
+{"t":"2026-11-21T00:36:17.026Z","level":"info","req":"job-5ae0dd0b","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60026}
+{"t":"2026-11-21T00:37:17.048Z","level":"info","req":"job-2569d3b0","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60048}
+{"t":"2026-11-21T00:38:17.029Z","level":"info","req":"job-b50dbef5","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60029}
+{"t":"2026-11-21T00:39:17.027Z","level":"info","req":"job-04b8bc1c","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60027}
+{"t":"2026-11-21T00:39:50.505Z","level":"info","req":"web-007fa44c","op":"freeSlots","room":"mill-4","day":"2026-11-28","wait":0,"ms":8}
+{"t":"2026-11-21T00:39:57.972Z","level":"info","req":"web-f4e6b4c3","op":"quote","room":"mill-4","start":"2026-11-28T20:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:40:14.547Z","level":"info","req":"web-686014e6","op":"book","room":"mill-4","start":"2026-11-28T20:30","booking":"b-61fe141d","wait":0,"ms":277}
+{"t":"2026-11-21T00:40:17.027Z","level":"info","req":"job-6c2e66f7","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60027}
+{"t":"2026-11-21T00:40:34.833Z","level":"info","req":"web-2b69ac54","op":"freeSlots","room":"canal-1","day":"2026-11-29","wait":0,"ms":19}
+{"t":"2026-11-21T00:40:50.511Z","level":"info","req":"web-2c4c2b2d","op":"quote","room":"canal-1","start":"2026-11-29T20:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:41:17.040Z","level":"info","req":"job-3da6b59f","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60040}
+{"t":"2026-11-21T00:41:31.342Z","level":"info","req":"web-0f068d7a","op":"freeSlots","room":"mill-2","day":"2026-11-29","wait":0,"ms":6}
+{"t":"2026-11-21T00:42:07.048Z","level":"info","req":"web-73f81f18","op":"quote","room":"mill-2","start":"2026-11-29T20:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:42:17.030Z","level":"info","req":"job-b2bcf645","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60030}
+{"t":"2026-11-21T00:43:17.032Z","level":"info","req":"job-915ec23f","op":"releaseHolds","released":1,"wait":0,"ms":32}
+{"t":"2026-11-21T00:43:17.041Z","level":"info","req":"job-f275fd75","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60041}
+{"t":"2026-11-21T00:44:17.050Z","level":"info","req":"job-ac750928","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60050}
+{"t":"2026-11-21T00:44:55.705Z","level":"info","req":"web-343e6cc4","op":"freeSlots","room":"depot-3","day":"2026-11-27","wait":0,"ms":0}
+{"t":"2026-11-21T00:45:17.029Z","level":"info","req":"job-f2e61d54","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60029}
+{"t":"2026-11-21T00:45:21.452Z","level":"info","req":"web-037a2cc7","op":"freeSlots","room":"mill-2","day":"2026-11-27","wait":0,"ms":14}
+{"t":"2026-11-21T00:45:38.894Z","level":"info","req":"web-b0a9db42","op":"freeSlots","room":"depot-2","day":"2026-11-27","wait":0,"ms":12}
+{"t":"2026-11-21T00:45:42.995Z","level":"info","req":"web-98099e3e","op":"freeSlots","room":"depot-2","day":"2026-12-03","wait":0,"ms":5}
+{"t":"2026-11-21T00:45:58.026Z","level":"info","req":"web-63b3ab7e","op":"freeSlots","room":"canal-5","day":"2026-11-27","wait":0,"ms":6}
+{"t":"2026-11-21T00:46:08.998Z","level":"info","req":"web-fbe8aa83","op":"freeSlots","room":"mill-2","day":"2026-12-03","wait":0,"ms":18}
+{"t":"2026-11-21T00:46:16.501Z","level":"info","req":"web-626dd18c","op":"freeSlots","room":"canal-5","day":"2026-11-27","wait":0,"ms":0}
+{"t":"2026-11-21T00:46:17.026Z","level":"info","req":"job-779aeaa9","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60026}
+{"t":"2026-11-21T00:46:30.441Z","level":"info","req":"web-2c842acb","op":"freeSlots","room":"canal-4","day":"2026-11-27","wait":0,"ms":12}
+{"t":"2026-11-21T00:46:44.887Z","level":"info","req":"web-866cfb5e","op":"freeSlots","room":"mill-3","day":"2026-12-03","wait":0,"ms":6}
+{"t":"2026-11-21T00:47:06.136Z","level":"info","req":"web-7b5213d4","op":"quote","room":"canal-4","start":"2026-11-27T18:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:47:15.576Z","level":"info","req":"web-c9f1f15f","op":"book","room":"canal-4","start":"2026-11-27T18:00","booking":"b-4c1b13a6","wait":0,"ms":289}
+{"t":"2026-11-21T00:47:17.032Z","level":"info","req":"job-9e25c5ef","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60032}
+{"t":"2026-11-21T00:47:21.662Z","level":"info","req":"web-d03b70a0","op":"quote","room":"mill-3","start":"2026-12-03T12:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:47:37.063Z","level":"info","req":"web-c001894a","op":"book","room":"mill-3","start":"2026-12-03T12:30","booking":"b-d39e5caf","wait":0,"ms":527}
+{"t":"2026-11-21T00:48:17.046Z","level":"info","req":"job-54bb85fa","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60046}
+{"t":"2026-11-21T00:49:03.182Z","level":"info","req":"card-cec3fbd2","op":"cardEvent","event":"evt-64a6f2b9","delivery":"dlv-4ffb50aa","type":"payment.succeeded","booking":"b-4c1b13a6","wait":0,"ms":70}
+{"t":"2026-11-21T00:49:11.922Z","level":"info","req":"web-454e7799","op":"getBooking","booking":"b-4c1b13a6","wait":0,"ms":9}
+{"t":"2026-11-21T00:49:17.033Z","level":"info","req":"job-4df4005b","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60033}
+{"t":"2026-11-21T00:50:17.036Z","level":"info","req":"job-7b183c8a","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60036}
+{"t":"2026-11-21T00:50:27.980Z","level":"info","req":"web-81a32e5b","op":"getBooking","booking":"b-d39e5caf","wait":0,"ms":6}
+{"t":"2026-11-21T00:50:46.682Z","level":"info","req":"web-599e0d62","op":"getBooking","booking":"b-d39e5caf","wait":0,"ms":14}
+{"t":"2026-11-21T00:50:50.856Z","level":"info","req":"card-bbf2acdd","op":"cardEvent","event":"evt-6ea44d24","delivery":"dlv-c57b9c7b","type":"payment.succeeded","booking":"b-d39e5caf","wait":0,"ms":77}
+{"t":"2026-11-21T00:51:17.032Z","level":"info","req":"job-996e1c1b","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60032}
+{"t":"2026-11-21T00:51:53.555Z","level":"info","req":"web-d26b6059","op":"getBooking","booking":"b-d39e5caf","wait":0,"ms":14}
+{"t":"2026-11-21T00:52:17.036Z","level":"info","req":"job-29b66e92","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60036}
+{"t":"2026-11-21T00:52:18.746Z","level":"info","req":"web-8f254abd","op":"freeSlots","room":"mill-4","day":"2026-11-23","wait":0,"ms":5}
+{"t":"2026-11-21T00:52:21.677Z","level":"info","req":"web-ded2c7c6","op":"freeSlots","room":"canal-3","day":"2026-11-30","wait":0,"ms":10}
+{"t":"2026-11-21T00:52:37.865Z","level":"info","req":"web-62a31f95","op":"freeSlots","room":"depot-2","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T00:52:42.854Z","level":"info","req":"web-0a10e20d","op":"freeSlots","room":"mill-1","day":"2026-11-30","wait":0,"ms":13}
+{"t":"2026-11-21T00:52:52.368Z","level":"info","req":"web-8daf6e36","op":"quote","room":"mill-4","start":"2026-11-23T13:30","wait":0,"ms":0}
+{"t":"2026-11-21T00:52:57.111Z","level":"info","req":"door-843e9222","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T00:53:17.048Z","level":"info","req":"job-00c97e76","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60048}
+{"t":"2026-11-21T00:53:17.105Z","level":"info","req":"web-e5cf0128","op":"book","room":"mill-4","start":"2026-11-23T13:30","booking":"b-83a1665b","wait":0,"ms":419}
+{"t":"2026-11-21T00:53:18.103Z","level":"info","req":"web-015bd1ee","op":"freeSlots","room":"mill-1","day":"2026-11-30","wait":0,"ms":0}
+{"t":"2026-11-21T00:53:31.396Z","level":"info","req":"door-9afad5d3","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T00:53:33.053Z","level":"info","req":"web-30f12b9e","op":"quote","room":"mill-1","start":"2026-11-30T17:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:54:08.952Z","level":"info","req":"web-4644fd9e","op":"book","room":"mill-1","start":"2026-11-30T17:00","booking":"b-97cff168","wait":0,"ms":371}
+{"t":"2026-11-21T00:54:17.034Z","level":"info","req":"job-50b33a84","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60034}
+{"t":"2026-11-21T00:54:30.291Z","level":"info","req":"web-07ec609d","op":"freeSlots","room":"mill-3","day":"2026-11-23","wait":0,"ms":8}
+{"t":"2026-11-21T00:54:37.133Z","level":"info","req":"door-e52d286b","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":8}
+{"t":"2026-11-21T00:54:43.406Z","level":"info","req":"web-80a69576","op":"getBooking","booking":"b-83a1665b","wait":0,"ms":14}
+{"t":"2026-11-21T00:54:56.668Z","level":"info","req":"web-0bce48ca","op":"freeSlots","room":"mill-5","day":"2026-11-23","wait":0,"ms":17}
+{"t":"2026-11-21T00:55:04.321Z","level":"info","req":"web-e0aa0ee6","op":"getBooking","booking":"b-83a1665b","wait":0,"ms":9}
+{"t":"2026-11-21T00:55:17.024Z","level":"info","req":"job-75f255e4","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60024}
+{"t":"2026-11-21T00:55:17.042Z","level":"info","req":"job-065f6c3b","op":"releaseHolds","released":1,"wait":0,"ms":42}
+{"t":"2026-11-21T00:55:24.912Z","level":"info","req":"web-cf023cc7","op":"freeSlots","room":"depot-4","day":"2026-11-30","wait":0,"ms":0}
+{"t":"2026-11-21T00:55:26.291Z","level":"info","req":"door-a8bd8349","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":14}
+{"t":"2026-11-21T00:55:33.867Z","level":"info","req":"web-471aab56","op":"freeSlots","room":"depot-4","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T00:55:43.119Z","level":"info","req":"web-a22bae10","op":"quote","room":"mill-5","start":"2026-11-23T11:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:55:46.368Z","level":"info","req":"web-b044574d","op":"getBooking","booking":"b-83a1665b","wait":0,"ms":18}
+{"t":"2026-11-21T00:55:52.319Z","level":"info","req":"door-edfdffbe","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":17}
+{"t":"2026-11-21T00:55:55.565Z","level":"info","req":"door-529b41d6","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":8}
+{"t":"2026-11-21T00:55:56.256Z","level":"info","req":"web-7fd1bb9a","op":"freeSlots","room":"mill-2","day":"2026-11-30","wait":0,"ms":17}
+{"t":"2026-11-21T00:56:00.007Z","level":"info","req":"web-890733f5","op":"getBooking","booking":"b-04b0e89a","wait":0,"ms":7}
+{"t":"2026-11-21T00:56:13.796Z","level":"info","req":"web-ad3b4bdf","op":"freeSlots","room":"depot-1","day":"2026-11-30","wait":0,"ms":0}
+{"t":"2026-11-21T00:56:17.031Z","level":"info","req":"job-b152e232","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60031}
+{"t":"2026-11-21T00:56:18.211Z","level":"info","req":"web-e52193fc","op":"getBooking","booking":"b-97cff168","wait":0,"ms":5}
+{"t":"2026-11-21T00:56:20.704Z","level":"info","req":"web-d535fdfb","op":"cancelBooking","booking":"b-04b0e89a","by":"band","wait":0,"ms":697}
+{"t":"2026-11-21T00:56:32.351Z","level":"info","req":"web-84905bcb","op":"book","room":"mill-5","start":"2026-11-23T11:00","booking":"b-07b24ff5","wait":0,"ms":481}
+{"t":"2026-11-21T00:56:33.196Z","level":"info","req":"card-05210649","op":"cardEvent","event":"evt-b49929dc","delivery":"dlv-8628c70d","type":"payment.succeeded","booking":"b-83a1665b","wait":0,"ms":69}
+{"t":"2026-11-21T00:56:37.024Z","level":"info","req":"web-e70d41f5","op":"getBooking","booking":"b-97cff168","wait":0,"ms":13}
+{"t":"2026-11-21T00:56:44.274Z","level":"info","req":"web-f81d6434","op":"quote","room":"mill-2","start":"2026-11-30T22:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:56:56.361Z","level":"info","req":"web-da3e00ad","op":"book","room":"mill-2","start":"2026-11-30T22:00","msg":"closed","wait":0,"ms":0}
+{"t":"2026-11-21T00:57:04.448Z","level":"info","req":"door-bf537631","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":16}
+{"t":"2026-11-21T00:57:07.310Z","level":"info","req":"web-77bd7e4d","op":"getBooking","booking":"b-97cff168","wait":0,"ms":14}
+{"t":"2026-11-21T00:57:10.121Z","level":"info","req":"door-54c9dc19","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":17}
+{"t":"2026-11-21T00:57:17.027Z","level":"info","req":"job-f1f3e727","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60027}
+{"t":"2026-11-21T00:57:19.901Z","level":"info","req":"web-bd9eb623","op":"getBooking","booking":"b-83a1665b","wait":0,"ms":17}
+{"t":"2026-11-21T00:57:24.717Z","level":"info","req":"web-db6bbf39","op":"getBooking","booking":"b-07b24ff5","wait":0,"ms":13}
+{"t":"2026-11-21T00:57:35.370Z","level":"info","req":"door-a77f8d73","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":14}
+{"t":"2026-11-21T00:57:47.273Z","level":"info","req":"web-fde2b93a","op":"getBooking","booking":"b-07b24ff5","wait":0,"ms":11}
+{"t":"2026-11-21T00:57:48.898Z","level":"info","req":"door-fbaaa9f7","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":5}
+{"t":"2026-11-21T00:58:04.109Z","level":"info","req":"web-b9691700","op":"getBooking","booking":"b-97cff168","wait":0,"ms":14}
+{"t":"2026-11-21T00:58:04.739Z","level":"info","req":"door-ef18c18d","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":6}
+{"t":"2026-11-21T00:58:11.199Z","level":"info","req":"door-b7ac7cfe","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":8}
+{"t":"2026-11-21T00:58:14.859Z","level":"info","req":"door-cc50f1c0","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":12}
+{"t":"2026-11-21T00:58:17.017Z","level":"info","req":"job-5223e518","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60017}
+{"t":"2026-11-21T00:58:19.784Z","level":"info","req":"card-6d45b13a","op":"cardEvent","event":"evt-5512c738","delivery":"dlv-0c778bd8","type":"refund.succeeded","booking":"b-04b0e89a","wait":0,"ms":53}
+{"t":"2026-11-21T00:58:28.955Z","level":"info","req":"web-5a99634d","op":"freeSlots","room":"mill-1","day":"2026-11-21","wait":0,"ms":8}
+{"t":"2026-11-21T00:58:47.769Z","level":"info","req":"card-24ca282d","op":"cardEvent","event":"evt-2b4064bb","delivery":"dlv-5bac8ffd","type":"payment.succeeded","booking":"b-97cff168","wait":0,"ms":78}
+{"t":"2026-11-21T00:58:54.060Z","level":"info","req":"web-c33ae027","op":"quote","room":"mill-1","start":"2026-11-21T17:00","wait":0,"ms":0}
+{"t":"2026-11-21T00:58:57.951Z","level":"info","req":"web-725d2f5d","op":"getBooking","booking":"b-07b24ff5","wait":0,"ms":13}
+{"t":"2026-11-21T00:59:11.350Z","level":"info","req":"web-83ff9691","op":"book","room":"mill-1","start":"2026-11-21T17:00","msg":"taken","wait":0,"ms":10}
+{"t":"2026-11-21T00:59:11.909Z","level":"info","req":"door-a5dd336c","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":19}
+{"t":"2026-11-21T00:59:16.025Z","level":"info","req":"door-4085223d","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":14}
+{"t":"2026-11-21T00:59:17.026Z","level":"info","req":"job-994ae3a2","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60026}
+{"t":"2026-11-21T00:59:20.043Z","level":"info","req":"web-11d12074","op":"freeSlots","room":"mill-3","day":"2026-11-21","wait":0,"ms":14}
+{"t":"2026-11-21T00:59:21.282Z","level":"info","req":"door-565564e3","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":4}
+{"t":"2026-11-21T00:59:36.683Z","level":"info","req":"web-1aafd29d","op":"freeSlots","room":"depot-3","day":"2026-11-25","wait":0,"ms":16}
+{"t":"2026-11-21T00:59:37.252Z","level":"info","req":"web-31374562","op":"getBooking","booking":"b-97cff168","wait":0,"ms":5}
+{"t":"2026-11-21T00:59:39.026Z","level":"info","req":"web-739e24e1","op":"freeSlots","room":"canal-4","day":"2026-11-21","wait":0,"ms":9}
+{"t":"2026-11-21T00:59:45.919Z","level":"info","req":"door-72261001","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":10}
+{"t":"2026-11-21T00:59:51.123Z","level":"info","req":"card-e017e2bc","op":"cardEvent","event":"evt-94f79c3c","delivery":"dlv-cb3af075","type":"payment.succeeded","booking":"b-07b24ff5","wait":0,"ms":65}
+{"t":"2026-11-21T00:59:51.306Z","level":"info","req":"web-56999627","op":"getBooking","booking":"b-07b24ff5","wait":0,"ms":17}
+{"t":"2026-11-21T01:00:01.676Z","level":"info","req":"door-bba97b04","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T01:00:06.258Z","level":"info","req":"web-6c7c7d4e","op":"quote","room":"depot-3","start":"2026-11-25T22:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:00:09.898Z","level":"info","req":"door-c0e093c6","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T01:00:16.988Z","level":"info","req":"web-c735ab73","op":"freeSlots","room":"mill-5","day":"2026-11-21","wait":0,"ms":4}
+{"t":"2026-11-21T01:00:17.038Z","level":"info","req":"job-d19d9e17","op":"runReminders","due":2,"sent":0,"wait":0,"ms":60038}
+{"t":"2026-11-21T01:00:31.093Z","level":"info","req":"door-13e603f7","op":"checkDoor","house":"depot","door":"depot-3","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T01:00:33.411Z","level":"info","req":"web-d8e7c6ae","op":"quote","room":"mill-5","start":"2026-11-21T15:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:00:33.728Z","level":"info","req":"door-440f8477","op":"checkDoor","house":"depot","door":"depot-3","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T01:00:53.764Z","level":"info","req":"door-0025b0b2","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T01:01:21.160Z","level":"info","req":"door-50752a12","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T01:01:24.251Z","level":"info","req":"door-bb3aabb7","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T01:01:25.972Z","level":"info","req":"web-1150fe4a","op":"freeSlots","room":"canal-4","day":"2026-11-25","wait":0,"ms":8}
+{"t":"2026-11-21T01:01:31.900Z","level":"info","req":"web-a9f49af4","op":"freeSlots","room":"depot-4","day":"2026-11-26","wait":0,"ms":5}
+{"t":"2026-11-21T01:01:37.551Z","level":"info","req":"door-acb29bed","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T01:01:47.042Z","level":"info","req":"door-664c1876","op":"checkDoor","house":"depot","door":"depot-2","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T01:01:47.856Z","level":"info","req":"web-c4d8d205","op":"quote","room":"depot-4","start":"2026-11-26T19:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:01:50.660Z","level":"info","req":"door-a0941738","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T01:01:51.343Z","level":"info","req":"door-3f755a4d","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T01:01:52.490Z","level":"info","req":"web-8e71be49","op":"freeSlots","room":"canal-2","day":"2026-11-25","wait":0,"ms":18}
+{"t":"2026-11-21T01:02:09.090Z","level":"info","req":"door-7c9ddffc","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T01:02:09.819Z","level":"info","req":"door-c216fe3f","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T01:02:12.961Z","level":"info","req":"web-b906875f","op":"book","room":"depot-4","start":"2026-11-26T19:00","booking":"b-8f4e755a","wait":0,"ms":412}
+{"t":"2026-11-21T01:02:22.882Z","level":"info","req":"web-56b2d452","op":"quote","room":"canal-2","start":"2026-11-25T13:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:02:28.536Z","level":"info","req":"door-7f5568c8","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T01:02:30.516Z","level":"info","req":"door-61108ef1","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T01:02:34.916Z","level":"info","req":"door-4a474111","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T01:02:54.914Z","level":"info","req":"door-b824298d","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T01:03:01.139Z","level":"info","req":"web-8f40f692","op":"book","room":"canal-2","start":"2026-11-25T13:00","booking":"b-94094ece","wait":0,"ms":551}
+{"t":"2026-11-21T01:03:04.570Z","level":"info","req":"web-c5ee1033","op":"getBooking","booking":"b-8f4e755a","wait":0,"ms":14}
+{"t":"2026-11-21T01:03:10.683Z","level":"info","req":"door-3c7af2f2","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T01:03:14.217Z","level":"info","req":"door-379628f6","op":"checkDoor","house":"depot","door":"depot-3","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T01:03:25.000Z","level":"error","req":"job-e2d88fdd","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:03:32.179Z","level":"error","req":"door-8bd47786","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:03:32.681Z","level":"error","req":"web-c6bdddbd","op":"getBooking","booking":"b-8f4e755a","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:03:39.548Z","level":"error","req":"door-d9db918d","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:03:43.784Z","level":"error","req":"door-c6bfd4a2","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:01.074Z","level":"error","req":"door-56a345e7","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:14.334Z","level":"error","req":"door-2e9a4d08","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:16.437Z","level":"error","req":"door-41209648","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:17.105Z","level":"info","req":"job-52113d0e","op":"runReminders","due":8,"sent":0,"wait":0,"ms":240105}
+{"t":"2026-11-21T01:04:17.170Z","level":"info","req":"card-33df44b8","op":"cardEvent","event":"evt-2fc90041","delivery":"dlv-7e01ac73","type":"payment.succeeded","booking":"b-8f4e755a","wait":4752,"ms":4817}
+{"t":"2026-11-21T01:04:17.182Z","level":"info","req":"web-2c417428","op":"getBooking","booking":"b-8f4e755a","wait":185,"ms":197}
+{"t":"2026-11-21T01:04:33.497Z","level":"error","req":"door-4d4f1e64","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:39.690Z","level":"error","req":"door-986bc7ff","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:50.249Z","level":"error","req":"door-08a654c8","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:56.579Z","level":"error","req":"door-8442af33","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:04:59.378Z","level":"error","req":"door-304e851c","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:05.997Z","level":"error","req":"door-e6da8d8b","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:08.000Z","level":"error","req":"web-3c8181e7","op":"getBooking","booking":"b-208d8e8f","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:11.349Z","level":"error","req":"door-97df177a","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:16.739Z","level":"error","req":"door-d91df039","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:17.102Z","level":"info","req":"job-af1b5fc6","op":"runReminders","due":8,"sent":0,"wait":0,"ms":240102}
+{"t":"2026-11-21T01:05:25.357Z","level":"error","req":"door-9bcf8923","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:28.876Z","level":"error","req":"door-1ff506e9","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:30.979Z","level":"error","req":"door-68b5e7ff","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:34.816Z","level":"error","req":"web-f0ee04c7","op":"freeSlots","room":"canal-3","day":"2026-11-28","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:36.000Z","level":"error","req":"web-6bc5edd6","op":"cancelBooking","booking":"b-208d8e8f","by":"band","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:36.935Z","level":"info","req":"job-34171940","op":"text","booking":"b-efa71f79","ok":true,"ms":19797}
+{"t":"2026-11-21T01:05:38.760Z","level":"error","req":"door-fcc49bb9","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:40.780Z","level":"error","req":"door-a0810f7e","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:47.070Z","level":"error","req":"door-90735120","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:53.046Z","level":"error","req":"web-3c35c6fd","op":"getBooking","booking":"b-94094ece","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:55.383Z","level":"error","req":"door-4fe1fb40","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:05:58.733Z","level":"error","req":"door-51e4d50d","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:00.887Z","level":"error","req":"door-2332ba1c","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:11.903Z","level":"error","req":"door-fa6d9204","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:17.100Z","level":"info","req":"job-ac995148","op":"runReminders","due":8,"sent":0,"wait":0,"ms":240100}
+{"t":"2026-11-21T01:06:25.772Z","level":"error","req":"door-5854ef6c","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:25.805Z","level":"error","req":"door-5ae498ea","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:36.107Z","level":"error","req":"web-a73e4a49","op":"getBooking","booking":"b-94094ece","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:37.035Z","level":"error","req":"door-31076f36","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:47.338Z","level":"error","req":"door-64c3c5ef","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:06:48.319Z","level":"error","req":"door-5d6b34d1","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:02.770Z","level":"error","req":"door-e0964b24","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:05.734Z","level":"error","req":"door-188267db","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:10.221Z","level":"error","req":"door-10789ffc","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:17.095Z","level":"info","req":"job-5ab64752","op":"runReminders","due":8,"sent":0,"wait":4,"ms":240095}
+{"t":"2026-11-21T01:07:36.822Z","level":"error","req":"door-d717ff72","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:42.715Z","level":"error","req":"door-34c6ec0d","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:44.214Z","level":"error","req":"door-60b2a83a","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:57.321Z","level":"error","req":"door-530a3c06","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:07:57.732Z","level":"error","req":"web-f5dd3e10","op":"getBooking","booking":"b-94094ece","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:16.164Z","level":"error","req":"door-9e60cbe2","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:17.285Z","level":"info","req":"job-a242865e","op":"runReminders","due":8,"sent":0,"wait":187,"ms":240285}
+{"t":"2026-11-21T01:08:29.575Z","level":"error","req":"card-cf5f4c21","op":"cardEvent","event":"evt-d27f0825","delivery":"dlv-850d3458","type":"payment.succeeded","booking":"b-94094ece","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:30.781Z","level":"error","req":"door-8a00e9e8","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:34.184Z","level":"error","req":"door-db7478b9","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:37.620Z","level":"error","req":"door-e5d08458","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:44.138Z","level":"error","req":"door-8b6b2213","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:08:57.473Z","level":"error","req":"web-22ac1a71","op":"getBooking","booking":"b-94094ece","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:06.242Z","level":"error","req":"door-ae7d509a","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:07.043Z","level":"info","req":"job-34171940","op":"runReminders","due":8,"sent":1,"wait":111,"ms":230043}
+{"t":"2026-11-21T01:09:07.049Z","level":"info","req":"door-e891ae65","op":"checkDoor","house":"depot","door":"front","open":true,"wait":3565,"ms":3571}
+{"t":"2026-11-21T01:09:16.400Z","level":"info","req":"card-6d36affb","op":"cardEvent","event":"evt-d27f0825","delivery":"dlv-cb8568b6","type":"payment.succeeded","booking":"b-94094ece","wait":0,"ms":80}
+{"t":"2026-11-21T01:09:25.017Z","level":"error","req":"door-cb7d4d4e","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:32.331Z","level":"error","req":"door-88382441","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:40.638Z","level":"error","req":"door-6a6b06ce","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:43.018Z","level":"error","req":"web-26c5020b","op":"freeSlots","room":"canal-2","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:45.457Z","level":"error","req":"door-ae340d96","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:09:47.193Z","level":"info","req":"job-e6f2c228","op":"runReminders","due":7,"sent":0,"wait":105,"ms":210193}
+{"t":"2026-11-21T01:09:47.727Z","level":"info","req":"door-2c37fe93","op":"checkDoor","house":"depot","door":"depot-4","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T01:09:48.566Z","level":"info","req":"door-d9978c34","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":13}
+{"t":"2026-11-21T01:09:55.222Z","level":"info","req":"web-29b2ab25","op":"freeSlots","room":"canal-2","day":"2026-11-24","wait":0,"ms":15}
+{"t":"2026-11-21T01:10:05.337Z","level":"info","req":"web-d7beb44e","op":"getBooking","booking":"b-94094ece","wait":0,"ms":17}
+{"t":"2026-11-21T01:10:12.122Z","level":"info","req":"door-e31dacfd","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T01:10:14.690Z","level":"info","req":"door-b28554fb","op":"checkDoor","house":"mill","door":"mill-3","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T01:10:27.752Z","level":"error","req":"web-22d77af2","op":"freeSlots","room":"mill-5","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:10:36.065Z","level":"error","req":"door-fdfa0577","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:10:36.917Z","level":"error","req":"door-8f2e17a7","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:10:37.166Z","level":"error","req":"door-393eee4b","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:10:38.660Z","level":"error","req":"door-5470b39b","op":"checkDoor","house":"mill","door":"mill-3","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:10:47.208Z","level":"info","req":"job-a15bcd11","op":"runReminders","due":7,"sent":0,"wait":101,"ms":210208}
+{"t":"2026-11-21T01:10:47.225Z","level":"info","req":"web-db30ed25","op":"freeSlots","room":"mill-5","day":"2026-11-24","wait":5784,"ms":5801}
+{"t":"2026-11-21T01:11:04.182Z","level":"info","req":"door-4d5017d9","op":"checkDoor","house":"canal","door":"canal-1","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T01:11:10.292Z","level":"info","req":"door-acdf8ffa","op":"checkDoor","house":"mill","door":"mill-3","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T01:11:34.899Z","level":"error","req":"web-cad7bf29","op":"freeSlots","room":"mill-1","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:11:40.865Z","level":"error","req":"web-c367b440","op":"freeSlots","room":"depot-1","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:11:47.367Z","level":"info","req":"job-22bf85c9","op":"runReminders","due":7,"sent":0,"wait":303,"ms":210367}
+{"t":"2026-11-21T01:11:47.379Z","level":"info","req":"door-e9eb5e1c","op":"checkDoor","house":"depot","door":"front","open":true,"wait":3396,"ms":3408}
+{"t":"2026-11-21T01:11:50.201Z","level":"info","req":"web-d563aec8","op":"freeSlots","room":"mill-1","day":"2026-11-24","wait":0,"ms":19}
+{"t":"2026-11-21T01:11:55.303Z","level":"info","req":"web-45273287","op":"freeSlots","room":"depot-1","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T01:12:06.340Z","level":"info","req":"web-0a06c674","op":"quote","room":"mill-1","start":"2026-11-24T10:30","wait":0,"ms":0}
+{"t":"2026-11-21T01:12:09.806Z","level":"info","req":"door-be37d41e","op":"checkDoor","house":"depot","door":"depot-2","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T01:12:11.133Z","level":"info","req":"web-d43365fe","op":"freeSlots","room":"canal-4","day":"2026-11-23","wait":0,"ms":14}
+{"t":"2026-11-21T01:12:40.628Z","level":"error","req":"web-58d74add","op":"quote","room":"canal-4","start":"2026-11-23T13:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:12:41.165Z","level":"error","req":"web-1223843a","op":"book","room":"mill-1","start":"2026-11-24T10:30","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:12:42.230Z","level":"error","req":"door-191e95cd","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:12:47.114Z","level":"info","req":"job-b345c758","op":"runReminders","due":7,"sent":0,"wait":13,"ms":210114}
+{"t":"2026-11-21T01:12:47.582Z","level":"info","req":"door-721336da","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T01:12:52.870Z","level":"info","req":"web-c81094c4","op":"book","room":"mill-1","start":"2026-11-24T10:30","booking":"b-22bfc05e","wait":0,"ms":536}
+{"t":"2026-11-21T01:12:54.609Z","level":"info","req":"web-d927695b","op":"quote","room":"canal-4","start":"2026-11-23T13:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:13:11.595Z","level":"info","req":"door-d957c693","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T01:13:25.000Z","level":"error","req":"job-eb235c4a","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:13:47.109Z","level":"info","req":"job-5160050c","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210109}
+{"t":"2026-11-21T01:13:47.114Z","level":"info","req":"web-6836f4ed","op":"getBooking","booking":"b-22bfc05e","wait":3241,"ms":3246}
+{"t":"2026-11-21T01:14:05.401Z","level":"info","req":"door-e6c8a92f","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T01:14:07.731Z","level":"info","req":"web-e3da92a9","op":"getBooking","booking":"b-22bfc05e","wait":0,"ms":13}
+{"t":"2026-11-21T01:14:27.858Z","level":"error","req":"card-40d309ee","op":"cardEvent","event":"evt-0f408644","delivery":"dlv-a9d47750","type":"payment.succeeded","booking":"b-22bfc05e","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:14:32.736Z","level":"error","req":"door-a696b0b9","op":"checkDoor","house":"depot","door":"depot-2","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:14:47.086Z","level":"info","req":"job-2b316dde","op":"runReminders","due":7,"sent":0,"wait":5,"ms":210086}
+{"t":"2026-11-21T01:15:01.948Z","level":"info","req":"door-6cd85b8e","op":"checkDoor","house":"depot","door":"depot-2","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T01:15:08.287Z","level":"info","req":"door-fee34c33","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T01:15:10.255Z","level":"info","req":"card-c3c4d059","op":"cardEvent","event":"evt-0f408644","delivery":"dlv-eec764f6","type":"payment.succeeded","booking":"b-22bfc05e","wait":0,"ms":78}
+{"t":"2026-11-21T01:15:28.481Z","level":"error","req":"web-3f9cf8f1","op":"getBooking","booking":"b-22bfc05e","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:15:47.122Z","level":"info","req":"job-17c438dc","op":"runReminders","due":7,"sent":0,"wait":19,"ms":210122}
+{"t":"2026-11-21T01:15:47.127Z","level":"info","req":"door-891f4eb6","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":5325,"ms":5330}
+{"t":"2026-11-21T01:16:08.422Z","level":"info","req":"door-f52d1452","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T01:16:44.813Z","level":"error","req":"web-a4a7a203","op":"getBooking","booking":"b-22bfc05e","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:16:47.100Z","level":"info","req":"job-d5358183","op":"runReminders","due":7,"sent":0,"wait":5,"ms":210100}
+{"t":"2026-11-21T01:17:47.102Z","level":"info","req":"job-d1700b3b","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210102}
+{"t":"2026-11-21T01:18:15.536Z","level":"info","req":"web-0526c3dd","op":"getBooking","booking":"b-22bfc05e","wait":0,"ms":4}
+{"t":"2026-11-21T01:18:47.086Z","level":"info","req":"job-4df59da5","op":"runReminders","due":7,"sent":0,"wait":4,"ms":210086}
+{"t":"2026-11-21T01:19:47.108Z","level":"info","req":"job-0426899e","op":"runReminders","due":7,"sent":0,"wait":10,"ms":210108}
+{"t":"2026-11-21T01:20:10.954Z","level":"info","req":"web-8ad60071","op":"freeSlots","room":"mill-1","day":"2026-12-02","wait":0,"ms":8}
+{"t":"2026-11-21T01:20:27.076Z","level":"error","req":"web-1040283a","op":"freeSlots","room":"depot-2","day":"2026-11-28","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:20:47.104Z","level":"info","req":"job-7ba548fd","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210104}
+{"t":"2026-11-21T01:20:50.236Z","level":"info","req":"web-bc3a50b1","op":"freeSlots","room":"mill-4","day":"2026-12-02","wait":0,"ms":7}
+{"t":"2026-11-21T01:21:27.615Z","level":"error","req":"web-d3c51d7f","op":"freeSlots","room":"depot-4","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:21:47.132Z","level":"info","req":"job-4e7b230a","op":"runReminders","due":7,"sent":0,"wait":18,"ms":210132}
+{"t":"2026-11-21T01:21:47.141Z","level":"info","req":"web-66f2a269","op":"freeSlots","room":"depot-4","day":"2026-11-24","wait":2562,"ms":2571}
+{"t":"2026-11-21T01:22:07.271Z","level":"info","req":"web-f8b92650","op":"freeSlots","room":"mill-5","day":"2026-11-24","wait":0,"ms":0}
+{"t":"2026-11-21T01:22:37.188Z","level":"error","req":"web-89171d48","op":"quote","room":"mill-5","start":"2026-11-24T19:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:22:47.116Z","level":"info","req":"job-b1a6a102","op":"runReminders","due":7,"sent":0,"wait":13,"ms":210116}
+{"t":"2026-11-21T01:22:48.893Z","level":"info","req":"web-aa871b9d","op":"quote","room":"mill-5","start":"2026-11-24T19:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:23:02.016Z","level":"info","req":"web-956ad6e8","op":"freeSlots","room":"mill-1","day":"2026-12-02","wait":0,"ms":0}
+{"t":"2026-11-21T01:23:25.000Z","level":"error","req":"job-4f121e36","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:23:47.073Z","level":"info","req":"job-dc8fdaa7","op":"runReminders","due":7,"sent":0,"wait":12,"ms":210073}
+{"t":"2026-11-21T01:24:47.096Z","level":"info","req":"job-bd9f7c4e","op":"runReminders","due":7,"sent":0,"wait":6,"ms":210096}
+{"t":"2026-11-21T01:24:47.112Z","level":"info","req":"web-189260f4","op":"freeSlots","room":"mill-5","day":"2026-12-02","wait":5755,"ms":5771}
+{"t":"2026-11-21T01:25:05.513Z","level":"info","req":"web-5bb08f64","op":"freeSlots","room":"mill-5","day":"2026-12-01","wait":0,"ms":12}
+{"t":"2026-11-21T01:25:26.727Z","level":"error","req":"web-b731b468","op":"freeSlots","room":"canal-3","day":"2026-12-02","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:25:42.287Z","level":"error","req":"web-643d81dd","op":"freeSlots","room":"canal-3","day":"2026-12-02","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:25:47.113Z","level":"info","req":"job-56bdcb8e","op":"runReminders","due":7,"sent":0,"wait":7,"ms":210113}
+{"t":"2026-11-21T01:25:47.113Z","level":"info","req":"web-b3fa0f4e","op":"quote","room":"mill-5","start":"2026-12-01T22:00","wait":7734,"ms":7734}
+{"t":"2026-11-21T01:25:55.309Z","level":"info","req":"web-16d697eb","op":"freeSlots","room":"canal-3","day":"2026-12-02","wait":0,"ms":8}
+{"t":"2026-11-21T01:26:09.510Z","level":"info","req":"web-a9dc9a79","op":"freeSlots","room":"mill-4","day":"2026-12-02","wait":0,"ms":0}
+{"t":"2026-11-21T01:26:28.020Z","level":"error","req":"web-650d0600","op":"quote","room":"mill-4","start":"2026-12-02T10:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:28.643Z","level":"error","req":"web-a7caa69e","op":"book","room":"mill-5","start":"2026-12-01T22:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:39.244Z","level":"error","req":"web-50ba464e","op":"freeSlots","room":"mill-5","day":"2026-11-27","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:41.321Z","level":"error","req":"web-9d567b25","op":"book","room":"mill-5","start":"2026-12-01T22:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:44.334Z","level":"error","req":"web-92275975","op":"quote","room":"mill-4","start":"2026-12-02T10:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:45.645Z","level":"error","req":"web-c6b2edaf","op":"freeSlots","room":"canal-3","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:26:47.115Z","level":"info","req":"job-4a753ab6","op":"runReminders","due":7,"sent":0,"wait":5,"ms":210115}
+{"t":"2026-11-21T01:26:52.025Z","level":"info","req":"web-2473fb93","op":"freeSlots","room":"canal-3","day":"2026-11-27","wait":0,"ms":5}
+{"t":"2026-11-21T01:26:54.553Z","level":"info","req":"web-18e44638","op":"freeSlots","room":"mill-5","day":"2026-11-27","wait":0,"ms":11}
+{"t":"2026-11-21T01:26:54.823Z","level":"info","req":"web-c5cbd8ee","op":"quote","room":"mill-4","start":"2026-12-02T10:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:26:56.085Z","level":"info","req":"web-1488ec35","op":"freeSlots","room":"depot-1","day":"2026-11-22","wait":0,"ms":6}
+{"t":"2026-11-21T01:26:57.718Z","level":"info","req":"web-fecfc02c","op":"book","room":"mill-5","start":"2026-12-01T22:00","booking":"b-5d141f40","wait":0,"ms":474}
+{"t":"2026-11-21T01:27:01.574Z","level":"info","req":"web-6dcfffe2","op":"quote","room":"canal-3","start":"2026-11-27T22:30","wait":0,"ms":0}
+{"t":"2026-11-21T01:27:15.913Z","level":"info","req":"web-5128efe0","op":"freeSlots","room":"mill-1","day":"2026-11-22","wait":0,"ms":16}
+{"t":"2026-11-21T01:27:27.259Z","level":"error","req":"web-27921bb1","op":"book","room":"canal-3","start":"2026-11-27T22:30","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:27:34.799Z","level":"error","req":"web-a3ffc2cb","op":"freeSlots","room":"mill-2","day":"2026-11-22","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T01:27:47.101Z","level":"info","req":"job-fef3906f","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210101}
+{"t":"2026-11-21T01:27:47.101Z","level":"info","req":"web-570a0a76","op":"book","room":"canal-3","start":"2026-11-27T22:30","msg":"closed","wait":795,"ms":795}
+{"t":"2026-11-21T01:28:37.959Z","level":"info","req":"job-366bc7d6","op":"text","booking":"b-1ef08e7f","ok":true,"ms":20866}
+{"t":"2026-11-21T01:28:37.982Z","level":"info","req":"job-366bc7d6","op":"runReminders","due":7,"sent":1,"wait":5,"ms":200982}
+{"t":"2026-11-21T01:28:37.988Z","level":"info","req":"door-295b8b80","op":"checkDoor","house":"canal","door":"front","open":false,"reason":"too-early","wait":4563,"ms":4569}
+{"t":"2026-11-21T01:28:39.988Z","level":"info","req":"web-ce84888a","op":"freeSlots","room":"mill-1","day":"2026-11-24","wait":0,"ms":13}
+{"t":"2026-11-21T01:29:17.129Z","level":"info","req":"job-8f00334b","op":"runReminders","due":7,"sent":0,"wait":10,"ms":180129}
+{"t":"2026-11-21T01:29:18.634Z","level":"info","req":"web-dd455148","op":"freeSlots","room":"mill-1","day":"2026-11-24","wait":0,"ms":0}
+{"t":"2026-11-21T01:29:39.193Z","level":"info","req":"web-23965e4a","op":"quote","room":"mill-1","start":"2026-11-24T14:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:29:50.649Z","level":"info","req":"web-d698525c","op":"book","room":"mill-1","start":"2026-11-24T14:00","booking":"b-4c904000","wait":0,"ms":544}
+{"t":"2026-11-21T01:30:17.122Z","level":"info","req":"job-dbbe942e","op":"runReminders","due":7,"sent":0,"wait":19,"ms":180122}
+{"t":"2026-11-21T01:30:19.712Z","level":"info","req":"door-d4e10232","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T01:30:26.826Z","level":"info","req":"web-cbb6bde7","op":"getBooking","booking":"b-5d141f40","wait":0,"ms":10}
+{"t":"2026-11-21T01:30:33.679Z","level":"info","req":"door-caa2446f","op":"checkDoor","house":"canal","door":"canal-5","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T01:30:36.145Z","level":"info","req":"job-2fb817ae","op":"text","booking":"b-58f838e6","ok":true,"ms":19042}
+{"t":"2026-11-21T01:30:54.622Z","level":"info","req":"web-3354832b","op":"getBooking","booking":"b-5d141f40","wait":0,"ms":9}
+{"t":"2026-11-21T01:31:06.185Z","level":"info","req":"job-2fb817ae","op":"runReminders","due":7,"sent":1,"wait":14,"ms":169185}
+{"t":"2026-11-21T01:31:28.952Z","level":"info","req":"web-0c816baa","op":"getBooking","booking":"b-5d141f40","wait":0,"ms":7}
+{"t":"2026-11-21T01:31:32.646Z","level":"info","req":"web-fbdc7eac","op":"getBooking","booking":"b-4c904000","wait":0,"ms":8}
+{"t":"2026-11-21T01:31:47.074Z","level":"info","req":"job-9be41973","op":"runReminders","due":6,"sent":0,"wait":10,"ms":150074}
+{"t":"2026-11-21T01:31:48.300Z","level":"info","req":"card-0c013d2a","op":"cardDeclined","booking":"b-5d141f40"}
+{"t":"2026-11-21T01:31:48.318Z","level":"info","req":"card-0c013d2a","op":"cardEvent","event":"evt-82a0afcd","delivery":"dlv-7c09f2b2","type":"payment.failed","booking":"b-5d141f40","wait":0,"ms":40}
+{"t":"2026-11-21T01:32:06.325Z","level":"info","req":"web-14a05bda","op":"getBooking","booking":"b-4c904000","wait":0,"ms":13}
+{"t":"2026-11-21T01:32:07.073Z","level":"info","req":"card-6d0e0ae8","op":"cardEvent","event":"evt-39af0191","delivery":"dlv-1baac42e","type":"payment.succeeded","booking":"b-5d141f40","wait":0,"ms":63}
+{"t":"2026-11-21T01:32:45.199Z","level":"info","req":"web-9cbd4522","op":"getBooking","booking":"b-4c904000","wait":0,"ms":16}
+{"t":"2026-11-21T01:32:53.146Z","level":"info","req":"web-07840431","op":"getBooking","booking":"b-5d141f40","wait":0,"ms":15}
+{"t":"2026-11-21T01:33:01.731Z","level":"info","req":"card-14e2a11b","op":"cardEvent","event":"evt-b353c555","delivery":"dlv-7efbf23c","type":"payment.succeeded","booking":"b-4c904000","wait":0,"ms":60}
+{"t":"2026-11-21T01:33:05.484Z","level":"info","req":"web-4a5ef40e","op":"freeSlots","room":"mill-5","day":"2026-11-28","wait":0,"ms":11}
+{"t":"2026-11-21T01:33:17.084Z","level":"info","req":"job-6b3950bf","op":"runReminders","due":7,"sent":0,"wait":8,"ms":180084}
+{"t":"2026-11-21T01:33:32.610Z","level":"info","req":"door-75118ae9","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":14}
+{"t":"2026-11-21T01:33:35.386Z","level":"info","req":"web-9e4b18e7","op":"freeSlots","room":"canal-2","day":"2026-11-28","wait":0,"ms":14}
+{"t":"2026-11-21T01:33:41.355Z","level":"info","req":"web-9f13a953","op":"freeSlots","room":"depot-2","day":"2026-11-26","wait":0,"ms":8}
+{"t":"2026-11-21T01:33:48.638Z","level":"info","req":"web-abda83c8","op":"freeSlots","room":"depot-2","day":"2026-11-26","wait":0,"ms":0}
+{"t":"2026-11-21T01:33:56.414Z","level":"info","req":"door-f15466c3","op":"checkDoor","house":"canal","door":"canal-5","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T01:33:59.533Z","level":"info","req":"web-d73ec24f","op":"freeSlots","room":"mill-3","day":"2026-11-26","wait":0,"ms":5}
+{"t":"2026-11-21T01:34:02.016Z","level":"info","req":"web-ee610062","op":"quote","room":"canal-2","start":"2026-11-28T19:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:34:13.939Z","level":"info","req":"web-f14c70e9","op":"quote","room":"mill-3","start":"2026-11-26T14:30","wait":0,"ms":0}
+{"t":"2026-11-21T01:34:14.575Z","level":"info","req":"web-1126d54a","op":"book","room":"canal-2","start":"2026-11-28T19:00","booking":"b-70ef298f","wait":0,"ms":499}
+{"t":"2026-11-21T01:34:15.278Z","level":"info","req":"web-af15f79a","op":"getBooking","booking":"b-4c904000","wait":0,"ms":6}
+{"t":"2026-11-21T01:34:17.092Z","level":"info","req":"job-59a9e4c7","op":"runReminders","due":6,"sent":0,"wait":0,"ms":180092}
+{"t":"2026-11-21T01:34:58.942Z","level":"info","req":"web-c9a3421a","op":"book","room":"mill-3","start":"2026-11-26T14:30","booking":"b-da617764","wait":0,"ms":435}
+{"t":"2026-11-21T01:35:13.465Z","level":"info","req":"web-d14373f6","op":"getBooking","booking":"b-70ef298f","wait":0,"ms":5}
+{"t":"2026-11-21T01:35:17.065Z","level":"info","req":"job-e1721bea","op":"runReminders","due":6,"sent":0,"wait":0,"ms":180065}
+{"t":"2026-11-21T01:35:17.367Z","level":"info","req":"web-e8c7d5e1","op":"freeSlots","room":"mill-1","day":"2026-11-28","wait":0,"ms":7}
+{"t":"2026-11-21T01:35:48.306Z","level":"info","req":"web-95a1a38b","op":"getBooking","booking":"b-70ef298f","wait":0,"ms":5}
+{"t":"2026-11-21T01:35:49.683Z","level":"info","req":"door-818c2143","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T01:35:54.981Z","level":"info","req":"web-774d693b","op":"freeSlots","room":"mill-1","day":"2026-11-28","wait":0,"ms":0}
+{"t":"2026-11-21T01:36:11.627Z","level":"info","req":"web-bed0bba1","op":"getBooking","booking":"b-da617764","wait":0,"ms":7}
+{"t":"2026-11-21T01:36:15.647Z","level":"info","req":"web-57cf1490","op":"freeSlots","room":"canal-1","day":"2026-11-28","wait":0,"ms":9}
+{"t":"2026-11-21T01:36:17.085Z","level":"info","req":"job-5ed1cdf8","op":"runReminders","due":6,"sent":0,"wait":7,"ms":180085}
+{"t":"2026-11-21T01:36:28.611Z","level":"info","req":"door-46cdd26b","op":"checkDoor","house":"canal","door":"canal-5","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T01:36:47.516Z","level":"info","req":"web-bcf670dd","op":"getBooking","booking":"b-da617764","wait":0,"ms":9}
+{"t":"2026-11-21T01:36:48.934Z","level":"info","req":"web-8d2859cf","op":"getBooking","booking":"b-70ef298f","wait":0,"ms":4}
+{"t":"2026-11-21T01:37:17.066Z","level":"info","req":"job-e6d0a802","op":"runReminders","due":6,"sent":0,"wait":4,"ms":180066}
+{"t":"2026-11-21T01:37:27.883Z","level":"info","req":"web-5be82cbb","op":"getBooking","booking":"b-da617764","wait":0,"ms":18}
+{"t":"2026-11-21T01:37:29.890Z","level":"info","req":"card-c7fe9313","op":"cardEvent","event":"evt-469a2b84","delivery":"dlv-64bd23fa","type":"payment.succeeded","booking":"b-70ef298f","wait":0,"ms":62}
+{"t":"2026-11-21T01:37:30.961Z","level":"info","req":"web-1dfa50eb","op":"getBooking","booking":"b-70ef298f","wait":0,"ms":13}
+{"t":"2026-11-21T01:38:17.090Z","level":"info","req":"job-a9f6fde0","op":"runReminders","due":6,"sent":0,"wait":8,"ms":180090}
+{"t":"2026-11-21T01:38:18.983Z","level":"info","req":"web-6e6355aa","op":"getBooking","booking":"b-da617764","wait":0,"ms":14}
+{"t":"2026-11-21T01:38:26.017Z","level":"info","req":"web-b8cc3fc3","op":"freeSlots","room":"mill-2","day":"2026-12-02","wait":0,"ms":6}
+{"t":"2026-11-21T01:38:33.046Z","level":"info","req":"card-24c83271","op":"cardEvent","event":"evt-cdbb7e4a","delivery":"dlv-5ffdb390","type":"payment.succeeded","booking":"b-da617764","wait":0,"ms":74}
+{"t":"2026-11-21T01:38:45.971Z","level":"info","req":"web-66e5db4a","op":"freeSlots","room":"canal-3","day":"2026-12-02","wait":0,"ms":0}
+{"t":"2026-11-21T01:39:15.164Z","level":"info","req":"web-6a97c78f","op":"freeSlots","room":"depot-1","day":"2026-12-02","wait":0,"ms":7}
+{"t":"2026-11-21T01:39:17.105Z","level":"info","req":"job-64899c90","op":"runReminders","due":6,"sent":0,"wait":9,"ms":180105}
+{"t":"2026-11-21T01:39:25.373Z","level":"info","req":"web-76ac88af","op":"getBooking","booking":"b-da617764","wait":0,"ms":9}
+{"t":"2026-11-21T01:39:32.858Z","level":"info","req":"web-4525d537","op":"quote","room":"depot-1","start":"2026-12-02T17:30","wait":0,"ms":0}
+{"t":"2026-11-21T01:40:11.265Z","level":"info","req":"web-fa94a2d0","op":"book","room":"depot-1","start":"2026-12-02T17:30","booking":"b-71f6818d","wait":0,"ms":556}
+{"t":"2026-11-21T01:40:17.106Z","level":"info","req":"job-13403231","op":"runReminders","due":6,"sent":0,"wait":19,"ms":180106}
+{"t":"2026-11-21T01:41:17.089Z","level":"info","req":"job-ae9078d4","op":"runReminders","due":6,"sent":0,"wait":15,"ms":180089}
+{"t":"2026-11-21T01:42:08.777Z","level":"info","req":"web-defdba7a","op":"getBooking","booking":"b-71f6818d","wait":0,"ms":12}
+{"t":"2026-11-21T01:42:17.080Z","level":"info","req":"job-5de4de93","op":"runReminders","due":6,"sent":0,"wait":4,"ms":180080}
+{"t":"2026-11-21T01:42:40.767Z","level":"info","req":"web-4588338a","op":"getBooking","booking":"b-71f6818d","wait":0,"ms":18}
+{"t":"2026-11-21T01:43:17.081Z","level":"info","req":"job-f22fbfc5","op":"runReminders","due":6,"sent":0,"wait":15,"ms":180081}
+{"t":"2026-11-21T01:43:30.086Z","level":"info","req":"card-0e724e5f","op":"cardEvent","event":"evt-0134321c","delivery":"dlv-d751102b","type":"payment.succeeded","booking":"b-71f6818d","wait":0,"ms":52}
+{"t":"2026-11-21T01:43:33.153Z","level":"info","req":"web-d7255e91","op":"getBooking","booking":"b-71f6818d","wait":0,"ms":9}
+{"t":"2026-11-21T01:44:17.079Z","level":"info","req":"job-c3c8591c","op":"runReminders","due":6,"sent":0,"wait":14,"ms":180079}
+{"t":"2026-11-21T01:45:17.107Z","level":"info","req":"job-a3287222","op":"runReminders","due":6,"sent":0,"wait":18,"ms":180107}
+{"t":"2026-11-21T01:46:11.932Z","level":"info","req":"door-98b3e475","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T01:46:17.071Z","level":"info","req":"job-7e90f771","op":"runReminders","due":6,"sent":0,"wait":4,"ms":180071}
+{"t":"2026-11-21T01:46:52.777Z","level":"info","req":"door-1650551b","op":"checkDoor","house":"mill","door":"mill-3","open":true,"wait":0,"ms":6}
+{"t":"2026-11-21T01:47:17.076Z","level":"info","req":"job-a393b933","op":"runReminders","due":6,"sent":0,"wait":16,"ms":180076}
+{"t":"2026-11-21T01:48:17.108Z","level":"info","req":"job-3f8fff47","op":"runReminders","due":6,"sent":0,"wait":10,"ms":180108}
+{"t":"2026-11-21T01:48:52.768Z","level":"info","req":"web-5387f53c","op":"freeSlots","room":"mill-4","day":"2026-11-29","wait":0,"ms":5}
+{"t":"2026-11-21T01:49:17.083Z","level":"info","req":"job-d471788d","op":"runReminders","due":6,"sent":0,"wait":6,"ms":180083}
+{"t":"2026-11-21T01:49:32.687Z","level":"info","req":"web-478b2075","op":"quote","room":"mill-4","start":"2026-11-29T13:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:50:17.111Z","level":"info","req":"job-8097c534","op":"runReminders","due":6,"sent":0,"wait":17,"ms":180111}
+{"t":"2026-11-21T01:51:17.086Z","level":"info","req":"job-e8085253","op":"runReminders","due":6,"sent":0,"wait":5,"ms":180086}
+{"t":"2026-11-21T01:52:17.103Z","level":"info","req":"job-51a1ae84","op":"runReminders","due":6,"sent":0,"wait":14,"ms":180103}
+{"t":"2026-11-21T01:52:38.714Z","level":"info","req":"web-3c918ee8","op":"freeSlots","room":"depot-4","day":"2026-11-22","wait":0,"ms":6}
+{"t":"2026-11-21T01:52:48.894Z","level":"info","req":"web-8acf1fb7","op":"quote","room":"depot-4","start":"2026-11-22T16:00","wait":0,"ms":0}
+{"t":"2026-11-21T01:53:17.104Z","level":"info","req":"job-ff03a8d5","op":"runReminders","due":6,"sent":0,"wait":15,"ms":180104}
+{"t":"2026-11-21T01:54:17.089Z","level":"info","req":"job-f81fe3d6","op":"runReminders","due":6,"sent":0,"wait":17,"ms":180089}
+{"t":"2026-11-21T01:54:36.609Z","level":"info","req":"web-4e5e0a07","op":"freeSlots","room":"depot-4","day":"2026-12-03","wait":0,"ms":7}
+{"t":"2026-11-21T01:54:43.900Z","level":"info","req":"door-43e0cb05","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":17}
+{"t":"2026-11-21T01:54:58.768Z","level":"info","req":"web-70e0e288","op":"freeSlots","room":"mill-4","day":"2026-12-03","wait":0,"ms":6}
+{"t":"2026-11-21T01:55:05.199Z","level":"info","req":"door-9a0b0990","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":12}
+{"t":"2026-11-21T01:55:13.219Z","level":"info","req":"door-0fb483aa","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":13}
+{"t":"2026-11-21T01:55:17.091Z","level":"info","req":"job-a3fcfcfb","op":"runReminders","due":6,"sent":0,"wait":17,"ms":180091}
+{"t":"2026-11-21T01:55:18.084Z","level":"info","req":"web-007088a5","op":"freeSlots","room":"canal-5","day":"2026-12-03","wait":0,"ms":4}
+{"t":"2026-11-21T01:56:17.100Z","level":"info","req":"job-771b5969","op":"runReminders","due":6,"sent":0,"wait":7,"ms":180100}
+{"t":"2026-11-21T01:56:37.406Z","level":"info","req":"door-2b70a70f","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":8}
+{"t":"2026-11-21T01:56:38.821Z","level":"info","req":"door-0957030d","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":18}
+{"t":"2026-11-21T01:57:06.627Z","level":"info","req":"door-e87f6403","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":12}
+{"t":"2026-11-21T01:57:10.636Z","level":"info","req":"door-d66d95d2","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":6}
+{"t":"2026-11-21T01:57:13.359Z","level":"info","req":"door-ffde12df","op":"checkDoor","house":"canal","door":"front","open":false,"reason":"too-early","wait":0,"ms":8}
+{"t":"2026-11-21T01:57:17.094Z","level":"info","req":"job-1d190203","op":"runReminders","due":6,"sent":0,"wait":18,"ms":180094}
+{"t":"2026-11-21T01:57:55.194Z","level":"info","req":"door-b529b4c9","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":13}
+{"t":"2026-11-21T01:58:17.100Z","level":"info","req":"job-243dba46","op":"runReminders","due":6,"sent":0,"wait":12,"ms":180100}
+{"t":"2026-11-21T01:58:37.943Z","level":"info","req":"web-8797bbf7","op":"freeSlots","room":"depot-2","day":"2026-12-02","wait":0,"ms":18}
+{"t":"2026-11-21T01:58:38.577Z","level":"info","req":"door-d8387421","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":16}
+{"t":"2026-11-21T01:58:42.242Z","level":"info","req":"door-4256cf01","op":"checkDoor","house":"canal","door":"front","open":false,"reason":"too-early","wait":0,"ms":12}
+{"t":"2026-11-21T01:59:07.742Z","level":"info","req":"web-7ea3f748","op":"freeSlots","room":"mill-4","day":"2026-12-02","wait":0,"ms":10}
+{"t":"2026-11-21T01:59:08.921Z","level":"info","req":"door-d3b803e0","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":16}
+{"t":"2026-11-21T01:59:17.080Z","level":"info","req":"job-c6b14697","op":"runReminders","due":6,"sent":0,"wait":15,"ms":180080}
+{"t":"2026-11-21T01:59:26.917Z","level":"info","req":"web-0b8724cf","op":"freeSlots","room":"depot-1","day":"2026-12-02","wait":0,"ms":9}
+{"t":"2026-11-21T01:59:38.123Z","level":"info","req":"door-e3f2b7a0","op":"checkDoor","house":"canal","door":"front","open":false,"reason":"too-early","wait":0,"ms":12}
+{"t":"2026-11-21T01:59:41.187Z","level":"info","req":"door-b0fbab6f","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":19}
+{"t":"2026-11-21T01:59:48.688Z","level":"info","req":"door-ad349333","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":6}
+{"t":"2026-11-21T02:00:15.990Z","level":"info","req":"door-afa58e4a","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T02:00:17.090Z","level":"info","req":"job-c398c36f","op":"runReminders","due":6,"sent":0,"wait":18,"ms":180090}
+{"t":"2026-11-21T02:00:24.725Z","level":"info","req":"door-2031b20a","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T02:00:36.380Z","level":"info","req":"door-159d8a42","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T02:00:46.628Z","level":"info","req":"door-2426de3e","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":14}
+{"t":"2026-11-21T02:00:46.823Z","level":"info","req":"door-f95e7705","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T02:00:49.978Z","level":"info","req":"door-4fc45d76","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":13}
+{"t":"2026-11-21T02:01:00.624Z","level":"info","req":"door-74e8333c","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T02:01:08.901Z","level":"info","req":"door-d8f6c3c1","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T02:01:09.106Z","level":"info","req":"door-2d7fec34","op":"checkDoor","house":"canal","door":"canal-4","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T02:01:13.690Z","level":"info","req":"door-7245e3b8","op":"checkDoor","house":"canal","door":"canal-4","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T02:01:17.092Z","level":"info","req":"job-f1f64cf7","op":"runReminders","due":6,"sent":0,"wait":4,"ms":180092}
+{"t":"2026-11-21T02:01:20.833Z","level":"info","req":"door-8860e0ac","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T02:01:21.687Z","level":"info","req":"web-86e7bc0a","op":"freeSlots","room":"mill-3","day":"2026-11-30","wait":0,"ms":17}
+{"t":"2026-11-21T02:01:52.605Z","level":"info","req":"web-0d3e4ce9","op":"freeSlots","room":"canal-2","day":"2026-11-30","wait":0,"ms":19}
+{"t":"2026-11-21T02:01:55.141Z","level":"info","req":"door-8461dff2","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":13}
+{"t":"2026-11-21T02:02:17.071Z","level":"info","req":"job-994f5eaf","op":"runReminders","due":6,"sent":0,"wait":9,"ms":180071}
+{"t":"2026-11-21T02:02:26.590Z","level":"info","req":"web-eaa6e59e","op":"freeSlots","room":"canal-5","day":"2026-11-30","wait":0,"ms":10}
+{"t":"2026-11-21T02:02:27.467Z","level":"info","req":"door-004a5b0e","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":11}
+{"t":"2026-11-21T02:02:39.215Z","level":"info","req":"web-595c6b96","op":"quote","room":"canal-5","start":"2026-11-30T16:00","wait":0,"ms":0}
+{"t":"2026-11-21T02:02:50.272Z","level":"info","req":"web-4b21013c","op":"book","room":"canal-5","start":"2026-11-30T16:00","booking":"b-c0f1a46a","wait":0,"ms":372}
+{"t":"2026-11-21T02:03:05.045Z","level":"info","req":"door-5712cc05","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":14}
+{"t":"2026-11-21T02:03:25.000Z","level":"error","req":"job-beb71cd6","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:03:42.355Z","level":"error","req":"door-f64b2c7e","op":"checkDoor","house":"canal","door":"canal-2","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:03:58.801Z","level":"error","req":"web-720ef28c","op":"freeSlots","room":"canal-3","day":"2026-11-25","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:11.769Z","level":"error","req":"door-42ef35ec","op":"checkDoor","house":"canal","door":"canal-2","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:19.186Z","level":"error","req":"web-f1d9befb","op":"freeSlots","room":"canal-3","day":"2026-11-25","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:25.000Z","level":"error","req":"job-a84163fb","op":"releaseHolds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:25.000Z","level":"error","req":"job-7d434478","op":"runReminders","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:35.412Z","level":"error","req":"web-c77b148c","op":"freeSlots","room":"canal-3","day":"2026-11-25","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:04:49.854Z","level":"error","req":"door-70d0427e","op":"checkDoor","house":"canal","door":"canal-2","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:05:04.950Z","level":"info","req":"job-3cf5b0fd","op":"text","booking":"b-311250a3","ok":true,"ms":17850}
+{"t":"2026-11-21T02:05:17.134Z","level":"info","req":"job-678e269f","op":"runReminders","due":10,"sent":0,"wait":19,"ms":300134}
+{"t":"2026-11-21T02:05:17.138Z","level":"info","req":"door-9525ba7a","op":"checkDoor","house":"depot","door":"front","open":true,"wait":4684,"ms":4688}
+{"t":"2026-11-21T02:05:30.539Z","level":"error","req":"web-07e0b088","op":"freeSlots","room":"depot-4","day":"2026-12-03","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:05:42.051Z","level":"error","req":"door-9a667441","op":"checkDoor","house":"depot","door":"depot-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:05:53.851Z","level":"error","req":"web-ab258164","op":"getBooking","booking":"b-c0f1a46a","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:05:55.733Z","level":"error","req":"door-c57f3ff8","op":"checkDoor","house":"canal","door":"canal-2","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:06:00.952Z","level":"error","req":"web-6778199a","op":"freeSlots","room":"mill-3","day":"2026-11-27","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:06:04.990Z","level":"info","req":"job-3cf5b0fd","op":"runReminders","due":10,"sent":1,"wait":16,"ms":287990}
+{"t":"2026-11-21T02:06:05.005Z","level":"info","req":"door-7a105b36","op":"checkDoor","house":"canal","door":"front","open":true,"wait":7800,"ms":7815}
+{"t":"2026-11-21T02:06:07.127Z","level":"info","req":"door-34483011","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T02:06:08.793Z","level":"info","req":"web-5b4b97d1","op":"freeSlots","room":"mill-3","day":"2026-11-27","wait":0,"ms":6}
+{"t":"2026-11-21T02:06:25.090Z","level":"error","req":"card-bda02ca5","op":"cardEvent","event":"evt-6329550a","delivery":"dlv-0b4c1614","type":"payment.succeeded","booking":"b-c0f1a46a","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:06:34.355Z","level":"error","req":"web-94f41ad2","op":"getBooking","booking":"b-c0f1a46a","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:06:38.131Z","level":"error","req":"door-6a2f8446","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:06:47.143Z","level":"info","req":"job-aacef36e","op":"runReminders","due":10,"sent":0,"wait":11,"ms":270143}
+{"t":"2026-11-21T02:06:50.752Z","level":"info","req":"door-7ecfd2a9","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":6}
+{"t":"2026-11-21T02:07:04.365Z","level":"info","req":"web-b713b4b0","op":"getBooking","booking":"b-c0f1a46a","wait":0,"ms":8}
+{"t":"2026-11-21T02:07:08.498Z","level":"info","req":"card-80da5683","op":"cardEvent","event":"evt-6329550a","delivery":"dlv-b36106c2","type":"payment.succeeded","booking":"b-c0f1a46a","wait":0,"ms":77}
+{"t":"2026-11-21T02:07:09.129Z","level":"info","req":"door-1bc31100","op":"checkDoor","house":"canal","door":"canal-4","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T02:07:11.017Z","level":"info","req":"door-68c31148","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T02:07:26.083Z","level":"error","req":"web-264fd7e1","op":"freeSlots","room":"canal-3","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:07:37.945Z","level":"error","req":"web-4795717d","op":"freeSlots","room":"canal-1","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:07:47.150Z","level":"info","req":"job-1d3d8f03","op":"runReminders","due":10,"sent":0,"wait":8,"ms":270150}
+{"t":"2026-11-21T02:08:25.200Z","level":"error","req":"web-d48f29ff","op":"getBooking","booking":"b-c0f1a46a","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:09:25.000Z","level":"error","req":"job-b6f0a97e","op":"releaseHolds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:09:25.000Z","level":"error","req":"job-2a0871e7","op":"runReminders","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:09:31.012Z","level":"info","req":"job-3f31d0ee","op":"text","booking":"b-50c74ec5","ok":true,"ms":13891}
+{"t":"2026-11-21T02:09:38.181Z","level":"error","req":"web-e3a27751","op":"freeSlots","room":"depot-2","day":"2026-12-02","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:09:47.252Z","level":"info","req":"job-2df3fcf0","op":"runReminders","due":9,"sent":0,"wait":145,"ms":270252}
+{"t":"2026-11-21T02:09:47.252Z","level":"info","req":"web-21d5568c","op":"freeSlots","room":"depot-2","day":"2026-12-02","wait":3684,"ms":3684}
+{"t":"2026-11-21T02:09:51.752Z","level":"info","req":"web-7a25368d","op":"getBooking","booking":"b-c0f1a46a","wait":0,"ms":19}
+{"t":"2026-11-21T02:10:31.076Z","level":"info","req":"job-3f31d0ee","op":"runReminders","due":9,"sent":1,"wait":16,"ms":254076}
+{"t":"2026-11-21T02:10:31.076Z","level":"info","req":"web-1242bf93","op":"quote","room":"depot-2","start":"2026-12-02T15:30","wait":7989,"ms":7989}
+{"t":"2026-11-21T02:10:31.090Z","level":"info","req":"web-f4d626ee","op":"freeSlots","room":"canal-3","day":"2026-12-01","wait":3046,"ms":3060}
+{"t":"2026-11-21T02:11:08.498Z","level":"info","req":"web-04116297","op":"freeSlots","room":"depot-1","day":"2026-12-01","wait":0,"ms":5}
+{"t":"2026-11-21T02:11:17.105Z","level":"info","req":"job-06f8e0fb","op":"runReminders","due":9,"sent":0,"wait":7,"ms":240105}
+{"t":"2026-11-21T02:11:28.880Z","level":"info","req":"web-4bd1c640","op":"freeSlots","room":"canal-4","day":"2026-12-01","wait":0,"ms":19}
+{"t":"2026-11-21T02:12:17.128Z","level":"info","req":"job-86137db6","op":"runReminders","due":9,"sent":0,"wait":9,"ms":240128}
+{"t":"2026-11-21T02:13:03.483Z","level":"info","req":"web-3cb2074b","op":"freeSlots","room":"mill-3","day":"2026-11-23","wait":0,"ms":14}
+{"t":"2026-11-21T02:13:25.000Z","level":"error","req":"job-1db7e2a8","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:13:44.686Z","level":"error","req":"web-e0de6e4b","op":"freeSlots","room":"depot-4","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:14:07.782Z","level":"error","req":"web-fa7bb54b","op":"freeSlots","room":"depot-4","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:14:17.103Z","level":"info","req":"job-1d87c7dd","op":"runReminders","due":8,"sent":0,"wait":5,"ms":240103}
+{"t":"2026-11-21T02:14:33.483Z","level":"error","req":"web-164800af","op":"freeSlots","room":"depot-4","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:14:35.801Z","level":"error","req":"web-257dd2be","op":"freeSlots","room":"depot-1","day":"2026-11-26","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:14:59.664Z","level":"error","req":"web-f8ca2fb4","op":"freeSlots","room":"depot-1","day":"2026-11-26","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:15:06.932Z","level":"error","req":"web-163f2e9e","op":"freeSlots","room":"depot-2","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:15:14.015Z","level":"error","req":"web-f046446f","op":"freeSlots","room":"depot-1","day":"2026-11-26","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:15:17.114Z","level":"info","req":"job-3d1cbe73","op":"runReminders","due":8,"sent":0,"wait":7,"ms":240114}
+{"t":"2026-11-21T02:15:17.129Z","level":"info","req":"door-867d3385","op":"checkDoor","house":"canal","door":"front","open":true,"wait":3341,"ms":3356}
+{"t":"2026-11-21T02:15:17.129Z","level":"info","req":"web-c215a477","op":"freeSlots","room":"depot-2","day":"2026-11-23","wait":141,"ms":141}
+{"t":"2026-11-21T02:15:56.227Z","level":"error","req":"door-03b90a9b","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:16:02.154Z","level":"error","req":"web-447eb2bc","op":"freeSlots","room":"canal-5","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:16:14.945Z","level":"error","req":"web-588abfed","op":"freeSlots","room":"canal-5","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:16:17.110Z","level":"info","req":"job-146db8c3","op":"runReminders","due":8,"sent":0,"wait":18,"ms":240110}
+{"t":"2026-11-21T02:16:26.721Z","level":"error","req":"door-5c6ad3e3","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:16:38.844Z","level":"error","req":"web-a960f1f4","op":"freeSlots","room":"canal-5","day":"2026-11-23","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:16:52.834Z","level":"error","req":"door-2c32cdd7","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:17:17.106Z","level":"info","req":"job-259db09d","op":"runReminders","due":8,"sent":0,"wait":10,"ms":240106}
+{"t":"2026-11-21T02:17:40.475Z","level":"error","req":"door-46373bd0","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:18:17.218Z","level":"info","req":"job-98fda76b","op":"runReminders","due":8,"sent":0,"wait":110,"ms":240218}
+{"t":"2026-11-21T02:18:33.311Z","level":"error","req":"door-ab72bbc5","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:18:54.792Z","level":"error","req":"web-7b130d29","op":"freeSlots","room":"canal-3","day":"2026-11-29","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:19:07.742Z","level":"error","req":"door-0348eb55","op":"checkDoor","house":"canal","door":"canal-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:19:17.241Z","level":"info","req":"job-9a419577","op":"runReminders","due":8,"sent":0,"wait":141,"ms":240241}
+{"t":"2026-11-21T02:19:17.246Z","level":"info","req":"web-6cf44c21","op":"freeSlots","room":"canal-3","day":"2026-11-29","wait":4490,"ms":4495}
+{"t":"2026-11-21T02:19:43.346Z","level":"error","req":"web-3749ca67","op":"freeSlots","room":"canal-5","day":"2026-11-29","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:20:00.478Z","level":"error","req":"web-8fd1149c","op":"freeSlots","room":"depot-1","day":"2026-11-27","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:20:04.210Z","level":"error","req":"web-a3a99409","op":"freeSlots","room":"canal-5","day":"2026-11-29","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:20:17.209Z","level":"info","req":"job-3f200e60","op":"runReminders","due":8,"sent":0,"wait":115,"ms":240209}
+{"t":"2026-11-21T02:20:17.221Z","level":"info","req":"web-92e27e29","op":"freeSlots","room":"canal-5","day":"2026-11-29","wait":6002,"ms":6014}
+{"t":"2026-11-21T02:20:17.227Z","level":"info","req":"door-b7afa9b8","op":"checkDoor","house":"canal","door":"canal-1","open":true,"wait":637,"ms":643}
+{"t":"2026-11-21T02:20:36.026Z","level":"error","req":"web-a4a0b87a","op":"freeSlots","room":"depot-4","day":"2026-11-22","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:20:45.626Z","level":"error","req":"web-d4b084ee","op":"quote","room":"canal-5","start":"2026-11-29T14:30","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:20:59.323Z","level":"error","req":"web-d5632ee0","op":"quote","room":"canal-5","start":"2026-11-29T14:30","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:21:17.239Z","level":"info","req":"job-1cc05eba","op":"runReminders","due":8,"sent":0,"wait":110,"ms":240239}
+{"t":"2026-11-21T02:21:17.239Z","level":"info","req":"web-41685ae7","op":"quote","room":"canal-5","start":"2026-11-29T14:30","wait":7262,"ms":7262}
+{"t":"2026-11-21T02:22:17.327Z","level":"info","req":"job-dd2b8b24","op":"runReminders","due":8,"sent":0,"wait":230,"ms":240327}
+{"t":"2026-11-21T02:23:17.367Z","level":"info","req":"job-90da022d","op":"runReminders","due":8,"sent":0,"wait":263,"ms":240367}
+{"t":"2026-11-21T02:23:25.000Z","level":"error","req":"job-529c3fdf","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:24:17.345Z","level":"info","req":"job-5b6cd683","op":"runReminders","due":8,"sent":0,"wait":244,"ms":240345}
+{"t":"2026-11-21T02:25:17.350Z","level":"info","req":"job-44ebae08","op":"runReminders","due":8,"sent":0,"wait":253,"ms":240350}
+{"t":"2026-11-21T02:25:17.368Z","level":"info","req":"web-cdb23f74","op":"freeSlots","room":"mill-3","day":"2026-11-29","wait":5421,"ms":5439}
+{"t":"2026-11-21T02:25:17.372Z","level":"info","req":"door-6be6df43","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":4468,"ms":4472}
+{"t":"2026-11-21T02:25:57.933Z","level":"error","req":"web-08658ff3","op":"quote","room":"mill-3","start":"2026-11-29T17:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:26:17.463Z","level":"info","req":"job-5ff23efc","op":"runReminders","due":8,"sent":0,"wait":344,"ms":240463}
+{"t":"2026-11-21T02:26:17.463Z","level":"info","req":"web-b115ef01","op":"quote","room":"mill-3","start":"2026-11-29T17:00","wait":7652,"ms":7652}
+{"t":"2026-11-21T02:26:47.543Z","level":"error","req":"web-3562f160","op":"freeSlots","room":"canal-3","day":"2026-11-28","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:01.764Z","level":"error","req":"web-543f384a","op":"freeSlots","room":"canal-3","day":"2026-11-28","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:16.963Z","level":"error","req":"web-5a70ac3e","op":"freeSlots","room":"canal-3","day":"2026-11-28","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:17.469Z","level":"info","req":"job-d69660ea","op":"runReminders","due":8,"sent":0,"wait":372,"ms":240469}
+{"t":"2026-11-21T02:27:17.487Z","level":"info","req":"door-cb877c96","op":"checkDoor","house":"canal","door":"front","open":false,"reason":"too-early","wait":3541,"ms":3559}
+{"t":"2026-11-21T02:27:26.770Z","level":"error","req":"door-3b5dc717","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:29.257Z","level":"error","req":"door-f1583d6c","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:44.833Z","level":"error","req":"door-4828922b","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:47.588Z","level":"error","req":"web-42b4fab4","op":"freeSlots","room":"depot-1","day":"2026-11-24","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:27:53.073Z","level":"error","req":"door-cfdbbfc5","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:11.569Z","level":"error","req":"web-9303d22e","op":"freeSlots","room":"depot-2","day":"2026-12-01","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:17.452Z","level":"info","req":"job-a4b52341","op":"runReminders","due":8,"sent":0,"wait":355,"ms":240452}
+{"t":"2026-11-21T02:28:17.468Z","level":"info","req":"door-eea7b02a","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":6487,"ms":6503}
+{"t":"2026-11-21T02:28:32.109Z","level":"error","req":"web-c73aefac","op":"freeSlots","room":"depot-2","day":"2026-12-01","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:40.212Z","level":"error","req":"door-d50fcea5","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:41.808Z","level":"error","req":"door-374ae2ae","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:46.393Z","level":"error","req":"door-a5fa4da9","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:55.024Z","level":"error","req":"web-cdb6ba5a","op":"freeSlots","room":"depot-2","day":"2026-12-01","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:28:56.974Z","level":"error","req":"door-2465ebb1","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:01.686Z","level":"error","req":"door-a165904b","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:16.773Z","level":"error","req":"door-7f4dab88","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:17.488Z","level":"info","req":"job-38c35fd0","op":"runReminders","due":8,"sent":0,"wait":382,"ms":240488}
+{"t":"2026-11-21T02:29:34.299Z","level":"error","req":"door-10b0d4e6","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:47.432Z","level":"error","req":"door-11ec091f","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:50.832Z","level":"error","req":"door-96a347ec","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:29:56.372Z","level":"error","req":"door-97502253","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:03.664Z","level":"error","req":"door-965c117e","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:05.812Z","level":"error","req":"door-529b6271","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:17.571Z","level":"info","req":"job-3facf705","op":"runReminders","due":8,"sent":0,"wait":473,"ms":240571}
+{"t":"2026-11-21T02:30:17.582Z","level":"info","req":"door-9f6364ea","op":"checkDoor","house":"mill","door":"front","open":true,"wait":2684,"ms":2695}
+{"t":"2026-11-21T02:30:26.534Z","level":"error","req":"door-a68fe2f6","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:29.878Z","level":"error","req":"door-6ce2b1e9","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:42.551Z","level":"error","req":"door-27840546","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:44.987Z","level":"error","req":"door-4b83fe71","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:46.285Z","level":"error","req":"door-19dc5da2","op":"checkDoor","house":"mill","door":"mill-1","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:30:54.047Z","level":"error","req":"door-f07d824f","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:31:03.489Z","level":"error","req":"door-56a1da6d","op":"checkDoor","house":"canal","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:31:05.000Z","level":"info","req":"server","op":"stop"}
+{"t":"2026-11-21T02:31:19.000Z","level":"info","req":"server","op":"start","sessions":4}
+{"t":"2026-11-21T02:31:20.681Z","level":"info","req":"door-edbd3cf1","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T02:31:31.082Z","level":"info","req":"web-37a36ac1","op":"freeSlots","room":"depot-1","day":"2026-11-21","wait":0,"ms":8}
+{"t":"2026-11-21T02:31:32.924Z","level":"info","req":"door-8f716e1d","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T02:31:42.816Z","level":"info","req":"door-cddadf63","op":"checkDoor","house":"mill","door":"mill-1","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T02:31:45.396Z","level":"info","req":"web-f15806a2","op":"freeSlots","room":"canal-4","day":"2026-11-21","wait":0,"ms":14}
+{"t":"2026-11-21T02:32:08.105Z","level":"info","req":"web-97f28511","op":"freeSlots","room":"mill-3","day":"2026-11-21","wait":0,"ms":10}
+{"t":"2026-11-21T02:32:11.628Z","level":"info","req":"door-7e8d329b","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":15}
+{"t":"2026-11-21T02:32:22.808Z","level":"info","req":"web-e243cbf5","op":"quote","room":"mill-3","start":"2026-11-21T12:00","wait":0,"ms":0}
+{"t":"2026-11-21T02:32:45.037Z","level":"info","req":"door-0a451aa9","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T02:32:51.935Z","level":"info","req":"web-c9dc8fbe","op":"freeSlots","room":"mill-5","day":"2026-11-29","wait":0,"ms":9}
+{"t":"2026-11-21T02:32:53.798Z","level":"info","req":"door-8cddebf1","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T02:32:55.881Z","level":"info","req":"door-4381f6d2","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T02:33:05.506Z","level":"info","req":"web-dfa71f79","op":"book","room":"mill-3","start":"2026-11-21T12:00","booking":"b-fbc4d5ff","wait":0,"ms":392}
+{"t":"2026-11-21T02:33:06.953Z","level":"info","req":"door-8febbc48","op":"checkDoor","house":"mill","door":"mill-1","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T02:33:14.549Z","level":"info","req":"door-7c719084","op":"checkDoor","house":"mill","door":"mill-1","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T02:33:19.277Z","level":"info","req":"web-2506a1e7","op":"freeSlots","room":"depot-4","day":"2026-11-24","wait":0,"ms":6}
+{"t":"2026-11-21T02:33:44.331Z","level":"info","req":"web-6dd0af66","op":"freeSlots","room":"canal-5","day":"2026-11-23","wait":0,"ms":13}
+{"t":"2026-11-21T02:33:45.250Z","level":"info","req":"web-b8156087","op":"quote","room":"depot-4","start":"2026-11-24T18:00","wait":0,"ms":0}
+{"t":"2026-11-21T02:34:08.757Z","level":"info","req":"web-6c170456","op":"freeSlots","room":"mill-3","day":"2026-11-23","wait":0,"ms":12}
+{"t":"2026-11-21T02:34:35.318Z","level":"info","req":"job-fd2746af","op":"text","booking":"b-9fac465b","ok":true,"ms":16291}
+{"t":"2026-11-21T02:34:36.413Z","level":"info","req":"web-48b31f5d","op":"freeSlots","room":"canal-5","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T02:34:38.780Z","level":"info","req":"web-47c031a1","op":"getBooking","booking":"b-fbc4d5ff","wait":0,"ms":19}
+{"t":"2026-11-21T02:34:44.104Z","level":"info","req":"web-6e8d65f5","op":"quote","room":"canal-5","start":"2026-11-23T21:00","wait":0,"ms":0}
+{"t":"2026-11-21T02:34:57.743Z","level":"info","req":"web-a8b1e946","op":"freeSlots","room":"mill-4","day":"2026-11-25","wait":0,"ms":19}
+{"t":"2026-11-21T02:35:00.237Z","level":"info","req":"web-caca0d64","op":"getBooking","booking":"b-fbc4d5ff","wait":0,"ms":9}
+{"t":"2026-11-21T02:35:18.446Z","level":"info","req":"web-e03a36b9","op":"freeSlots","room":"mill-5","day":"2026-11-25","wait":0,"ms":15}
+{"t":"2026-11-21T02:35:49.849Z","level":"error","req":"web-72d17f0a","op":"quote","room":"mill-5","start":"2026-11-25T14:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:35:55.828Z","level":"error","req":"card-2f0531f8","op":"cardEvent","event":"evt-d95f7cbc","delivery":"dlv-954c1245","type":"payment.succeeded","booking":"b-fbc4d5ff","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:35:56.400Z","level":"error","req":"web-2e7581e6","op":"getBooking","booking":"b-fbc4d5ff","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:07.096Z","level":"error","req":"web-2f3b8f53","op":"quote","room":"mill-5","start":"2026-11-25T14:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:18.547Z","level":"error","req":"web-6425a21d","op":"freeSlots","room":"mill-3","day":"2026-11-22","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:26.647Z","level":"error","req":"web-62c215c7","op":"quote","room":"mill-5","start":"2026-11-25T14:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:27.000Z","level":"error","req":"job-5e6ef24c","op":"releaseHolds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:27.000Z","level":"error","req":"job-c0ed3ead","op":"runReminders","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:29.976Z","level":"info","req":"job-fd2746af","op":"text","booking":"b-2150b501","ok":true,"ms":24614}
+{"t":"2026-11-21T02:36:46.521Z","level":"error","req":"web-12e85c67","op":"freeSlots","room":"mill-3","day":"2026-11-22","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:36:51.072Z","level":"error","req":"card-8cb2c0b6","op":"cardEvent","event":"evt-d95f7cbc","delivery":"dlv-277773dd","type":"payment.succeeded","booking":"b-fbc4d5ff","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:37:02.270Z","level":"error","req":"web-2d813dff","op":"freeSlots","room":"mill-3","day":"2026-11-22","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:37:07.981Z","level":"error","req":"web-3e2984d8","op":"getBooking","booking":"b-fbc4d5ff","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:37:19.121Z","level":"info","req":"job-0242637c","op":"runReminders","due":10,"sent":0,"wait":0,"ms":300121}
+{"t":"2026-11-21T02:38:07.037Z","level":"error","req":"web-791afaac","op":"freeSlots","room":"depot-2","day":"2026-12-01","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:38:19.110Z","level":"info","req":"job-4283ee55","op":"runReminders","due":10,"sent":0,"wait":0,"ms":300110}
+{"t":"2026-11-21T02:38:19.129Z","level":"info","req":"web-b5b7baaf","op":"getBooking","booking":"b-fbc4d5ff","wait":2329,"ms":2348}
+{"t":"2026-11-21T02:38:19.145Z","level":"info","req":"web-1ce089ae","op":"freeSlots","room":"depot-2","day":"2026-12-01","wait":641,"ms":657}
+{"t":"2026-11-21T02:38:19.216Z","level":"info","req":"card-7ac50232","op":"cardEvent","event":"evt-d95f7cbc","delivery":"dlv-2e0a3f5f","type":"payment.succeeded","booking":"b-fbc4d5ff","wait":257,"ms":328}
+{"t":"2026-11-21T02:38:21.964Z","level":"info","req":"job-fd2746af","op":"text","booking":"b-274740d8","ok":true,"ms":21920}
+{"t":"2026-11-21T02:38:37.698Z","level":"error","req":"web-3ddba38d","op":"freeSlots","room":"canal-1","day":"2026-11-29","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:38:47.264Z","level":"error","req":"web-5acff3cc","op":"freeSlots","room":"canal-2","day":"2026-12-01","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:38:52.008Z","level":"info","req":"job-fd2746af","op":"runReminders","due":10,"sent":3,"wait":0,"ms":273008}
+{"t":"2026-11-21T02:38:52.027Z","level":"info","req":"web-29391d98","op":"freeSlots","room":"canal-1","day":"2026-11-29","wait":4715,"ms":4734}
+{"t":"2026-11-21T02:39:05.987Z","level":"info","req":"web-31544bdb","op":"freeSlots","room":"canal-2","day":"2026-12-01","wait":0,"ms":5}
+{"t":"2026-11-21T02:39:18.340Z","level":"info","req":"web-8067e304","op":"freeSlots","room":"mill-2","day":"2026-11-29","wait":0,"ms":7}
+{"t":"2026-11-21T02:39:19.142Z","level":"info","req":"job-0fb067e6","op":"runReminders","due":9,"sent":0,"wait":16,"ms":240142}
+{"t":"2026-11-21T02:39:21.056Z","level":"info","req":"web-1989db03","op":"quote","room":"canal-2","start":"2026-12-01T13:00","wait":0,"ms":0}
+{"t":"2026-11-21T02:39:39.091Z","level":"info","req":"web-baa5b864","op":"quote","room":"mill-2","start":"2026-11-29T17:30","wait":0,"ms":0}
+{"t":"2026-11-21T02:39:45.213Z","level":"info","req":"web-fe57f221","op":"book","room":"canal-2","start":"2026-12-01T13:00","booking":"b-e1886093","wait":0,"ms":312}
+{"t":"2026-11-21T02:40:01.257Z","level":"info","req":"web-6f6d1bb8","op":"book","room":"mill-2","start":"2026-11-29T17:30","booking":"b-2506a4c6","wait":0,"ms":270}
+{"t":"2026-11-21T02:40:02.167Z","level":"info","req":"web-31ce32de","op":"getBooking","booking":"b-fbc4d5ff","wait":0,"ms":11}
+{"t":"2026-11-21T02:40:09.594Z","level":"info","req":"door-7b2f6a02","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T02:40:49.222Z","level":"info","req":"job-ddefb797","op":"runReminders","due":8,"sent":0,"wait":129,"ms":210222}
+{"t":"2026-11-21T02:40:49.226Z","level":"info","req":"door-06bb177b","op":"checkDoor","house":"canal","door":"canal-2","open":true,"wait":3386,"ms":3390}
+{"t":"2026-11-21T02:40:49.244Z","level":"info","req":"web-535e7c13","op":"freeSlots","room":"canal-5","day":"2026-12-02","wait":2613,"ms":2631}
+{"t":"2026-11-21T02:40:56.904Z","level":"info","req":"web-2ffe9b18","op":"quote","room":"canal-5","start":"2026-12-02T16:30","wait":0,"ms":0}
+{"t":"2026-11-21T02:41:07.697Z","level":"info","req":"web-4b432dad","op":"getBooking","booking":"b-e1886093","wait":0,"ms":12}
+{"t":"2026-11-21T02:41:27.000Z","level":"error","req":"job-7a56a074","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:41:49.318Z","level":"info","req":"job-050f66eb","op":"runReminders","due":8,"sent":0,"wait":232,"ms":210318}
+{"t":"2026-11-21T02:41:49.403Z","level":"info","req":"card-2d677512","op":"cardEvent","event":"evt-cf95b530","delivery":"dlv-e030dfad","type":"payment.succeeded","booking":"b-e1886093","wait":6411,"ms":6496}
+{"t":"2026-11-21T02:41:52.511Z","level":"info","req":"web-16e38c06","op":"getBooking","booking":"b-e1886093","wait":0,"ms":15}
+{"t":"2026-11-21T02:42:44.519Z","level":"error","req":"web-64130cf6","op":"getBooking","booking":"b-2506a4c6","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:42:49.115Z","level":"info","req":"job-a321730d","op":"runReminders","due":7,"sent":0,"wait":19,"ms":210115}
+{"t":"2026-11-21T02:43:27.696Z","level":"error","req":"web-6ed11e7e","op":"getBooking","booking":"b-2506a4c6","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:43:27.946Z","level":"error","req":"card-a3334f42","op":"cardEvent","event":"evt-8d5acd6c","delivery":"dlv-2b6ad24c","type":"payment.succeeded","booking":"b-2506a4c6","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:43:49.090Z","level":"info","req":"job-0d6c15c8","op":"runReminders","due":7,"sent":0,"wait":8,"ms":210090}
+{"t":"2026-11-21T02:44:08.092Z","level":"info","req":"web-efcd867b","op":"freeSlots","room":"canal-4","day":"2026-11-25","wait":0,"ms":19}
+{"t":"2026-11-21T02:44:09.448Z","level":"info","req":"web-45cc4b36","op":"getBooking","booking":"b-2506a4c6","wait":0,"ms":8}
+{"t":"2026-11-21T02:44:12.717Z","level":"info","req":"card-e925500c","op":"cardEvent","event":"evt-8d5acd6c","delivery":"dlv-2dd6044c","type":"payment.succeeded","booking":"b-2506a4c6","wait":0,"ms":69}
+{"t":"2026-11-21T02:44:41.149Z","level":"error","req":"web-bc470016","op":"quote","room":"canal-4","start":"2026-11-25T21:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:44:49.094Z","level":"info","req":"job-b4071aee","op":"runReminders","due":7,"sent":0,"wait":7,"ms":210094}
+{"t":"2026-11-21T02:45:33.703Z","level":"error","req":"web-38546c04","op":"getBooking","booking":"b-2506a4c6","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:45:35.917Z","level":"info","req":"job-78e558a2","op":"text","booking":"b-99ab28f2","ok":true,"ms":16869}
+{"t":"2026-11-21T02:45:49.087Z","level":"info","req":"job-de5848b2","op":"runReminders","due":7,"sent":0,"wait":7,"ms":210087}
+{"t":"2026-11-21T02:46:41.131Z","level":"error","req":"web-b3601570","op":"getBooking","booking":"b-2506a4c6","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T02:46:49.108Z","level":"info","req":"job-ec10ca7b","op":"runReminders","due":7,"sent":0,"wait":7,"ms":210108}
+{"t":"2026-11-21T02:47:49.098Z","level":"info","req":"job-73752181","op":"runReminders","due":7,"sent":0,"wait":5,"ms":210098}
+{"t":"2026-11-21T02:48:10.019Z","level":"info","req":"web-c4130b33","op":"getBooking","booking":"b-2506a4c6","wait":0,"ms":9}
+{"t":"2026-11-21T02:48:35.997Z","level":"info","req":"job-78e558a2","op":"runReminders","due":7,"sent":1,"wait":19,"ms":196997}
+{"t":"2026-11-21T02:49:19.104Z","level":"info","req":"job-e967b4e2","op":"runReminders","due":6,"sent":0,"wait":17,"ms":180104}
+{"t":"2026-11-21T02:50:19.087Z","level":"info","req":"job-3eaff4d2","op":"runReminders","due":6,"sent":0,"wait":12,"ms":180087}
+{"t":"2026-11-21T02:50:27.805Z","level":"info","req":"web-6a2310a2","op":"freeSlots","room":"canal-5","day":"2026-11-29","wait":0,"ms":7}
+{"t":"2026-11-21T02:50:45.977Z","level":"info","req":"web-eb2eb86f","op":"freeSlots","room":"canal-4","day":"2026-11-29","wait":0,"ms":7}
+{"t":"2026-11-21T02:50:55.619Z","level":"info","req":"web-17f37182","op":"freeSlots","room":"depot-4","day":"2026-11-29","wait":0,"ms":16}
+{"t":"2026-11-21T02:51:19.081Z","level":"info","req":"job-4d7c372b","op":"runReminders","due":6,"sent":0,"wait":15,"ms":180081}
+{"t":"2026-11-21T02:52:19.076Z","level":"info","req":"job-50f264d2","op":"runReminders","due":6,"sent":0,"wait":5,"ms":180076}
+{"t":"2026-11-21T02:53:19.110Z","level":"info","req":"job-0b1f19bc","op":"runReminders","due":6,"sent":0,"wait":14,"ms":180110}
+{"t":"2026-11-21T02:53:59.688Z","level":"info","req":"web-099c5101","op":"freeSlots","room":"depot-2","day":"2026-12-03","wait":0,"ms":18}
+{"t":"2026-11-21T02:54:16.088Z","level":"info","req":"web-97ed1a9a","op":"freeSlots","room":"depot-3","day":"2026-12-03","wait":0,"ms":11}
+{"t":"2026-11-21T02:54:19.102Z","level":"info","req":"job-ead75d06","op":"runReminders","due":6,"sent":0,"wait":7,"ms":180102}
+{"t":"2026-11-21T02:54:35.828Z","level":"info","req":"web-78059990","op":"freeSlots","room":"depot-4","day":"2026-12-03","wait":0,"ms":19}
+{"t":"2026-11-21T02:54:55.187Z","level":"info","req":"web-2aee144e","op":"quote","room":"depot-4","start":"2026-12-03T14:30","wait":0,"ms":0}
+{"t":"2026-11-21T02:55:07.263Z","level":"info","req":"job-61fcae99","op":"text","booking":"b-5fb529ab","ok":true,"ms":18194}
+{"t":"2026-11-21T02:55:19.080Z","level":"info","req":"job-bb785acc","op":"runReminders","due":6,"sent":0,"wait":10,"ms":180080}
+{"t":"2026-11-21T02:56:07.314Z","level":"info","req":"job-61fcae99","op":"runReminders","due":6,"sent":1,"wait":5,"ms":168314}
+{"t":"2026-11-21T02:56:49.097Z","level":"info","req":"job-8ec41433","op":"runReminders","due":6,"sent":0,"wait":15,"ms":150097}
+{"t":"2026-11-21T02:57:47.138Z","level":"info","req":"door-dea590d3","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":5}
+{"t":"2026-11-21T02:57:49.095Z","level":"info","req":"job-bf4be652","op":"runReminders","due":5,"sent":0,"wait":12,"ms":150095}
+{"t":"2026-11-21T02:58:38.414Z","level":"info","req":"job-0a362d2a","op":"text","booking":"b-488ddf5f","ok":true,"ms":19365}
+{"t":"2026-11-21T02:58:42.804Z","level":"info","req":"door-eb1a2b97","op":"checkDoor","house":"depot","door":"front","open":false,"reason":"too-early","wait":0,"ms":4}
+{"t":"2026-11-21T02:58:49.079Z","level":"info","req":"job-c81ab7d5","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150079}
+{"t":"2026-11-21T02:58:52.203Z","level":"info","req":"door-36acdb33","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":11}
+{"t":"2026-11-21T02:59:33.462Z","level":"info","req":"web-479a236a","op":"freeSlots","room":"mill-5","day":"2026-11-27","wait":0,"ms":17}
+{"t":"2026-11-21T02:59:38.452Z","level":"info","req":"job-0a362d2a","op":"runReminders","due":5,"sent":1,"wait":0,"ms":139452}
+{"t":"2026-11-21T02:59:56.052Z","level":"info","req":"door-09c09b89","op":"checkDoor","house":"mill","door":"front","open":false,"reason":"too-early","wait":0,"ms":18}
+{"t":"2026-11-21T02:59:59.718Z","level":"info","req":"door-a07a925e","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T03:00:02.671Z","level":"info","req":"web-8645d2ef","op":"freeSlots","room":"mill-2","day":"2026-11-27","wait":0,"ms":12}
+{"t":"2026-11-21T03:00:19.057Z","level":"info","req":"job-b2058e48","op":"runReminders","due":5,"sent":0,"wait":0,"ms":120057}
+{"t":"2026-11-21T03:00:23.358Z","level":"info","req":"door-6750d2c3","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":9}
+{"t":"2026-11-21T03:00:28.810Z","level":"info","req":"web-8b494449","op":"quote","room":"mill-2","start":"2026-11-27T10:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:00:41.084Z","level":"info","req":"door-98a1b7ab","op":"checkDoor","house":"depot","door":"front","open":true,"wait":0,"ms":19}
+{"t":"2026-11-21T03:00:43.583Z","level":"info","req":"web-ce5679bb","op":"freeSlots","room":"depot-4","day":"2026-11-21","wait":0,"ms":9}
+{"t":"2026-11-21T03:00:55.904Z","level":"info","req":"door-edf80b8c","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T03:01:09.709Z","level":"info","req":"door-2587ed1b","op":"checkDoor","house":"depot","door":"depot-2","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T03:01:10.098Z","level":"info","req":"door-8b7217bd","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T03:01:19.065Z","level":"info","req":"job-fee2d358","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120065}
+{"t":"2026-11-21T03:01:49.860Z","level":"info","req":"web-1f23b2cc","op":"freeSlots","room":"canal-3","day":"2026-11-23","wait":0,"ms":15}
+{"t":"2026-11-21T03:02:06.720Z","level":"info","req":"web-23c70bed","op":"freeSlots","room":"canal-3","day":"2026-11-23","wait":0,"ms":0}
+{"t":"2026-11-21T03:02:14.547Z","level":"info","req":"web-9e7e0853","op":"quote","room":"canal-3","start":"2026-11-23T16:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:02:17.118Z","level":"info","req":"door-db9fd2ed","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T03:02:38.236Z","level":"info","req":"door-c0e32e16","op":"checkDoor","house":"mill","door":"mill-3","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T03:02:54.253Z","level":"info","req":"web-559de941","op":"book","room":"canal-3","start":"2026-11-23T16:00","booking":"b-8d7372f5","wait":0,"ms":334}
+{"t":"2026-11-21T03:03:49.084Z","level":"info","req":"job-b1d56cb4","op":"runReminders","due":7,"sent":0,"wait":0,"ms":210084}
+{"t":"2026-11-21T03:03:57.464Z","level":"info","req":"door-2767fa45","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T03:04:14.332Z","level":"info","req":"door-819a1b36","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":5}
+{"t":"2026-11-21T03:04:15.258Z","level":"info","req":"door-1d45a60c","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":15}
+{"t":"2026-11-21T03:04:18.237Z","level":"info","req":"door-c882cc28","op":"checkDoor","house":"mill","door":"mill-3","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T03:04:43.312Z","level":"error","req":"door-d4291fd8","op":"checkDoor","house":"mill","door":"mill-4","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:04:44.171Z","level":"error","req":"door-8d9ba495","op":"checkDoor","house":"mill","door":"mill-4","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:04:49.073Z","level":"info","req":"job-d68db9b3","op":"runReminders","due":7,"sent":0,"wait":0,"ms":210073}
+{"t":"2026-11-21T03:04:50.654Z","level":"info","req":"door-e5801c22","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T03:05:10.036Z","level":"info","req":"door-13d3023b","op":"checkDoor","house":"mill","door":"mill-4","open":true,"wait":0,"ms":12}
+{"t":"2026-11-21T03:05:49.084Z","level":"info","req":"job-83770e8c","op":"runReminders","due":7,"sent":0,"wait":0,"ms":210084}
+{"t":"2026-11-21T03:06:06.335Z","level":"info","req":"door-92b00cb2","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":8}
+{"t":"2026-11-21T03:06:17.385Z","level":"info","req":"web-d6a14814","op":"getBooking","booking":"b-8d7372f5","wait":0,"ms":14}
+{"t":"2026-11-21T03:06:33.325Z","level":"error","req":"door-6ed9ca71","op":"checkDoor","house":"mill","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:06:40.973Z","level":"error","req":"door-e5698245","op":"checkDoor","house":"mill","door":"mill-5","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:06:49.117Z","level":"info","req":"job-c94428fe","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210117}
+{"t":"2026-11-21T03:06:49.124Z","level":"info","req":"door-156391c6","op":"checkDoor","house":"mill","door":"front","open":true,"wait":6504,"ms":6511}
+{"t":"2026-11-21T03:06:53.387Z","level":"info","req":"card-10418b30","op":"cardDeclined","booking":"b-8d7372f5"}
+{"t":"2026-11-21T03:06:53.394Z","level":"info","req":"card-10418b30","op":"cardEvent","event":"evt-688468cf","delivery":"dlv-689ac4c7","type":"payment.failed","booking":"b-8d7372f5","wait":0,"ms":22}
+{"t":"2026-11-21T03:06:56.422Z","level":"info","req":"card-0cbbc316","op":"cardEvent","event":"evt-4a946281","delivery":"dlv-fcf3cb29","type":"payment.succeeded","booking":"b-8d7372f5","wait":0,"ms":79}
+{"t":"2026-11-21T03:06:59.517Z","level":"info","req":"web-c5597784","op":"getBooking","booking":"b-8d7372f5","wait":0,"ms":12}
+{"t":"2026-11-21T03:07:06.587Z","level":"info","req":"door-342dc08c","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":17}
+{"t":"2026-11-21T03:07:17.888Z","level":"info","req":"door-d64d3b1a","op":"checkDoor","house":"mill","door":"mill-5","open":true,"wait":0,"ms":16}
+{"t":"2026-11-21T03:07:18.773Z","level":"info","req":"door-36ef24fb","op":"checkDoor","house":"mill","door":"mill-2","open":true,"wait":0,"ms":7}
+{"t":"2026-11-21T03:07:49.103Z","level":"info","req":"job-d9e709e4","op":"runReminders","due":7,"sent":0,"wait":8,"ms":210103}
+{"t":"2026-11-21T03:08:49.109Z","level":"info","req":"job-85b360d3","op":"runReminders","due":7,"sent":0,"wait":17,"ms":210109}
+{"t":"2026-11-21T03:09:49.089Z","level":"info","req":"job-908d7337","op":"runReminders","due":7,"sent":0,"wait":18,"ms":210089}
+{"t":"2026-11-21T03:10:49.098Z","level":"info","req":"job-9e2d419d","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210098}
+{"t":"2026-11-21T03:11:27.000Z","level":"error","req":"job-e04f4ecd","op":"retryRefunds","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:11:49.105Z","level":"info","req":"job-c9a3f7df","op":"runReminders","due":7,"sent":0,"wait":16,"ms":210105}
+{"t":"2026-11-21T03:12:49.104Z","level":"info","req":"job-4329ad64","op":"runReminders","due":7,"sent":0,"wait":7,"ms":210104}
+{"t":"2026-11-21T03:13:40.014Z","level":"error","req":"web-c9165f5d","op":"freeSlots","room":"canal-5","day":"2026-11-27","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:13:49.083Z","level":"info","req":"job-3f708355","op":"runReminders","due":7,"sent":0,"wait":6,"ms":210083}
+{"t":"2026-11-21T03:13:58.362Z","level":"info","req":"web-47eded53","op":"freeSlots","room":"canal-5","day":"2026-11-27","wait":0,"ms":6}
+{"t":"2026-11-21T03:14:09.359Z","level":"info","req":"web-2c10bde4","op":"freeSlots","room":"mill-3","day":"2026-11-27","wait":0,"ms":5}
+{"t":"2026-11-21T03:14:27.220Z","level":"error","req":"web-f54b8640","op":"freeSlots","room":"canal-1","day":"2026-11-27","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:14:49.108Z","level":"info","req":"job-3c5cd1c6","op":"runReminders","due":7,"sent":0,"wait":17,"ms":210108}
+{"t":"2026-11-21T03:14:49.126Z","level":"info","req":"web-dc225c44","op":"freeSlots","room":"canal-1","day":"2026-11-27","wait":4283,"ms":4301}
+{"t":"2026-11-21T03:15:13.803Z","level":"info","req":"web-f9895152","op":"freeSlots","room":"canal-5","day":"2026-11-21","wait":0,"ms":14}
+{"t":"2026-11-21T03:15:46.870Z","level":"error","req":"web-905fd865","op":"freeSlots","room":"mill-4","day":"2026-11-21","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:15:49.117Z","level":"info","req":"job-b1d3d390","op":"runReminders","due":7,"sent":0,"wait":14,"ms":210117}
+{"t":"2026-11-21T03:16:03.184Z","level":"info","req":"web-1202b4cc","op":"freeSlots","room":"mill-4","day":"2026-11-21","wait":0,"ms":7}
+{"t":"2026-11-21T03:16:18.470Z","level":"info","req":"web-36c84a53","op":"freeSlots","room":"mill-5","day":"2026-11-21","wait":0,"ms":16}
+{"t":"2026-11-21T03:16:31.667Z","level":"error","req":"door-2c7700f3","op":"checkDoor","house":"depot","door":"front","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:16:49.106Z","level":"info","req":"job-b75db16e","op":"runReminders","due":7,"sent":0,"wait":8,"ms":210106}
+{"t":"2026-11-21T03:16:49.117Z","level":"info","req":"door-bf3d2a24","op":"checkDoor","house":"depot","door":"front","open":true,"wait":1379,"ms":1390}
+{"t":"2026-11-21T03:16:51.936Z","level":"info","req":"web-02df9e26","op":"quote","room":"mill-5","start":"2026-11-21T13:30","wait":0,"ms":0}
+{"t":"2026-11-21T03:17:16.437Z","level":"info","req":"door-cace9f66","op":"checkDoor","house":"depot","door":"depot-1","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T03:17:49.102Z","level":"info","req":"job-43e8d2d7","op":"runReminders","due":7,"sent":0,"wait":12,"ms":210102}
+{"t":"2026-11-21T03:18:49.089Z","level":"info","req":"job-21825076","op":"runReminders","due":7,"sent":0,"wait":5,"ms":210089}
+{"t":"2026-11-21T03:19:07.815Z","level":"info","req":"web-97117469","op":"freeSlots","room":"depot-2","day":"2026-11-28","wait":0,"ms":17}
+{"t":"2026-11-21T03:19:41.612Z","level":"info","req":"job-7723e8be","op":"text","booking":"b-50cd9af5","ok":true,"ms":22522}
+{"t":"2026-11-21T03:19:47.670Z","level":"error","req":"web-e3e1a8c6","op":"quote","room":"depot-2","start":"2026-11-28T23:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:19:49.103Z","level":"info","req":"job-f6fa27ed","op":"runReminders","due":7,"sent":0,"wait":12,"ms":210103}
+{"t":"2026-11-21T03:19:56.121Z","level":"info","req":"web-489e89f6","op":"quote","room":"depot-2","start":"2026-11-28T23:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:20:28.641Z","level":"error","req":"web-9fda6123","op":"book","room":"depot-2","start":"2026-11-28T23:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:20:41.484Z","level":"error","req":"web-96cb0fcd","op":"book","room":"depot-2","start":"2026-11-28T23:00","msg":"store busy, no free session","wait":8000,"ms":8000}
+{"t":"2026-11-21T03:20:41.666Z","level":"info","req":"job-7723e8be","op":"runReminders","due":7,"sent":1,"wait":8,"ms":202666}
+{"t":"2026-11-21T03:20:42.283Z","level":"info","req":"job-42f1e88a","op":"text","booking":"b-af5b0044","ok":true,"ms":23248}
+{"t":"2026-11-21T03:20:51.209Z","level":"info","req":"web-f1d63213","op":"book","room":"depot-2","start":"2026-11-28T23:00","msg":"closed","wait":0,"ms":0}
+{"t":"2026-11-21T03:21:19.104Z","level":"info","req":"job-2a36c3c7","op":"runReminders","due":7,"sent":0,"wait":11,"ms":180104}
+{"t":"2026-11-21T03:21:44.802Z","level":"info","req":"web-20cf37d8","op":"freeSlots","room":"mill-4","day":"2026-11-25","wait":0,"ms":16}
+{"t":"2026-11-21T03:22:07.653Z","level":"info","req":"web-5468d3b8","op":"freeSlots","room":"canal-4","day":"2026-11-25","wait":0,"ms":4}
+{"t":"2026-11-21T03:22:19.110Z","level":"info","req":"job-84b692d7","op":"runReminders","due":7,"sent":0,"wait":10,"ms":180110}
+{"t":"2026-11-21T03:22:43.297Z","level":"info","req":"web-34f187c9","op":"freeSlots","room":"depot-4","day":"2026-11-25","wait":0,"ms":7}
+{"t":"2026-11-21T03:23:04.551Z","level":"info","req":"job-42f1e88a","op":"text","booking":"b-a2025f33","ok":true,"ms":22194}
+{"t":"2026-11-21T03:23:04.575Z","level":"info","req":"job-42f1e88a","op":"runReminders","due":6,"sent":2,"wait":6,"ms":165575}
+{"t":"2026-11-21T03:23:19.091Z","level":"info","req":"job-a117088d","op":"runReminders","due":5,"sent":0,"wait":7,"ms":120091}
+{"t":"2026-11-21T03:23:38.321Z","level":"info","req":"web-1bca5898","op":"freeSlots","room":"mill-1","day":"2026-11-22","wait":0,"ms":19}
+{"t":"2026-11-21T03:23:53.626Z","level":"info","req":"web-20097e0f","op":"freeSlots","room":"canal-5","day":"2026-12-02","wait":0,"ms":16}
+{"t":"2026-11-21T03:24:03.650Z","level":"info","req":"web-e33c2dfb","op":"freeSlots","room":"depot-1","day":"2026-11-22","wait":0,"ms":13}
+{"t":"2026-11-21T03:24:19.089Z","level":"info","req":"job-a3f78a85","op":"runReminders","due":5,"sent":0,"wait":17,"ms":120089}
+{"t":"2026-11-21T03:24:20.108Z","level":"info","req":"web-7ef957a9","op":"freeSlots","room":"canal-4","day":"2026-12-02","wait":0,"ms":9}
+{"t":"2026-11-21T03:24:34.760Z","level":"info","req":"web-3221b626","op":"quote","room":"canal-4","start":"2026-12-02T22:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:24:38.451Z","level":"info","req":"web-b99dc44e","op":"quote","room":"depot-1","start":"2026-11-22T10:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:25:00.799Z","level":"info","req":"web-14ff2992","op":"book","room":"canal-4","start":"2026-12-02T22:00","msg":"closed","wait":0,"ms":0}
+{"t":"2026-11-21T03:25:19.075Z","level":"info","req":"job-3df363f4","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120075}
+{"t":"2026-11-21T03:26:19.050Z","level":"info","req":"job-a1a7664f","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120050}
+{"t":"2026-11-21T03:27:19.077Z","level":"info","req":"job-4061344b","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120077}
+{"t":"2026-11-21T03:28:12.013Z","level":"info","req":"web-dbd89ce9","op":"freeSlots","room":"canal-1","day":"2026-11-24","wait":0,"ms":6}
+{"t":"2026-11-21T03:28:19.053Z","level":"info","req":"job-bc39209a","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120053}
+{"t":"2026-11-21T03:28:30.096Z","level":"info","req":"web-369a0e96","op":"freeSlots","room":"canal-5","day":"2026-11-24","wait":0,"ms":16}
+{"t":"2026-11-21T03:28:48.576Z","level":"info","req":"web-5f7b729d","op":"freeSlots","room":"mill-3","day":"2026-11-24","wait":0,"ms":13}
+{"t":"2026-11-21T03:29:11.692Z","level":"info","req":"web-487d7288","op":"quote","room":"mill-3","start":"2026-11-24T12:30","wait":0,"ms":0}
+{"t":"2026-11-21T03:29:19.055Z","level":"info","req":"job-c9b8372d","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120055}
+{"t":"2026-11-21T03:30:19.078Z","level":"info","req":"job-e37bf6e0","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120078}
+{"t":"2026-11-21T03:31:19.060Z","level":"info","req":"job-66d2a17f","op":"runReminders","due":4,"sent":0,"wait":0,"ms":120060}
+{"t":"2026-11-21T03:32:49.069Z","level":"info","req":"job-82a4db1b","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150069}
+{"t":"2026-11-21T03:33:49.078Z","level":"info","req":"job-f373bca7","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150078}
+{"t":"2026-11-21T03:34:49.066Z","level":"info","req":"job-965bf7c5","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150066}
+{"t":"2026-11-21T03:35:49.083Z","level":"info","req":"job-bf2b9737","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150083}
+{"t":"2026-11-21T03:36:49.073Z","level":"info","req":"job-7a0e984b","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150073}
+{"t":"2026-11-21T03:37:45.513Z","level":"info","req":"web-484fbc1f","op":"freeSlots","room":"depot-1","day":"2026-12-01","wait":0,"ms":17}
+{"t":"2026-11-21T03:37:49.082Z","level":"info","req":"job-b2f91c64","op":"runReminders","due":5,"sent":0,"wait":0,"ms":150082}
+{"t":"2026-11-21T03:38:03.718Z","level":"info","req":"web-a78d2597","op":"freeSlots","room":"canal-4","day":"2026-12-01","wait":0,"ms":8}
+{"t":"2026-11-21T03:38:19.688Z","level":"info","req":"job-4c2b839c","op":"text","booking":"b-6231e083","ok":true,"ms":665}
+{"t":"2026-11-21T03:38:19.760Z","level":"info","req":"job-1174ef64","op":"text","booking":"b-61c37993","ok":true,"ms":706}
+{"t":"2026-11-21T03:38:19.789Z","level":"info","req":"job-1174ef64","op":"runReminders","due":5,"sent":1,"wait":0,"ms":120789}
+{"t":"2026-11-21T03:38:19.927Z","level":"info","req":"job-43336dad","op":"text","booking":"b-e89d0875","ok":true,"ms":866}
+{"t":"2026-11-21T03:38:20.410Z","level":"info","req":"job-4c2b839c","op":"text","booking":"b-b0dcb411","ok":true,"ms":677}
+{"t":"2026-11-21T03:38:20.718Z","level":"info","req":"job-43336dad","op":"text","booking":"b-d7e0e5d9","ok":true,"ms":769}
+{"t":"2026-11-21T03:38:20.758Z","level":"info","req":"job-43336dad","op":"runReminders","due":5,"sent":2,"wait":0,"ms":61758}
+{"t":"2026-11-21T03:38:20.766Z","level":"info","req":"job-4c2b839c","op":"text","booking":"b-d7e0e5d9","ok":true,"ms":289}
+{"t":"2026-11-21T03:38:20.799Z","level":"info","req":"job-4c2b839c","op":"runReminders","due":5,"sent":3,"wait":0,"ms":1799}
+{"t":"2026-11-21T03:38:29.564Z","level":"info","req":"web-0a254ce0","op":"freeSlots","room":"mill-5","day":"2026-11-25","wait":0,"ms":15}
+{"t":"2026-11-21T03:38:40.052Z","level":"info","req":"web-40b02a7f","op":"freeSlots","room":"depot-4","day":"2026-11-25","wait":0,"ms":0}
+{"t":"2026-11-21T03:38:53.473Z","level":"info","req":"web-51713741","op":"quote","room":"depot-4","start":"2026-11-25T14:30","wait":0,"ms":0}
+{"t":"2026-11-21T03:39:21.151Z","level":"info","req":"web-1e4a60ad","op":"freeSlots","room":"depot-3","day":"2026-11-26","wait":0,"ms":17}
+{"t":"2026-11-21T03:39:38.652Z","level":"info","req":"web-667cc6c1","op":"quote","room":"depot-3","start":"2026-11-26T22:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:41:51.394Z","level":"info","req":"web-65e55fc9","op":"freeSlots","room":"depot-4","day":"2026-11-28","wait":0,"ms":14}
+{"t":"2026-11-21T03:42:24.460Z","level":"info","req":"web-f1c18b00","op":"quote","room":"depot-4","start":"2026-11-28T11:00","wait":0,"ms":0}
+{"t":"2026-11-21T03:42:49.625Z","level":"info","req":"web-7b439c1a","op":"freeSlots","room":"depot-4","day":"2026-11-29","wait":0,"ms":15}
+{"t":"2026-11-21T03:43:15.326Z","level":"info","req":"web-5874f691","op":"freeSlots","room":"mill-5","day":"2026-11-29","wait":0,"ms":17}
+{"t":"2026-11-21T03:43:39.053Z","level":"info","req":"web-138e225c","op":"freeSlots","room":"mill-5","day":"2026-11-29","wait":0,"ms":0}
+{"t":"2026-11-21T03:44:54.049Z","level":"info","req":"door-8c37855f","op":"checkDoor","house":"canal","door":"front","open":true,"wait":0,"ms":10}
+{"t":"2026-11-21T03:45:26.615Z","level":"info","req":"web-140ab7cc","op":"freeSlots","room":"depot-1","day":"2026-11-24","wait":0,"ms":8}
+{"t":"2026-11-21T03:45:38.937Z","level":"info","req":"door-4b49b180","op":"checkDoor","house":"canal","door":"canal-3","open":true,"wait":0,"ms":4}
+{"t":"2026-11-21T03:45:58.743Z","level":"info","req":"web-8ebcfe0d","op":"freeSlots","room":"canal-1","day":"2026-11-24","wait":0,"ms":0}
+{"t":"2026-11-21T03:46:04.060Z","level":"info","req":"web-2e2d6885","op":"freeSlots","room":"depot-1","day":"2026-11-28","wait":0,"ms":16}
+{"t":"2026-11-21T03:46:14.076Z","level":"info","req":"web-68612213","op":"freeSlots","room":"depot-3","day":"2026-11-24","wait":0,"ms":5}
+{"t":"2026-11-21T03:47:00.019Z","level":"info","req":"web-dd100eef","op":"getBooking","booking":"b-fbbf3479","wait":0,"ms":19}
+{"t":"2026-11-21T03:47:20.497Z","level":"info","req":"web-f721f5f0","op":"cancelBooking","booking":"b-fbbf3479","by":"band","wait":0,"ms":478}
+{"t":"2026-11-21T03:47:27.158Z","level":"info","req":"door-96eeabbe","op":"checkDoor","house":"mill","door":"front","open":true,"wait":0,"ms":18}
+{"t":"2026-11-21T03:47:40.241Z","level":"info","req":"card-ff1ca74b","op":"cardEvent","event":"evt-a28c33c8","delivery":"dlv-bedcf556","type":"refund.succeeded","booking":"b-fbbf3479","wait":0,"ms":72}
+{"t":"2026-11-21T03:47:55.047Z","level":"info","req":"door-eec79332","op":"checkDoor","house":"mill","door":"mill-1","open":true,"wait":0,"ms":15}
+{"t":"2026-11-21T03:47:57.760Z","level":"info","req":"web-d8596a6a","op":"freeSlots","room":"mill-1","day":"2026-11-25","wait":0,"ms":5}
+{"t":"2026-11-21T03:48:13.230Z","level":"info","req":"web-ed795253","op":"freeSlots","room":"mill-1","day":"2026-11-25","wait":0,"ms":0}
+{"t":"2026-11-21T03:48:51.605Z","level":"info","req":"web-0d4ba55e","op":"freeSlots","room":"canal-1","day":"2026-11-25","wait":0,"ms":5}
+{"t":"2026-11-21T03:51:43.810Z","level":"info","req":"web-990d8834","op":"freeSlots","room":"depot-2","day":"2026-11-28","wait":0,"ms":14}
+{"t":"2026-11-21T03:54:33.488Z","level":"info","req":"web-ea1b051a","op":"freeSlots","room":"mill-4","day":"2026-11-28","wait":0,"ms":4}
+{"t":"2026-11-21T03:55:00.307Z","level":"info","req":"web-76ddb70e","op":"freeSlots","room":"canal-2","day":"2026-11-28","wait":0,"ms":12}
+{"t":"2026-11-21T03:55:30.783Z","level":"info","req":"web-6a7c1f2b","op":"freeSlots","room":"mill-5","day":"2026-11-28","wait":0,"ms":8}
+{"t":"2026-11-21T03:55:41.988Z","level":"info","req":"web-a9dc5e97","op":"quote","room":"mill-5","start":"2026-11-28T20:30","wait":0,"ms":0}
+{"t":"2026-11-21T03:56:16.808Z","level":"info","req":"web-6afaf2c3","op":"book","room":"mill-5","start":"2026-11-28T20:30","booking":"b-6a78b299","wait":0,"ms":469}
+{"t":"2026-11-21T03:57:17.985Z","level":"info","req":"web-5983ddcd","op":"freeSlots","room":"mill-1","day":"2026-11-29","wait":0,"ms":5}
+{"t":"2026-11-21T03:57:55.687Z","level":"info","req":"web-4dc5bfe8","op":"quote","room":"mill-1","start":"2026-11-29T19:30","wait":0,"ms":0}
