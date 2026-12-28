@@ -1,6 +1,6 @@
 // Our own referee. Written from world/rules.md, section by section. It reads the record of a run and nothing else,
 // and it does not import a single line of the tower.
-import { OTHER_END, STRIP, bestCase, gap, windAllows } from '../world/airport.ts';
+import { STRIP, bestCase, gap, windAllows } from '../world/airport.ts';
 import type { Runway, Size, Strip, Use, Wind } from '../world/airport.ts';
 import type { Flight, Log } from '../world/types.ts';
 
@@ -144,4 +144,3 @@ export function judge(log: Log): Verdict {
     points: total + 10 * around.length + 15 * slots.length + 20 * slow.length + 10 * wrongTurns.length + 60 * log.unfinished.length,
   };
 }
-export const otherEnd = OTHER_END;

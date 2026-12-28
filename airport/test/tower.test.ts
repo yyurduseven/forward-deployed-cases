@@ -1,0 +1,105 @@
+// The tower in the world: small days on which one thing happens.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { SPEED, along, distance } from '../world/airport.ts';
+import { arrival, day, departure, events, fly, said } from './helper.ts';
+import type { Second } from './helper.ts';
+
+const word = (s: Second[], flight: string, w: string) => s.flatMap(x => x.lines.filter(l => l.flight === flight && l.word === w).map(l => ({ now: x.now, ...l })));
+
+test('on a quiet day everybody comes down and leaves, and nobody waits long', () => {
+  const { v, log } = fly(day([arrival('Pebble 100', 10), arrival('Button 200', 60, 'heavy', 'BIRCH'), departure('Teapot 300', 90), arrival('Mitten 400', 200, 'light', 'CEDAR'), departure('Doorbell 500', 220, 'heavy')]));
+  assert.deepEqual(v.broken, []); assert.deepEqual(log.unfinished, []); assert.ok(v.longest.minutes < 10, `${v.longest.minutes}`);
+});
+test('without a yes nobody lands and nobody takes off, and still nothing breaks', () => {
+  const { v, log } = fly(day([arrival('Pebble 100', 10), departure('Teapot 300', 90), arrival('Mitten 400', 200, 'light', 'CEDAR')], {}), { yes: Infinity });
+  assert.equal(events(log, 'threshold').length + events(log, 'rolls').length, 0); assert.deepEqual(v.broken.filter(b => b.rule !== 'A7'), []);
+  assert.ok(said(log).every(s => !['land', 'take-off'].includes(s.command.kind)));
+});
+test('landing, take-off and a go-around on the final ask for a yes; stopping a plane that stands does not', () => {
+  const d = day([arrival('Pebble 100', 10), arrival('Mitten 400', 100, 'light', 'CEDAR'), departure('Teapot 412', 20), departure('Teapot 421', 40, 'light')], { radio: { lost: 0, wrongRunway: 0, wrongPlane: 1 }, closures: [{ strip: 'long', at: 330, seconds: 240, reason: 'geese' }] }), { seconds } = fly(d);
+  const lines = seconds.flatMap(s => s.lines); assert.ok(lines.some(l => l.word === 'cancel'), 'the names are close, so somebody is stopped');
+  for (const l of lines) { if (l.word === 'land' || l.word === 'take-off') assert.equal(l.needsYes, true); if (l.word === 'cancel') assert.equal(l.needsYes, false); }
+});
+test('the wrong plane reads back "take-off": it is stopped before it rolls, however slow the person is', () => {
+  for (const yes of [0, 5, 20, 40]) {
+    const d = day([departure('Teapot 412', 10), departure('Teapot 421', 12, 'light'), departure('Teapot 414', 14, 'heavy')], { radio: { lost: 0, wrongRunway: 0, wrongPlane: 1 } }), { v, log } = fly(d, { yes });
+    assert.ok(events(log, 'misheard').some(e => e.command.kind === 'take-off'), 'it did happen'); assert.ok(said(log).some(s => s.command.kind === 'cancel')); assert.deepEqual(v.broken, [], `yes after ${yes} seconds`);
+  }
+});
+test('the last two kilometers belong to the person: only the red line "still coming" shows up there, and never by itself', () => {
+  let around = 0, red = 0;
+  for (let at = 300; at < 520; at += 8) {
+    const { seconds, log } = fly(day([arrival('Pebble 100', 10), arrival('Mitten 400', 40, 'light', 'CEDAR'), arrival('Button 200', 80, 'heavy', 'BIRCH')], { closures: [{ strip: 'long', at, seconds: 400, reason: 'geese' }, { strip: 'short', at: at + 5, seconds: 300, reason: 'geese' }] }));
+    for (const { now, lines } of seconds) for (const l of lines) if (l.word === 'go-around') {
+      const spot = log.tracks[l.flight]!.findLast(r => r[0] <= now)!, on = events(log, 'on-final', l.flight).findLast(e => e.t <= now); around++; if (!on) continue;
+      const p = log.day.flights.find(f => f.id === l.flight)!, out = distance({ x: spot[1], y: spot[2] }, along(on.runway, 0)) - SPEED[p.size].final * (now - spot[0]);
+      assert.equal(l.needsYes, true); if (out < 1900) { red++; assert.equal(l.why, 'runway closed, still coming'); assert.equal(l.urgent, true); }
+    }
+  }
+  assert.ok(around > 5 && red > 0, `${around} go-arounds on the screen, ${red} of them close in`);
+});
+test('a runway closes: who comes too early for the opening goes to the other one or back, and nobody lands on it', () => {
+  const { v, log } = fly(day([arrival('Pebble 100', 10), arrival('Button 200', 30, 'heavy', 'BIRCH')], { closures: [{ strip: 'long', at: 200, seconds: 600, reason: 'geese' }] }));
+  assert.deepEqual(v.broken, []); assert.deepEqual(log.unfinished, []); assert.ok(events(log, 'threshold', 'Button 200')[0]!.t > 800);
+});
+test('a plane stands on the crossing: both runways are shut for that long', () => {
+  const { v, log } = fly(day([arrival('Pebble 100', 10, 'medium', 'BIRCH', { stops: { where: 'crossing', seconds: 300 } }), arrival('Mitten 400', 60, 'light', 'CEDAR'), departure('Teapot 300', 200), departure('Teapot 700', 210, 'heavy')]));
+  const from = events(log, 'stopped')[0]!.t, to = events(log, 'vacated', 'Pebble 100')[0]!.t; assert.ok(to - from >= 300); assert.deepEqual(v.broken, []);
+  assert.ok(![...events(log, 'threshold'), ...events(log, 'rolls')].some(e => e.t > from && e.t < to));
+  // And nobody hears "land" for the other runway and then has to look out of the window to save himself.
+  let onShort = 0;
+  for (let at = 60; at < 300; at += 30) {
+    const other = fly(day([arrival('Pebble 100', 10, 'heavy', 'BIRCH', { stops: { where: 'crossing', seconds: 300 } }), arrival('Mitten 400', at, 'light', 'CEDAR')])).log, a = events(other, 'stopped')[0]!.t, b = events(other, 'vacated', 'Pebble 100')[0]!.t;
+    if (events(other, 'on-final', 'Mitten 400').some(e => e.t < b && ['15', '33'].includes(e.runway))) onShort++;
+    assert.ok(!said(other, 'Mitten 400').some(s => s.command.kind === 'land' && s.t > a + 3 && s.t < b), `Mitten 400 called at ${at}`);
+  }
+  assert.ok(onShort > 0, 'somebody was on the final of the short runway');
+});
+test('two calls without an answer: its radio is dead, and we do not wait for the next fuel report to know it', () => {
+  const { seconds } = fly(day([arrival('Pebble 100', 10, 'medium', 'ALDER', { silentAfter: 5 })])); const at = seconds.find(s => s.planes.get('Pebble 100')?.silent)?.now; assert.ok(at !== undefined && at < 60, `noticed at ${at}`);
+});
+test('engine trouble on the way to the short runway: it is turned to the long one', () => {
+  let turned = 0;
+  for (const after of [60, 120, 180, 240]) { const { v, log } = fly(day([arrival('Pebble 100', 10, 'heavy', 'ALDER'), arrival('Mitten 400', 12, 'medium', 'ALDER', { emergency: { what: 'engine', after } })])), down = events(log, 'threshold', 'Mitten 400')[0]!; assert.deepEqual(v.broken, [], `after ${after}`); if (['09', '27'].includes(down.runway)) turned++; }
+  assert.ok(turned >= 3);
+});
+test('the wind turns while a plane is on its final: it does not fly on to the last two kilometers first', () => {
+  const { v, log } = fly(day([arrival('Pebble 100', 10, 'light', 'BIRCH', { fuel: 30 })], { wind: [{ at: 0, from: 270, knots: 12 }, { at: 310, from: 90, knots: 12 }] }));
+  const first = said(log, 'Pebble 100').find(s => s.command.kind === 'go-around' || (s.t > 310 && s.command.kind === 'approach')); assert.ok(first && first.t < 345, JSON.stringify(first)); assert.deepEqual(v.broken, []);
+});
+test('a radio dies in the hold, on the way and on the final: everybody else keeps away from it', () => {
+  for (const silentAfter of [5, 60, 150, 250, 330]) {
+    const { v, log } = fly(day([arrival('Pebble 100', 10, 'medium', 'ALDER', { silentAfter }), arrival('Mitten 400', 30, 'light', 'CEDAR'), arrival('Button 200', 90, 'heavy', 'BIRCH'), departure('Teapot 300', 200), departure('Doorbell 500', 400, 'heavy'), arrival('Biscuit 600', 420)]));
+    assert.deepEqual(v.broken, [], `silent after ${silentAfter}`); assert.deepEqual(log.unfinished, []);
+  }
+});
+test('a crew that has come onto the runway and cannot go for the wind blocks it until it has left', () => {
+  // Light planes may not go any more, heavy ones may. The wind changes in the seconds in which the light one is lining up.
+  const planes = [departure('Teapot 300', 10, 'light'), departure('Doorbell 500', 12, 'heavy'), departure('Pebble 700', 14, 'heavy')], calm = fly(day(planes, { wind: [{ at: 0, from: 270, knots: 5 }] })), enters = events(calm.log, 'enters', 'Teapot 300')[0]!.t; let seen = 0;
+  for (let at = enters - 4; at < enters + 30; at++) {
+    const { v, log } = fly(day(planes, { wind: [{ at: 0, from: 270, knots: 5 }, { at, from: 200, knots: 30 }] }));
+    if (log.day.flights.some(f => events(log, 'vacated', f.id).length > 0)) seen++; assert.deepEqual(v.broken, [], `wind at ${at}`);
+  }
+  assert.ok(seen > 0, 'it did happen');
+});
+test('who is low on fuel may come from the other side', () => {
+  // From Birch a heavy plane is 200 seconds sooner on 27 than on 09.
+  const { v, log } = fly(day([arrival('Button 200', 10, 'heavy', 'BIRCH', { fuel: 17.5 })], { wind: [{ at: 0, from: 90, knots: 6 }] }));
+  assert.equal(events(log, 'threshold', 'Button 200')[0]!.runway, '27'); assert.deepEqual(v.broken, []);
+  const calm = fly(day([arrival('Button 200', 10, 'heavy', 'BIRCH')], { wind: [{ at: 0, from: 90, knots: 6 }] })); assert.equal(events(calm.log, 'threshold', 'Button 200')[0]!.runway, '09', 'with full tanks it lands against the wind');
+});
+test('the others make way for a plane that is low on fuel', () => {
+  const { v } = fly(day([arrival('Pebble 100', 10), arrival('Mitten 400', 30, 'medium', 'ALDER'), arrival('Biscuit 600', 50, 'light', 'CEDAR'), arrival('Button 200', 150, 'heavy', 'BIRCH', { fuel: 18 }), arrival('Thimble 900', 60, 'light', 'BIRCH')]));
+  assert.deepEqual(v.broken, []); assert.ok(v.lowest > 10);
+});
+test('every plane is on the list as long as it waits, with a reason of one line', () => {
+  const { seconds } = fly(day([arrival('Pebble 100', 10), arrival('Mitten 400', 30, 'light', 'CEDAR'), departure('Teapot 300', 40), departure('Doorbell 500', 41, 'heavy', { slot: [900, 1300] })]));
+  for (const s of seconds) for (const p of s.planes.values()) if (!p.silent && !p.out && !p.acting && (p.phase === 'hold' || p.phase === 'line')) assert.ok(s.lines.some(l => l.flight === p.id) || s.said.some(c => c.flight === p.id), `${p.id} at ${s.now}`);
+  for (const l of seconds.flatMap(s => s.lines)) assert.ok(l.why.length > 3 && l.why.length < 90, l.why);
+  assert.ok(word(seconds, 'Doorbell 500', 'take-off').length > 0);
+});
+test('a slot is kept, also if the crew is not ready when it is asked', () => {
+  const { v, log } = fly(day([departure('Doorbell 500', 10, 'heavy', { slot: [600, 900], notReady: 150 }), arrival('Pebble 100', 200, 'heavy', 'BIRCH')]));
+  assert.deepEqual(v.slots, []); const roll = events(log, 'rolls', 'Doorbell 500')[0]!.t; assert.ok(roll >= 600 && roll <= 900, `${roll}`); assert.deepEqual(v.broken, []);
+});

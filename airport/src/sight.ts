@@ -1,6 +1,6 @@
 // What the tower has heard, and what follows from it: where each plane is, how fast it really flies, when it will be where.
 // Only reports come in here. What we know and what we only expect are kept apart.
-import { FINAL, HOLDS, HOLD_RADIUS, LANDING, OTHER_END, SPEED, STRIP, TAKE_OFF, along, distance, windOn } from '../world/airport.ts';
+import { FINAL, HOLDS, HOLD_RADIUS, OTHER_END, SPEED, STRIP, TAKE_OFF, along, distance, windOn } from '../world/airport.ts';
 import type { Hold, Point, Runway, Size, Strip, Wind } from '../world/airport.ts';
 import type { Command, Report, Trouble } from '../world/types.ts';
 
@@ -215,6 +215,5 @@ export class Sight {
     return Math.abs(Math.atan2(Math.sin(a), Math.cos(a)));
   }
 
-  freeAgain(p: Plane, moment: number): number { return moment + (p.arrival ? LANDING[p.size].seconds + 4 : TAKE_OFF[p.size].seconds); }
   other(runway: Runway): Runway { return OTHER_END[runway]; }
 }

@@ -14,7 +14,7 @@ const enters = (s: Slot) => (s.kind === 'landing' ? s.lo : s.lo - 20);
 const leaves = (s: Slot) => s.hi + (s.kind === 'landing' ? LANDING[s.size].seconds + 4 : TAKE_OFF[s.size].seconds);
 
 /** How many seconds have to lie between the latest moment of `a` and the earliest moment of `b`. `said`: both are on their way already. */
-export function apart(a: Slot, b: Slot, spare = SPARE, said = false): number {
+export function apart(a: Slot, b: Slot, spare: number, said = false): number {
   let need = gap(a, b) + spare;
   if (STRIP[a.runway] === STRIP[b.runway]) need = Math.max(need, leaves(a) - a.hi + (b.lo - enters(b)) + 1);
   // "Take-off" is said 29 seconds before the earliest roll, and only after we have heard that the plane in front has left the runway.
@@ -33,9 +33,6 @@ export function firstRoom(want: Omit<Slot, 'lo' | 'hi'>, from: number, width: nu
   const probe: Slot = { ...want, lo: 0, hi: width };
   const walls = others.filter(o => o.id !== want.id).map(o => ({ o, from: o.lo - apart(probe, o, spare) - width, to: o.hi + apart(o, probe, spare) })).sort((a, b) => a.from - b.from);
   let at = from, after: Slot | null = null;
-  for (let again = true; again;) {
-    again = false;
-    for (const w of walls) if (at > w.from && at < w.to) { at = w.to; after = w.o; again = true; }
-  }
+  for (const w of walls) if (at > w.from && at < w.to) { at = w.to; after = w.o; } // in the order in which they begin, so once through is enough
   return { at, after };
 }
