@@ -62,5 +62,5 @@ test('a good request still works', async () => {
 
 test('a day is a real day', () => {
   assert.ok(isDay('2028-02-29'));
-  for (const x of ['2026-02-29', '2026-3-5', '2026-13-01', 'yesterday', null, 20260306]) assert.ok(!isDay(x), String(x));
+  for (const x of ['2026', '2026-12', '2026-02-29', '2026-3-5', '2026-13-01', 'yesterday', null, 20260306]) assert.ok(!isDay(x), String(x));
 });

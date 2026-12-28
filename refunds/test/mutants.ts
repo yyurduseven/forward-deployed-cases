@@ -1,7 +1,7 @@
 // Tests the tests. Each entry breaks one line on purpose in a copy of the code; a break that no test notices "survives".
 //   npm run mutants
 import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawnSync } from 'node:child_process';
+import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -46,22 +46,29 @@ const MUTANTS: [what: string, file: string, from: string, to: string][] = [
 
 const root = join(import.meta.dirname, '..', '..');
 const survivors: string[] = [];
-const work = mkdtempSync(join(tmpdir(), 'mutants-'));
-cpSync(join(root, 'refunds'), join(work, 'refunds'), { recursive: true, filter: f => !/dist|\.db/.test(f) });
-cpSync(join(root, 'tools'), join(work, 'tools'), { recursive: true });
-cpSync(join(root, 'package.json'), join(work, 'package.json'));
-symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'));
+const todo = [...MUTANTS];
 
-for (const [what, file, from, to] of MUTANTS) {
-  const path = join(work, 'refunds', 'src', file + '.ts'), good = readFileSync(path, 'utf8');
-  if (good.split(from).length !== 2) { console.error(`cannot place: ${what}`); process.exitCode = 1; continue; }
-  writeFileSync(path, good.replace(from, () => to));
-  const run = spawnSync('node', ['--test', '--test-timeout=20000', 'refunds/test/*.test.ts'], { cwd: work, encoding: 'utf8' });
-  writeFileSync(path, good);
-  const caught = run.status !== 0;
-  if (!caught) survivors.push(what);
-  console.log(`${caught ? 'caught  ' : 'SURVIVED'}  ${what}`);
+/** One copy of the code, working through the list. */
+async function worker() {
+  const work = mkdtempSync(join(tmpdir(), 'mutants-'));
+  cpSync(join(root, 'refunds'), join(work, 'refunds'), { recursive: true, filter: f => !/dist|\.db/.test(f) });
+  cpSync(join(root, 'tools'), join(work, 'tools'), { recursive: true });
+  cpSync(join(root, 'package.json'), join(work, 'package.json'));
+  symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'));
+  for (let m = todo.shift(); m; m = todo.shift()) {
+    const [what, file, from, to] = m;
+    const path = join(work, 'refunds', 'src', file + '.ts'), good = readFileSync(path, 'utf8');
+    if (good.split(from).length !== 2) throw new Error(`cannot place: ${what}`);
+    writeFileSync(path, good.replace(from, () => to));
+    const code = await new Promise(done => {
+      spawn('node', ['--test', '--test-timeout=60000', 'refunds/test/*.test.ts'], { cwd: work, stdio: 'ignore' }).on('exit', done);
+    });
+    writeFileSync(path, good);
+    if (code === 0) survivors.push(what);
+    console.log(`${code === 0 ? 'SURVIVED' : 'caught  '}  ${what}`);
+  }
 }
+await Promise.all([1, 2, 3, 4].map(worker));
 writeFileSync(join(import.meta.dirname, 'mutants.json'), JSON.stringify({ made: MUTANTS.length, caught: MUTANTS.length - survivors.length, survivors }, null, 2) + '\n');
 console.log(`${MUTANTS.length - survivors.length} of ${MUTANTS.length} caught`);
 if (survivors.length) process.exitCode = 1;

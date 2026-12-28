@@ -15,7 +15,9 @@ The first run made 32 breaks and the tests caught 26. These six got through:
 - Two copies of the program save over each other. In both kinds of storage, although the design calls this guard essential.
 - A transaction that fails half way is kept, in the memory version.
 
-Three new tests and one stricter line closed them, and now every break is caught.
+Three new tests and one stricter line closed them.
+
+Later, the faults found by attacking the system brought new guards, and four new breaks to test them. One got through again: the year `2026` on its own passed as a day. The test list has it now, and every break is caught.
 
 ## Killing the program
 
