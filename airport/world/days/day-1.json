@@ -1,0 +1,62 @@
+{
+ "id": "day-1",
+ "title": "A calm morning",
+ "startsAt": "09:00",
+ "seed": 11,
+ "wind": [
+  { "at": 0, "from": 280, "knots": 6 },
+  { "at": 4500, "from": 290, "knots": 8 }
+ ],
+ "closures": [],
+ "radio": {
+  "lost": 0.03,
+  "wrongRunway": 0.01,
+  "wrongPlane": 0.3
+ },
+ "line": {
+  "late": 0.01,
+  "twice": 0.01
+ },
+ "flights": [
+  { "id": "Pebble 997", "size": "medium", "kind": "departure", "at": 134 },
+  { "id": "Button 618", "size": "medium", "kind": "arrival", "at": 183, "hold": "ALDER", "fuel": 72 },
+  { "id": "Button 851", "size": "medium", "kind": "departure", "at": 438 },
+  { "id": "Biscuit 385", "size": "medium", "kind": "arrival", "at": 548, "hold": "CEDAR", "fuel": 80 },
+  { "id": "Doorbell 145", "size": "light", "kind": "departure", "at": 914 },
+  { "id": "Biscuit 979", "size": "heavy", "kind": "arrival", "at": 928, "hold": "ALDER", "fuel": 75 },
+  { "id": "Button 455", "size": "heavy", "kind": "departure", "at": 1230 },
+  { "id": "Teapot 598", "size": "light", "kind": "arrival", "at": 1283, "hold": "CEDAR", "fuel": 78 },
+  { "id": "Mitten 145", "size": "light", "kind": "departure", "at": 1540 },
+  { "id": "Biscuit 838", "size": "medium", "kind": "arrival", "at": 1709, "hold": "ALDER", "fuel": 70 },
+  { "id": "Biscuit 547", "size": "light", "kind": "arrival", "at": 1990, "hold": "ALDER", "fuel": 76 },
+  { "id": "Mitten 343", "size": "heavy", "kind": "departure", "at": 2060 },
+  { "id": "Biscuit 180", "size": "heavy", "kind": "arrival", "at": 2235, "hold": "BIRCH", "fuel": 89 },
+  { "id": "Biscuit 472", "size": "heavy", "kind": "departure", "at": 2450 },
+  { "id": "Button 985", "size": "light", "kind": "arrival", "at": 2708, "hold": "BIRCH", "fuel": 72 },
+  { "id": "Mitten 320", "size": "medium", "kind": "departure", "at": 2764 },
+  { "id": "Teapot 606", "size": "medium", "kind": "departure", "at": 2936 },
+  { "id": "Pebble 760", "size": "medium", "kind": "arrival", "at": 3088, "hold": "BIRCH", "fuel": 72 },
+  { "id": "Pebble 217", "size": "light", "kind": "departure", "at": 3404 },
+  { "id": "Mitten 413", "size": "medium", "kind": "arrival", "at": 3408, "hold": "ALDER", "fuel": 89 },
+  { "id": "Button 661", "size": "light", "kind": "arrival", "at": 3775, "hold": "ALDER", "fuel": 60 },
+  { "id": "Biscuit 222", "size": "medium", "kind": "departure", "at": 3869 },
+  { "id": "Thimble 668", "size": "medium", "kind": "departure", "at": 4158 },
+  { "id": "Doorbell 867", "size": "heavy", "kind": "arrival", "at": 4227, "hold": "BIRCH", "fuel": 88 },
+  { "id": "Button 491", "size": "heavy", "kind": "arrival", "at": 4480, "hold": "CEDAR", "fuel": 75 },
+  { "id": "Pebble 179", "size": "medium", "kind": "departure", "at": 4551 },
+  { "id": "Thimble 201", "size": "heavy", "kind": "departure", "at": 4893 },
+  { "id": "Doorbell 371", "size": "medium", "kind": "arrival", "at": 4903, "hold": "ALDER", "fuel": 71 },
+  { "id": "Pebble 895", "size": "medium", "kind": "departure", "at": 5095, "notReady": 150 },
+  { "id": "Biscuit 590", "size": "light", "kind": "arrival", "at": 5266, "hold": "ALDER", "fuel": 76 },
+  { "id": "Doorbell 638", "size": "light", "kind": "arrival", "at": 5495, "hold": "BIRCH", "fuel": 79 },
+  { "id": "Button 780", "size": "medium", "kind": "departure", "at": 5580 },
+  { "id": "Pebble 686", "size": "medium", "kind": "arrival", "at": 5859, "hold": "BIRCH", "fuel": 81 },
+  { "id": "Teapot 787", "size": "light", "kind": "departure", "at": 5938 },
+  { "id": "Thimble 224", "size": "medium", "kind": "departure", "at": 6216 },
+  { "id": "Pebble 223", "size": "medium", "kind": "arrival", "at": 6244, "hold": "CEDAR", "fuel": 81 },
+  { "id": "Biscuit 688", "size": "medium", "kind": "arrival", "at": 6634, "hold": "BIRCH", "fuel": 58 },
+  { "id": "Doorbell 879", "size": "medium", "kind": "departure", "at": 6738 },
+  { "id": "Doorbell 150", "size": "medium", "kind": "departure", "at": 6911 },
+  { "id": "Mitten 665", "size": "heavy", "kind": "arrival", "at": 6989, "hold": "BIRCH", "fuel": 72 }
+ ]
+}

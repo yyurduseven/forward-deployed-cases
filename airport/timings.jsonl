@@ -1,0 +1,7 @@
+{"at":"2026-12-28T21:00:02.769Z","step":1,"event":"start"}
+{"at":"2026-12-28T21:00:02.926Z","step":1,"event":"wait","on":"author","note":"a separate agent builds the airport, hides twelve days and a referee, and seals them"}
+{"at":"2026-12-28T21:45:20.127Z","step":1,"event":"resume","note":"the airport is there"}
+{"at":"2026-12-28T21:45:20.245Z","step":1,"event":"wait","on":"site","note":"first come repairs on the page of an earlier case"}
+{"at":"2026-12-28T21:48:12.138Z","step":1,"event":"resume","note":"the page is repaired, now to the airport"}
+{"at":"2026-12-28T21:48:24.186Z","step":1,"event":"wait","on":"customer","note":"nine questions to the head of the tower"}
+{"at":"2026-12-28T21:51:01.339Z","step":1,"event":"resume","note":"Roz has answered"}
