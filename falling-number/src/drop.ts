@@ -88,6 +88,7 @@ export function suspect<T extends Row>(before: readonly T[], after: readonly T[]
  * How many points were lost because more rows carry a mark (here: an answer that was cut off)?
  * Every marked row beyond the usual share is compared with unmarked rows of its own kind, so that
  * a mark that mostly hits difficult cases does not get the blame for their difficulty.
+ * Positive means points lost. A mark that helped comes out negative.
  */
 export function explained<T extends Row>(before: readonly T[], after: readonly T[], marked: (r: T) => boolean, kind: (r: T) => string = () => ''): number {
   const b = groupBy(before, kind), a = groupBy(after, kind);
@@ -96,7 +97,7 @@ export function explained<T extends Row>(before: readonly T[], after: readonly T
     const old = b.get(k) ?? [], hit = rows.filter(marked), rest = rows.filter(r => !marked(r));
     if (!hit.length || !rest.length || !old.length) continue;
     const more = hit.length / rows.length - old.filter(marked).length / old.length;
-    points -= rows.length / after.length * more * (rate(count(rest)) - rate(count(hit))) * HUNDRED;
+    points += rows.length / after.length * more * (rate(count(rest)) - rate(count(hit))) * HUNDRED;
   }
   return points;
 }

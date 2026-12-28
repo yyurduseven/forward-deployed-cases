@@ -1,0 +1,12 @@
+{
+  "name": "falling-number",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/diagnose.ts && node ../tools/serve.ts falling-number",
+    "diagnose": "node src/diagnose.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts falling-number",
+    "pack": "node src/pack.ts"
+  }
+}

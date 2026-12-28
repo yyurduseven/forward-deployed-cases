@@ -1,0 +1,83 @@
+/* Find the cause. Colors come from the page around it and fall back to these. */
+.fn {
+  --fn-ink: var(--ink, #101827); --fn-mute: var(--mute, #5b6476); --fn-line: var(--line, #ff4a1c); --fn-sig: var(--sig, #c2360c);
+  --fn-face: var(--surface, #f8f9fb); --fn-grid: var(--grid, #d5dbe6); --fn-soft: var(--soft, #dfe4ee); --fn-ok: var(--de, #00805f); --fn-show: var(--display, ui-sans-serif, system-ui, sans-serif);
+  color: var(--fn-ink); font-size: 16px; line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  .fn {
+    --fn-ink: var(--ink, #eef1f6); --fn-mute: var(--mute, #a3abbd); --fn-line: var(--line, #ff5a2e); --fn-sig: var(--sig, #ff8a63);
+    --fn-face: var(--surface, #131a2b); --fn-grid: var(--grid, #262f43); --fn-soft: var(--soft, #1f2738); --fn-ok: var(--de, #3fd3a6);
+  }
+}
+.fn *, .fn *::before { box-sizing: border-box; }
+.fn p { margin: 0; max-width: 72ch; }
+.fn h3 { font-size: 21px; margin: 0 0 10px; }
+.fn button { font: inherit; font-weight: 600; color: var(--fn-ink); background: none; border: 1.5px solid var(--fn-grid); border-radius: 8px; padding: 8px 13px; min-height: 44px; cursor: pointer; text-align: left; }
+.fn button:hover:not(:disabled) { border-color: var(--fn-ink); }
+.fn button:disabled { cursor: default; opacity: .6; }
+.fn button[aria-pressed="true"] { border-color: var(--fn-line); box-shadow: inset 0 -4px 0 var(--fn-line); }
+.fn .fn-main { background: var(--fn-ink); border-color: var(--fn-ink); color: var(--fn-face); }
+.fn-note, .fn-mix { color: var(--fn-mute); }
+.fn-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+.fn-chart { margin: 0 0 34px; }
+.fn-chart figcaption { font-size: 18px; margin-bottom: 14px; min-height: 2.9em; }
+.fn-chart figcaption b { font: 800 1.35em/1.1 var(--fn-show); letter-spacing: -.01em; }
+.fn-plot { position: relative; height: clamp(180px, 26vw, 290px); }
+.fn-plot svg { width: 100%; height: 100%; overflow: visible; display: block; }
+.fn-plot path { fill: none; vector-effect: non-scaling-stroke; stroke-linejoin: round; stroke-linecap: round; }
+.fn-plot .bad { fill: var(--fn-soft); }
+.fn-plot .grid { stroke: var(--fn-grid); stroke-width: 1; }
+.fn-plot .everyone { stroke: var(--fn-mute); stroke-width: 2; opacity: .7; }
+.fn-plot .mine { stroke: var(--fn-line); stroke-width: 6; }
+.fn-y { position: absolute; left: 0; color: var(--fn-mute); font-size: 14px; transform: translateY(-110%); }
+.fn-y.y75 { top: 18.75%; } .fn-y.y50 { top: 50%; } .fn-y.y25 { top: 81.25%; }
+.fn-weeks { display: grid; grid-template-columns: repeat(5, 1fr); color: var(--fn-mute); font-size: 14px; margin-top: 4px; }
+.fn-chart summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; font-weight: 600; }
+.fn-chart summary::before { content: "+"; margin-right: 8px; font-weight: 800; color: var(--fn-line); }
+.fn-chart details[open] summary::before { content: "–"; }
+.fn-chart details ul { margin: 0; padding-left: 1.2em; display: grid; gap: 4px; }
+.fn-log { position: relative; list-style: none; margin: 6px 0 0; padding: 0; height: 64px; }
+.fn-log li { position: absolute; top: 0; width: calc(100% / 35); }
+.fn .fn-log button { display: block; width: 100%; min-width: 0; min-height: 30px; padding: 0; border: 0; border-radius: 0; box-shadow: none; }
+.fn-log button::before { content: ""; display: block; width: 13px; height: 13px; margin: 8px auto; border-radius: 50%; border: 3px solid var(--fn-ink); background: var(--bg, var(--fn-face)); }
+.fn-log button:hover::before, .fn-log button:focus::before { background: var(--fn-line); border-color: var(--fn-line); }
+
+.fn-log .d1 { left: 2.857%; } .fn-log .d3 { left: 8.571%; } .fn-log .d8 { left: 22.857%; } .fn-log .d9 { left: 25.714%; } .fn-log .d10 { left: 28.571%; } .fn-log .d13 { left: 37.143%; } .fn-log .d17 { left: 48.571%; } .fn-log .d21 { left: 60.000%; } .fn-log .d22 { left: 62.857%; } .fn-log .d23 { left: 65.714%; } .fn-log .d24 { left: 68.571%; } .fn-log .d25 { left: 71.429%; } .fn-log .d27 { left: 77.143%; } .fn-log .d28 { left: 80.000%; } .fn-log .d29 { left: 82.857%; } .fn-log .d30 { left: 85.714%; }
+/* several entries on one day stand under each other */
+.fn-log .d17 + .d17, .fn-log .d24 + .d24, .fn-log .d28 + .d28, .fn-log .d29 + .d29 { top: 20px; }
+.fn-log .d28 + .d28 + .d28 { top: 40px; }
+
+.fn-grid { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 40px; align-items: start; }
+.fn-chips, .fn-suspects { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.fn-filters { margin-bottom: 10px !important; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.fn .fn-filters button { background: var(--fn-ink); color: var(--fn-face); border-color: var(--fn-ink); }
+.fn-parts { list-style: none; margin: 0 0 12px; padding: 0; }
+.fn-parts li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 16px; align-items: center; border-top: 1px solid var(--fn-grid); padding: 8px 0; }
+.fn .fn-parts button { border: 0; padding: 0; min-height: 44px; text-decoration: underline; text-decoration-color: var(--fn-line); text-underline-offset: 4px; }
+.fn-parts li > span { font-variant-numeric: tabular-nums; }
+.fn-bar { grid-column: 1 / -1; height: 7px; background: var(--fn-soft); border-radius: 4px; overflow: hidden; }
+.fn-bar i { display: block; height: 100%; background: var(--fn-ok); }
+.fn-parts li[data-down="true"] .fn-bar i { background: var(--fn-line); }
+.fn-parts small { grid-column: 1 / -1; color: var(--fn-mute); font-size: 15px; }
+
+.fn-court { margin-bottom: 36px; }
+.fn-verdict { border-left: 5px solid var(--fn-mute); padding: 2px 0 2px 16px; min-height: 120px; }
+.fn-verdict strong { display: block; font: 800 clamp(22px, 2.4vw, 30px)/1.15 var(--fn-show); letter-spacing: -.015em; margin-bottom: 6px; }
+.fn-verdict[data-hit="true"] { border-color: var(--fn-line); }
+.fn-verdict[data-hit="true"] strong { color: var(--fn-sig); }
+.fn-lines { list-style: none; margin: 10px 0 14px; padding: 0; display: grid; gap: 7px; min-height: 200px; align-content: start; }
+.fn-lines li { max-width: 88%; padding: 8px 13px; border-radius: 12px; background: var(--fn-soft); justify-self: start; }
+.fn-lines li[data-from="a"] { justify-self: end; background: none; border: 1.5px solid var(--fn-line); }
+
+.fn-seal { margin-top: 40px; border-top: 7px solid var(--fn-line); padding-top: 20px; }
+.fn-seal code { display: block; margin: 10px 0 16px; overflow-wrap: anywhere; font: 15px ui-monospace, "SF Mono", Menlo, Consolas, monospace; color: var(--fn-mute); }
+.fn-found { font: 800 clamp(24px, 3vw, 34px)/1.2 var(--fn-show); letter-spacing: -.015em; margin-bottom: 12px !important; }
+.fn-truth pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 420px; overflow-y: auto; background: var(--fn-face); border: 1px solid var(--fn-grid); border-radius: 8px; padding: 16px 18px; font: 15px/1.55 ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+
+@media (max-width: 760px) {
+  .fn-grid { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  /* the dots are too close together for a finger: the list below them says the same */
+  .fn-log { pointer-events: none; }
+}

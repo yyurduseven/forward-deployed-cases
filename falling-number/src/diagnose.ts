@@ -47,7 +47,7 @@ export function diagnose(talks: Talk[]) {
     cutAt: { from: wall(cutAt.from).toISOString().slice(0, 16), to: wall(cutAt.to).toISOString().slice(0, 16) },
     cutShare, cutSolved: [r(before.filter(cut)), r(after.filter(cut))] as [Count, Count], wholeSolved: [r(whole(before)), r(whole(after))] as [Count, Count],
     byRelease: Object.fromEntries(['3.7', '3.8'].map(v => [v, { cut: r(after.filter(t => t.release === v && cut(t))), whole: r(after.filter(t => t.release === v && looked(t) && !cut(t))) }])),
-    size: { low: Math.min(...sizes.map(Math.abs)), high: Math.max(...sizes.map(Math.abs)) }, refundsAtMost: Math.abs(refunds), refundsGap: gap(r(whole(before).filter(refundLike)), r(whole(after).filter(refundLike))),
+    size: { low: Math.min(...sizes), high: Math.max(...sizes) }, refundsAtMost: -refunds, refundsGap: gap(r(whole(before).filter(refundLike)), r(whole(after).filter(refundLike))),
     queue: { before: queue.reduce((n, q) => n + q.perWeek * (1 - rate(r(before.filter(t => t.customer === q.customer)))), 0), after: after.filter(t => !t.solved).length, more: queue.reduce((n, q) => n + q.more, 0), higher: queue.reduce((n, q) => n + q.higher, 0), newMore: queue.find(q => q.customer === 'new')!.more },
     rescue: { again: r(asked.filter(t => !oneOrder.includes(t))), oneOrder: r(oneOrder) },
     cameBack: { cut: unfinished(after.filter(cut)), whole: unfinished(whole(after)) },
