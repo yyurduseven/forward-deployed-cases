@@ -1,7 +1,7 @@
 // Tests the tests. Breaks one line at a time in a copy of a case and runs its tests; a break that nobody notices "survives".
 //   node tools/mutants.ts <case> [word]
 import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
@@ -15,6 +15,8 @@ const source = (dir: string, file: string) => join(dir, name, 'src', file + '.ts
 
 const lost = all.filter(([, file, from]) => readFileSync(source(root, file), 'utf8').split(from).length !== 2);
 if (lost.length) throw new Error('cannot place: ' + lost.map(m => m[0]).join('; '));
+
+if (spawnSync('node', ['--test', `${name}/test/*.test.ts`], { cwd: root }).status !== 0) throw new Error('the tests fail without any break, so they would "catch" everything');
 
 const survivors: string[] = [], todo = all.filter(m => !only || m[0].includes(only));
 

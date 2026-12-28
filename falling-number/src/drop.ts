@@ -58,7 +58,6 @@ const ll = (c: Count) => (c.n && c.solved && c.solved < c.n ? c.solved * Math.lo
 /** The moment that best divides the rows into "before" and "after". */
 export function onset<T extends Row>(rows: readonly T[], least = 50): Onset | null {
   const s = [...rows].sort((a, b) => a.at - b.at), all = count(s), flat = ll(all);
-  if (s.length < 2 * least) return null;
   let solved = 0, best: Onset | null = null;
   const tried: { at: number; strength: number }[] = [];
   s.forEach((r, i) => {

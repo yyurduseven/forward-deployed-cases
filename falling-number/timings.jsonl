@@ -18,3 +18,5 @@
 {"at":"2026-12-28T18:11:47.632Z","step":5,"event":"start","note":"the box is 60 minutes; the halfway decision comes at half the time or half the scope"}
 {"at":"2026-12-28T18:14:27.113Z","step":5,"event":"note","note":"Halfway by scope: the rows are clean, the hour is found, every suspect was tested, and one explanation holds. Decision: carry on with the tool and the screen, so that others can look for it themselves. Cut: a general chart builder and a file upload. The screen works on this one data set."}
 {"at":"2026-12-28T18:18:05.178Z","step":5,"event":"end"}
+{"at":"2026-12-28T18:18:27.090Z","step":6,"event":"start"}
+{"at":"2026-12-28T18:19:57.962Z","step":6,"event":"end"}

@@ -1,0 +1,74 @@
+// This one week: reading the files, the clocks, and that the documents say what the data says.
+import { describe, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { cut, diagnose, looked, read } from '../src/diagnose.ts';
+import { csv, load, toUtc, wall } from '../src/load.ts';
+import { pack } from '../src/pack.ts';
+import { rate } from '../src/rates.ts';
+
+const root = join(import.meta.dirname, '..'), file = (...p: string[]) => readFileSync(join(root, ...p), 'utf8');
+const { talks, doubles } = read(), d = diagnose(talks);
+
+describe('reading', () => {
+  test('commas and quotes inside quotes', () => assert.deepEqual(csv('a,b\n"x, ""y""",2\n'), [{ a: 'x, "y"', b: '2' }]));
+  test('summer time, winter time, and the way back', () => {
+    assert.equal(new Date(toUtc('2026-10-24 12:00:00')).toISOString(), '2026-10-24T10:00:00.000Z');
+    assert.equal(new Date(toUtc('2026-10-26 12:00:00')).toISOString(), '2026-10-26T11:00:00.000Z');
+    for (const t of ['2026-10-24 23:59:00', '2026-10-25 12:00:00', '2026-11-09 00:01:00']) assert.equal(wall(toUtc(t)).toISOString().slice(0, 19).replace('T', ' '), t);
+  });
+  test('a conversation that is in the file twice counts once', () => {
+    const head = 'conversation_id,started_at,channel,language,region,topic,customer_type,agent_release,messages,minutes,handed_over,handover_reason,came_back_3d,rating\n', row = 'C1,2026-11-09 10:00:00,app,en,west,refund,new,3.8,4,3,no,,no,\n';
+    const l = load(head + row + row, 'conversation_id,called_at,tool,status,latency_ms,response_chars\nC9,2026-11-09T09:00:00Z,order_lookup,ok,1,8000\n');
+    assert.deepEqual([l.talks.length, l.doubles, l.lostCalls], [1, 1, 1]);
+  });
+  test('the real file: no double id is left', () => { assert.equal(new Set(talks.map(t => t.id)).size, talks.length); assert.equal(doubles, 43); });
+});
+
+test('both files are on one clock, except messenger before 3 November', () => {
+  for (const channel of ['app', 'web', 'messenger']) for (const [from, to] of [['2026-10-12', '2026-10-25'], ['2026-10-26', '2026-11-03'], ['2026-11-04', '2026-11-16']] as const) {
+    const gaps = talks.filter(t => t.channel === channel && t.day >= from && t.day < to && t.calls.length).map(t => (t.calls[0]!.at - t.at) / 60000).sort((a, b) => a - b), middle = gaps[gaps.length >> 1]!;
+    if (channel === 'messenger' && from === '2026-10-26') assert.ok(middle < -55, 'the known fault');
+    else assert.ok(middle >= 0 && middle < 5, `${channel} from ${from}: ${middle}`);
+  }
+});
+
+describe('the diagnosis', () => {
+  test('answers were cut from Sunday evening on', () => { assert.ok(d.cutAt.from >= '2026-11-08T18:00' && d.cutAt.to <= '2026-11-08T20:00'); });
+  test('nothing is ever longer than the limit, and many are exactly that long', () => {
+    const lengths = talks.filter(looked).flatMap(t => t.calls.filter(c => c.tool === 'order_lookup').map(c => c.chars));
+    assert.equal(Math.max(...lengths), 8000);
+    assert.ok(lengths.filter(n => n === 8000).length > 100 * lengths.filter(n => n === 7999).length);
+  });
+  test('a cut answer was as bad before as it is now, on both releases', () => {
+    const [before, after] = d.cutSolved.map(rate) as [number, number];
+    assert.ok(Math.abs(before - after) < .06);
+    assert.ok(Math.abs(rate(d.byRelease['3.7']!.cut) - rate(d.byRelease['3.8']!.cut)) < .08);
+  });
+  test('without cut answers there was no drop', () => assert.ok(Math.abs(rate(d.wholeSolved[0]) - rate(d.wholeSolved[1])) < .015));
+  test('the parts of the queue add up', () => assert.ok(Math.abs(d.queue.before + d.queue.more + d.queue.higher - d.queue.after) < 1));
+});
+
+test('every number in the answer for Helen comes from the data', () => {
+  const text = file('docs', '05-build.md'), p = (x: number, n = 1) => (x * 100).toFixed(n);
+  for (const said of [
+    `${p(d.cutShare[0])}% of all conversations had a list that was cut off. In the bad week it was ${p(d.cutShare[1])}%`,
+    `about ${p(rate(d.cutSolved[1]), 0)}%. When it is not, about ${p(rate(d.wholeSolved[1]), 0)}%`,
+    `between ${d.cutAt.from.slice(11)} and ${d.cutAt.to.slice(11)} on Sunday`,
+    `explains ${d.size.low.toFixed(1)} to ${d.size.high.toFixed(1)} of the ${Math.abs(d.change).toFixed(1)} lost points`,
+    `${p(rate(d.newCustomers[0]))}% solved, now ${p(rate(d.newCustomers[1]))}%`,
+    `about ${(d.queue.after - d.queue.before).toFixed(0)} more conversations than usual, and ${d.queue.more.toFixed(0)} of those came from more customers writing at all, ${d.queue.newMore.toFixed(0)} of them new`,
+    `the old release solves ${p(rate(d.byRelease['3.7']!.cut))}% and the new one ${p(rate(d.byRelease['3.8']!.cut))}%`,
+    `explains ${d.refundsAtMost.toFixed(1)} points at most`,
+    `worked ${d.rescue.oneOrder.solved} times out of ${d.rescue.oneOrder.n}`, `worked ${d.rescue.again.solved} times out of ${d.rescue.again.n}`,
+    `${p(d.cameBack.cut, 0)}% wrote again within three days. Normally it is ${p(d.cameBack.whole, 0)}%`,
+    `cost about ${(d.cutShare[0] * (rate(d.wholeSolved[0]) - rate(d.cutSolved[0])) * 100).toFixed(1)} points every week`,
+  ]) assert.ok(text.includes(said), said);
+});
+
+test('the browser gets the same data, and the seal is the published one', () => {
+  assert.equal(file('demo', 'data.ts'), pack(root), 'run "npm run pack"');
+  assert.ok(file('demo', 'seal.ts').includes((JSON.parse(file('data', 'seal.json')) as { cause_sha256: string }).cause_sha256));
+  assert.equal(talks.filter(cut).length, 251 + 19 + 682);
+});
