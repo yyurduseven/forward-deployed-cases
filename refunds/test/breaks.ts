@@ -1,11 +1,7 @@
-// Tests the tests. Each entry breaks one line on purpose in a copy of the code; a break that no test notices "survives".
-//   npm run mutants        all of them, about five minutes
-import { cpSync, mkdtempSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
-import { spawn } from 'node:child_process';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
-
-const MUTANTS: [what: string, file: string, from: string, to: string][] = [
+// One deliberate fault per line: what it is, in which file, the text to replace, and with what.
+//   npm run mutants            all of them, about five minutes
+//   npm run mutants -- word    only those with that word
+const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['late from one working day', 'rules', 'lateAfterWorkingDays: 2', 'lateAfterWorkingDays: 1'],
   ['lost a day too late', 'rules', 'return today >= lostOn ?', 'return today > lostOn ?'],
   ['frost days ignored', 'rules', ' - held >= s.late', ' >= s.late'],
@@ -57,35 +53,4 @@ const MUTANTS: [what: string, file: string, from: string, to: string][] = [
   ['another website can press the button', 'server', "if (req.headers['content-type'] !== 'application/json')", 'if (false)'],
   ['the answer says yes too early', 'answer', 'paid.length === live.length', 'paid.length > 0'],
 ];
-
-const root = join(import.meta.dirname, '..', '..');
-const survivors: string[] = [];
-/** `npm run mutants -- hanging` runs only the breaks with that word. */
-const only = process.argv[2];
-const todo = MUTANTS.filter(m => !only || m[0].includes(only));
-const lost = MUTANTS.filter(([, file, from]) => readFileSync(join(root, 'refunds', 'src', file + '.ts'), 'utf8').split(from).length !== 2);
-if (lost.length) throw new Error('cannot place: ' + lost.map(m => m[0]).join('; '));
-
-/** One copy of the code, working through the list. */
-async function worker() {
-  const work = mkdtempSync(join(tmpdir(), 'mutants-'));
-  cpSync(join(root, 'refunds'), join(work, 'refunds'), { recursive: true, filter: f => !/dist|\.db/.test(f) });
-  cpSync(join(root, 'tools'), join(work, 'tools'), { recursive: true });
-  cpSync(join(root, 'package.json'), join(work, 'package.json'));
-  symlinkSync(join(root, 'node_modules'), join(work, 'node_modules'));
-  for (let m = todo.shift(); m; m = todo.shift()) {
-    const [what, file, from, to] = m;
-    const path = join(work, 'refunds', 'src', file + '.ts'), good = readFileSync(path, 'utf8');
-    writeFileSync(path, good.replace(from, () => to));
-    const code = await new Promise(done => {
-      spawn('node', ['--test', '--test-timeout=60000', 'refunds/test/*.test.ts'], { cwd: work, stdio: 'ignore' }).on('exit', done);
-    });
-    writeFileSync(path, good);
-    if (code === 0) survivors.push(what);
-    console.log(`${code === 0 ? 'SURVIVED' : 'caught  '}  ${what}`);
-  }
-}
-await Promise.all([1, 2, 3, 4].map(worker));
-if (!only) writeFileSync(join(import.meta.dirname, 'mutants.json'), JSON.stringify({ made: MUTANTS.length, caught: MUTANTS.length - survivors.length, survivors }, null, 2) + '\n');
-console.log(only ? `${survivors.length} survived` : `${MUTANTS.length - survivors.length} of ${MUTANTS.length} caught`);
-if (survivors.length) process.exitCode = 1;
+export default BREAKS;

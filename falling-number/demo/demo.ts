@@ -94,7 +94,7 @@ function mount(root: HTMLElement) {
           h('span', {}, p.before.n ? pct(rate(p.before)) : 'none', ' to ', h('b', {}, p.after.n ? pct(rate(p.after)) : 'none')), h('span', { class: 'fn-bar' }, bar),
           h('small', {}, `${pct(p.before.n / Math.max(1, b.length))} of conversations before, ${pct(p.after.n / Math.max(1, a.length))} in the bad week. ${cost(p) > 0 ? 'Costs' : 'Gains'} ${Math.abs(cost(p)).toFixed(1)} points`));
       })),
-      h('p', { class: 'fn-mix' }, `Of ${Math.abs(s.change).toFixed(1)} points here, ${Math.abs(s.mix).toFixed(1)} come from other customers or questions, ${Math.abs(s.worse).toFixed(1)} from worse results with the same ones.`));
+      h('p', { class: 'fn-mix' }, `Of ${Math.abs(s.change).toFixed(1)} points here, ${Math.abs(s.mix).toFixed(1)} come from a different mix of these groups, ${Math.abs(s.worse).toFixed(1)} from worse results inside them.`));
   }
 
   function drawCourt() {
