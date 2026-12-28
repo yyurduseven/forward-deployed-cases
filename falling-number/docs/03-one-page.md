@@ -16,6 +16,8 @@ Helen, on Thursday, in front of management. After that, whoever sees the number 
 4. It cuts the drop by every column and shows where it sits and at which hour it began.
 5. They put a suspect to the test, and the tool says how many points it explains and how much is left over.
 
+**What became of it.** Steps 2 to 5 are there, with the hour only in the printed version. Step 1 is not: the two stretches of time are fixed. So this is the diagnosis of one week, with tools that could serve another one. It is not yet the tool that was planned here.
+
 ## Left out on purpose
 
 - **A judgment about the cause.** The tool shows where the drop sits. The sentence "this is why" is written by a person or an agent who has read the change log, and it is signed.

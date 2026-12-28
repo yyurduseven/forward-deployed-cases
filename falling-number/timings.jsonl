@@ -22,3 +22,7 @@
 {"at":"2026-12-28T18:19:57.962Z","step":6,"event":"end"}
 {"at":"2026-12-28T18:19:58.217Z","step":7,"event":"start","note":"attack the diagnosis and the screen"}
 {"at":"2026-12-28T18:21:23.470Z","step":7,"event":"end"}
+{"at":"2026-12-28T18:21:23.674Z","step":8,"event":"start"}
+{"at":"2026-12-28T18:21:34.731Z","step":8,"event":"wait","on":"reviewer","note":"a third agent checks the diagnosis and the code"}
+{"at":"2026-12-28T18:26:38.263Z","step":8,"event":"resume","note":"the conclusion holds, eight findings and nine questions back"}
+{"at":"2026-12-28T18:30:07.500Z","step":8,"event":"end"}

@@ -14,7 +14,7 @@ The sentences with numbers in the answer for Helen are checked too. One test wor
 
 ## Testing the tests
 
-22 deliberate breaks, one at a time. The first run said "22 of 22 caught", and that was worth nothing: two of our own tests were already failing, so every break looked caught. The tool now refuses to start unless all tests pass.
+Deliberate breaks, 22 at first, one at a time. The first run said "22 of 22 caught", and that was worth nothing: two of our own tests were already failing, so every break looked caught. The tool now refuses to start unless all tests pass.
 
 The two failing tests were wrong themselves. One used a weak random generator, the other expected 8 points where the right answer is 6.7.
 

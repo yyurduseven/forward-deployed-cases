@@ -15,8 +15,8 @@ Everything is worked out from single conversations. No table with weekly numbers
 
 1. **Split.** The change of a rate is cut into "other mix" and "worse with the same mix". If many new customers arrive who always needed a person more often, that is mix. If the same kind of customer suddenly needs one more often, that is not.
 2. **Scan.** The same split for every column, and for pairs of columns. It returns the slices that lost the most points, with how many conversations they rest on.
-3. **Onset.** For any slice, the hour that best divides "before" from "after", compared with the usual level for that weekday and hour.
-4. **Suspect.** Two groups, one touched by a change and one not, before and after. What the touched group lost more than the other one is the suspect's share. Overlapping suspects are sized twice, once added first and once added last. That gives a low and a high figure.
+3. **Onset.** For any slice, the moment that best divides "before" from "after", as a window and not as a minute.
+4. **Together.** All suspects in one calculation, each measured while the others are held still, by one rule for all of them. Every result has a range. (The first version tested them one by one. The review showed why that is unfair.)
 
 ## Where it can break
 
@@ -25,13 +25,13 @@ Everything is worked out from single conversations. No table with weekly numbers
 | The same conversation is in the file twice | Keep one, and count how many were dropped |
 | Two clocks, one hour apart after 25 October | Turn local time into UTC with the calendar, and check each channel against its first tool call |
 | Messenger times were wrong until 3 November | The same check shows it. Until then messenger is left out of anything about hours |
-| A column is filled in by the agent itself | Topic and reason are shown, but never used as proof |
+| A column is filled in by the agent itself | Topic and reason are shown. Where one is used as evidence, the answer says that it is weak |
 | A small slice looks terrible by chance | Every rate has a range, and slices under 100 conversations are not listed |
 | Many slices are tried, so one looks guilty | A slice is only a suspect if the drop also has an onset that fits a change |
 | Two causes on the same day | Compare groups that had one change and not the other |
-| The points add up to more than the drop | Low and high for each, and a line for what is not explained |
+| The points add up to more than the drop | All suspects are weighed at once, and each has a range |
 | The bad week is not over in the data | "Came back" is only used up to 12 November |
 
 ## Files
 
-`load.ts` reads and cleans, `rates.ts` counts, `drop.ts` holds the four tools, `diagnose.ts` is the diagnosis of this one week. The first three know nothing about recipe boxes.
+`load.ts` reads and cleans, `rates.ts` counts, `drop.ts` and `together.ts` hold the four tools, `diagnose.ts` is the diagnosis of this one week. The first three know nothing about recipe boxes.

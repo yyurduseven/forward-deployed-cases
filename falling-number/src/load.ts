@@ -18,15 +18,25 @@ export function csv(text: string): Record<string, string>[] {
   return body.filter(r => r.length === head!.length).map(r => Object.fromEntries(head!.map((h, i) => [h, r[i]!])));
 }
 
-const HOUR = 3600_000;
-/** Clocks went back on 25 October 2026 at 03:00: summer time is two hours ahead of UTC, winter time one. */
-const WINTER = Date.parse('2026-10-25T03:00:00Z');
+const zone = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const offsets = new Map<number, number>();
+/** How far the wall clock is ahead of UTC at this moment. Asked once per hour, because the calendar is slow. */
+function ahead(utc: number): number {
+  const hour = Math.floor(utc / 3600_000);
+  let o = offsets.get(hour);
+  if (o === undefined) {
+    const p = Object.fromEntries(zone.formatToParts(hour * 3600_000).map(x => [x.type, Number(x.value)]));
+    o = Date.UTC(p['year']!, p['month']! - 1, p['day'], p['hour'], p['minute'], p['second']) - hour * 3600_000;
+    offsets.set(hour, o);
+  }
+  return o;
+}
 export function toUtc(local: string): number {
-  const asIf = Date.parse(local.replace(' ', 'T') + 'Z');
-  return asIf - (asIf < WINTER ? 2 : 1) * HOUR;
+  const asIf = Date.parse(local.replace(' ', 'T') + 'Z'), first = asIf - ahead(asIf);
+  return asIf - ahead(first);
 }
 /** Back to the wall clock, for people. */
-export const wall = (utc: number) => new Date(utc + (utc + 2 * HOUR < WINTER ? 2 : 1) * HOUR);
+export const wall = (utc: number) => new Date(utc + ahead(utc));
 
 export interface Call { at: number; tool: string; status: string; ms: number; chars: number }
 export interface Talk extends Row {

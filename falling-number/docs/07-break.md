@@ -10,7 +10,7 @@ The diagnosis itself. The hardest objection was that customers with long lists m
 
 **What happened.** The function that sizes a cause returned a negative number for points lost. The diagnosis hid this by taking the absolute value, so its result looked right. The screen did not hide it: it said that the real cause "explains nothing" and gave the welcome offer 1.1 points.
 
-**Fixed.** Lost points are positive, a mark that helped is negative, and there is a test for each direction. The absolute value is gone. It had been put there because the sign looked odd, and that was the moment to ask why.
+**Fixed.** Lost points are positive, a mark that helped is negative, and there is a test for each direction. (Step 8 later replaced the whole function.) The absolute value is gone. It had been put there because the sign looked odd, and that was the moment to ask why.
 
 ## 2. The answer contradicted the customer
 

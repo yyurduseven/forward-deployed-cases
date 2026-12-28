@@ -1,0 +1,15 @@
+{
+  "slug": "falling-number",
+  "title": "Why did the number drop?",
+  "subject": "An automated support agent that needs people more often than last week",
+  "summary": "For weeks the agent solved 71% of conversations on its own, then 61%. The real cause was invented and sealed by another agent before anyone looked at the data.",
+  "try": "Cut the drop, test the suspects, read a conversation. When you are sure, open the seal.",
+  "fiction": "The company, its customers and every conversation are made up.",
+  "date": "2026-12-28",
+  "cast": [
+    ["The data maker", "is a separate agent. It invented the company, the data and the cause, and sealed the cause."],
+    ["The customer", "is a second agent, playing the head of customer service. It did not know the cause either."],
+    ["The challenger", "is a third agent. It attacked the plan before the data was opened."],
+    ["The reviewer", "is a fourth agent. It did its own analysis before judging this one."]
+  ]
+}

@@ -1,8 +1,9 @@
 // The four tools, on made-up rows with a cause we planted ourselves.
 import { describe, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { explained, onset, pairs, scan, split, suspect, type Row } from '../src/drop.ts';
+import { onset, pairs, scan, split, type Row } from '../src/drop.ts';
 import { count, gap, range, rate } from '../src/rates.ts';
+import { together } from '../src/together.ts';
 
 interface R extends Row { kind: string; mark: boolean; color: string }
 function dice(seed: number) {
@@ -55,29 +56,6 @@ test('scan puts the slice that was hit first, and leaves small ones out', () => 
   assert.equal(scan(b.slice(0, 90), a, columns).length, 0);
 });
 
-describe('explained', () => {
-  const world = (share: number, seed: number) => rows(30000, seed, r => { const mark = r() < share; return { ...plain(r), mark, p: mark ? .3 : .7 }; });
-  test('finds the size of a planted cause, as points lost', () => close(explained(world(.05, 11), world(.25, 12), r => r.mark), 8, 1));
-  test('a mark that helped comes out negative', () => assert.ok(explained(world(.25, 13), world(.05, 14), r => r.mark) < -6));
-  test('a mark that changed nothing explains nothing', () => {
-    const f = (share: number, seed: number) => rows(30000, seed, r => ({ ...plain(r), mark: r() < share, p: .7 }));
-    close(explained(f(.05, 15), f(.5, 16), r => r.mark), 0, .6);
-  });
-  test('a mark that sits on difficult rows is not blamed for their difficulty', () => {
-    const f = (share: number, seed: number) => rows(40000, seed, r => { const x = plain(r), hard = x.kind === 'hard'; return { ...x, mark: hard ? r() < share : r() < share / 10, p: hard ? .4 : .8 }; });
-    const b = f(.1, 17), a = f(.6, 18);
-    close(explained(b, a, r => r.mark), 6.7, .7, 'on its own the mark looks guilty:');
-    close(explained(b, a, r => r.mark, r => r.kind), 0, .6, 'among its own kind it is innocent:');
-  });
-});
-
-test('suspect compares with the rows that were not touched', () => {
-  // everything fell by 5 points, red fell by 15
-  const b = rows(40000, 19, r => ({ ...plain(r), p: .7 })), a = rows(40000, 20, r => { const x = plain(r); return { ...x, p: x.color === 'red' ? .55 : .65 }; });
-  const v = suspect(b, a, r => r.color === 'red');
-  close(v.excess, -10, 1); close(v.points, -3, .4);
-});
-
 describe('onset', () => {
   test('finds the row at which a planted step began', () => {
     const o = onset(rows(6000, 21, (r, i) => ({ ...plain(r), p: i < 4500 ? .7 : .4 })))!;
@@ -93,11 +71,35 @@ describe('onset', () => {
   test('needs enough rows on both sides', () => assert.equal(onset(rows(60, 22, r => ({ ...plain(r), p: .5 }))), null));
 });
 
+describe('together', () => {
+  // two changes at once. The first costs 20 points per row, the second nothing, but both sit on the same rows half of the time
+  const world = (on: boolean, seed: number) => rows(20000, seed, r => { const x = plain(r), first = on && r() < .3, second = on && (first ? r() < .8 : r() < .2); return { ...x, mark: first, color: second ? 'red' : 'blue', p: (x.kind === 'hard' ? .5 : .8) - (first ? .2 : 0) }; });
+  const b = world(false, 40), a = world(true, 41), suspects = [{ name: 'guilty', touched: (r: R) => r.mark }, { name: 'bystander', touched: (r: R) => r.color === 'red' }];
+  test('the bystander is cleared, although alone it looks guilty', () => {
+    assert.ok(together(b, a, [suspects[1]!], [r => r.kind])[0]!.low > 3, 'alone it looks guilty');
+    const [guilty, bystander] = together(b, a, suspects, [r => r.kind]);
+    close(guilty!.points, 6, .8); assert.ok(guilty!.low > 4.5 && guilty!.low < guilty!.points && guilty!.high > guilty!.points);
+    assert.ok(bystander!.low < 0 && bystander!.high > 0);
+  });
+  test('a mark that sits on difficult rows is not blamed for their difficulty', () => {
+    const f = (share: number, seed: number) => rows(40000, seed, r => { const x = plain(r), hard = x.kind === 'hard'; return { ...x, mark: hard ? r() < share : r() < share / 10, p: hard ? .4 : .8 }; });
+    const old = f(.1, 17), now = f(.6, 18), run = (kinds: ((r: R) => string)[]) => together(old, now, [suspects[0]!], kinds)[0]!;
+    assert.ok(run([]).low > 5, 'without a look at the kind of row it looks guilty');
+    close(run([r => r.kind]).points, 0, .8, 'among its own kind it is innocent:');
+  });
+  test('a mark that helped comes out negative', () => assert.ok(together(world(true, 50), world(false, 51), suspects, [r => r.kind])[0]!.high < 0));
+  test('its range is honest: a cause of nothing is called something in about one week of twenty', () => {
+    let wrong = 0;
+    for (let s = 0; s < 200; s++) { const make = (n: number, seed: number, share: number) => rows(n, seed, r => ({ ...plain(r), mark: r() < share, p: .7 })); const [e] = together(make(1500, 5000 + s, 0), make(700, 9000 + s, .4), [suspects[0]!], [r => r.kind]); if (e!.low > 0 || e!.high < 0) wrong++; }
+    assert.ok(wrong >= 2 && wrong <= 22, `${wrong} of 200`);
+  });
+  test('a column that repeats another one does not break it', () => assert.ok(Number.isFinite(together(b, a, suspects, [r => r.kind, r => r.kind])[0]!.points)));
+});
+
 test('in a week in which nothing happened, nobody is found guilty', () => {
   let loud = 0;
   for (let s = 100; s < 130; s++) {
-    const b = rows(8000, s, r => ({ ...plain(r), mark: r() < .1, p: .7 })), a = rows(2700, s + 1000, r => ({ ...plain(r), mark: r() < .1, p: .7 }));
-    if (Math.abs(explained(b, a, r => r.mark)) > .5) loud++;
+    const b = rows(8000, s, r => ({ ...plain(r), p: .7 })), a = rows(2700, s + 1000, r => ({ ...plain(r), p: .7 }));
     if (scan(b, a, { kind: r => r.kind, color: r => r.color }).some(x => Math.abs(x.part.gap) > 4)) loud++;
   }
   assert.equal(loud, 0);

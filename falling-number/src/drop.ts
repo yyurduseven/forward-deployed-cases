@@ -1,4 +1,4 @@
-// Four tools for a rate that moved. They know nothing about the company or its columns.
+// Three tools for a rate that moved. The fourth is in together.ts. They know nothing about the company or its columns.
 import { count, gap, groupBy, rate, type Count } from './rates.ts';
 
 export interface Row { solved: boolean; at: number }
@@ -51,7 +51,7 @@ export function pairs<T>(columns: Record<string, (r: T) => string>): Record<stri
   return out;
 }
 
-export interface Onset { at: number; /** Log-likelihood won by assuming a step. */ strength: number; before: Count; after: Count; /** Hours that explain the data almost as well. */ from: number; to: number }
+export interface Onset { at: number; /** Log-likelihood won by assuming a step. */ strength: number; before: Count; after: Count; /** The step lies somewhere in here: the last row before the earliest good place, to the latest one. */ from: number; to: number }
 
 const ll = (c: Count) => (c.n && c.solved && c.solved < c.n ? c.solved * Math.log(c.solved / c.n) + (c.n - c.solved) * Math.log(1 - c.solved / c.n) : 0);
 
@@ -59,44 +59,16 @@ const ll = (c: Count) => (c.n && c.solved && c.solved < c.n ? c.solved * Math.lo
 export function onset<T extends Row>(rows: readonly T[], least = 50): Onset | null {
   const s = [...rows].sort((a, b) => a.at - b.at), all = count(s), flat = ll(all);
   let solved = 0, best: Onset | null = null;
-  const tried: { at: number; strength: number }[] = [];
+  const tried: { at: number; after: number; strength: number }[] = [];
   s.forEach((r, i) => {
     if (i >= least && i <= s.length - least && r.at !== s[i - 1]!.at) {
       const before = { n: i, solved }, after = { n: all.n - i, solved: all.solved - solved }, strength = ll(before) + ll(after) - flat;
-      tried.push({ at: r.at, strength });
+      tried.push({ at: r.at, after: s[i - 1]!.at, strength });
       if (!best || strength > best.strength) best = { at: r.at, strength, before, after, from: r.at, to: r.at };
     }
     solved += Number(r.solved);
   });
   if (!best) return null;
-  const found: Onset = best, close = tried.filter(t => t.strength > found.strength - 2).map(t => t.at);
-  return { ...found, from: Math.min(...close), to: Math.max(...close) };
-}
-
-export interface Verdict { touched: [Count, Count]; control: [Count, Count]; /** Change of the touched group beyond the control group's. */ excess: number; points: number }
-
-/** Did the group that was touched by a change lose more than the one that was not? */
-export function suspect<T extends Row>(before: readonly T[], after: readonly T[], touched: (r: T) => boolean): Verdict {
-  const part = (rows: readonly T[], yes: boolean) => count(rows.filter(r => touched(r) === yes));
-  const tb = part(before, true), ta = part(after, true), cb = part(before, false), ca = part(after, false);
-  const excess = (rate(ta) - rate(tb)) - (cb.n && ca.n ? rate(ca) - rate(cb) : 0);
-  return { touched: [tb, ta], control: [cb, ca], excess: excess * HUNDRED, points: excess * (after.length ? ta.n / after.length : 0) * HUNDRED };
-}
-
-/**
- * How many points were lost because more rows carry a mark (here: an answer that was cut off)?
- * Every marked row beyond the usual share is compared with unmarked rows of its own kind, so that
- * a mark that mostly hits difficult cases does not get the blame for their difficulty.
- * Positive means points lost. A mark that helped comes out negative.
- */
-export function explained<T extends Row>(before: readonly T[], after: readonly T[], marked: (r: T) => boolean, kind: (r: T) => string = () => ''): number {
-  const b = groupBy(before, kind), a = groupBy(after, kind);
-  let points = 0;
-  for (const [k, rows] of a) {
-    const old = b.get(k) ?? [], hit = rows.filter(marked), rest = rows.filter(r => !marked(r));
-    if (!hit.length || !rest.length || !old.length) continue;
-    const more = hit.length / rows.length - old.filter(marked).length / old.length;
-    points += rows.length / after.length * more * (rate(count(rest)) - rate(count(hit))) * HUNDRED;
-  }
-  return points;
+  const found: Onset = best, close = tried.filter(t => t.strength > found.strength - 3);
+  return { ...found, from: Math.min(...close.map(t => t.after)), to: Math.max(...close.map(t => t.at)) };
 }

@@ -2,7 +2,7 @@
 //   npm run pack   writes demo/data.ts
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { cut, looked, read } from './diagnose.ts';
+import { cut, diagnose, looked, read } from './diagnose.ts';
 import { csv, longest, type Talk } from './load.ts';
 
 const B36 = '0123456789abcdefghijklmnopqrstuvwxyz';
@@ -16,7 +16,7 @@ const NAMED: Record<string, (t: Talk) => string> = {
 };
 
 export function pack(root: string): string {
-  const { talks } = read(root), columns: Record<string, { values: string[]; rows: string }> = {};
+  const { talks, doubles } = read(root), d = diagnose(talks), columns: Record<string, { values: string[]; rows: string }> = {};
   for (const [name, of] of Object.entries(NAMED)) {
     const n = new Map<string, number>();
     for (const t of talks) n.set(of(t), (n.get(of(t)) ?? 0) + 1);
@@ -30,7 +30,7 @@ export function pack(root: string): string {
   const transcripts = readFileSync(join(root, 'data', 'transcripts.jsonl'), 'utf8').trim().split('\n').map(l => JSON.parse(l) as { conversation_id: string; messages: { from: string; text: string }[] })
     .filter(x => place.has(x.conversation_id)).map(x => ({ row: place.get(x.conversation_id)!, lines: x.messages.map(m => (m.from === 'customer' ? 'c' : 'a') + m.text) }));
   const changes = csv(readFileSync(join(root, 'data', 'changes.csv'), 'utf8')).map(c => ({ day: (Date.parse(c['date']!) - DAY0) / 864e5, time: c['time']!, text: c['change']!, by: c['reported_by']! }));
-  return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ day, hour, solved, asked, columns, changes, transcripts })};\n`;
+  return `// Made by "npm run pack" from the files in data/. Do not edit.\nexport const DATA = ${JSON.stringify({ day, hour, solved, asked, columns, changes, transcripts, doubles, effects: d.effects })};\n`;
 }
 
 if (import.meta.main) {

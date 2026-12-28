@@ -1,6 +1,7 @@
 // Find the cause yourself: the same data, the same tools, and the seal at the end.
-import { explained, split, suspect, type Row } from '../src/drop.ts';
-import { count, range, rate } from '../src/rates.ts';
+import { split, type Row } from '../src/drop.ts';
+import { count, rate } from '../src/rates.ts';
+import type { Effect } from '../src/together.ts';
 import { DATA } from './data.ts';
 import { SEAL } from './seal.ts';
 
@@ -35,24 +36,23 @@ function unpack(): R[] {
   });
 }
 
-type Test = { label: string; run: (b: R[], a: R[]) => number; touched: string; is: (r: R) => boolean };
-const share = (is: (r: R) => boolean, kind?: (r: R) => string) => (b: R[], a: R[]) => explained(b, a, is, kind);
-const fell = (is: (r: R) => boolean) => (b: R[], a: R[]) => -suspect(b, a, is).points;
-const make = (label: string, touched: string, is: (r: R) => boolean, run: (is: (r: R) => boolean) => Test['run']): Test => ({ label, touched, is, run: run(is) });
-const TESTS: Test[] = [
-  make('The welcome offer', 'New customers', r => r['customer'] === 'new', is => share(is)),
-  make('Agent release 3.8', 'Conversations led by release 3.8', r => r['release'] === '3.8', is => share(is, r => String(r['channel']))),
-  make('The lower refund limit', 'Refunds and damaged goods', r => r['topic'] === 'refund' || r['topic'] === 'missing_or_damaged', fell),
-  make('The late shift until 22:00', 'Conversations from 20:00 to 22:00', r => r['evening'] === '20:00 to 22:00', fell),
-  make('Courier delays in the north', 'Region north', r => r['region'] === 'north', fell),
-  make('The shorter help articles', 'Conversations that searched the help pages', r => r['help'] === 'yes', fell),
-  make('The login code by text message', 'Account and login', r => String(r['topic']).startsWith('account'), fell),
-  make('Packaging lines in the order lists', 'Order lists of exactly 8,000 characters', r => r['length'] === 'exactly 8,000', is => share(is)),
+/** All suspects were weighed at once by src/together.ts, each with the others held still. */
+const EFFECTS = DATA.effects as unknown as Record<string, Effect>;
+const SUSPECTS: [name: string, label: string, touched: string][] = [
+  ['welcome offer', 'The welcome offer', 'New customers since Monday'],
+  ['release 3.8', 'Agent release 3.8', 'Conversations led by release 3.8'],
+  ['refund limit', 'The lower refund limit', 'Refunds and damaged goods since Tuesday'],
+  ['late shift', 'The late shift until 22:00', 'Conversations from 20:00 to 22:00 since Monday'],
+  ['courier, north', 'Courier delays in the north', 'Region north since 6 November'],
+  ['help articles', 'The shorter help articles', 'Conversations that searched the help pages since Tuesday, 14:00'],
+  ['login code', 'The login code by text message', 'Account and login since 4 November'],
+  ['cut lists', 'Packaging lines in the order lists', 'Conversations with an order list of exactly 8,000 characters'],
 ];
+const points = (x: number) => (x < 0 ? `a gain of ${(-x).toFixed(1)}` : `a loss of ${x.toFixed(1)}`);
 
 function mount(root: HTMLElement) {
   const all = unpack(), before = all.filter(r => r.day < SUNDAY), after = all.filter(r => r.day >= BAD), total = -split(before, after, () => '').change;
-  let column = 'customer', filters: [string, string][] = [], tested: Test | null = null, open = false, note = '', shown = 0;
+  let column = 'customer', filters: [string, string][] = [], tested: string | null = null, open = false, note = '', shown = 0;
   root.classList.add('fn');
   const inside = (r: R) => filters.every(([c, v]) => r[c] === v);
 
@@ -77,6 +77,7 @@ function mount(root: HTMLElement) {
     chart.replaceChildren(
       h('figcaption', { role: 'status' }, h('b', {}, filters.length ? filters.map(([, v]) => nice(v)).join(', ') : 'Everyone'), b.n ? ` ${pct(rate(b))} solved without a human before, ` : ' did not exist before, ', h('b', {}, a.n ? pct(rate(a)) : 'none'), ' in the bad week'),
       plot, weeks, log, h('p', { class: 'fn-note', role: 'status' }, note || 'The dots are the company\'s change log. Tap one to read it.'),
+      h('p', { class: 'fn-note' }, `Before is 12 October to 7 November, the bad week is shaded. Sunday 8 November is on neither side, because the first signs appear that evening. ${DATA.doubles} double rows were thrown away.`),
       Object.assign(h('details', {}, h('summary', { 'data-k': 'whole' }, `The whole change log, ${DATA.changes.length} entries`), h('ul', {}, ...DATA.changes.map(c => h('li', {}, h('b', {}, `${date(c.day)}${c.time ? `, ${c.time}` : ''}. `), `${c.text}. `, h('span', { class: 'fn-note' }, c.by || 'nobody'))))), { open: chart.querySelector('details')?.open ?? false }));
   }
 
@@ -94,18 +95,16 @@ function mount(root: HTMLElement) {
           h('span', {}, p.before.n ? pct(rate(p.before)) : 'none', ' to ', h('b', {}, p.after.n ? pct(rate(p.after)) : 'none')), h('span', { class: 'fn-bar' }, bar),
           h('small', {}, `${pct(p.before.n / Math.max(1, b.length))} of conversations before, ${pct(p.after.n / Math.max(1, a.length))} in the bad week. ${cost(p) > 0 ? 'Costs' : 'Gains'} ${Math.abs(cost(p)).toFixed(1)} points`));
       })),
-      b.length < 30 || a.length < 30 ? '' : h('p', { class: 'fn-mix' }, `Of ${Math.abs(s.change).toFixed(1)} points here, ${Math.abs(s.mix).toFixed(1)} come from a different mix of these groups, ${Math.abs(s.worse).toFixed(1)} from worse results inside them.`));
+      b.length < 30 || a.length < 30 ? '' : h('p', { class: 'fn-mix' }, `${s.change < 0 ? 'Down' : 'Up'} ${Math.abs(s.change).toFixed(1)} points here. A different mix of these groups ${s.mix < 0 ? 'cost' : 'gained'} ${Math.abs(s.mix).toFixed(1)}, ${s.worse < 0 ? 'worse results inside them cost' : 'better results inside them gained'} ${Math.abs(s.worse).toFixed(1)}.`));
   }
 
   function drawCourt() {
-    const verdict = tested && (() => {
-      const pts = tested.run(before, after), b = count(before.filter(tested.is)), a = count(after.filter(tested.is)), [lo, hi] = range(a);
-      return h('div', { class: 'fn-verdict', role: 'status', 'data-hit': String(pts > total / 2) },
-        h('strong', {}, pts <= .05 ? 'Explains nothing' : `Explains ${pts.toFixed(1)} of ${total.toFixed(1)} points`),
-        h('p', {}, `${tested.touched}: ${b.n ? pct(rate(b)) : 'none'} solved before, ${pct(rate(a))} in the bad week (between ${(lo * 100).toFixed(0)}% and ${(hi * 100).toFixed(0)}%). They were ${pct(b.n / before.length)} of all conversations, then ${pct(a.n / after.length)}. Counted alone: two suspects can claim the same conversation.`));
-    })();
-    court.replaceChildren(h('h3', {}, 'Test a suspect'), h('div', { class: 'fn-suspects' }, ...TESTS.map(t => h('button', { type: 'button', 'aria-pressed': String(t === tested), 'data-k': 't' + t.label, click: () => { tested = t; draw(); } }, t.label))),
-      verdict || h('p', { class: 'fn-note' }, 'Each one changed at about the same time. How much of the drop can it explain?'));
+    const row = SUSPECTS.find(x => x[0] === tested), e = row && EFFECTS[row[0]]!, seen = !!e && e.low > 0;
+    court.replaceChildren(h('h3', {}, 'Test a suspect'), h('div', { class: 'fn-suspects' }, ...SUSPECTS.map(([name, label]) => h('button', { type: 'button', 'aria-pressed': String(name === tested), 'data-k': 't' + name, click: () => { tested = name; draw(); } }, label))),
+      row && e ? h('div', { class: 'fn-verdict', role: 'status', 'data-hit': String(e.points > total / 2) },
+        h('strong', {}, seen ? `Costs about ${e.points.toFixed(1)} of ${total.toFixed(1)} points` : 'No loss that we can see'),
+        h('p', {}, `${seen ? `Likely between ${e.low.toFixed(1)} and ${e.high.toFixed(1)}` : `Somewhere between ${points(e.low)} and ${points(e.high)}`} points, with all other suspects held still. ${row[2]}: ${e.touched} in the bad week.`))
+        : h('p', { class: 'fn-note' }, 'Each one changed at about the same time. How much of the drop can it explain?'));
   }
 
   function drawTalk() {
