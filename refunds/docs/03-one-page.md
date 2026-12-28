@@ -19,6 +19,7 @@ A support person with a customer's email open. They want to answer it in one go 
 
 - **Real payments.** The payment company is a stand-in. No real customer is paid by this version.
 - **Sign-in.** You pick your name from a list. Before real use, this is the first thing to add.
+- **Reading orders and tracking by itself.** They come from a file here. A real shop needs both connections before it can use this.
 - **Alerts.** Refunds waiting for a yes are on a list. Nobody gets a message.
 - **Orders sent in two parcels.** One order is one parcel here.
 - **Getting money back** when a lost parcel turns up. The owner does not want it.

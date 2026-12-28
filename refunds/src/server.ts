@@ -17,6 +17,9 @@ const app = new App(store, PEOPLE);
 app.desk.recover();
 setInterval(() => { app.sweep().catch(e => console.error(e)); }, 60_000).unref();
 
+const compare = async () => { for (const d of await app.compare()) console.log(`COMPARE ${d.order}: ${d.text}`); };
+setInterval(() => { compare().catch(e => console.error(e)); }, 24 * 3600_000).unref();
+
 const site = await bundle(root);
 const TYPES: Record<string, string> = { html: 'text/html; charset=utf-8', js: 'text/javascript', css: 'text/css' };
 

@@ -23,10 +23,10 @@ if (import.meta.main) {
   const now = () => Date.parse('2026-03-06T09:00:00Z');
   const store = new SqliteStore(db);
   store.addOrder({
-    id: 'A', customer: 'A', email: 'a@example.com', promised: '2026-03-02', frostDays: 0, handed: '2026-02-27',
-    lastSeen: '2026-03-05', arrived: '2026-03-05', card: 1900, voucher: 0, units: [{ id: 'A1', name: 'Fern', kind: 'plant', cents: 1900 }],
+    id: 'A', customer: 'A', email: 'a@example.com', promised: '2026-03-02', frostFrom: null, frostTo: null, handed: '2026-02-27',
+    lastSeen: '2026-03-05', arrived: '2026-03-05', checked: '2026-03-06', card: 1900, voucher: 0, units: [{ id: 'A1', name: 'Fern', kind: 'plant', cents: 1900 }],
   });
   const company = filePayments(bank, now, when);
   const desk = new Desk(store, { card: company, voucher: company }, now, PEOPLE);
-  await desk.refund({ request: 'q', order: 'A', by: 'Lea', reported: '2026-03-06', neverCame: false, harms: { A1: 'died' } });
+  await desk.refund({ request: 'q', order: 'A', by: 'Lea', reported: '2026-03-06', neverCame: false, harms: { A1: 'died' }, second: false });
 }

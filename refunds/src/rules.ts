@@ -4,6 +4,7 @@ import { nice, type Day, type Harm, type Order, type Unit } from './types.ts';
 export const SETTINGS = {
   lateAfterWorkingDays: 2,
   lostAfterDays: 10,
+  trackingGoodForDays: 2,
   reportWithinLate: 14,
   reportWithinOnTime: 3,
   sadWaitDays: 7,
@@ -11,7 +12,7 @@ export const SETTINGS = {
 };
 export type Settings = typeof SETTINGS;
 
-export interface Verdict { what: 'pay' | 'wait' | 'no'; why: string }
+export interface Verdict { what: 'pay' | 'wait' | 'no' | 'ask'; why: string }
 
 const DAY = 86400000;
 const ms = (d: Day) => Date.parse(d + 'T00:00:00Z');
@@ -32,15 +33,17 @@ export function workingDaysBetween(from: Day, to: Day): number {
 export type Parcel =
   | { state: 'arrived'; on: Day; late: boolean }
   | { state: 'lost'; since: Day }
-  | { state: 'moving'; lostOn: Day };
+  | { state: 'moving'; lostOn: Day }
+  | { state: 'unread'; checked: Day };
 
 export function parcel(o: Order, today: Day, s: Settings = SETTINGS): Parcel {
   if (o.arrived) {
-    const due = addDays(o.promised, o.frostDays);
-    return { state: 'arrived', on: o.arrived, late: workingDaysBetween(due, o.arrived) >= s.lateAfterWorkingDays };
+    const held = o.frostFrom && o.frostTo ? workingDaysBetween(addDays(o.frostFrom, -1), o.frostTo) : 0;
+    return { state: 'arrived', on: o.arrived, late: workingDaysBetween(o.promised, o.arrived) - held >= s.lateAfterWorkingDays };
   }
   const since = o.lastSeen ?? o.handed;
   const lostOn = addDays(since, s.lostAfterDays);
+  if (today >= lostOn && daysBetween(o.checked, today) > s.trackingGoodForDays) return { state: 'unread', checked: o.checked };
   return today >= lostOn ? { state: 'lost', since } : { state: 'moving', lostOn };
 }
 
@@ -67,6 +70,7 @@ export function decide(o: Order, u: Unit, harm: Harm, reported: Day, today: Day,
 export function decideNeverCame(o: Order, today: Day, s: Settings = SETTINGS): Verdict {
   const p = parcel(o, today, s);
   if (p.state === 'arrived') return { what: 'no', why: `Tracking says it arrived on ${nice(p.on)}.` };
+  if (p.state === 'unread') return { what: 'wait', why: `Tracking was last read on ${nice(p.checked)}. Read it again before calling the parcel lost.` };
   if (p.state === 'moving') return { what: 'wait', why: `It counts as lost on ${nice(p.lostOn)} if it does not move before then.` };
   return { what: 'pay', why: `No movement since ${nice(p.since)}, so it is lost.` };
 }

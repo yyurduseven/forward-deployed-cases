@@ -1,10 +1,10 @@
 // The screen. On the website it runs the whole desk in the browser tab; with `npm start` it talks to the server.
-import { App, METHODS, type Api, type Company, type OrderView } from '../src/app.ts';
+import { App, METHODS, type Api, type Company, type Money, type OrderView } from '../src/app.ts';
 import { StandIn, type Mode } from '../src/payments.ts';
 import { MemoryStore } from '../src/store.ts';
 import { madeUpOrders, PEOPLE } from '../src/orders.ts';
 import { euro, nice, type Ask, type Harm, type Leg } from '../src/types.ts';
-import type { Preview } from '../src/desk.ts';
+import type { Difference, Person, Preview, Settlement } from '../src/desk.ts';
 
 type Child = Node | string | null | false;
 function h(tag: string, attrs: Record<string, string | boolean | ((e: Event) => void)> = {}, ...kids: Child[]): HTMLElement {
@@ -35,7 +35,6 @@ const HARMS: [Harm, string][] = [['died', 'Died'], ['broken', 'Broken'], ['sad',
 const STATE: Record<Leg['state'], string> = {
   held: 'waiting for a yes', ready: 'not sent yet', sending: 'on its way', checking: 'checking', paid: 'paid', person: 'needs a person', dropped: 'declined',
 };
-const ME = 'Lea', BOSS = 'Ines (owner)';
 
 function localApi(): Api {
   const store = new MemoryStore();
@@ -54,9 +53,10 @@ function remoteApi(base: string): Api {
 
 export async function mount(root: HTMLElement, api: Api): Promise<void> {
   const today = new Date().toISOString().slice(0, 10);
-  const orders = await api.find('');
-  let id = orders[0]!.id, ask: Ask, view: OrderView, preview: Preview | null = null, company: Company;
-  let said = '', busy = false, pressed = false;
+  const people = await api.people();
+  let orders = await api.find(''), query = '', me: Person = people[0]!;
+  let id = orders[0]!.id, ask: Ask, view: OrderView, preview: Preview | null = null, company: Company, money: Money;
+  let said = '', busy = false, pressed = false, compared: Difference[] | null = null;
 
   // The old way: every press is a new payment, and an error means "it has not gone, do it again".
   const paidIn = new Map(orders.map(o => [o.id, o.card]));
@@ -65,7 +65,7 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
   const oldSent = () => old.truth.filter(p => p.order === id).reduce((n, p) => n + p.cents, 0);
 
   const newAsk = (): Ask => ({
-    request: crypto.randomUUID(), order: id, by: ME, reported: today,
+    request: crypto.randomUUID(), order: id, by: me.name, reported: today, second: false,
     ...structuredClone(STORY[id]?.ask ?? { neverCame: false, harms: {} }),
   });
 
@@ -95,11 +95,14 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
     if (mode !== 'down') await fly('back', mode === 'lost' ? .5 : 1);
   };
 
+  const search = h('input', { type: 'search', placeholder: 'Name, email or number', 'data-k': 'search', input: e => { query = (e.target as HTMLInputElement).value; void api.find(query).then(list => { orders = list; renderTabs(); }); } });
+  const who = h('select', { 'data-k': 'who', change: e => { me = people[(e.target as HTMLSelectElement).selectedIndex]!; ask.by = me.name; said = ''; void load(); } }, ...people.map(p => h('option', {}, p.name)));
+  const top = h('div', { class: 'rd-top' }, h('label', {}, h('span', {}, 'Find an order'), search), h('label', {}, h('span', {}, 'You are'), who));
   const tabs = h('div', { class: 'rd-tabs', role: 'group', 'aria-label': 'Made-up orders' });
   const desk = h('section', { class: 'rd-desk', 'aria-label': 'The refund desk' });
   const bank = h('section', { class: 'rd-bank', 'aria-label': 'The payment company' });
   const foot = h('div', { class: 'rd-foot' });
-  root.replaceChildren(tabs, h('div', { class: 'rd-grid' }, desk, wire, bank), foot);
+  root.replaceChildren(top, tabs, h('div', { class: 'rd-grid' }, desk, wire, bank), foot);
   root.classList.add('rd');
 
   const act = async (work: () => Promise<string | void>) => {
@@ -109,6 +112,8 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
     busy = false;
     await load();
   };
+  /** The form changed, so the next press is a new request. */
+  const changed = () => { ask.request = crypto.randomUUID(); pressed = false; said = ''; void load(); };
 
   const send = (request: string, by: string) => act(async () => {
     const amount = preview?.card ?? 0;
@@ -123,17 +128,20 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
     return '';
   });
 
+  const open = (order: string) => { id = order; ask = newAsk(); pressed = false; said = ''; void load(); };
+
   function renderTabs() {
+    if (!orders.length) return tabs.replaceChildren(h('p', {}, `No order matches "${query}". Try a name, an email or an order number.`));
     tabs.replaceChildren(...orders.map(o => h('button', {
       type: 'button', 'aria-pressed': String(o.id === id), 'data-k': 'tab' + o.id,
-      click: () => { id = o.id; ask = newAsk(); pressed = false; said = ''; void load(); },
+      click: () => open(o.id),
     }, h('b', {}, STORY[o.id]?.label ?? o.id), h('span', {}, `${o.customer}, ${o.id}`))));
   }
 
   function renderDesk() {
     const o = view.order, p = view.parcel, live = view.refunds.at(-1);
-    const where = p.state === 'arrived' ? `Arrived ${p.late ? 'late' : 'on time'} on ${nice(p.on)}, promised for ${nice(o.promised)}${o.frostDays ? ` and held ${o.frostDays} days for frost` : ''}.`
-      : p.state === 'lost' ? `Promised for ${nice(o.promised)}. No movement since ${nice(p.since)}.` : `Promised for ${nice(o.promised)}. Still moving.`;
+    const where = p.state === 'arrived' ? `Arrived ${p.late ? 'late' : 'on time'} on ${nice(p.on)}, promised for ${nice(o.promised)}${o.frostFrom ? `, held back for frost from ${nice(o.frostFrom)} to ${nice(o.frostTo!)}` : ''}.`
+      : p.state === 'lost' ? `Promised for ${nice(o.promised)}. No movement since ${nice(p.since)}.` : p.state === 'unread' ? `Promised for ${nice(o.promised)}. Tracking was last read on ${nice(p.checked)}.` : `Promised for ${nice(o.promised)}. Still moving.`;
     const locked = view.refunds.some(r => r.status !== 'declined');
     const answer = h('div', { class: 'rd-answer', role: 'status', 'data-head': view.answer.head },
       h('p', { class: 'rd-q' }, 'Have they had their money?'), h('strong', {}, view.answer.head), h('p', {}, view.answer.text));
@@ -146,35 +154,45 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
         ask.neverCame ? null : h('div', { class: 'rd-pick' }, ...[['', 'Fine'] as const, ...choices].map(([x, label]) => h('label', {},
           Object.assign(h('input', {
             type: 'radio', name: `${o.id}-${u.id}`, value: x, 'data-k': u.id + x,
-            change: () => { if (x) ask.harms[u.id] = x; else delete ask.harms[u.id]; ask.request = crypto.randomUUID(); pressed = false; said = ''; void load(); },
+            change: () => { if (x) ask.harms[u.id] = x; else delete ask.harms[u.id]; ask.second = false; changed(); },
           }), { checked: (ask.harms[u.id] ?? '') === x }), h('span', {}, label)))),
-        v ? h('p', { class: 'rd-why', 'data-what': v.what }, v.what === 'pay' ? 'Pay. ' : v.what === 'wait' ? 'Wait. ' : 'No. ', v.why) : null);
+        v ? h('p', { class: 'rd-why', 'data-what': v.what }, v.what === 'pay' ? 'Pay. ' : v.what === 'wait' ? 'Wait. ' : v.what === 'ask' ? '' : 'No. ', v.why) : null,
+        v?.what === 'ask' ? h('button', { type: 'button', 'data-k': 'second', click: () => { ask.second = true; changed(); } }, 'Yes, it is a second one') : null);
     });
     const never = view.parcel.state === 'arrived' ? null : h('label', { class: 'rd-never' },
-      Object.assign(h('input', { type: 'checkbox', 'data-k': 'never', disabled: locked, change: (e: Event) => { ask.neverCame = (e.target as HTMLInputElement).checked; ask.request = crypto.randomUUID(); pressed = false; void load(); } }), { checked: ask.neverCame }),
+      Object.assign(h('input', { type: 'checkbox', 'data-k': 'never', disabled: locked, change: (e: Event) => { ask.neverCame = (e.target as HTMLInputElement).checked; changed(); } }), { checked: ask.neverCame }),
       h('span', {}, 'The customer says it never came'));
+    const wrote = h('label', { class: 'rd-day' }, h('span', {}, 'The customer wrote on'), Object.assign(
+      h('input', { type: 'date', max: today, 'data-k': 'day', change: e => { const v = (e.target as HTMLInputElement).value; if (v) { ask.reported = v; changed(); } } }), { value: ask.reported }));
 
     const parts = preview ? [preview.card && `${euro(preview.card)} card`, preview.voucher && `${euro(preview.voucher)} voucher`].filter(Boolean).join(', ') : '';
     const buttons = h('div', { class: 'rd-do' });
     if (!pressed) {
-      buttons.append(h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', disabled: !preview?.cents, click: () => void send(ask.request, ME) },
+      buttons.append(h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', disabled: !preview?.cents, click: () => void send(ask.request, me.name) },
         preview?.cents ? `Refund ${euro(preview.cents)}` : 'Nothing to refund'),
-        h('small', {}, preview?.cents ? parts + (preview.needsYes ? '. Over €60, so the owner has to say yes.' : '') : ''));
+        h('small', {}, preview?.cents ? parts + (preview.needsYes ? '. More than €60 on this order, so it needs a yes.' : '') : ''));
     } else {
       buttons.append(
-        h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', click: () => void send(ask.request, ME) }, 'Press refund again'),
-        h('button', { type: 'button', 'data-k': 'colleague', click: () => void send(crypto.randomUUID(), 'Kofi') }, 'A colleague refunds it too'));
+        h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', click: () => void send(ask.request, me.name) }, 'Press refund again'),
+        h('button', { type: 'button', 'data-k': 'colleague', click: () => void send(crypto.randomUUID(), people.find(p => p !== me && !p.maySayYes)!.name) }, 'A colleague refunds it too'));
     }
-    if (live?.status === 'waiting') buttons.append(
-      h('button', { type: 'button', 'data-k': 'yes', click: () => void act(async () => { const m = company.mode; await api.approve(live.id, BOSS); await travel(m); }) }, 'The owner says yes'),
-      h('button', { type: 'button', 'data-k': 'no', click: () => void act(async () => { await api.decline(live.id, BOSS); ask = newAsk(); pressed = false; }) }, 'The owner says no'));
+    const deciders = people.filter(p => p.maySayYes && !(live?.status === 'waiting' && p.name === live.by));
+    const mayDecide = deciders.includes(me);
     const stuck = view.legs.find(l => l.state === 'person');
-    if (stuck) buttons.append(
-      h('button', { type: 'button', 'data-k': 'out', click: () => void act(() => api.settle(stuck.id, BOSS, 'paid-outside')) }, 'Owner: it was paid outside'),
-      h('button', { type: 'button', 'data-k': 'again', click: () => void act(async () => { const m = company.mode; await api.settle(stuck.id, BOSS, 'again'); await travel(m); }) }, 'Owner: try again'));
+    if ((live?.status === 'waiting' || stuck) && !mayDecide) buttons.append(h('p', { class: 'rd-hint' }, `${deciders.map(p => p.name).join(' or ')} has to decide. Change the name at the top to go on.`));
+    else if (live?.status === 'waiting') buttons.append(
+      h('button', { type: 'button', 'data-k': 'yes', click: () => void act(async () => { const m = company.mode; await api.approve(live.id, me.name); await travel(m); }) }, 'Say yes'),
+      h('button', { type: 'button', 'data-k': 'no', click: () => void act(async () => { await api.decline(live.id, me.name); ask = newAsk(); pressed = false; }) }, 'Say no'));
+    else if (stuck) {
+      const settle = (how: Settlement) => () => void act(async () => { const m = company.mode; await api.settle(stuck.id, me.name, how); if (how === 'again') await travel(m); });
+      const strange = view.outside ?? [];
+      buttons.append(...strange.map(p => h('button', { type: 'button', 'data-k': 'was' + p.id, click: settle({ payment: p.id }) }, `${p.id} was for this`)),
+        h('button', { type: 'button', 'data-k': 'again', click: settle('again') }, strange.length ? 'It was for something else, send ours' : 'Try again'),
+        strange.length ? '' : h('button', { type: 'button', 'data-k': 'other', click: settle('another-way') }, 'I paid it another way'));
+    }
 
     desk.replaceChildren(
-      h('h3', {}, 'The refund desk'), h('p', { class: 'rd-where' }, where), answer, ...lines, never ?? '', buttons,
+      h('h3', {}, 'The refund desk'), h('p', { class: 'rd-where' }, where), answer, wrote, never ?? '', ...lines, buttons,
       h('p', { class: 'rd-said', role: 'status' }, said));
   }
 
@@ -192,28 +210,32 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
         ? h('ul', { class: 'rd-list' }, ...company.list.map(p => h('li', {}, h('span', {}, p.key ? `Payment ${p.id}` : `${p.id}, made on its own page`), h('b', {}, euro(p.cents)))))
         : h('p', { class: 'rd-none' }, 'Nothing.'),
       h('button', { type: 'button', class: 'rd-quiet', 'data-k': 'outside', disabled: pressed, click: () => void act(async () => {
-        await api.outside(id, 1900); return 'Somebody refunded €19.00 on the payment company\'s own page. The desk does not know yet.';
+        await api.outside(id, 1900);
       }) }, 'Refund €19.00 on its own page, past the desk'));
   }
 
   function renderFoot() {
-    const oldWay = oldSent();
+    const oldWay = oldSent(), ourSent = company.list.filter(p => p.key).reduce((n, p) => n + p.cents, 0);
     foot.replaceChildren(
-      h('div', { class: 'rd-sum' }, h('span', {}, 'This desk sent'), h('b', {}, euro(company.sent)), h('small', {}, 'to the card')),
-      h('div', { class: 'rd-sum', 'data-bad': String(oldWay > company.sent) }, h('span', {}, 'By hand, same clicks'), h('b', {}, euro(oldWay)), h('small', {}, 'to the card')),
+      h('div', { class: 'rd-sum' }, h('span', {}, 'This desk sent'), h('b', {}, euro(ourSent)), h('small', {}, 'to the card')),
+      h('div', { class: 'rd-sum', 'data-bad': String(oldWay > ourSent) }, h('span', {}, 'By hand, same clicks'), h('b', {}, euro(oldWay)), h('small', {}, 'to the card')),
       h('button', { type: 'button', 'data-k': 'skip', click: () => void act(async () => { await api.skip(15); }) }, 'Let 15 minutes pass'),
+      h('div', { class: 'rd-open' },
+        h('p', { class: 'rd-listname' }, `Paid out this week: ${euro(money.paidOut)}. Still open: ${money.open.length || 'nothing'}`),
+        h('ul', {}, ...money.open.map(o => h('li', {}, h('button', { type: 'button', class: 'rd-link', 'data-k': 'open' + o.order, click: () => open(o.order) }, `${o.customer}, ${euro(o.cents)}`), h('span', {}, STATE[o.state])))),
+        h('button', { type: 'button', class: 'rd-quiet', 'data-k': 'compare', click: () => void act(async () => { compared = await api.compare(); }) }, 'Compare every order with the payment company'),
+        compared && h('ul', { role: 'status' }, ...(compared.length ? compared.map(d => h('li', {}, `${d.order}: ${d.text}`)) : [h('li', {}, 'Everything matches.')]))),
       h('details', {}, h('summary', { 'data-k': 'log' }, `Journal of this order (${view.journal.length})`),
-        h('ol', {}, ...view.journal.map(j => h('li', {}, h('time', {}, new Date(j.at).toISOString().slice(11, 16)), ` ${j.who} ${j.text}`))),
-        h('ul', { class: 'rd-legs' }, ...view.legs.map(l => h('li', {}, `${l.id}: ${STATE[l.state]}`)))));
+        h('ol', {}, ...view.journal.map(j => h('li', {}, h('time', {}, new Date(j.at).toISOString().slice(11, 16)), ` ${j.who} ${j.text}`)))));
   }
 
   async function load() {
     const k = (document.activeElement as HTMLElement | null)?.dataset?.['k'], open = foot.querySelector('details')?.open;
-    [view, company] = await Promise.all([api.view(id), api.company(id)]);
+    [view, company, money] = await Promise.all([api.view(id), api.company(id), api.money()]);
     preview = pressed ? preview : await api.preview(ask);
     renderTabs(); renderDesk(); renderBank(); renderFoot();
     const d = foot.querySelector('details'); if (d && open) d.open = true;
-    if (k) root.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+    if (k && !root.contains(document.activeElement)) root.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
   }
   ask = newAsk();
   await load();

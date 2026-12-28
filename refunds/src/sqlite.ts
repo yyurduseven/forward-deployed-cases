@@ -1,7 +1,7 @@
 // The same storage in one SQLite file, with the guards written as rules of the database.
 import { DatabaseSync, type SQLOutputValue } from 'node:sqlite';
 import { Taken, type Store } from './store.ts';
-import type { Entry, Leg, LegState, Order, Refund, Unit } from './types.ts';
+import type { Entry, Leg, LegState, Link, Order, Refund, Unit } from './types.ts';
 
 const SCHEMA = `
   PRAGMA journal_mode = WAL;
@@ -10,7 +10,7 @@ const SCHEMA = `
   PRAGMA busy_timeout = 5000;
   CREATE TABLE IF NOT EXISTS orders (
     id TEXT PRIMARY KEY, customer TEXT NOT NULL, email TEXT NOT NULL,
-    promised TEXT NOT NULL, frostDays INTEGER NOT NULL, handed TEXT NOT NULL, lastSeen TEXT, arrived TEXT,
+    promised TEXT NOT NULL, frostFrom TEXT, frostTo TEXT, handed TEXT NOT NULL, lastSeen TEXT, arrived TEXT, checked TEXT NOT NULL,
     card INTEGER NOT NULL CHECK (card >= 0), voucher INTEGER NOT NULL CHECK (voucher >= 0)) STRICT;
   CREATE TABLE IF NOT EXISTS units (
     id TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id), name TEXT NOT NULL,
@@ -24,11 +24,16 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS legs (
     id TEXT PRIMARY KEY, refund TEXT NOT NULL REFERENCES refunds(id), order_id TEXT NOT NULL REFERENCES orders(id),
     dest TEXT NOT NULL CHECK (dest IN ('card', 'voucher')), cents INTEGER NOT NULL CHECK (cents > 0),
-    state TEXT NOT NULL, version INTEGER NOT NULL, firstSent INTEGER, lastSent INTEGER, next INTEGER NOT NULL,
-    doneAt INTEGER, maybe INTEGER NOT NULL, why TEXT NOT NULL, UNIQUE (refund, dest)) STRICT;
+    key TEXT NOT NULL UNIQUE, state TEXT NOT NULL, version INTEGER NOT NULL, firstSent INTEGER, lastSent INTEGER, next INTEGER NOT NULL,
+    doneAt INTEGER, maybe INTEGER NOT NULL, proof TEXT, why TEXT NOT NULL, UNIQUE (refund, dest)) STRICT;
   CREATE INDEX IF NOT EXISTS legs_state ON legs (state, next);
-  CREATE TABLE IF NOT EXISTS known (order_id TEXT NOT NULL, payment TEXT NOT NULL, PRIMARY KEY (order_id, payment)) STRICT;
+  CREATE INDEX IF NOT EXISTS units_order ON units (order_id);
+  CREATE INDEX IF NOT EXISTS refunds_order ON refunds (order_id);
+  CREATE INDEX IF NOT EXISTS legs_order ON legs (order_id);
+  CREATE TABLE IF NOT EXISTS links (
+    payment TEXT PRIMARY KEY, order_id TEXT NOT NULL REFERENCES orders(id), leg TEXT REFERENCES legs(id), who TEXT NOT NULL) STRICT;
   CREATE TABLE IF NOT EXISTS journal (at INTEGER NOT NULL, order_id TEXT NOT NULL, who TEXT NOT NULL, text TEXT NOT NULL) STRICT;
+  CREATE INDEX IF NOT EXISTS journal_order ON journal (order_id);
   CREATE TRIGGER IF NOT EXISTS journal_keeps BEFORE DELETE ON journal BEGIN SELECT RAISE(ABORT, 'the journal is only added to'); END;
   CREATE TRIGGER IF NOT EXISTS journal_stays BEFORE UPDATE ON journal BEGIN SELECT RAISE(ABORT, 'the journal is only added to'); END;
 `;
@@ -59,7 +64,7 @@ export class SqliteStore implements Store {
 
   addOrder(o: Order) {
     this.tx(() => {
-      this.run('INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?,?)', o.id, o.customer, o.email, o.promised, o.frostDays, o.handed, o.lastSeen, o.arrived, o.card, o.voucher);
+      this.run('INSERT INTO orders VALUES (?,?,?,?,?,?,?,?,?,?,?,?)', o.id, o.customer, o.email, o.promised, o.frostFrom, o.frostTo, o.handed, o.lastSeen, o.arrived, o.checked, o.card, o.voucher);
       for (const u of o.units) this.run('INSERT INTO units VALUES (?,?,?,?,?)', u.id, o.id, u.name, u.kind, u.cents);
     });
   }
@@ -68,6 +73,10 @@ export class SqliteStore implements Store {
     return { ...r, units } as unknown as Order;
   }
   orders() { return this.all('SELECT * FROM orders ORDER BY id').map(r => this.toOrder(r)); }
+  find(q: string, limit: number) {
+    const like = `%${q.trim().replace(/[\\%_]/g, c => '\\' + c)}%`;
+    return this.all(`SELECT * FROM orders WHERE id LIKE ?1 ESCAPE '\\' OR customer LIKE ?1 ESCAPE '\\' OR email LIKE ?1 ESCAPE '\\' ORDER BY id LIMIT ?2`, like, limit).map(r => this.toOrder(r));
+  }
   order(id: string) { const r = this.one('SELECT * FROM orders WHERE id = ?', id); return r && this.toOrder(r); }
 
   addRefund(r: Refund, units: string[], legs: Leg[]) {
@@ -79,7 +88,7 @@ export class SqliteStore implements Store {
         if (/UNIQUE constraint failed/.test((e as Error).message)) throw new Taken((e as Error).message);
         throw e;
       }
-      for (const l of legs) this.run('INSERT INTO legs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)', l.id, l.refund, l.order, l.to, l.cents, l.state, l.version, l.firstSent, l.lastSent, l.next, l.doneAt, Number(l.maybe), l.why);
+      for (const l of legs) this.run('INSERT INTO legs VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', l.id, l.refund, l.order, l.to, l.cents, l.key, l.state, l.version, l.firstSent, l.lastSent, l.next, l.doneAt, Number(l.maybe), l.proof, l.why);
     });
   }
   private toRefund(r: Row): Refund { const { order_id, who, ...x } = r; return { ...x, order: order_id, by: who } as unknown as Refund; }
@@ -99,13 +108,18 @@ export class SqliteStore implements Store {
   }
   move(before: Leg, change: Partial<Leg>) {
     const a: Leg = { ...before, ...change, version: before.version + 1 };
-    const n = this.run('UPDATE legs SET state=?, version=?, firstSent=?, lastSent=?, next=?, doneAt=?, maybe=?, why=? WHERE id=? AND version=?',
-      a.state, a.version, a.firstSent, a.lastSent, a.next, a.doneAt, Number(a.maybe), a.why, a.id, before.version);
+    const n = this.run('UPDATE legs SET state=?, version=?, firstSent=?, lastSent=?, next=?, doneAt=?, maybe=?, proof=?, why=? WHERE id=? AND version=?',
+      a.state, a.version, a.firstSent, a.lastSent, a.next, a.doneAt, Number(a.maybe), a.proof, a.why, a.id, before.version);
     return n === 1 ? a : null;
   }
 
-  known(order: string) { return this.all('SELECT payment FROM known WHERE order_id = ?', order).map(r => r['payment'] as string); }
-  addKnown(order: string, payment: string) { this.run('INSERT OR IGNORE INTO known VALUES (?,?)', order, payment); }
+  links(order: string) {
+    return this.all('SELECT * FROM links WHERE order_id = ?', order).map(({ order_id, who, ...x }) => ({ ...x, order: order_id, by: who }) as unknown as Link);
+  }
+  addLink(l: Link) {
+    try { this.run('INSERT INTO links VALUES (?,?,?,?)', l.payment, l.order, l.leg, l.by); }
+    catch (e) { throw /UNIQUE constraint failed/.test((e as Error).message) ? new Taken(`${l.payment} is already explained`) : e; }
+  }
   write(e: Entry) { this.run('INSERT INTO journal VALUES (?,?,?,?)', e.at, e.order, e.who, e.text); }
   journal(order: string) {
     return this.all('SELECT * FROM journal WHERE order_id = ? ORDER BY rowid', order).map(({ order_id, ...x }) => ({ ...x, order: order_id }) as unknown as Entry);

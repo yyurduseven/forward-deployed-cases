@@ -5,6 +5,7 @@
   "scripts": {
     "start": "node src/server.ts",
     "test": "node --test \"test/**/*.test.ts\"",
+    "mutants": "node test/mutants.ts",
     "demo": "node ../tools/demo.ts refunds"
   }
 }

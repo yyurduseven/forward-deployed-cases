@@ -8,8 +8,8 @@ const fern: Unit = { id: 'f', name: 'Fern', kind: 'plant', cents: 1900 };
 const pot: Unit = { id: 'p', name: 'Pot', kind: 'other', cents: 900 };
 const fee: Unit = { id: 'd', name: 'Delivery', kind: 'fee', cents: 490 };
 const order = (o: Partial<Order> = {}): Order => ({
-  id: '1', customer: 'A', email: 'a@example.com', promised: '2026-03-03', frostDays: 0, handed: '2026-03-02',
-  lastSeen: '2026-03-05', arrived: '2026-03-05', card: 3290, voucher: 0, units: [fern, pot, fee], ...o,
+  id: '1', customer: 'A', email: 'a@example.com', promised: '2026-03-03', frostFrom: null, frostTo: null, handed: '2026-03-02',
+  lastSeen: '2026-03-05', arrived: '2026-03-05', checked: '2026-03-06', card: 3290, voucher: 0, units: [fern, pot, fee], ...o,
 });
 
 test('working days skip the weekend', () => {
@@ -26,18 +26,23 @@ test('late is two working days past the promised day, not one', () => {
   assert.equal((parcel(order({ promised: '2026-03-06', arrived: '2026-03-09' }), '2026-03-10') as { late: boolean }).late, false);
 });
 
-test('days held back for frost move the promised day', () => {
-  assert.equal((parcel(order({ frostDays: 2 }), '2026-03-06') as { late: boolean }).late, false);
+test('working days held back for frost move the promise, a frosty weekend does not', () => {
+  const late = (o: Partial<Order>) => (parcel(order(o), '2026-03-12') as { late: boolean }).late;
+  assert.equal(late({ frostFrom: '2026-03-04', frostTo: '2026-03-04' }), false); // one working day held
+  // promised Friday, held Saturday and Sunday, came Tuesday
+  assert.equal(late({ promised: '2026-03-06', frostFrom: '2026-03-07', frostTo: '2026-03-08', arrived: '2026-03-10' }), true);
+  // promised Friday, held Monday and Tuesday, came Wednesday
+  assert.equal(late({ promised: '2026-03-06', frostFrom: '2026-03-09', frostTo: '2026-03-10', arrived: '2026-03-11' }), false);
 });
 
 test('a parcel is lost ten ordinary days after it last moved', () => {
-  const o = order({ arrived: null, lastSeen: '2026-03-05' });
+  const o = order({ arrived: null, lastSeen: '2026-03-05', checked: '2026-03-15' });
   assert.deepEqual(parcel(o, '2026-03-14'), { state: 'moving', lostOn: '2026-03-15' });
   assert.deepEqual(parcel(o, '2026-03-15'), { state: 'lost', since: '2026-03-05' });
 });
 
 test('a parcel that never moved is counted from the day it was handed over', () => {
-  assert.deepEqual(parcel(order({ arrived: null, lastSeen: null }), '2026-03-12'), { state: 'lost', since: '2026-03-02' });
+  assert.deepEqual(parcel(order({ arrived: null, lastSeen: null, checked: '2026-03-12' }), '2026-03-12'), { state: 'lost', since: '2026-03-02' });
 });
 
 test('a dead plant is paid within 14 days of a late arrival', () => {
@@ -80,7 +85,13 @@ test('nothing can be damaged before it arrives', () => {
 test('"it never came" pays only when tracking agrees', () => {
   assert.equal(decideNeverCame(order(), '2026-03-06').what, 'no');
   assert.equal(decideNeverCame(order({ arrived: null }), '2026-03-06').what, 'wait');
-  assert.equal(decideNeverCame(order({ arrived: null }), '2026-03-15').what, 'pay');
+  assert.equal(decideNeverCame(order({ arrived: null, checked: '2026-03-13' }), '2026-03-15').what, 'pay');
+});
+
+test('old tracking does not make a parcel lost', () => {
+  const v = decideNeverCame(order({ arrived: null, checked: '2026-03-12' }), '2026-03-15');
+  assert.equal(v.what, 'wait');
+  assert.match(v.why, /last read on 12 March/);
 });
 
 test('the card is paid back first, and nothing gets more than it gave', () => {

@@ -13,12 +13,12 @@ export const isDay = (x: unknown): x is string =>
 
 export function readAsk(x: unknown): Ask {
   if (!isObject(x)) throw new DeskError('This is not a refund request.');
-  const { request, order, by, reported, neverCame, harms } = x;
+  const { request, order, by, reported, neverCame, harms, second = false } = x;
   if (!isText(request) || !isText(order) || !isText(by)) throw new DeskError('A refund request needs a number, an order and a name.');
   if (!isDay(reported)) throw new DeskError('The day the customer wrote is missing or is not a real day.');
-  if (typeof neverCame !== 'boolean' || !isObject(harms)) throw new DeskError('The request does not say what happened.');
+  if (typeof neverCame !== 'boolean' || typeof second !== 'boolean' || !isObject(harms)) throw new DeskError('The request does not say what happened.');
   for (const [unit, harm] of Object.entries(harms)) {
     if (typeof harm !== 'string' || !HARMS.includes(harm)) throw new DeskError(`"${String(harm)}" is not something that can happen to ${unit}.`);
   }
-  return { request, order, by, reported, neverCame, harms: { ...harms } as Record<string, Harm> };
+  return { request, order, by, reported, neverCame, harms: { ...harms } as Record<string, Harm>, second };
 }

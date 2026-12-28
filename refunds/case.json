@@ -4,10 +4,12 @@
   "subject": "Refunds for orders that came late, or never came",
   "summary": "A small plant shop paid some customers twice and could not say who had been paid at all. The desk pays every plant once, even when the payment company takes the money and never answers.",
   "try": "Break the payment company, refund the fern, then press again.",
+  "fiction": "The shop, its customers and its orders are made up.",
+  "countedIn": { "3": 2 },
   "date": "2026-12-28",
   "cast": [
-    ["The customer", "a separate agent, playing a made-up shop owner"],
-    ["The challenger", "a second agent that saw only the answers and the plan"],
-    ["The reviewer", "a third agent that saw the finished code for the first time"]
+    ["The customer", "is a separate agent, playing a made-up shop owner."],
+    ["The challenger", "is a second agent. It saw only the answers and the plan."],
+    ["The reviewer", "is a third agent. It saw the finished code for the first time."]
   ]
 }

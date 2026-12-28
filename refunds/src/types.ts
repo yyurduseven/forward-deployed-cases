@@ -8,8 +8,12 @@ export interface Unit { id: string; name: string; kind: UnitKind; cents: number 
 
 export interface Order {
   id: string; customer: string; email: string;
-  promised: Day; frostDays: number;
+  promised: Day;
+  /** Held back for frost, first and last day. Only the working days in between move the promise. */
+  frostFrom: Day | null; frostTo: Day | null;
   handed: Day; lastSeen: Day | null; arrived: Day | null;
+  /** The last day somebody read the courier's tracking. Old tracking proves nothing. */
+  checked: Day;
   card: number; voucher: number;
   units: Unit[];
 }
@@ -22,6 +26,8 @@ export interface Ask {
   reported: Day;
   neverCame: boolean;
   harms: Record<string, Harm>;
+  /** "Yes, this is a second plant of the same name, not the one we already paid." */
+  second: boolean;
 }
 
 export type RefundStatus = 'waiting' | 'going' | 'declined';
@@ -33,15 +39,24 @@ export interface Refund {
 
 export type LegState = 'held' | 'ready' | 'sending' | 'checking' | 'paid' | 'person' | 'dropped';
 
-/** One payment. Its id is the key we give the payment company, and it never changes. */
+/** Why we believe that a payment is done: our own is on their list, an outside one is, or somebody said so. */
+export type Proof = 'ours' | 'outside' | 'word';
+
+/** One payment, to the card or to the voucher. */
 export interface Leg {
   id: string; refund: string; order: string; to: 'card' | 'voucher'; cents: number;
+  /** What the payment company knows it by. It never changes, and it is never used for anything else. */
+  key: string;
   state: LegState; version: number;
   firstSent: number | null; lastSent: number | null; next: number; doneAt: number | null;
   /** True once a call has gone out whose answer we never got: the money may have left. */
   maybe: boolean;
+  proof: Proof | null;
   why: string;
 }
+
+/** A payment from outside the desk that a person has explained: it was for this leg, or (null) for something else. */
+export interface Link { payment: string; order: string; leg: string | null; by: string }
 
 export interface Entry { at: number; order: string; who: string; text: string }
 

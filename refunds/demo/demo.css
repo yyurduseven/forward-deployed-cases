@@ -19,6 +19,11 @@
 .rd .rd-main { background: var(--rd-ink); border-color: var(--rd-ink); color: var(--rd-face); }
 .rd fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
 
+.rd-top { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-bottom: 12px; }
+.rd-top label, .rd-day { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+.rd-top span, .rd-day span { color: var(--rd-mute); }
+.rd input[type="search"], .rd input[type="date"], .rd select { font: inherit; color: var(--rd-ink); background: var(--rd-face); border: 1.5px solid var(--rd-mute); border-radius: 8px; padding: 6px 10px; min-height: 44px; }
+.rd-tabs { min-height: 70px; }
 .rd-tabs { display: flex; gap: 6px; overflow-x: auto; padding: 3px; margin: 0 -3px 14px; scrollbar-width: thin; }
 .rd .rd-tabs button { flex: 1 0 auto; text-align: left; border-color: transparent; background: var(--rd-soft); padding: 8px 14px; }
 .rd .rd-tabs button[aria-pressed="true"] { background: var(--rd-face); border-color: var(--rd-line); }
@@ -34,8 +39,8 @@
 .rd-answer .rd-q { color: var(--rd-mute); }
 .rd-answer[data-head="Yes"] { border-color: var(--rd-ok); }
 .rd-answer[data-head="Yes"] strong { color: var(--rd-ok); }
-.rd-answer[data-head="Partly"], .rd-answer[data-head="We are finding out"] { border-color: var(--rd-line); }
-.rd-answer[data-head="We are finding out"] strong { color: var(--rd-sig); }
+.rd-answer:is([data-head="Partly"], [data-head="We are finding out"], [data-head="Paid outside"], [data-head="Not sure"]) { border-color: var(--rd-line); }
+.rd-answer:is([data-head="We are finding out"], [data-head="Paid outside"], [data-head="Not sure"]) strong { color: var(--rd-sig); }
 
 .rd .rd-item { border-top: 1px solid var(--rd-grid); padding-top: 12px; }
 .rd-item legend { float: left; width: 100%; display: flex; justify-content: space-between; gap: 12px; padding: 0; font-weight: 600; margin-bottom: 8px; }
@@ -52,6 +57,12 @@
 .rd-never input { width: 20px; height: 20px; accent-color: var(--rd-ink); }
 .rd-do { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; border-top: 1px solid var(--rd-grid); padding-top: 14px; }
 .rd-do small { font-size: 15px; color: var(--rd-mute); }
+.rd-hint { flex: 1 1 100%; color: var(--rd-mute); }
+.rd .rd-item > button { margin-top: 8px; }
+.rd-open { flex: 1 1 100%; display: grid; gap: 8px; justify-items: start; }
+.rd-open li { display: flex; flex-wrap: wrap; gap: 0 12px; align-items: center; }
+.rd-open li span { color: var(--rd-mute); }
+.rd .rd-link { border: 0; padding: 0; min-height: 36px; text-decoration: underline; text-decoration-color: var(--rd-line); text-underline-offset: 3px; }
 .rd-said { min-height: 1.45em; font-weight: 600; }
 
 .rd-modes { display: grid; gap: 6px; }
@@ -86,7 +97,6 @@
 .rd-foot details[open] summary::before { content: "–"; }
 .rd-foot ol, .rd-foot ul { margin: 0; padding: 0 0 0 4px; list-style: none; font-size: 15px; display: grid; gap: 4px; }
 .rd-foot time { color: var(--rd-mute); font-variant-numeric: tabular-nums; }
-.rd-legs { margin-top: 10px; color: var(--rd-mute); }
 
 @media (max-width: 760px) {
   .rd-grid { grid-template-columns: minmax(0, 1fr); }

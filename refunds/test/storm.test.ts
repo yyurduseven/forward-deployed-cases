@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { App } from '../src/app.ts';
 import { DeskError } from '../src/ask.ts';
+import type { Settlement } from '../src/desk.ts';
 import { madeUpOrders, PEOPLE } from '../src/orders.ts';
 import type { Mode, StandIn } from '../src/payments.ts';
 import { MemoryStore, type Store } from '../src/store.ts';
@@ -32,11 +33,15 @@ async function storm(store: Store, seed: number): Promise<string[]> {
 
   const check = () => {
     for (const [to, company] of [['card', app.card], ['voucher', app.voucher]] as const) {
+      const used = orders.flatMap(o => store.links(o.id)).filter(l => l.leg);
+      assert.equal(new Set(used.map(l => l.payment)).size, used.length, 'an outside payment explains one refund');
       const keys = company.truth.filter(p => p.key).map(p => p.key!);
       assert.equal(new Set(keys).size, keys.length, 'no payment is made twice');
       for (const o of orders) for (const l of store.legsOf(o.id).filter(x => x.to === to)) {
-        const real = company.truth.find(p => p.key === l.id);
-        if (l.state === 'paid' && !l.why) assert.equal(real?.cents, l.cents, `${l.id} says paid, so it is paid`);
+        const real = company.truth.find(p => p.key === l.key);
+        if (l.proof === 'ours') assert.equal(real?.cents, l.cents, `${l.id} says paid, so it is paid`);
+        if (l.proof === 'outside') assert.equal(company.truth.find(p => p.id === used.find(x => x.leg === l.id)?.payment)?.cents, l.cents, `${l.id} was paid outside, to the cent`);
+        if (l.state === 'paid' && l.proof !== 'ours') assert.equal(real, undefined, `${l.id} was not also paid by us`);
         if (l.state === 'held' || l.state === 'dropped') assert.equal(real, undefined, `${l.id} was never allowed out`);
         if ((l.state === 'ready' || l.state === 'person') && !l.maybe) assert.equal(real, undefined, `${l.id} says nothing has left, so nothing has`);
       }
@@ -48,8 +53,9 @@ async function storm(store: Store, seed: number): Promise<string[]> {
     const act = d.upTo(9);
     if (act <= 3) {
       const ask: Ask = asks.length && d.chance(.35) ? d.pick(asks) : {
-        request: `s${i}`, order: o.id, by: d.pick(PEOPLE).name, reported: '2026-03-06', neverCame: d.chance(.3),
+        request: `s${i}`, order: o.id, by: d.pick(PEOPLE).name, reported: '2026-03-06', neverCame: d.chance(.3) || o.arrived === null,
         harms: Object.fromEntries(o.units.filter(() => d.chance(.5)).map(u => [u.id, d.pick<Harm>(['died', 'broken', 'sad'])])),
+        second: d.chance(.5),
       };
       asks.push(ask);
       await say(`refund ${ask.request} on ${ask.order}`, () => app.refund(ask));
@@ -61,12 +67,12 @@ async function storm(store: Store, seed: number): Promise<string[]> {
       if (waiting.length) { const r = d.pick(waiting), yes = d.chance(.6), by = d.pick(PEOPLE).name; await say(`${by} says ${yes ? 'yes' : 'no'} to ${r.id}`, async () => (yes ? app.approve(r.id, by) : app.decline(r.id, by))); }
     } else if (act === 6) {
       const stuck = store.legsIn('person');
-      if (stuck.length) { const l = d.pick(stuck), how = d.pick(['again', 'again', 'paid-outside'] as const); await say(`settle ${l.id}: ${how}`, () => app.settle(l.id, PEOPLE[3]!.name, how)); }
+      if (stuck.length) { const l = d.pick(stuck), own = l.to === 'card' ? app.card : app.voucher; const how = d.pick<Settlement>(['again', 'again', 'another-way', { payment: d.pick(own.truth)?.id ?? 'none' }]); await say(`settle ${l.id}: ${JSON.stringify(how)}`, () => app.settle(l.id, PEOPLE[3]!.name, how)); }
     } else if (act === 7) {
-      await say(`outside refund on ${o.id}`, () => app.outside(o.id, 500));
+      await say(`outside refund on ${o.id}`, () => app.outside(o.id, d.pick([500, 1900])));
     } else if (act === 8) {
       const undo = hang(app.card);
-      const ask: Ask = { request: `c${i}`, order: o.id, by: 'Lea', reported: '2026-03-06', neverCame: true, harms: {} };
+      const ask: Ask = { request: `c${i}`, order: o.id, by: 'Lea', reported: '2026-03-06', neverCame: true, harms: {}, second: false };
       await say(`crash during ${ask.request} on ${o.id}`, async () => { await Promise.race([app.refund(ask), new Promise(r => setTimeout(r, 1))]); undo(); app.desk.recover(); });
       undo();
     } else {
@@ -76,6 +82,9 @@ async function storm(store: Store, seed: number): Promise<string[]> {
   }
   app.card.mode = app.voucher.mode = 'up';
   await say('two calm days', () => app.skip(2 * 24 * 60));
+  // whatever left past the desk and was not explained has to show up in the daily comparison
+  const strange = orders.flatMap(o => app.card.truth.filter(p => p.order === o.id && !p.key && !store.links(o.id).some(l => l.payment === p.id)));
+  assert.equal((await app.compare()).length, strange.length, 'the comparison finds every unexplained payment and nothing else');
   assert.deepEqual(store.legsIn('ready', 'sending', 'checking').map(l => l.id), [], 'after calm days nothing is left hanging');
   return log;
 }

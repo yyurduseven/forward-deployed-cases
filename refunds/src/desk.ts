@@ -1,6 +1,6 @@
 // The refund desk: takes a request, reserves the units, and moves each payment to an end it can prove.
 import { DeskError, readAsk } from './ask.ts';
-import { Refused, type PaymentCompany } from './payments.ts';
+import { Refused, type Payment, type PaymentCompany } from './payments.ts';
 import { decide, decideNeverCame, SETTINGS, split, type Settings, type Verdict } from './rules.ts';
 import type { Store } from './store.ts';
 import { euro, type Ask, type Day, type Leg, type Order, type Refund } from './types.ts';
@@ -10,13 +10,25 @@ const MINUTE = 60_000;
 export const QUIET = 15 * MINUTE;
 /** How long we trust the payment company to remember a key. It promises a day; we use half. */
 export const KEY_LIFE = 12 * 60 * MINUTE;
-/** A call that has been open this long is treated as one without an answer. */
+/** A payment that has been "sending" this long belongs to a program that stopped. */
 export const STUCK = 2 * MINUTE;
 
 export interface Person { name: string; maySayYes: boolean }
 export interface Line { unit: string; name: string; cents: number; verdict: Verdict; takenBy?: string }
 export interface Preview { lines: Line[]; cents: number; card: number; voucher: number; needsYes: boolean }
 export interface Outcome { refund: Refund | null; repeated: boolean; preview: Preview }
+/** What a person can say about a payment that is stuck. */
+export type Settlement = 'again' | 'another-way' | { payment: string };
+export interface Difference { order: string; text: string }
+
+/** Real time, unlike every other clock here: how long we hold the line before we call it "no answer". */
+function limited<T>(work: Promise<T>, ms: number): Promise<T> {
+  return new Promise((ok, no) => {
+    const t = setTimeout(() => no(new Error('no answer in time')), ms) as unknown as { unref?: () => void } & number;
+    t.unref?.();
+    work.then(v => { clearTimeout(t); ok(v); }, (e: unknown) => { clearTimeout(t); no(e as Error); });
+  });
+}
 
 export class Desk {
   private store: Store;
@@ -24,9 +36,12 @@ export class Desk {
   private now: () => number;
   private people: Person[];
   private s: Settings;
+  private limit: number;
+  private sweeping = false;
 
-  constructor(store: Store, pay: Record<Leg['to'], PaymentCompany>, now: () => number, people: Person[], s: Settings = SETTINGS) {
-    this.store = store; this.pay = pay; this.now = now; this.people = people; this.s = s;
+  constructor(store: Store, pay: Record<Leg['to'], PaymentCompany>, now: () => number, people: Person[], options: { settings?: Settings; limit?: number } = {}) {
+    this.store = store; this.pay = pay; this.now = now; this.people = people;
+    this.s = options.settings ?? SETTINGS; this.limit = options.limit ?? 20_000;
   }
 
   private today(): Day { return new Date(this.now()).toISOString().slice(0, 10); }
@@ -41,24 +56,30 @@ export class Desk {
     return p;
   }
   private write(order: string, who: string, text: string) { this.store.write({ at: this.now(), order, who, text }); }
+  private list(to: Leg['to'], order: string) { return limited(this.pay[to].list(order), this.limit); }
 
   /** What would be paid, and why, without doing anything. */
   preview(raw: Ask): Preview {
-    const ask = readAsk(raw);
-    const o = this.order(ask.order), today = this.today();
+    const ask = readAsk(raw), o = this.order(ask.order), today = this.today();
     if (ask.reported > today) throw new DeskError('The customer cannot have written tomorrow.');
+    const unknown = Object.keys(ask.harms).find(id => !o.units.some(u => u.id === id));
+    if (unknown) throw new DeskError(`${unknown} is not part of order ${o.id}.`);
+
     const lines: Line[] = [];
     for (const u of o.units) {
       const harm = ask.harms[u.id];
       if (!ask.neverCame && !harm) continue;
       const takenBy = this.store.takenBy(u.id);
-      const verdict: Verdict = takenBy
+      let verdict: Verdict = takenBy
         ? { what: 'no', why: `Already in refund ${takenBy}.` }
         : ask.neverCame ? decideNeverCame(o, today, this.s) : decide(o, u, harm!, ask.reported, today, this.s);
+      if (verdict.what === 'pay' && !ask.neverCame && !ask.second) {
+        // Two messages about one dead fern can name two different rows. Only a person can tell.
+        const paid = o.units.map(t => (t.id !== u.id && t.name === u.name ? this.store.takenBy(t.id) : undefined)).find(Boolean);
+        if (paid) verdict = { what: 'ask', why: `One ${u.name} of this order is already in refund ${paid}. Is this a second one?` };
+      }
       lines.push({ unit: u.id, name: u.name, cents: u.cents, verdict, ...(takenBy ? { takenBy } : {}) });
     }
-    const unknown = Object.keys(ask.harms).find(id => !o.units.some(u => u.id === id));
-    if (unknown) throw new DeskError(`${unknown} is not part of order ${o.id}.`);
 
     const cents = lines.filter(l => l.verdict.what === 'pay').reduce((n, l) => n + l.cents, 0);
     const legs = this.store.legsOf(o.id).filter(l => l.state !== 'dropped');
@@ -72,7 +93,7 @@ export class Desk {
   async refund(raw: Ask): Promise<Outcome> {
     const ask = readAsk(raw);
     this.person(ask.by);
-    const body = JSON.stringify([ask.order, ask.neverCame, ask.reported, Object.entries(ask.harms).sort()]);
+    const body = JSON.stringify([ask.order, ask.neverCame, ask.reported, ask.second, Object.entries(ask.harms).sort()]);
     const out = this.store.tx((): Outcome => {
       const same = this.store.refundByRequest(ask.request);
       if (same) {
@@ -89,12 +110,12 @@ export class Desk {
         what: ask.neverCame ? 'The parcel never came' : paid.map(l => `${l.name} ${ask.harms[l.unit]}`).join(', '), body,
       };
       const legs = (['card', 'voucher'] as const).filter(to => p[to] > 0).map((to): Leg => ({
-        id: `${id}-${to}`, refund: id, order: ask.order, to, cents: p[to],
+        id: `${id}-${to}`, refund: id, order: ask.order, to, cents: p[to], key: `${id}-${to}-${crypto.randomUUID()}`,
         state: p.needsYes ? 'held' : 'ready', version: 0,
-        firstSent: null, lastSent: null, next: this.now(), doneAt: null, maybe: false, why: '',
+        firstSent: null, lastSent: null, next: this.now(), doneAt: null, maybe: false, proof: null, why: '',
       }));
       this.store.addRefund(refund, paid.map(l => l.unit), legs);
-      this.write(ask.order, ask.by, `asked for ${euro(p.cents)}: ${refund.what}${p.needsYes ? '. It needs a yes' : ''}`);
+      this.write(ask.order, ask.by, `asked for ${euro(p.cents)}: ${refund.what}${ask.second ? ', and confirmed that it is a second one' : ''}${p.needsYes ? '. It needs a yes' : ''}`);
       return { refund, repeated: false, preview: p };
     });
     if (out.refund?.status === 'going' && !out.repeated) await this.forwardAll(out.refund.id);
@@ -105,7 +126,7 @@ export class Desk {
     this.store.tx(() => {
       const r = this.toDecide(refund, by);
       this.store.setRefund({ ...r, status: 'going', decidedBy: by });
-      for (const l of this.legsOf(r)) this.store.move(l, { state: 'ready', next: this.now() });
+      for (const l of this.legsOf(r)) this.change(l, { state: 'ready', next: this.now() });
       this.write(r.order, by, `said yes to ${euro(r.cents)}`);
     });
     await this.forwardAll(refund);
@@ -115,7 +136,7 @@ export class Desk {
     this.store.tx(() => {
       const r = this.toDecide(refund, by);
       this.store.setRefund({ ...r, status: 'declined', decidedBy: by });
-      for (const l of this.legsOf(r)) this.store.move(l, { state: 'dropped' });
+      for (const l of this.legsOf(r)) this.change(l, { state: 'dropped' });
       this.store.release(r.id);
       this.write(r.order, by, `said no to ${euro(r.cents)}`);
     });
@@ -132,25 +153,58 @@ export class Desk {
   private legsOf(r: Refund) { return this.store.legsOf(r.order).filter(l => l.refund === r.id); }
   private async forwardAll(refund: string) {
     const r = this.store.refund(refund)!;
-    for (const l of this.legsOf(r)) await this.forward(l.id);
+    await Promise.all(this.legsOf(r).map(l => this.forward(l.id)));
+  }
+
+  /** For a person: a change that did not go through is an error they have to see. */
+  private change(leg: Leg, to: Partial<Leg>): Leg {
+    const l = this.store.move(leg, to);
+    if (!l) throw new DeskError('Somebody else just changed this payment. Look at it again.');
+    return l;
+  }
+
+  /** Payments on this list that the desk did not make and nobody has explained. */
+  private strange(order: string, list: Payment[]): Payment[] {
+    const ours = new Set(this.store.legsOf(order).map(l => l.key)), explained = new Set(this.store.links(order).map(l => l.payment));
+    return list.filter(p => !(p.key && ours.has(p.key)) && !explained.has(p.id));
+  }
+
+  /** Refunds somebody made past the desk. `null` when the payment company does not answer: then we do not know. */
+  async outside(order: string): Promise<Payment[] | null> {
+    try {
+      const lists = await Promise.all((['card', 'voucher'] as const).map(to => this.list(to, order)));
+      return this.strange(order, lists.flat());
+    } catch { return null; }
+  }
+
+  /** Holds every order against the payment company's list, also the ones we think are finished. Runs once a day. */
+  async compare(): Promise<Difference[]> {
+    const out: Difference[] = [];
+    for (const o of this.store.orders()) {
+      const lists = await Promise.all((['card', 'voucher'] as const).map(to => this.list(to, o.id))).catch(() => null);
+      if (!lists) { out.push({ order: o.id, text: 'The payment company does not answer, so this order was not compared.' }); continue; }
+      const all = lists.flat();
+      for (const p of this.strange(o.id, all)) out.push({ order: o.id, text: `${euro(p.cents)} was refunded outside the desk (${p.id}), and nobody has said what it was for.` });
+      for (const l of this.store.legsOf(o.id)) {
+        if (l.proof === 'ours' && all.find(p => p.key === l.key)?.cents !== l.cents) out.push({ order: o.id, text: `The desk says ${euro(l.cents)} went to the ${l.to}, the payment company does not.` });
+      }
+    }
+    return out;
   }
 
   /** Moves one payment as far as it can go. The first try, a retry and the minute after a crash all come through here. */
   async forward(id: string): Promise<void> {
     const leg = this.store.leg(id);
     if (!leg || (leg.state !== 'ready' && leg.state !== 'checking')) return;
-    const company = this.pay[leg.to];
 
     let list;
-    try { list = await company.list(leg.order); } catch {
+    try { list = await this.list(leg.to, leg.order); } catch {
       const wait = Math.min(60, 2 ** Math.min(leg.version, 6)) * MINUTE;
       this.store.move(leg, { next: this.now() + wait, why: 'The payment company does not answer.' });
       return;
     }
-    if (list.some(p => p.key === leg.id)) return this.done(leg, 'found on the payment company\'s own list');
-
-    const ours = new Set(this.store.legsOf(leg.order).map(l => l.id)), known = new Set(this.store.known(leg.order));
-    const strange = list.find(p => !(p.key && ours.has(p.key)) && !known.has(p.id));
+    if (this.foundOurs(leg, list)) return;
+    const strange = this.strange(leg.order, list)[0];
     if (strange) return this.toPerson(leg, `Somebody already refunded ${euro(strange.cents)} on this order outside the desk (${strange.id}).`);
 
     const t = this.now();
@@ -165,7 +219,7 @@ export class Desk {
     const sent = this.store.move(leg, { state: 'sending', firstSent: leg.firstSent ?? t, lastSent: t, why: '' });
     if (!sent) return; // somebody else moved it since we read it
     try {
-      await company.refund({ key: leg.id, order: leg.order, cents: leg.cents });
+      await limited(this.pay[leg.to].refund({ key: leg.key, order: leg.order, cents: leg.cents }), this.limit);
       this.done(sent, 'confirmed by the payment company');
     } catch (e) {
       if (e instanceof Refused) return this.toPerson({ ...sent, maybe: false }, `The payment company said no: ${e.message}.`);
@@ -174,8 +228,16 @@ export class Desk {
     }
   }
 
+  /** Our key on their list is proof, but only together with the right amount. */
+  private foundOurs(leg: Leg, list: Payment[]): boolean {
+    const own = list.find(p => p.key === leg.key);
+    if (!own) return false;
+    if (own.cents === leg.cents) this.done(leg, 'found on the payment company\'s own list');
+    else this.toPerson(leg, `The payment company lists ${euro(own.cents)} for it, not ${euro(leg.cents)}.`);
+    return true;
+  }
   private done(leg: Leg, how: string) {
-    if (this.store.move(leg, { state: 'paid', doneAt: this.now(), maybe: false, why: '' })) {
+    if (this.store.move(leg, { state: 'paid', doneAt: this.now(), maybe: false, proof: 'ours', why: '' })) {
       this.write(leg.order, 'desk', `${euro(leg.cents)} to the ${leg.to}, ${how}`);
     }
   }
@@ -183,10 +245,14 @@ export class Desk {
     if (this.store.move(leg, { state: 'person', maybe: leg.maybe, why })) this.write(leg.order, 'desk', `needs a person: ${why}`);
   }
 
-  /** Runs every minute. Picks up everything that is due, and calls that never came back. */
+  /** Runs every minute. One payment that hangs must not hold up the others, so they go side by side. */
   async sweep(): Promise<void> {
-    this.recover(STUCK);
-    for (const l of this.store.legsIn('ready', 'checking')) if (l.next <= this.now()) await this.forward(l.id);
+    if (this.sweeping) return;
+    this.sweeping = true;
+    try {
+      this.recover(STUCK);
+      await Promise.all(this.store.legsIn('ready', 'checking').filter(l => l.next <= this.now()).map(l => this.forward(l.id)));
+    } finally { this.sweeping = false; }
   }
 
   /** After a crash we do not know what a "sending" payment did, so it becomes "checking". */
@@ -198,20 +264,46 @@ export class Desk {
     }
   }
 
-  /** A person has looked. Either it was paid another way, or the desk should try again. */
-  async settle(id: string, by: string, how: 'paid-outside' | 'again'): Promise<void> {
+  /**
+   * A person has looked at a stuck payment and says one of three things:
+   * "again"        what was paid outside was for something else, send ours
+   * { payment }    this outside payment was for it; it must be on the list, have the same amount, and be used once
+   * "another-way"  it was paid in a way the payment company cannot see; the desk repeats their word, not more
+   */
+  async settle(id: string, by: string, how: Settlement): Promise<void> {
     const leg = this.store.leg(id);
     if (!leg || leg.state !== 'person') throw new DeskError('This payment is not waiting for a person.');
     if (!this.person(by).maySayYes) throw new DeskError(`${by} cannot settle this.`);
-    const list = await this.pay[leg.to].list(leg.order).catch(() => { throw new DeskError('The payment company does not answer. Try again later.'); });
-    for (const p of list) if (p.key !== leg.id) this.store.addKnown(leg.order, p.id);
-    if (how === 'paid-outside') {
-      this.store.move(leg, { state: 'paid', doneAt: this.now(), maybe: false, why: `Paid outside the desk, says ${by}.` });
-      this.write(leg.order, by, `marked ${euro(leg.cents)} to the ${leg.to} as paid outside the desk`);
+    const list = await this.list(leg.to, leg.order).catch(() => { throw new DeskError('The payment company does not answer. Try again later.'); });
+    if (list.some(p => p.key === leg.key && p.cents === leg.cents)) {
+      this.done(leg, 'found on the payment company\'s own list');
+      throw new DeskError('Our own payment did go out, it is on the payment company\'s list. It is marked as paid now.');
+    }
+    const strange = this.strange(leg.order, list);
+
+    if (how === 'again') {
+      this.store.tx(() => {
+        for (const p of strange) this.store.addLink({ payment: p.id, order: leg.order, leg: null, by });
+        this.change(leg, { state: 'ready', firstSent: null, lastSent: null, next: this.now(), why: '' });
+        this.write(leg.order, by, `looked at it and told the desk to pay ${euro(leg.cents)} to the ${leg.to}`);
+      });
+      return this.forward(id);
+    }
+    if (how === 'another-way') {
+      if (strange.length) throw new DeskError('There is a refund from outside the desk on this order. Say first what it was for.');
+      this.store.tx(() => {
+        this.change(leg, { state: 'paid', doneAt: this.now(), maybe: false, proof: 'word', why: by });
+        this.write(leg.order, by, `says ${euro(leg.cents)} was paid another way`);
+      });
       return;
     }
-    this.store.move(leg, { state: 'ready', firstSent: null, lastSent: null, next: this.now(), why: '' });
-    this.write(leg.order, by, `looked at it and told the desk to pay ${euro(leg.cents)} to the ${leg.to}`);
-    await this.forward(id);
+    const p = strange.find(x => x.id === how.payment);
+    if (!p) throw new DeskError('That payment is not on the list, or it was already used for something else.');
+    if (p.cents !== leg.cents) throw new DeskError(`That payment was ${euro(p.cents)}, this one is ${euro(leg.cents)}. They do not match.`);
+    this.store.tx(() => {
+      this.store.addLink({ payment: p.id, order: leg.order, leg: leg.id, by });
+      this.change(leg, { state: 'paid', doneAt: p.at, maybe: false, proof: 'outside', why: '' });
+      this.write(leg.order, by, `said that ${p.id} was the refund for this, so the desk sends nothing`);
+    });
   }
 }

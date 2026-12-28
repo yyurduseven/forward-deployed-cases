@@ -9,7 +9,7 @@ import type { Ask, Harm, Order } from '../src/types.ts';
 
 const TODAY = '2026-03-06';
 const START = Date.parse(TODAY + 'T09:00:00Z');
-const base = { email: 'a@example.com', promised: '2026-03-02', frostDays: 0, handed: '2026-02-27', lastSeen: '2026-03-05', arrived: '2026-03-05' };
+const base = { email: 'a@example.com', promised: '2026-03-02', frostFrom: null, frostTo: null, handed: '2026-02-27', lastSeen: '2026-03-05', arrived: '2026-03-05', checked: TODAY };
 const orders: Order[] = [
   { ...base, id: 'A', customer: 'Two Ferns', card: 6100, voucher: 0, units: [
     { id: 'A1', name: 'Fern', kind: 'plant', cents: 1900 }, { id: 'A2', name: 'Fern', kind: 'plant', cents: 1900 },
@@ -26,15 +26,15 @@ const orders: Order[] = [
 
 let n = 0;
 const ask = (order: string, harms: Record<string, Harm>, more: Partial<Ask> = {}): Ask =>
-  ({ request: `q${++n}`, order, by: 'Lea', reported: TODAY, neverCame: false, harms, ...more });
+  ({ request: `q${++n}`, order, by: 'Lea', reported: TODAY, neverCame: false, harms, second: false, ...more });
 const TOM = 'Tom (senior support)', INES = 'Ines (owner)';
 
 for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () => new SqliteStore(':memory:')]] as [string, () => Store][]) {
-  const open = () => {
+  const open = (limit?: number) => {
     const store = make();
     for (const o of orders) store.addOrder(o);
     let t = START;
-    const app = new App(store, PEOPLE, () => t);
+    const app = new App(store, PEOPLE, () => t, limit);
     const sent = async (o: string) => (await app.company(o)).sent;
     const state = (id: string) => store.leg(id)?.state;
     return { store, app, sent, state, head: async (o: string) => (await app.view(o)).answer.head, back: (ms: number) => { t += ms; } };
@@ -78,7 +78,7 @@ for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () =
     test('the second fern can still be refunded later', async () => {
       const { app, sent } = open();
       await app.refund(ask('A', { A1: 'died' }));
-      await app.refund(ask('A', { A1: 'died', A2: 'died' }));
+      await app.refund(ask('A', { A1: 'died', A2: 'died' }, { second: true }));
       assert.equal(await sent('A'), 3800);
     });
 
@@ -148,7 +148,7 @@ for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () =
       assert.equal(keys.length, 1);
       drop = false;
       await app.skip(2);
-      assert.deepEqual(keys, ['A-R1-card', 'A-R1-card']);
+      assert.deepEqual(keys, [store.leg('A-R1-card')!.key, store.leg('A-R1-card')!.key]);
       assert.equal(store.leg('A-R1-card')!.state, 'paid');
       assert.equal(await sent('A'), 1900);
     });
@@ -187,15 +187,151 @@ for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () =
       assert.equal(await sent('A'), 3800);
     });
 
-    test('settling as paid outside sends nothing', async () => {
+    test('an outside payment that was for this fern settles it, and does not stop the next one', async () => {
       const { app, sent, head } = open();
       await app.outside('A', 1900);
       await app.refund(ask('A', { A1: 'died' }));
-      await app.settle('A-R1-card', INES, 'paid-outside');
+      await app.settle('A-R1-card', INES, { payment: 'card-1' });
       assert.equal(await sent('A'), 1900);
       assert.equal(await head('A'), 'Yes');
-      await app.refund(ask('A', { A2: 'died' }));
+      await app.refund(ask('A', { A2: 'died' }, { second: true }));
       assert.equal(await sent('A'), 3800, 'the same outside refund does not stop the second fern');
+    });
+
+    test('a person can only settle with a payment that exists, fits, and is not used yet', async () => {
+      const { app, state, sent } = open();
+      await app.outside('A', 500);
+      await app.refund(ask('A', { A1: 'died' }));
+      await assert.rejects(app.settle('A-R1-card', INES, { payment: 'card-9' }), /not on the list/);
+      await assert.rejects(app.settle('A-R1-card', INES, { payment: 'card-1' }), /do not match/);
+      await assert.rejects(app.settle('A-R1-card', INES, 'another-way'), /Say first what it was for/);
+      assert.equal(state('A-R1-card'), 'person');
+      await app.settle('A-R1-card', INES, 'again');
+      assert.equal(await sent('A'), 2400);
+    });
+
+    test('one outside payment cannot settle two refunds', async () => {
+      const { app, store } = open();
+      await app.setMode('refuse');
+      await app.refund(ask('A', { A1: 'died', A2: 'died' }));
+      await app.setMode('up');
+      await app.outside('A', 3800);
+      await app.settle('A-R1-card', INES, { payment: 'card-1' });
+      assert.throws(() => store.addLink({ payment: 'card-1', order: 'A', leg: null, by: INES }), Taken);
+    });
+
+    test('paid another way is repeated as somebody\'s word, and is not counted as money', async () => {
+      const { app } = open();
+      await app.setMode('refuse');
+      await app.refund(ask('A', { A1: 'died' }));
+      await app.settle('A-R1-card', INES, 'another-way');
+      assert.match((await app.view('A')).answer.text, /says Ines \(owner\)\. The payment company has no record/);
+      assert.equal((await app.money()).paidOut, 0);
+    });
+
+    test('settling finds our own payment first, whatever the person says', async () => {
+      const { app, state, sent } = open();
+      await app.setMode('slow');
+      await app.refund(ask('A', { A1: 'died' }));
+      await app.setMode('up');
+      await app.outside('A', 1900);
+      await app.skip(1);
+      assert.equal(state('A-R1-card'), 'person');
+      for (let i = 0; i < 12; i++) await app.skip(1);
+      await assert.rejects(app.settle('A-R1-card', INES, { payment: 'card-2' }), /did go out/);
+      assert.equal(state('A-R1-card'), 'paid');
+      assert.match((await app.view('A')).answer.text, /On top of that, €19.00/);
+      assert.equal(await sent('A'), 3800);
+    });
+
+    test('two people settling at once: one of them is told', async () => {
+      const { app, sent } = open();
+      await app.setMode('refuse');
+      await app.refund(ask('A', { A1: 'died' }));
+      await app.setMode('up');
+      const both = await Promise.allSettled([app.settle('A-R1-card', INES, 'again'), app.settle('A-R1-card', TOM, 'another-way')]);
+      assert.equal(both.filter(x => x.status === 'rejected').length, 1);
+      assert.equal(await sent('A'), 1900);
+    });
+
+    test('a refund made outside shows in the answer before anybody asks for one', async () => {
+      const { app } = open();
+      await app.outside('A', 1900);
+      const { answer } = await app.view('A');
+      assert.equal(answer.head, 'Paid outside');
+      assert.match(answer.text, /€19.00 was refunded outside this desk/);
+    });
+
+    test('when the company does not answer, the desk does not say no', async () => {
+      const { app, head } = open();
+      await app.setMode('down');
+      assert.equal(await head('A'), 'Not sure');
+    });
+
+    test('the daily comparison finds a second payment for something already paid', async () => {
+      const { app } = open();
+      await app.refund(ask('A', { A1: 'died' }));
+      assert.deepEqual(await app.compare(), []);
+      await app.outside('A', 1900);
+      assert.match((await app.compare())[0]!.text, /€19.00 was refunded outside the desk/);
+      app.card.truth.splice(0, 1);
+      assert.match((await app.compare()).map(d => d.text).join(' '), /the payment company does not/);
+    });
+
+    test('one dead fern in two messages, marked on two rows: the desk asks first', async () => {
+      const { app, sent } = open();
+      await app.refund(ask('A', { A1: 'died' }));
+      const second = await app.refund(ask('A', { A2: 'died' }, { by: 'Kofi' }));
+      assert.equal(second.refund, null);
+      assert.equal(second.preview.lines[0]!.verdict.what, 'ask');
+      assert.match(second.preview.lines[0]!.verdict.why, /A-R1.*second one/);
+      assert.equal(await sent('A'), 1900);
+    });
+
+    test('our key on the list with another amount is not proof', async () => {
+      const { app, store, state } = open();
+      app.card.refund = async () => { throw new Error('no answer'); };
+      await app.refund(ask('A', { A1: 'died' }));
+      app.card.truth.push({ id: 'x', key: store.leg('A-R1-card')!.key, order: 'A', cents: 1810, at: START, visible: START });
+      await app.skip(1);
+      assert.equal(state('A-R1-card'), 'person');
+    });
+
+    test('a key is never used twice, not even after an old copy of the data is restored', async () => {
+      const keys = await Promise.all([1, 2].map(async () => { const { app, store } = open(); await app.refund(ask('A', { A1: 'died' })); return store.leg('A-R1-card')!.key; }));
+      assert.notEqual(keys[0], keys[1]);
+    });
+
+    test('a payment company that hangs on one order does not hold up the others', async () => {
+      const { app, sent, state } = open(); // the full 20 seconds: the other order must not wait for them
+      await app.setMode('down');
+      await app.refund(ask('A', { A1: 'died' }));
+      await app.refund(ask('D', { D1: 'died' }));
+      await app.setMode('up');
+      const real = app.card.list.bind(app.card);
+      app.card.list = o => (o === 'A' ? new Promise(() => {}) : real(o));
+      void app.skip(1);
+      await new Promise(r => setTimeout(r, 20));
+      assert.equal(await sent('D'), 3000);
+      assert.equal(state('A-R1-card'), 'ready');
+    });
+
+    test('a refund call that hangs comes back to the person as "we are finding out"', async () => {
+      const { app, head } = open(20);
+      app.card.refund = () => new Promise(() => {});
+      await app.refund(ask('A', { A1: 'died' }));
+      assert.equal(await head('A'), 'We are finding out');
+    });
+
+    test('search finds by number, name or email, and stays quick with 5,000 orders', async () => {
+      const { app, store } = open();
+      store.tx(() => { for (let i = 0; i < 5000; i++) store.addOrder({ ...orders[0]!, id: `X${i}`, customer: `Nr ${i}`, email: `n${i}@example.com`, units: orders[0]!.units.map(u => ({ ...u, id: `X${i}-${u.id}` })) }); });
+      const t = performance.now();
+      assert.deepEqual((await app.find('n4321@')).map(o => o.id), ['X4321']);
+      assert.deepEqual((await app.find('two ferns')).map(o => o.id), ['A']);
+      assert.equal((await app.find('%')).length, 0);
+      assert.equal((await app.find('')).length, 20);
+      assert.ok(performance.now() - t < 1000);
     });
 
     test('a lost parcel pays everything with the delivery fee, after a yes', async () => {
@@ -211,7 +347,7 @@ for (const [name, make] of [['memory', () => new MemoryStore()], ['sqlite', () =
     test('small refunds add up to the €60 limit', async () => {
       const { app } = open();
       assert.equal((await app.refund(ask('D', { D1: 'died' }))).refund?.status, 'going');
-      assert.equal((await app.refund(ask('D', { D2: 'died' }))).refund?.status, 'going'); // exactly €60
+      assert.equal((await app.refund(ask('D', { D2: 'died' }, { second: true }))).refund?.status, 'going'); // exactly €60
       assert.equal((await app.refund(ask('D', { D3: 'died' }))).refund?.status, 'waiting');
     });
 

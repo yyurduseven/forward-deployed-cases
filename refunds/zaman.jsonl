@@ -27,3 +27,9 @@
 {"at":"2026-12-28T17:04:45.034Z","step":7,"event":"resume"}
 {"at":"2026-12-28T17:04:45.809Z","step":7,"event":"end"}
 {"at":"2026-12-28T17:05:04.789Z","step":6,"event":"start","note":"second round: one of the four new breaks got through"}
+{"at":"2026-12-28T17:06:36.549Z","step":6,"event":"end"}
+{"at":"2026-12-28T17:06:36.769Z","step":8,"event":"start"}
+{"at":"2026-12-28T17:06:37.000Z","step":8,"event":"wait","on":"reviewer","note":"a third agent reads the code for the first time"}
+{"at":"2026-12-28T17:12:02.804Z","step":8,"event":"resume","note":"eight findings and ten questions back"}
+{"at":"2026-12-28T17:17:42.692Z","step":8,"event":"wait","on":"machine","note":"all deliberate breaks again, on the changed code"}
+{"at":"2026-12-28T17:23:07.731Z","step":8,"event":"resume"}
