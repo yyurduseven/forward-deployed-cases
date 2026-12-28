@@ -1,0 +1,20 @@
+{"at":"2026-12-28T16:45:17.127Z","step":1,"event":"start"}
+{"at":"2026-12-28T16:45:17.558Z","step":1,"event":"wait","on":"customer","note":"a separate agent plays the shop owner and writes the opening message"}
+{"at":"2026-12-28T16:45:39.307Z","step":1,"event":"resume"}
+{"at":"2026-12-28T16:45:39.728Z","step":1,"event":"wait","on":"customer","note":"nine questions sent"}
+{"at":"2026-12-28T16:46:03.893Z","step":1,"event":"resume","note":"nine answers back"}
+{"at":"2026-12-28T16:46:21.441Z","step":1,"event":"end"}
+{"at":"2026-12-28T16:46:21.727Z","step":2,"event":"start"}
+{"at":"2026-12-28T16:46:36.608Z","step":2,"event":"wait","on":"challenger","note":"a second agent attacks the first version of the plan"}
+{"at":"2026-12-28T16:47:40.542Z","step":2,"event":"resume","note":"eight objections back"}
+{"at":"2026-12-28T16:47:58.090Z","step":2,"event":"wait","on":"customer","note":"four follow-up questions raised by the objections"}
+{"at":"2026-12-28T16:48:09.598Z","step":2,"event":"resume","note":"four answers back"}
+{"at":"2026-12-28T16:48:44.671Z","step":2,"event":"end"}
+{"at":"2026-12-28T16:48:44.849Z","step":3,"event":"start"}
+{"at":"2026-12-28T16:48:45.138Z","step":3,"event":"end"}
+{"at":"2026-12-28T16:48:45.355Z","step":4,"event":"start"}
+{"at":"2026-12-28T16:49:47.041Z","step":4,"event":"note","note":"Correction to the log: the text of step 3 was written in one go with the end of step 2, before the clock was switched. Its time is inside step 2. From here on the clock is switched on its own, before the work starts."}
+{"at":"2026-12-28T16:49:47.269Z","step":4,"event":"end"}
+{"at":"2026-12-28T16:49:49.934Z","step":5,"event":"start","note":"the box is 60 minutes; the halfway decision comes at half the time or half the scope, whichever is first"}
+{"at":"2026-12-28T16:52:59.632Z","step":5,"event":"note","note":"Halfway by scope: rules, money movement and the answer work in memory against five kinds of failure. Decision: carry on with the database file, the server and the screen. Cut from the screen: a switch for the voucher system, the slow mode and a crash button. The tests cover those."}
+{"at":"2026-12-28T16:55:56.057Z","step":5,"event":"end"}

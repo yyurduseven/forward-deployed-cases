@@ -1,0 +1,224 @@
+// The screen. On the website it runs the whole desk in the browser tab; with `npm start` it talks to the server.
+import { App, METHODS, type Api, type Company, type OrderView } from '../src/app.ts';
+import { StandIn, type Mode } from '../src/payments.ts';
+import { MemoryStore } from '../src/store.ts';
+import { madeUpOrders, PEOPLE } from '../src/orders.ts';
+import { euro, nice, type Ask, type Harm, type Leg } from '../src/types.ts';
+import type { Preview } from '../src/desk.ts';
+
+type Child = Node | string | null | false;
+function h(tag: string, attrs: Record<string, string | boolean | ((e: Event) => void)> = {}, ...kids: Child[]): HTMLElement {
+  const el = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) {
+    if (typeof v === 'function') el.addEventListener(k, v);
+    else if (v === true) el.setAttribute(k, '');
+    else if (v !== false) el.setAttribute(k, v);
+  }
+  el.append(...kids.filter((c): c is Node | string => c !== null && c !== false));
+  return el;
+}
+
+const STORY: Record<string, { label: string; ask: Pick<Ask, 'neverCame' | 'harms'> }> = {
+  '4101': { label: 'Two ferns, one died', ask: { neverCame: false, harms: { '4101-1': 'died' } } },
+  '4102': { label: 'Paid by card and voucher', ask: { neverCame: false, harms: { '4102-1': 'died' } } },
+  '4103': { label: 'Never arrived', ask: { neverCame: true, harms: {} } },
+  '4104': { label: 'Held back for frost', ask: { neverCame: false, harms: { '4104-1': 'sad' } } },
+  '4105': { label: 'Not lost yet', ask: { neverCame: true, harms: {} } },
+};
+const MODES: [Mode, string, string][] = [
+  ['up', 'It works', 'The money leaves and the answer comes back.'],
+  ['lost', 'It loses the answer', 'The money leaves, but the desk never hears about it.'],
+  ['down', 'It is down', 'Nothing gets through in either direction.'],
+  ['refuse', 'It says no', 'The card is closed. No money leaves.'],
+];
+const HARMS: [Harm, string][] = [['died', 'Died'], ['broken', 'Broken'], ['sad', 'Looks sad']];
+const STATE: Record<Leg['state'], string> = {
+  held: 'waiting for a yes', ready: 'not sent yet', sending: 'on its way', checking: 'checking', paid: 'paid', person: 'needs a person', dropped: 'declined',
+};
+const ME = 'Lea', BOSS = 'Ines (owner)';
+
+function localApi(): Api {
+  const store = new MemoryStore();
+  for (const o of madeUpOrders(new Date().toISOString().slice(0, 10))) store.addOrder(o);
+  return new App(store, PEOPLE);
+}
+function remoteApi(base: string): Api {
+  const call = (m: string) => async (...args: unknown[]) => {
+    const r = await fetch(base + m, { method: 'POST', body: JSON.stringify(args) });
+    const out = await r.json() as { error?: string };
+    if (!r.ok) throw new Error(out.error);
+    return out;
+  };
+  return Object.fromEntries(METHODS.map(m => [m, call(m)])) as unknown as Api;
+}
+
+export async function mount(root: HTMLElement, api: Api): Promise<void> {
+  const today = new Date().toISOString().slice(0, 10);
+  const orders = await api.find('');
+  let id = orders[0]!.id, ask: Ask, view: OrderView, preview: Preview | null = null, company: Company;
+  let said = '', busy = false, pressed = false;
+
+  // The old way: every press is a new payment, and an error means "it has not gone, do it again".
+  const paidIn = new Map(orders.map(o => [o.id, o.card]));
+  const old = new StandIn(Date.now, o => paidIn.get(o) ?? 0);
+  const oldPress = async (cents: number) => { old.mode = company.mode; await old.refund({ key: null, order: id, cents }).catch(() => {}); };
+  const oldSent = () => old.truth.filter(p => p.order === id).reduce((n, p) => n + p.cents, 0);
+
+  const newAsk = (): Ask => ({
+    request: crypto.randomUUID(), order: id, by: ME, reported: today,
+    ...structuredClone(STORY[id]?.ask ?? { neverCame: false, harms: {} }),
+  });
+
+  const wire = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+  wire.setAttribute('viewBox', '0 0 120 200');
+  wire.setAttribute('aria-hidden', 'true');
+  wire.classList.add('rd-wire');
+  wire.innerHTML = '<path class="out" d="M0 70 C40 70 30 40 60 40 S80 70 120 70"/><path class="back" d="M120 130 C80 130 90 160 60 160 S40 130 0 130"/>'
+    + '<g class="cut"><path d="M50 150 L70 170 M70 150 L50 170"/></g><g class="stop"><path d="M110 60 V80 M110 120 V140"/></g>'
+    + '<circle class="coin" r="7" cx="0" cy="70"/>';
+  const coin = wire.querySelector<SVGCircleElement>('.coin')!;
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const fly = (path: 'out' | 'back', upTo = 1) => new Promise<void>(done => {
+    const p = wire.querySelector<SVGPathElement>('.' + path)!, len = p.getTotalLength(), t0 = performance.now();
+    if (still || !wire.getClientRects().length) return done();
+    coin.classList.add('on');
+    coin.classList.toggle('answer', path === 'back');
+    const step = (t: number) => {
+      const k = Math.min(1, (t - t0) / 420), at = p.getPointAtLength(len * k * upTo);
+      coin.setAttribute('cx', String(at.x)); coin.setAttribute('cy', String(at.y));
+      if (k < 1) requestAnimationFrame(step); else { coin.classList.remove('on'); done(); }
+    };
+    requestAnimationFrame(step);
+  });
+  const travel = async (mode: Mode) => {
+    await fly('out', mode === 'down' ? .85 : 1);
+    if (mode !== 'down') await fly('back', mode === 'lost' ? .5 : 1);
+  };
+
+  const tabs = h('div', { class: 'rd-tabs', role: 'group', 'aria-label': 'Made-up orders' });
+  const desk = h('section', { class: 'rd-desk', 'aria-label': 'The refund desk' });
+  const bank = h('section', { class: 'rd-bank', 'aria-label': 'The payment company' });
+  const foot = h('div', { class: 'rd-foot' });
+  root.replaceChildren(tabs, h('div', { class: 'rd-grid' }, desk, wire, bank), foot);
+  root.classList.add('rd');
+
+  const act = async (work: () => Promise<string | void>) => {
+    if (busy) return;
+    busy = true;
+    try { said = (await work()) || ''; } catch (e) { said = (e as Error).message; }
+    busy = false;
+    await load();
+  };
+
+  const send = (request: string, by: string) => act(async () => {
+    const amount = preview?.card ?? 0;
+    const mode = company.mode;
+    const out = await api.refund({ ...ask, request, by });
+    await oldPress(amount);
+    const first = !pressed;
+    pressed = true;
+    if (first && out.refund?.status === 'going') { await travel(mode); return ''; }
+    if (out.repeated) return 'Same request as before, so the desk sent nothing new.';
+    if (!out.refund) return `${by} was told: ${out.preview.lines.map(l => l.verdict.why).join(' ')}`;
+    return '';
+  });
+
+  function renderTabs() {
+    tabs.replaceChildren(...orders.map(o => h('button', {
+      type: 'button', 'aria-pressed': String(o.id === id), 'data-k': 'tab' + o.id,
+      click: () => { id = o.id; ask = newAsk(); pressed = false; said = ''; void load(); },
+    }, h('b', {}, STORY[o.id]?.label ?? o.id), h('span', {}, `${o.customer}, ${o.id}`))));
+  }
+
+  function renderDesk() {
+    const o = view.order, p = view.parcel, live = view.refunds.at(-1);
+    const where = p.state === 'arrived' ? `Arrived ${p.late ? 'late' : 'on time'} on ${nice(p.on)}, promised for ${nice(o.promised)}${o.frostDays ? ` and held ${o.frostDays} days for frost` : ''}.`
+      : p.state === 'lost' ? `Promised for ${nice(o.promised)}. No movement since ${nice(p.since)}.` : `Promised for ${nice(o.promised)}. Still moving.`;
+    const locked = view.refunds.some(r => r.status !== 'declined');
+    const answer = h('div', { class: 'rd-answer', role: 'status', 'data-head': view.answer.head },
+      h('p', { class: 'rd-q' }, 'Have they had their money?'), h('strong', {}, view.answer.head), h('p', {}, view.answer.text));
+
+    const lines = o.units.filter(u => u.kind !== 'fee').map(u => {
+      const v = preview?.lines.find(l => l.unit === u.id)?.verdict;
+      const choices = HARMS.filter(([x]) => u.kind === 'plant' || x === 'broken');
+      return h('fieldset', { class: 'rd-item', disabled: locked && !!view.taken[u.id] },
+        h('legend', {}, h('span', {}, u.name), h('span', {}, euro(u.cents))),
+        ask.neverCame ? null : h('div', { class: 'rd-pick' }, ...[['', 'Fine'] as const, ...choices].map(([x, label]) => h('label', {},
+          Object.assign(h('input', {
+            type: 'radio', name: `${o.id}-${u.id}`, value: x, 'data-k': u.id + x,
+            change: () => { if (x) ask.harms[u.id] = x; else delete ask.harms[u.id]; ask.request = crypto.randomUUID(); pressed = false; said = ''; void load(); },
+          }), { checked: (ask.harms[u.id] ?? '') === x }), h('span', {}, label)))),
+        v ? h('p', { class: 'rd-why', 'data-what': v.what }, v.what === 'pay' ? 'Pay. ' : v.what === 'wait' ? 'Wait. ' : 'No. ', v.why) : null);
+    });
+    const never = view.parcel.state === 'arrived' ? null : h('label', { class: 'rd-never' },
+      Object.assign(h('input', { type: 'checkbox', 'data-k': 'never', disabled: locked, change: (e: Event) => { ask.neverCame = (e.target as HTMLInputElement).checked; ask.request = crypto.randomUUID(); pressed = false; void load(); } }), { checked: ask.neverCame }),
+      h('span', {}, 'The customer says it never came'));
+
+    const parts = preview ? [preview.card && `${euro(preview.card)} card`, preview.voucher && `${euro(preview.voucher)} voucher`].filter(Boolean).join(', ') : '';
+    const buttons = h('div', { class: 'rd-do' });
+    if (!pressed) {
+      buttons.append(h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', disabled: !preview?.cents, click: () => void send(ask.request, ME) },
+        preview?.cents ? `Refund ${euro(preview.cents)}` : 'Nothing to refund'),
+        h('small', {}, preview?.cents ? parts + (preview.needsYes ? '. Over €60, so the owner has to say yes.' : '') : ''));
+    } else {
+      buttons.append(
+        h('button', { type: 'button', class: 'rd-main', 'data-k': 'go', click: () => void send(ask.request, ME) }, 'Press refund again'),
+        h('button', { type: 'button', 'data-k': 'colleague', click: () => void send(crypto.randomUUID(), 'Kofi') }, 'A colleague refunds it too'));
+    }
+    if (live?.status === 'waiting') buttons.append(
+      h('button', { type: 'button', 'data-k': 'yes', click: () => void act(async () => { const m = company.mode; await api.approve(live.id, BOSS); await travel(m); }) }, 'The owner says yes'),
+      h('button', { type: 'button', 'data-k': 'no', click: () => void act(async () => { await api.decline(live.id, BOSS); ask = newAsk(); pressed = false; }) }, 'The owner says no'));
+    const stuck = view.legs.find(l => l.state === 'person');
+    if (stuck) buttons.append(
+      h('button', { type: 'button', 'data-k': 'out', click: () => void act(() => api.settle(stuck.id, BOSS, 'paid-outside')) }, 'Owner: it was paid outside'),
+      h('button', { type: 'button', 'data-k': 'again', click: () => void act(async () => { const m = company.mode; await api.settle(stuck.id, BOSS, 'again'); await travel(m); }) }, 'Owner: try again'));
+
+    desk.replaceChildren(
+      h('h3', {}, 'The refund desk'), h('p', { class: 'rd-where' }, where), answer, ...lines, never ?? '', buttons,
+      h('p', { class: 'rd-said', role: 'status' }, said));
+  }
+
+  function renderBank() {
+    const mode = MODES.find(m => m[0] === company.mode)!;
+    wire.dataset['mode'] = company.mode;
+    bank.replaceChildren(
+      h('h3', {}, 'The payment company'),
+      h('fieldset', { class: 'rd-modes' }, h('legend', {}, 'Break it yourself'), ...MODES.map(([m, label]) => h('label', {},
+        Object.assign(h('input', { type: 'radio', name: 'mode', value: m, 'data-k': 'mode' + m, change: () => void act(() => api.setMode(m)) }), { checked: m === company.mode }),
+        h('span', {}, label)))),
+      h('p', { class: 'rd-note' }, mode[2]),
+      h('p', { class: 'rd-listname' }, 'What really left, for this order'),
+      company.list.length
+        ? h('ul', { class: 'rd-list' }, ...company.list.map(p => h('li', {}, h('span', {}, p.key ? `Payment ${p.id}` : `${p.id}, made on its own page`), h('b', {}, euro(p.cents)))))
+        : h('p', { class: 'rd-none' }, 'Nothing.'),
+      h('button', { type: 'button', class: 'rd-quiet', 'data-k': 'outside', disabled: pressed, click: () => void act(async () => {
+        await api.outside(id, 1900); return 'Somebody refunded €19.00 on the payment company\'s own page. The desk does not know yet.';
+      }) }, 'Refund €19.00 on its own page, past the desk'));
+  }
+
+  function renderFoot() {
+    const oldWay = oldSent();
+    foot.replaceChildren(
+      h('div', { class: 'rd-sum' }, h('span', {}, 'This desk sent'), h('b', {}, euro(company.sent)), h('small', {}, 'to the card')),
+      h('div', { class: 'rd-sum', 'data-bad': String(oldWay > company.sent) }, h('span', {}, 'By hand, same clicks'), h('b', {}, euro(oldWay)), h('small', {}, 'to the card')),
+      h('button', { type: 'button', 'data-k': 'skip', click: () => void act(async () => { await api.skip(15); }) }, 'Let 15 minutes pass'),
+      h('details', {}, h('summary', { 'data-k': 'log' }, `Journal of this order (${view.journal.length})`),
+        h('ol', {}, ...view.journal.map(j => h('li', {}, h('time', {}, new Date(j.at).toISOString().slice(11, 16)), ` ${j.who} ${j.text}`))),
+        h('ul', { class: 'rd-legs' }, ...view.legs.map(l => h('li', {}, `${l.id}: ${STATE[l.state]}`)))));
+  }
+
+  async function load() {
+    const k = (document.activeElement as HTMLElement | null)?.dataset?.['k'], open = foot.querySelector('details')?.open;
+    [view, company] = await Promise.all([api.view(id), api.company(id)]);
+    preview = pressed ? preview : await api.preview(ask);
+    renderTabs(); renderDesk(); renderBank(); renderFoot();
+    const d = foot.querySelector('details'); if (d && open) d.open = true;
+    if (k) root.querySelector<HTMLElement>(`[data-k="${CSS.escape(k)}"]`)?.focus({ preventScroll: true });
+  }
+  ask = newAsk();
+  await load();
+}
+
+for (const el of document.querySelectorAll<HTMLElement>('[data-demo="refunds"]')) {
+  void mount(el, el.dataset['api'] ? remoteApi(el.dataset['api']) : localApi());
+}

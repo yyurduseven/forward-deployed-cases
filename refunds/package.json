@@ -1,0 +1,10 @@
+{
+  "name": "refunds",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/server.ts",
+    "test": "node --test \"test/**/*.test.ts\"",
+    "demo": "node ../tools/demo.ts refunds"
+  }
+}
