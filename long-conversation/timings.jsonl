@@ -24,3 +24,5 @@
 {"at":"2026-12-28T18:53:52.387Z","step":5,"event":"wait","on":"readers","note":"second round of the readers, and three more questions to the owner"}
 {"at":"2026-12-28T18:53:56.914Z","step":5,"event":"resume","note":"the readers are still at it, the card is changed meanwhile"}
 {"at":"2026-12-28T18:58:21.393Z","step":5,"event":"note","note":"Second card: 1312 words, and it lost the most important number of the whole conversation. Marta's message of 12 May was marked twice, as a danger and as a no. The card quoted it once, with the words of the danger only, and '1.0 bar at the most' was gone. Now all pieces of a message are quoted together. The important things still need three times the two minutes, so the card gets a first part of 400 words: what touches the open question. The rest stands below it."}
+{"at":"2026-12-28T19:00:40.562Z","step":5,"event":"end"}
+{"at":"2026-12-28T19:00:40.739Z","step":6,"event":"start"}
