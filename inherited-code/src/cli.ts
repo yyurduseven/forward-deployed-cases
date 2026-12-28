@@ -1,0 +1,53 @@
+import { argv, env, exit, stdout } from 'node:process';
+import { FileStore } from './file-store.ts';
+import { readFile } from 'node:fs/promises';
+import { BookingError, DEFAULT_SETTINGS, audit, createApp, reportAsText } from './index.ts';
+import { dollars } from './pricing.ts';
+import { emptyData } from './store.ts';
+
+// For the office: look at the data file without the web page. Read only.
+const HELP = `node src/cli.ts houses
+node src/cli.ts slots canal-2 2026-11-20
+node src/cli.ts report 2026-11
+node src/cli.ts wronged`;
+
+const nothing = async (): Promise<never> => {
+  throw new Error('The command line does not touch cards or phones');
+};
+
+async function main(command?: string, first = '', second = ''): Promise<string> {
+  const app = createApp({
+    store: await FileStore.open(env['ROOMS_DATA'] ?? 'rooms.json'),
+    provider: { createPayment: nothing, refund: nothing },
+    messages: { send: nothing },
+  });
+  switch (command) {
+    case 'houses':
+      return app
+        .listHouses()
+        .flatMap((house) => house.rooms.map((r) => `${r.id.padEnd(9)} ${dollars(r.centsPerHour)}`))
+        .join('\n');
+    case 'slots': {
+      const slots = await app.freeSlots(first, second);
+      return slots.map((slot) => slot.slice(11)).join('\n') || 'nothing free';
+    }
+    case 'report':
+      return reportAsText(await app.monthReport(first));
+    case 'wronged': {
+      const data = JSON.parse(await readFile(env['ROOMS_DATA'] ?? 'rooms.json', 'utf8'));
+      const found = audit({ ...emptyData(), ...data }, Date.now(), DEFAULT_SETTINGS.zone);
+      const line = (f: (typeof found)[number]) => `${f.kind.padEnd(16)} ${f.booking} ${f.house.padEnd(6)} ${dollars(f.cents).padStart(9)}  ${f.why}`;
+      return found.map(line).join('\n') || 'nobody, as far as this file can tell';
+    }
+    default:
+      return HELP;
+  }
+}
+
+try {
+  stdout.write(`${await main(...argv.slice(2))}\n`);
+} catch (err) {
+  if (!(err instanceof BookingError)) throw err;
+  stdout.write(`${err.message}\n`);
+  exit(1);
+}

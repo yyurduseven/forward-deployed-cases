@@ -14,3 +14,6 @@
 {"at":"2026-12-28T20:09:30.166Z","step":3,"event":"start"}
 {"at":"2026-12-28T20:09:30.387Z","step":3,"event":"end"}
 {"at":"2026-12-28T20:09:30.578Z","step":4,"event":"start"}
+{"at":"2026-12-28T20:11:05.809Z","step":4,"event":"end"}
+{"at":"2026-12-28T20:11:06.014Z","step":5,"event":"start","note":"the box is 60 minutes: first the test of today's answers, then the repairs, the page for the owner, the answer to Ilias, the screen"}
+{"at":"2026-12-28T20:17:56.651Z","step":5,"event":"note","note":"Halfway: the repairs, the page for the owner and the answer to Ilias are done. Decision: carry on with the screen. Cut: building the regular slots, splitting booking.ts, a new alarm"}

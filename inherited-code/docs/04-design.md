@@ -4,7 +4,7 @@ Most of this page is about code that already exists. The first question is not "
 
 ## Every rule, and where it lives
 
-We took the notes and Dee's answers, sentence by sentence, and looked for the place in the code. 41 sentences can be checked. 31 hold. Nine do not, and one is a rule that the code has never heard of.
+We took the notes and Dee's answers, sentence by sentence, and looked for the place in the code. Most rules hold. Nine do not, and one is a rule that the code has never heard of.
 
 | The rule | Where | What the code does |
 |---|---|---|
@@ -19,7 +19,7 @@ We took the notes and Dee's answers, sentence by sentence, and looked for the pl
 | A refund that fails stays open and is tried again | `booking.ts`, `payments.ts` | asks for the answer and does not look at it. The refund counts as sent |
 | Closed on Thanksgiving, Christmas Day and New Year's Day | nowhere | sells them |
 
-Three of the nine only show when two files are read together. One of them, the four hours, is protected by a test that says the wrong thing in clear words.
+Several of them only show when two files are read together. The one with the four hours is protected by a test that says the wrong thing in clear words.
 
 ## What Friday teaches the design
 

@@ -1,0 +1,11 @@
+{
+  "name": "inherited-code",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts inherited-code",
+    "friday": "node tools/friday.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts inherited-code"
+  }
+}

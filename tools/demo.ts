@@ -1,21 +1,23 @@
 // Turns <case>/demo into plain files a browser can load. Node removes the types; there is no bundler.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { stripTypeScriptTypes } from 'node:module';
-import { join } from 'node:path';
+import { join, relative, sep } from 'node:path';
 
 /** Follows the imports from demo/demo.ts, so only what the browser needs is included. */
 export async function bundle(root: string): Promise<Map<string, string>> {
   const out = new Map<string, string>();
+  /** All files end up in one folder. A case that keeps the code it inherited has two files of each name, so the old ones get a prefix. */
+  const flat = (dir: string, file: string) => (relative(root, dir).split(sep)[0] === 'before' ? 'before-' : '') + file.replace(/\.ts$/, '.js');
   const walk = (dir: string, file: string) => {
-    const name = file.replace(/\.ts$/, '.js');
+    const name = flat(dir, file);
     if (out.has(name)) return;
     const source = readFileSync(join(dir, file), 'utf8');
     if (/from 'node:/.test(source)) throw new Error(`${file} cannot run in a browser`);
     out.set(name, '');
     const js = stripTypeScriptTypes(source).replace(/from '(\.[^']+)\.ts'/g, (_, path: string) => {
-      const target = path.split('/').at(-1)!;
-      walk(join(dir, path, '..'), target + '.ts');
-      return `from './${target}.js'`;
+      const target = path.split('/').at(-1)! + '.ts', folder = join(dir, path, '..');
+      walk(folder, target);
+      return `from './${flat(folder, target)}'`;
     });
     out.set(name, js.replace(/[ \t]+$/gm, '').replace(/\n{3,}/g, '\n\n'));
   };
