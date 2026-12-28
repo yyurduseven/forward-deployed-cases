@@ -8,7 +8,7 @@
 | reading | all messages, the days that are missing, and up to which number we read | "complete" is worked out, never assumed |
 | mark | one message that matters: its kind, the words in it that count, an earlier message that belongs to it, a last day | made by a reader. The code refuses words that are not in the message, letter by letter |
 | ending | "this message ends, replaces or contradicts that one" | made by a reader too, but only a claim. The code decides if the writer had the right |
-| card | lines in a fixed order, each with the whole message, name and day | every quote is taken from the messages by number, so it cannot be reworded |
+| card | lines in a fixed order, each with the pieces that count, name and day | every quote is cut out of the message by the code, so it cannot be reworded |
 
 The reader is an AI agent, and it can be wrong. So it may only point and copy. It cannot write a sentence that ends up on the card as somebody's words.
 
