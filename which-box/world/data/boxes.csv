@@ -1,0 +1,15 @@
+size,across_in,pack,length_in,width_in,height_in
+wren,12,compact,13.5,13.5,6
+wren,12,roomy,18,18,10
+robin,16,compact,17.5,17.5,7
+robin,16,roomy,22,22,11
+starling,20,compact,21.5,21.5,8
+starling,20,roomy,26,26,12.5
+magpie,24,compact,25.5,25.5,9
+magpie,24,roomy,30,30,14
+crow,28,compact,29.5,29.5,10
+crow,28,roomy,34.5,34.5,15
+heron,32,compact,33.5,33.5,11
+heron,32,roomy,39,39,16.5
+goose,38,compact,39.5,39.5,12.5
+goose,38,roomy,45,45,18

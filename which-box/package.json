@@ -1,0 +1,11 @@
+{
+  "name": "which-box",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts which-box",
+    "decide": "node src/box.ts decide world/data world/settings.json",
+    "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts which-box"
+  }
+}

@@ -1,0 +1,47 @@
+// The program, broken on purpose, one fault at a time. A fault that no test notices is a hole in the tests.
+export default [
+  // the exports
+  ['the slip is believed, and not the machine', 'parcels', "if (two.size === 1) parcels.get(id)!.box = [...two][0]!;", "parcels.get(id)!.box = parcels.get(id)!.slip;"],
+  ['two invoices disagree, and the first one is believed', 'parcels', 'if (two.size === 1)', 'if (two.size > 0)'],
+  ['the first six digits are the number', 'parcels', '/(\\d{6})\\D*$/.exec(text)', '/(\\d{6})/.exec(text)'],
+  ['the first copy of a parcel counts', 'parcels', "if (old[k] === null || old[k] === '')", 'if (false)'],
+  ['a side may be two inches off', 'parcels', '<= 1.0001', '<= 2.0001'],
+  ['the sides have an order', 'parcels', 's.sort((a, b) => a - b) : null', 's : null'],
+  ['centimeters are inches', 'parcels', 'cm: 2.54', 'cm: 1'],
+  ['the oldest price counts', 'parcels', 'b.from - a.from', 'a.from - b.from'],
+  ['the last day does not count', 'parcels', 'd <= p.delivered! + windowDays', 'd < p.delivered! + windowDays'],
+  ['a report before the delivery counts', 'parcels', 'd >= p.delivered! && ', ''],
+  ['the topic beats the words', 'parcels', 'empty(words) ? { hurt: code, read: true } : verdict(words)', "code ? { hurt: true, read: true } : verdict(words)"],
+  ['a line break inside of quotes ends the line', 'csv', "if (c !== '\"') cell += c; else if", "if (c === '\\n') { push(); lines.push([]); quoted = false; } else if (c !== '\"') cell += c; else if"],
+  // the sentences
+  ['a back that is broken is a bath that is broken', 'words', "my back is broken from carrying it up the hill. nice bath.\n", ''],
+  ['frost is our fault', 'words', '[FINE, false]', '[FINE.replace(/.*frost.*/, "x"), false]'],
+  ['the husband is not taken off', 'words', ".replace(/ ?that is what my \\w+ says\\.?$/, '')", ''],
+  // the comparison
+  ['the workshops are all alike', 'compare', '[at(`workshop ${t.workshop}`), 1], ', ''],
+  ['the box helps everybody in the same way', 'compare', '[at(`box in ${t.workshop}`), b], ', ''],
+  ['every month is like every other', 'compare', ', [at(`month ${t.month}`), 1]]', ']'],
+  ['the range has only one side of the doubt', 'compare', 'yield z; yield z.map(v => -v);', 'yield z.map(v => Math.abs(v)); yield z.map(v => Math.abs(v));'],
+  ['ninety percent are fifty', 'compare', '(1 - sureness) / 2', '(1 - sureness) * 2.5'],
+  ['no patience with a step that makes it worse', 'compare', 'if (better >= now) break;', 'break;'],
+  ['freight is forgotten', 'compare', '/ 100 - freight, low', '/ 100, low'],
+  // the rule
+  ['a bath that arrived yesterday is healthy', 'rule', 'p.delivered + s.windowDays <= h.takenOn;', 'true;'],
+  ['a list with a hole is a good month', 'rule', ' && !h.quiet.some(q => textOf(p.delivered!).slice(0, 7) <= q.month && textOf(p.delivered! + s.windowDays).slice(0, 7) >= q.month)', ''],
+  ['the silent ones are not mentioned', 'pages', 'heard = 1 - Math.min(0.6, (all * SILENT) / own_)', 'heard = 1'],
+  ['fifty is not asked for', 'rule', 'if (fewest < s.fewestParcels) return', 'if (false) return'],
+  ['zero is in the range, and the middle decides', 'rule', 'return low > 0 ?', 'return w.value > 0 ?'],
+  ['the price of the day on which it went out', 'rule', "const compact = h.price(p, 'compact', h.takenOn)", "const compact = h.price(p, 'compact', p.shipped ?? 0)"],
+  ['anybody may sign', 'rule', "p['may_approve']!.toLowerCase() === 'yes'", 'true'],
+  ['somebody signs after his last day', 'rule', "p['until'] === '' ||", 'true ||'],
+  ['the rule holds for the past', 'rule', 'p.shipped === null || p.shipped < from', 'false'],
+  ['a line that cannot be read is not mentioned', 'rule', "!l.sides ? 'no-box'", "!l.sides ? null"],
+  ['2027 has 53 weeks', 'rule', 'start >= first(year + 1)', 'start > first(year + 1)'],
+  ['a week that is not over has a card', 'rule', 'if (start + 6 > takenOn)', 'if (start > takenOn)'],
+  ['a young week is complete', 'rule', 'complete: start + 6 + r.settings.windowDays <= h.takenOn', 'complete: true'],
+  // what people read
+  ['every wrong parcel is an accusation', 'pages', '`${w.supplier ?? \'nobody knows who\'}|${w.size}`', '`${w.parcel}`'],
+  ['asked, although another invoice shows the other box', 'pages', 'if (p.box !== w.packed) { doubtful++; continue; }', ''],
+  ['a new habit is not mentioned', 'pages', 'Math.abs(a - b) > 0.5', 'Math.abs(a - b) > 1'],
+  ['the card shows the newest week', 'pages', 'while (old + r.settings.windowDays > h.takenOn) old -= 7;', ''],
+] as [string, string, string, string][];

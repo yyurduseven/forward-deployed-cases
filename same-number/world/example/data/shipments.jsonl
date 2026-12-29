@@ -1,0 +1,7 @@
+{"parcel":"P-70001","order":"G-10001","state":"ok","shipped":"2026-03-04T11:00:00-06:00","delivered":null,"note":"","written_at":"2026-03-04T17:01:00Z"}
+{"parcel":"P-70001","order":"G-10001","state":"ok","shipped":"2026-03-04T11:00:00-06:00","delivered":"2026-03-06T16:00:00-06:00","note":"","written_at":"2026-03-06T22:01:00Z"}
+{"parcel":"P-70002","order":"G-10002","state":"ok","shipped":"2026-03-15T10:00:00-06:00","delivered":"2026-03-17T14:00:00-07:00","note":"","written_at":"2026-03-17T21:01:00Z"}
+{"parcel":"P-70003","order":"G-10004","state":"ok","shipped":"2026-04-11T09:00:00-07:00","delivered":"2026-04-18T16:00:00-05:00","note":"","written_at":"2026-04-18T21:01:00Z"}
+{"parcel":"P-70004","order":"G-10005","state":"ok","shipped":"2026-04-22T10:00:00-06:00","delivered":null,"note":"","written_at":"2026-04-22T16:01:00Z"}
+{"parcel":"P-70004","order":"G-10005","state":"ok","shipped":"2026-04-22T10:00:00-06:00","delivered":"2026-04-24T14:00:00-07:00","note":"","written_at":"2026-04-24T21:01:00Z"}
+{"parcel":"P-70005","order":"G-10006","state":"ok","shipped":"2026-05-06T10:00:00-06:00","delivered":"2026-05-08T15:00:00-06:00","note":"","written_at":"2026-05-08T21:01:00Z"}

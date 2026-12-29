@@ -1,0 +1,12 @@
+{
+  "name": "same-number",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts same-number",
+    "ask": "node src/door.ts ask",
+    "example": "node world/try-example.ts src/door.ts",
+    "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts same-number"
+  }
+}

@@ -1,0 +1,590 @@
+return_id,parcel,registered,reason,words
+RT-709,DD-139734,2026-03-09,DAMAGED,"Hello,
+
+It looked smaller in the picture."
+RT-702,DD-139441,2026-03-10,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-704,DD-139538,2026-03-12,NO_LONGER_NEEDED,n/a
+RT-726,dd140451,2026-03-17,DAMAGED,There is a dent in the bowl the size of my fist.
+RT-724,DD-140319,2026-03-19,DAMAGED,-
+RT-703,DD-139526,2026-03-20,DAMAGED,ARRIVED IN TWO PIECES. I ORDERED ONE.
+RT-723,DD-140314,2026-03-20,WRONG_ITEM,n/a
+RT-733,DD 140802 ,2026-03-21,OTHER,n/a
+RT-720,DD-140250,2026-03-22,DAMAGED,"Box dented, bath perfect. Just so you know."
+RT-739,dd141382,2026-03-22,OTHER,My son stood in it and now it has a crack. What is a new bowl?
+RT-742,DD-141681,2026-03-22,WRONG_ITEM,"Hello,
+
+Wrong color."
+RT-710,DD-139756,2026-03-23,OTHER,-
+RT-711,dd139842,2026-03-23,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-713,DD-139965,2026-03-23,DAMAGED,n/a
+RT-716,DD-140005,2026-03-23,DAMAGED,"""Broken on arrival."" That is what my husband says."
+RT-719,DD 140229 ,2026-03-26,DAMAGED,-
+RT-706,DD 139576 ,2026-03-27,DAMAGED,The box looked perfect. The bath in it did not: big dent.
+RT-730,DD 140649 ,2026-03-27,DAMAGED,-
+RT-718,dd140218,2026-03-28,OTHER,"Hi, The box is bigger than my car."
+RT-732,#140784,2026-03-28,WRONG_ITEM,The foot has snapped off.
+RT-743,DD 141791 ,2026-03-29,WRONG_ITEM,This is not the gray from the picture.
+RT-736,DD-141101,2026-03-30,DAMAGED,
+RT-749,DD-142085,2026-03-31,DAMAGED,
+RT-727,DD-140462,2026-04-02,DAMAGED,-
+RT-728,#140487,2026-04-02,DAMAGED,The birds walk around it and look at me.
+RT-708,#139718,2026-04-05,DAMAGED,
+RT-717,DD-140012,2026-04-05,WRONG_ITEM,
+RT-760,#142990,2026-04-05,DAMAGED,Smashed. I could do a puzzle with it.
+RT-707,DD-139587,2026-04-06,DAMAGED,n/a
+RT-721,dd140268,2026-04-06,DAMAGED,
+RT-735,DD 140944 ,2026-04-06,OTHER,
+RT-714,DD-139970,2026-04-08,DAMAGED,
+RT-757,#142686,2026-04-08,DAMAGED,
+RT-772,dd143816,2026-04-08,NO_LONGER_NEEDED,"Hi, I bought two by mistake."
+RT-705,DD-139554,2026-04-09,DAMAGED,
+RT-712,#139854,2026-04-09,DAMAGED,A PIECE OF THE FOOT WAS BROKEN OFF WHEN I OPENED THE BOX.
+RT-715,DD 139990 ,2026-04-09,DAMAGED,-
+RT-725,dd140373,2026-04-09,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-731,dd140684,2026-04-10,DAMAGED,The box looked perfect. The bath in it did not: big dent.
+RT-748,DD-142030,2026-04-10,OTHER,
+RT-774,dd144020,2026-04-10,DAMAGED,
+RT-753,dd142315,2026-04-11,OTHER,"Box dented, bath perfect. Just so you know."
+RT-758,DD-142843,2026-04-11,DAMAGED,n/a
+RT-763,#143318,2026-04-11,DAMAGED,
+RT-701,dd139434,2026-04-12,DAMAGED,
+RT-722,DD-140286,2026-04-12,WRONG_ITEM,"It came ten days late, and then the rim is bent too."
+RT-729,DD-140581,2026-04-13,DAMAGED,n/a
+RT-738,DD 141308 ,2026-04-14,OTHER,"Hi, Box dented, bath perfect. Just so you know."
+RT-759,DD-142945,2026-04-14,DAMAGED,What do I do with all this paper? It took an hour to unpack.
+RT-745,DD-141877,2026-04-15,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-751,142209,2026-04-15,DAMAGED,A squirrel knocked it over and chipped the rim.
+RT-791,DD-144922,2026-04-15,DAMAGED,n/a
+RT-771,DD 143791 ,2026-04-17,OTHER,
+RT-744,DD-141809,2026-04-18,WRONG_ITEM,There is a dent in the bowl the size of a plum.
+RT-752,#142266,2026-04-18,OTHER,The screws are missing.
+RT-761,DD 143139 ,2026-04-18,DAMAGED,Broken on arrival.
+RT-737,dd141177,2026-04-19,DAMAGED,
+RT-746,DD-141911,2026-04-19,DAMAGED,n/a
+RT-750,#142104,2026-04-19,DAMAGED,n/a
+RT-765,DD-143341,2026-04-19,OTHER,"BOX DENTED, BATH PERFECT. JUST SO YOU KNOW."
+RT-770,DD 143438 ,2026-04-19,DAMAGED,
+RT-764,DD 143334 ,2026-04-20,NO_LONGER_NEEDED,-
+RT-777,DD 144076 ,2026-04-20,NO_LONGER_NEEDED,I bought two by mistake.
+RT-762,DD-143218,2026-04-21,NO_LONGER_NEEDED,
+RT-740,#141409,2026-04-22,DAMAGED,Broken on arrival.
+RT-756,DD-142634,2026-04-22,DAMAGED,-
+RT-778,DD-144088,2026-04-22,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-797,145577,2026-04-22,OTHER,
+RT-734,DD-140896,2026-04-23,WRONG_ITEM,The bowl is not round any more.
+RT-747,DD-141922,2026-04-23,DAMAGED,n/a
+RT-789,DD-144869,2026-04-23,NO_LONGER_NEEDED,"""It looked smaller in the picture."" That is what my husband says."
+RT-810,DD 146171 ,2026-04-23,NO_LONGER_NEEDED,
+RT-773,DD-143940,2026-04-24,DAMAGED,THE FOOT HAS SNAPPED OFF.
+RT-785,DD-144603,2026-04-24,DAMAGED,
+RT-779,DD-144097,2026-04-25,DAMAGED,"The stem got bent on the way, so it leans."
+RT-769,dd143431,2026-04-27,OTHER,"Hi, Dented on one side, as if somebody had kicked it."
+RT-781,DD-144217,2026-04-27,DAMAGED,"Dent in the bowl, and the wrong blue as well."
+RT-790,#144912,2026-04-27,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-822,146883,2026-04-27,OTHER,-
+RT-826,DD-147069,2026-04-28,DAMAGED,"It came ten days late, and then the rim is bent too."
+RT-787,DD-144696,2026-04-29,DAMAGED,n/a
+RT-795,DD 145329 ,2026-04-29,DAMAGED,n/a
+RT-814,dd146336,2026-04-29,DAMAGED,n/a
+RT-768,DD-143412,2026-04-30,OTHER,Arived craked. Not hapy.
+RT-775,DD 144028 ,2026-04-30,DAMAGED,I bought two by mistake.
+RT-782,#144358,2026-04-30,DAMAGED,n/a
+RT-786,DD-144615,2026-04-30,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-792,DD-144969,2026-04-30,DAMAGED,Smashed. I could do a puzzle with it.
+RT-754,#142412,2026-05-01,DAMAGED,
+RT-784,dd144447,2026-05-01,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-799,dd145751,2026-05-01,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-811,146239,2026-05-02,DAMAGED,ARRIVED IN TWO PIECES. I ORDERED ONE.
+RT-820,#146528,2026-05-02,DAMAGED,
+RT-783,dd144408,2026-05-03,DAMAGED,
+RT-788,DD-144732,2026-05-04,DAMAGED,The foot has snapped off.
+RT-766,dd143356,2026-05-05,DAMAGED,
+RT-806,DD-146000,2026-05-05,DAMAGED,"Hello,
+
+The box looked perfect. The bath in it did not: big dent."
+RT-776,DD-144046,2026-05-06,WRONG_ITEM,"Dent in the bowl, and the wrong blue as well."
+RT-798,DD-145683,2026-05-06,DAMAGED,
+RT-824,147034,2026-05-06,DAMAGED,
+RT-832,dd147593,2026-05-06,DAMAGED,-
+RT-796,145424,2026-05-07,NO_LONGER_NEEDED,"Hi, Too big for the balcony."
+RT-828,147258,2026-05-07,WRONG_ITEM,-
+RT-807,146040,2026-05-08,NO_LONGER_NEEDED,"Hi, I bought two by mistake."
+RT-780,DD-144213,2026-05-09,DAMAGED,n/a
+RT-802,DD-145798,2026-05-09,DAMAGED,"The box was a bit crushed, but the bath is fine."
+RT-841,dd148544,2026-05-09,DAMAGED,
+RT-741,DD-141486,2026-05-10,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-801,dd145771,2026-05-10,DAMAGED,ARIVED CRAKED. NOT HAPY.
+RT-803,#145821,2026-05-11,OTHER,I can put a finger through the hole in the bowl.
+RT-818,DD 146429 ,2026-05-11,OTHER,The screws are missing.
+RT-825,DD-147057,2026-05-11,DAMAGED,n/a
+RT-839,DD 148374 ,2026-05-11,DAMAGED,-
+RT-808,#146077,2026-05-12,DAMAGED,
+RT-861,DD-149910,2026-05-12,NO_LONGER_NEEDED,-
+RT-835,DD-147865,2026-05-13,OTHER,My son stood in it and now it has a crack. What is a new bowl?
+RT-843,DD-148798,2026-05-13,DAMAGED,n/a
+RT-817,DD-146396,2026-05-14,DAMAGED,
+RT-819,DD-146517,2026-05-14,DAMAGED,A piece of the foot was broken off when I opened the box.
+RT-857,dd149619,2026-05-14,DAMAGED,"Hello,
+
+Squashed on one side. The birds now have a deep end."
+RT-804,DD-145975,2026-05-15,DAMAGED,Arrived in two pieces. I ordered one.
+RT-830,dd147323,2026-05-15,DAMAGED,
+RT-816,DD-146389,2026-05-16,OTHER,"It came ten days late, and then the rim is bent too."
+RT-800,DD-145758,2026-05-17,NO_LONGER_NEEDED,It looked smaller in the picture.
+RT-821,DD-146869,2026-05-17,DAMAGED,n/a
+RT-812,DD-146250,2026-05-18,DAMAGED,
+RT-831,DD 147326 ,2026-05-19,OTHER,n/a
+RT-867,DD-150317,2026-05-19,DAMAGED,What do I do with all this paper? It took an hour to unpack.
+RT-842,DD-148580,2026-05-20,DAMAGED,I bought two by mistake.
+RT-809,DD-146157,2026-05-22,OTHER,"Hi, Enamel chipped in three places. I found the pieces in the box."
+RT-838,dd148367,2026-05-22,OTHER,The screws are missing.
+RT-850,149304,2026-05-23,WRONG_ITEM,It came out of the box shaped like a potato chip.
+RT-847,#149055,2026-05-24,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-862,dd149989,2026-05-24,WRONG_ITEM,"Hello,
+
+The foot is cracked right through."
+RT-827,#147237,2026-05-25,OTHER,The foot has snapped off.
+RT-868,150406,2026-05-25,WRONG_ITEM,"Hi, Broken on arrival."
+RT-815,DD-146338,2026-05-27,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-848,DD-149223,2026-05-27,OTHER,n/a
+RT-854,DD 149413 ,2026-05-27,DAMAGED,BROKEN ON ARRIVAL.
+RT-863,DD-150055,2026-05-27,NO_LONGER_NEEDED,
+RT-884,dd152190,2026-05-27,NO_LONGER_NEEDED,-
+RT-823,DD-146931,2026-05-29,DAMAGED,
+RT-833,#147840,2026-05-29,DAMAGED,n/a
+RT-834,DD-147852,2026-05-29,DAMAGED,-
+RT-849,DD-149272,2026-05-29,DAMAGED,
+RT-853,dd149380,2026-05-29,NO_LONGER_NEEDED,I bought two by mistake.
+RT-876,DD-151326,2026-05-29,DAMAGED,
+RT-880,DD 151496 ,2026-05-29,OTHER,
+RT-837,148339,2026-05-30,DAMAGED,n/a
+RT-891,DD-152543,2026-05-30,DAMAGED,n/a
+RT-864,DD-150086,2026-05-31,WRONG_ITEM,-
+RT-883,dd151921,2026-05-31,DAMAGED,
+RT-858,#149738,2026-06-01,NO_LONGER_NEEDED,
+RT-869,DD-150459,2026-06-01,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-870,dd150660,2026-06-01,WRONG_ITEM,Smashed. I could do a puzzle with it.
+RT-874,DD-151049,2026-06-01,NO_LONGER_NEEDED,"Hi, Changed my mind."
+RT-836,148048,2026-06-02,DAMAGED,
+RT-844,148909,2026-06-03,DAMAGED,There is a dent in the bowl the size of my fist.
+RT-846,DD 149029 ,2026-06-03,DAMAGED,It came out of the box shaped like a potato chip.
+RT-845,dd148972,2026-06-04,DAMAGED,Squashed on one side. The birds now have a deep end.
+RT-855,dd149420,2026-06-05,DAMAGED,Squashed on one side. The birds now have a deep end.
+RT-872,DD 150797 ,2026-06-06,DAMAGED,"""It came out of the box shaped like a potato chip."" That is what my husband says."
+RT-877,DD 151352 ,2026-06-06,DAMAGED,
+RT-888,dd152390,2026-06-06,OTHER,The screws are missing.
+RT-852,#149365,2026-06-07,DAMAGED,n/a
+RT-856,DD-149562,2026-06-07,OTHER,"Box dented, bath perfect. Just so you know."
+RT-873,DD-150942,2026-06-08,DAMAGED,I left the water in overnight and the frost cracked it.
+RT-871,dd150676,2026-06-11,OTHER,There was no foot in the box.
+RT-875,dd151303,2026-06-11,DAMAGED,
+RT-889,DD-152464,2026-06-11,DAMAGED,Smashed. I could do a puzzle with it.
+RT-892,#152590,2026-06-11,NO_LONGER_NEEDED,"Hi, I bought two by mistake."
+RT-902,DD 153327 ,2026-06-12,WRONG_ITEM,The foot is cracked right through.
+RT-905,#153748,2026-06-12,DAMAGED,
+RT-829,#147312,2026-06-13,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-860,dd149841,2026-06-13,DAMAGED,The box looked perfect. The bath in it did not: big dent.
+RT-865,dd150159,2026-06-13,DAMAGED,"Hi, The box was crushed and so was the bath."
+RT-866,#150314,2026-06-14,DAMAGED,WHAT DO I DO WITH ALL THIS PAPER? IT TOOK AN HOUR TO UNPACK.
+RT-899,DD-153126,2026-06-15,DAMAGED,n/a
+RT-910,DD 154264 ,2026-06-15,OTHER,n/a
+RT-881,DD 151573 ,2026-06-16,DAMAGED,"Hello,
+
+Dented on one side, as if somebody had kicked it."
+RT-898,#153096,2026-06-16,OTHER,The screws are missing.
+RT-895,DD-152866,2026-06-17,WRONG_ITEM,The box looked perfect. The bath in it did not: big dent.
+RT-917,DD-154805,2026-06-18,OTHER,
+RT-794,DD 145263 ,2026-06-19,DAMAGED,Broken. I only opened the box now.
+RT-805,DD-145997,2026-06-19,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-911,DD-154338,2026-06-19,DAMAGED,
+RT-900,dd153288,2026-06-20,NO_LONGER_NEEDED,n/a
+RT-878,DD-151417,2026-06-21,OTHER,"Dent in the bowl, and the wrong blue as well."
+RT-919,DD-154927,2026-06-21,DAMAGED,"Box dented, bath perfect. Just so you know."
+RT-879,dd151429,2026-06-22,DAMAGED,-
+RT-909,#154252,2026-06-22,NO_LONGER_NEEDED,-
+RT-893,dd152638,2026-06-23,OTHER,The lawn mower bent the foot. My fault. Do you sell feet?
+RT-916,DD 154706 ,2026-06-23,OTHER,Smashed. I could do a puzzle with it.
+RT-886,152266,2026-06-25,DAMAGED,"Hi, The box was crushed and so was the bath."
+RT-887,#152387,2026-06-25,DAMAGED,
+RT-896,dd152904,2026-06-25,DAMAGED,-
+RT-882,DD-151909,2026-06-26,DAMAGED,"Dent in the bowl, and the wrong blue as well."
+RT-885,DD 152208 ,2026-06-27,DAMAGED,n/a
+RT-890,DD-152489,2026-06-27,DAMAGED,"The box was a bit crushed, but the bath is fine."
+RT-907,153852,2026-06-28,OTHER,"The box was a bit crushed, but the bath is fine."
+RT-914,#154583,2026-06-28,DAMAGED,Squashed on one side. The birds now have a deep end.
+RT-897,DD-152949,2026-06-29,DAMAGED,-
+RT-904,dd153502,2026-06-29,DAMAGED,n/a
+RT-920,dd155019,2026-06-29,NO_LONGER_NEEDED,"""Too big for the balcony."" That is what my husband says."
+RT-921,#155090,2026-06-29,OTHER,"It came six days late, and then the rim is bent too."
+RT-851,149342,2026-06-30,DAMAGED,"Hi, Broken. I only opened the box now."
+RT-915,154693,2026-06-30,OTHER,"Dent in the bowl, and the wrong blue as well."
+RT-938,#156070,2026-06-30,DAMAGED,"The box was a bit crushed, but the bath is fine."
+RT-901,#153308,2026-07-01,OTHER,Arived craked. Not hapy.
+RT-931,DD-155749,2026-07-01,DAMAGED,-
+RT-906,DD-153762,2026-07-03,DAMAGED,n/a
+RT-903,153412,2026-07-05,WRONG_ITEM,"Dented on one side, as if somebody had kicked it."
+RT-927,DD-155337,2026-07-05,NO_LONGER_NEEDED,"Hello,
+
+Too big for the balcony."
+RT-936,#156029,2026-07-05,OTHER,
+RT-940,DD-156103,2026-07-05,OTHER,"Hi, Box dented, bath perfect. Just so you know."
+RT-908,DD-154023,2026-07-06,DAMAGED,Broken on arrival.
+RT-913,dd154462,2026-07-06,WRONG_ITEM,Arrived in two pieces. I ordered one.
+RT-942,156369,2026-07-07,OTHER,The lawn mower bent the foot. My fault. Do you sell feet?
+RT-925,DD-155257,2026-07-08,OTHER,Squashed on one side. The birds now have a deep end.
+RT-935,155977,2026-07-10,WRONG_ITEM,The foot has snapped off.
+RT-948,dd156648,2026-07-10,NO_LONGER_NEEDED,Changed my mind.
+RT-950,DD 156736 ,2026-07-10,DAMAGED,Too big for the balcony.
+RT-912,dd154439,2026-07-11,DAMAGED,"""There is a dent in the bowl the size of an egg."" That is what my husband says."
+RT-923,DD-155139,2026-07-11,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-924,DD-155248,2026-07-11,NO_LONGER_NEEDED,-
+RT-958,DD-157131,2026-07-11,OTHER,"The box was a bit crushed, but the bath is fine."
+RT-894,DD 152732 ,2026-07-12,OTHER,The bowl is not round any more.
+RT-933,155932,2026-07-12,DAMAGED,
+RT-922,DD-155115,2026-07-15,OTHER,A piece of the foot was broken off when I opened the box.
+RT-954,#156806,2026-07-15,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-960,DD-157148,2026-07-15,DAMAGED,
+RT-966,DD-157713,2026-07-15,DAMAGED,Changed my mind.
+RT-918,DD 154823 ,2026-07-16,WRONG_ITEM,"Dent in the bowl, and the wrong blue as well."
+RT-943,dd156425,2026-07-16,NO_LONGER_NEEDED,"Hello,
+
+No birds so far. Do you also sell birds?"
+RT-793,145149,2026-07-17,DAMAGED,"Hello,
+
+Enamel chipped in four places."
+RT-926,DD-155263,2026-07-17,DAMAGED,"Dent in the bowl, and the wrong blue as well."
+RT-957,DD-157109,2026-07-17,DAMAGED,"The stem got bent on the way, so it leans."
+RT-961,157268,2026-07-17,NO_LONGER_NEEDED,
+RT-945,dd156552,2026-07-18,DAMAGED,-
+RT-953,DD-156773,2026-07-18,OTHER,"The box was a bit crushed, but the bath is fine."
+RT-939,#156103,2026-07-19,DAMAGED,The foot has snapped off.
+RT-941,156361,2026-07-19,WRONG_ITEM,"Dented on one side, as if somebody had kicked it."
+RT-944,DD-156542,2026-07-19,DAMAGED,
+RT-932,dd155790,2026-07-20,OTHER,Smashed. I could do a puzzle with it.
+RT-946,DD 156560 ,2026-07-21,OTHER,I can put a finger through the hole in the bowl.
+RT-928,155394,2026-07-22,WRONG_ITEM,Broken on arrival.
+RT-956,DD-157068,2026-07-23,DAMAGED,I bought two by mistake.
+RT-969,DD-158165,2026-07-23,NO_LONGER_NEEDED,The birds walk around it and look at me.
+RT-937,DD 156055 ,2026-07-25,DAMAGED,The foot is cracked right through.
+RT-934,#155938,2026-07-26,OTHER,"It came six days late, and then the rim is bent too."
+RT-959,DD 157140 ,2026-07-26,DAMAGED,
+RT-963,157498,2026-07-26,DAMAGED,
+RT-949,#156678,2026-07-27,DAMAGED,n/a
+RT-955,DD-156958,2026-07-27,WRONG_ITEM,WRONG COLOR.
+RT-964,157553,2026-07-27,DAMAGED,It came out of the box shaped like a potato chip.
+RT-977,DD 158967 ,2026-07-28,DAMAGED,"Hello,
+
+The rim arrived bent. It looks surprised."
+RT-962,dd157412,2026-07-31,DAMAGED,There was no foot in the box.
+RT-859,DD 149824 ,2026-08-03,DAMAGED,"Hi, There is a crack across the bowl. The water is now in my shoes."
+RT-947,DD-156567,2026-08-03,DAMAGED,n/a
+RT-973,DD-158595,2026-08-03,DAMAGED,"Hello,
+
+The bowl is not round any more."
+RT-967,DD-157963,2026-08-05,DAMAGED,IT CAME OUT OF THE BOX SHAPED LIKE A POTATO CHIP.
+RT-968,DD-157977,2026-08-05,WRONG_ITEM,Arrived in two pieces. I ordered one.
+RT-971,#158234,2026-08-05,OTHER,The foot has snapped off.
+RT-951,DD-156748,2026-08-06,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-972,158409,2026-08-07,DAMAGED,"Hi, I can put a finger through the hole in the bowl."
+RT-974,#158655,2026-08-07,DAMAGED,No birds so far. Do you also sell birds?
+RT-984,#159368,2026-08-10,OTHER,"Box dented, bath perfect. Just so you know."
+RT-965,#157555,2026-08-11,DAMAGED,There is a dent in the bowl the size of my fist.
+RT-989,159828,2026-08-11,NO_LONGER_NEEDED,"Hi, Too big for the balcony."
+RT-981,DD 159193 ,2026-08-12,DAMAGED,IT DOES NOT STAND STRAIGHT. SOMETHING HEAVY MUST HAVE SAT ON IT.
+RT-998,DD-160290,2026-08-13,OTHER,WHAT DO I DO WITH ALL THIS PAPER? IT TOOK AN HOUR TO UNPACK.
+RT-1006,DD-160675,2026-08-14,OTHER,"Box dented, bath perfect. Just so you know."
+RT-970,158214,2026-08-14,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-982,159193,2026-08-14,DAMAGED,"I ordered green. This is blue. The birds do not care, I do."
+RT-978,159112,2026-08-15,DAMAGED,The box was crushed and so was the bath.
+RT-992,DD-160054,2026-08-15,DAMAGED,"Hi, This is not the gray from the picture."
+RT-985,DD 159452 ,2026-08-16,OTHER,
+RT-993,dd160083,2026-08-17,WRONG_ITEM,"Dent in the bowl, and the wrong blue as well."
+RT-1010,161206,2026-08-18,DAMAGED,n/a
+RT-976,#158847,2026-08-18,OTHER,
+RT-991,DD-159996,2026-08-20,DAMAGED,"Dent in the bowl, and the wrong blue as well."
+RT-1002,DD-160381,2026-08-21,DAMAGED,
+RT-986,#159562,2026-08-21,DAMAGED,I can put a finger through the hole in the bowl.
+RT-1000,DD-160297,2026-08-22,DAMAGED,-
+RT-979,DD 159133 ,2026-08-23,DAMAGED,Arived craked. Not hapy.
+RT-990,DD-159905,2026-08-23,DAMAGED,n/a
+RT-994,160111,2026-08-24,DAMAGED,THERE IS A CRACK ACROSS THE BOWL. THE WATER IS NOW IN MY SHOES.
+RT-996,#160258,2026-08-24,DAMAGED,"""The stem got bent on the way, so it leans."" That is what my husband says."
+RT-975,DD 158684 ,2026-08-25,DAMAGED,The foot has snapped off.
+RT-988,DD-159774,2026-08-26,DAMAGED,The box is bigger than my car.
+RT-1008,161047,2026-08-27,DAMAGED,Wrong color.
+RT-1024,DD 161893 ,2026-08-28,DAMAGED,-
+RT-1012,#161258,2026-08-29,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-929,DD-155510,2026-08-29,DAMAGED,"""Took it out of the garage today. The rim is bent."" That is what my husband says."
+RT-987,dd159671,2026-08-30,OTHER,"Hello,
+
+The foot is cracked right through."
+RT-1004,DD-160588,2026-08-31,OTHER,"Hello,
+
+The lawn mower bent the foot. My fault. Do you sell feet?"
+RT-1007,dd160799,2026-08-31,DAMAGED,
+RT-997,DD 160281 ,2026-09-01,DAMAGED,The foot is cracked right through.
+RT-1022,dd161714,2026-09-02,OTHER,Squashed on one side. The birds now have a deep end.
+RT-1003,DD 160460 ,2026-09-03,NO_LONGER_NEEDED,n/a
+RT-995,DD 160247 ,2026-09-03,DAMAGED,It does not stand straight. Something heavy must have sat on it.
+RT-1023,DD-161723,2026-09-04,DAMAGED,"Hi, No birds so far. Do you also sell birds?"
+RT-1020,DD-161673,2026-09-05,DAMAGED,-
+RT-1025,DD-162052,2026-09-05,NO_LONGER_NEEDED,I bought two by mistake.
+RT-1005,DD-160665,2026-09-07,DAMAGED,Wrong color.
+RT-1019,DD 161637 ,2026-09-08,DAMAGED,-
+RT-1009,DD-161151,2026-09-10,DAMAGED,n/a
+RT-1013,#161321,2026-09-10,DAMAGED,The lawn mower bent the foot. My fault. Do you sell feet?
+RT-1034,#162550,2026-09-10,NO_LONGER_NEEDED,Changed my mind.
+RT-1014,DD-161434,2026-09-11,DAMAGED,
+RT-1001,dd160349,2026-09-13,DAMAGED,
+RT-1018,DD-161625,2026-09-13,OTHER,The box looked perfect. The bath in it did not: big dent.
+RT-1028,#162191,2026-09-13,NO_LONGER_NEEDED,THE BIRDS WALK AROUND IT AND LOOK AT ME.
+RT-1030,DD 162384 ,2026-09-13,DAMAGED,n/a
+RT-1036,dd162596,2026-09-13,NO_LONGER_NEEDED,I bought two by mistake.
+RT-1016,DD-161487,2026-09-14,OTHER,The box was crushed and so was the bath.
+RT-1031,DD-162395,2026-09-14,DAMAGED,-
+RT-1021,DD-161690,2026-09-15,OTHER,I can put a finger through the hole in the bowl.
+RT-1026,dd162054,2026-09-15,OTHER,
+RT-755,DD 142488 ,2026-09-16,DAMAGED,Broken. I only opened the box now.
+RT-983,DD 159245 ,2026-09-16,DAMAGED,Broken. I only opened the box now.
+RT-1027,DD-162086,2026-09-17,DAMAGED,The lawn mower bent the foot. My fault. Do you sell feet?
+RT-813,DD-146281,2026-09-17,DAMAGED,"Hello,
+
+Broken. I only opened the box now."
+RT-1045,DD-163135,2026-09-18,DAMAGED,
+RT-1011,161223,2026-09-19,DAMAGED,"Dented on one side, as if somebody had kicked it."
+RT-1037,DD 162765 ,2026-09-20,DAMAGED,
+RT-767,DD-143374,2026-09-20,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-1033,#162499,2026-09-21,DAMAGED,"BOX DENTED, BATH PERFECT. JUST SO YOU KNOW."
+RT-1035,162559,2026-09-21,WRONG_ITEM,"Hi, It does not stand straight. Something heavy must have sat on it."
+RT-1038,DD-162766,2026-09-21,NO_LONGER_NEEDED,"Hi, It looked smaller in the picture."
+RT-999,DD-160295,2026-09-21,DAMAGED,"Dented on one side, as if somebody had kicked it."
+RT-1017,DD-161594,2026-09-22,DAMAGED,n/a
+RT-1041,DD 162931 ,2026-09-23,OTHER,There was no foot in the box.
+RT-952,dd156756,2026-09-23,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-1044,DD-163104,2026-09-24,DAMAGED,-
+RT-1032,162450,2026-09-28,DAMAGED,The box looked perfect. The bath in it did not: big dent.
+RT-1040,DD-162788,2026-09-28,DAMAGED,
+RT-1055,DD-164167,2026-09-29,WRONG_ITEM,"I ordered green. This is blue. The birds do not care, I do."
+RT-1043,DD-163015,2026-09-30,WRONG_ITEM,The box looked perfect. The bath in it did not: big dent.
+RT-1047,DD 163314 ,2026-09-30,OTHER,-
+RT-1048,163609,2026-10-01,OTHER,"Hi, The box was a bit crushed, but the bath is fine."
+RT-1056,DD-164434,2026-10-01,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-1060,dd164662,2026-10-02,OTHER,What do I do with all this paper? It took an hour to unpack.
+RT-1053,DD-163948,2026-10-03,DAMAGED,
+RT-1057,dd164457,2026-10-03,DAMAGED,-
+RT-1039,dd162771,2026-10-05,DAMAGED,
+RT-1051,dd163710,2026-10-06,DAMAGED,-
+RT-1054,DD-164072,2026-10-06,DAMAGED,Too big for the balcony.
+RT-1029,dd162363,2026-10-07,DAMAGED,I can put a finger through the hole in the bowl.
+RT-1052,DD 163759 ,2026-10-09,OTHER,"Dented on one side, as if somebody had kicked it."
+RT-1058,DD-164512,2026-10-09,OTHER,n/a
+RT-1050,DD 163677 ,2026-10-11,DAMAGED,-
+RT-1042,DD-162999,2026-10-12,DAMAGED,n/a
+RT-1059,DD 164554 ,2026-10-12,DAMAGED,A piece of the foot was broken off when I opened the box.
+RT-1063,DD 165120 ,2026-10-15,NO_LONGER_NEEDED,"Hi, The birds walk around it and look at me."
+RT-1077,dd165909,2026-10-17,OTHER,The screws are missing.
+RT-840,DD 148416 ,2026-10-19,DAMAGED,Enamel chipped in three places.
+RT-1067,#165473,2026-10-21,WRONG_ITEM,Broken on arrival.
+RT-1079,166096,2026-10-21,OTHER,-
+RT-1062,164766,2026-10-22,DAMAGED,n/a
+RT-1087,166683,2026-10-22,OTHER,"The box was a bit crushed, but the bath is fine."
+RT-1061,dd164691,2026-10-23,OTHER,A piece of the foot was broken off when I opened the box.
+RT-1069,#165635,2026-10-25,DAMAGED,"Hi, Arived craked. Not hapy."
+RT-1015,dd161434,2026-10-26,DAMAGED,Enamel chipped in three places.
+RT-1089,#166796,2026-10-26,DAMAGED,
+RT-1064,DD-165163,2026-10-27,DAMAGED,
+RT-1066,165450,2026-10-27,DAMAGED,
+RT-1081,166117,2026-10-28,OTHER,What do I do with all this paper? It took an hour to unpack.
+RT-1068,DD 165543 ,2026-10-29,OTHER,"Hi, My son stood in it and now it has a crack. What is a new bowl?"
+RT-1073,dd165745,2026-10-31,NO_LONGER_NEEDED,n/a
+RT-930,DD 155645 ,2026-11-01,DAMAGED,Broken. I only opened the box now.
+RT-1074,#165786,2026-11-02,OTHER,What do I do with all this paper? It took an hour to unpack.
+RT-1078,166046,2026-11-03,OTHER,It came out of the box shaped like a potato chip.
+RT-1094,167212,2026-11-03,DAMAGED,-
+RT-1083,DD 166377 ,2026-11-04,OTHER,THERE WAS NO FOOT IN THE BOX.
+RT-1070,165640,2026-11-05,DAMAGED,"Dented on one side, as if somebody had kicked it."
+RT-1084,DD-166405,2026-11-05,DAMAGED,"Hi, The box was crushed and so was the bath."
+RT-1085,DD-166615,2026-11-05,DAMAGED,There is a dent in the bowl the size of a plum.
+RT-1065,#165339,2026-11-06,DAMAGED,Broken on arrival.
+RT-1076,DD-165848,2026-11-06,DAMAGED,"Hi, Arrived in two pieces. I ordered one."
+RT-1080,DD 166104 ,2026-11-08,DAMAGED,"The box was a bit crushed, but the bath is fine."
+RT-1082,DD-166342,2026-11-08,DAMAGED,
+RT-1086,DD 166677 ,2026-11-09,DAMAGED,
+RT-1088,DD-166740,2026-11-10,OTHER,My son stood in it and now it has a crack. What is a new bowl?
+RT-1092,167117,2026-11-11,OTHER,"Hi, There was no foot in the box."
+RT-1095,#167266,2026-11-11,DAMAGED,The box was crushed and so was the bath.
+RT-980,dd159133,2026-11-11,DAMAGED,"""Took it out of the garage today. The rim is bent."" That is what my husband says."
+RT-1075,#165827,2026-11-13,DAMAGED,The foot has snapped off.
+RT-1071,DD-165674,2026-11-14,DAMAGED,The rim arrived bent. It looks surprised.
+RT-1072,DD-165692,2026-11-14,DAMAGED,"""There is a crack across the bowl. The water is now in my shoes."" That is what my husband says."
+RT-1098,dd167882,2026-11-15,DAMAGED,Too big for the balcony.
+RT-1099,DD-167906,2026-11-15,WRONG_ITEM,
+RT-1108,#168450,2026-11-15,WRONG_ITEM,
+RT-1111,DD-168544,2026-11-16,OTHER,"Hi, Arrived in two pieces. I ordered one."
+RT-1101,#167952,2026-11-18,NO_LONGER_NEEDED,"Hi, Too big for the balcony."
+RT-1110,dd168535,2026-11-20,NO_LONGER_NEEDED,I bought two by mistake.
+RT-1120,DD-169078,2026-11-20,DAMAGED,
+RT-1097,167570,2026-11-21,NO_LONGER_NEEDED,
+RT-1091,dd167051,2026-11-23,DAMAGED,Arrived in two pieces. I ordered one.
+RT-1100,DD-167951,2026-11-23,OTHER,I left the water in overnight and the frost cracked it.
+RT-1105,168264,2026-11-25,OTHER,
+RT-1093,167134,2026-11-26,DAMAGED,The bowl is not round any more.
+RT-1106,DD 168348 ,2026-11-26,OTHER,It does not stand straight. Something heavy must have sat on it.
+RT-1102,DD-168095,2026-11-27,DAMAGED,Changed my mind.
+RT-1096,#167548,2026-11-28,DAMAGED,It came out of the box shaped like a potato chip.
+RT-1119,DD-168977,2026-12-02,OTHER,There was no foot in the box.
+RT-1123,169326,2026-12-02,WRONG_ITEM,ENAMEL CHIPPED IN FOUR PLACES. I FOUND THE PIECES IN THE BOX.
+RT-1137,DD-170135,2026-12-02,DAMAGED,-
+RT-1107,dd168399,2026-12-03,OTHER,"The box was a bit crushed, but the bath is fine."
+RT-1125,#169498,2026-12-03,DAMAGED,"Hi, A piece of the foot was broken off when I opened the box."
+RT-1113,DD 168618 ,2026-12-04,DAMAGED,Arived craked. Not hapy.
+RT-1118,DD-168783,2026-12-06,DAMAGED,This is not the gray from the picture.
+RT-1136,DD 170070 ,2026-12-06,DAMAGED,"Dented on one side, as if somebody had kicked it."
+RT-1103,#168100,2026-12-07,WRONG_ITEM,Arrived in two pieces. I ordered one.
+RT-1112,DD-168548,2026-12-07,DAMAGED,
+RT-1116,DD-168654,2026-12-07,OTHER,The screws are missing.
+RT-1117,#168719,2026-12-10,DAMAGED,n/a
+RT-1122,DD-169244,2026-12-10,DAMAGED,The bowl is not round any more.
+RT-1139,dd170286,2026-12-10,OTHER,"BOX DENTED, BATH PERFECT. JUST SO YOU KNOW."
+RT-1149,DD-170863,2026-12-10,OTHER,"""The box was crushed and so was the bath."" That is what my husband says."
+RT-1135,#170033,2026-12-11,DAMAGED,n/a
+RT-1115,dd168654,2026-12-12,DAMAGED,-
+RT-1129,DD-169639,2026-12-12,DAMAGED,The foot is cracked right through.
+RT-1144,DD-170446,2026-12-12,DAMAGED,-
+RT-1161,DD 171234 ,2026-12-13,OTHER,What do I do with all this paper? It took an hour to unpack.
+RT-1127,DD 169572 ,2026-12-14,OTHER,"Hi, Smashed. I could do a puzzle with it."
+RT-1132,169748,2026-12-14,DAMAGED,-
+RT-1142,dd170431,2026-12-14,WRONG_ITEM,"Hi, This is not the gray from the picture."
+RT-1147,DD-170704,2026-12-14,DAMAGED,
+RT-1109,DD-168535,2026-12-15,WRONG_ITEM,Arived craked. Not hapy.
+RT-1114,DD 168643 ,2026-12-16,DAMAGED,
+RT-1121,DD-169221,2026-12-16,WRONG_ITEM,"Hi, There is a crack across the bowl. The water is now in my shoes."
+RT-1158,DD-171152,2026-12-16,NO_LONGER_NEEDED,Too big for the balcony.
+RT-1131,dd169740,2026-12-17,DAMAGED,n/a
+RT-1134,DD-169981,2026-12-17,OTHER,THERE IS A CRACK ACROSS THE BOWL. THE WATER IS NOW IN MY SHOES.
+RT-1046,dd163182,2026-12-19,DAMAGED,Broken. I only opened the box now.
+RT-1146,dd170554,2026-12-19,DAMAGED,The box looked perfect. The bath in it did not: big dent.
+RT-1151,DD-170977,2026-12-19,DAMAGED,I can put a finger through the hole in the bowl.
+RT-1153,DD-171080,2026-12-19,NO_LONGER_NEEDED,I bought two by mistake.
+RT-1154,DD-171089,2026-12-19,DAMAGED,
+RT-1157,DD-171152,2026-12-19,WRONG_ITEM,"Dented on one side, as if somebody had kicked it."
+RT-1155,DD-171121,2026-12-21,DAMAGED,
+RT-1124,169441,2026-12-23,DAMAGED,"Dented on one side, as if somebody had kicked it."
+RT-1126,169561,2026-12-23,DAMAGED,
+RT-1140,DD 170318 ,2026-12-23,DAMAGED,The bowl is not round any more.
+RT-1152,dd171062,2026-12-23,OTHER,The foot is cracked right through.
+RT-1133,169784,2026-12-24,DAMAGED,
+RT-1167,171952,2026-12-24,DAMAGED,
+RT-1150,dd170960,2026-12-25,WRONG_ITEM,"Hi, Arived craked. Not hapy."
+RT-1159,DD-171206,2026-12-25,DAMAGED,
+RT-1175,DD-172266,2026-12-25,OTHER,"IT CAME NINE DAYS LATE, AND THEN THE RIM IS BENT TOO."
+RT-1177,DD-172344,2026-12-26,DAMAGED,n/a
+RT-1104,DD-168177,2026-12-27,DAMAGED,Enamel chipped in two places.
+RT-1138,dd170277,2026-12-27,DAMAGED,The foot is cracked right through.
+RT-1180,172494,2026-12-27,OTHER,n/a
+RT-1156,DD-171150,2026-12-29,WRONG_ITEM,There is a crack across the bowl. The water is now in my shoes.
+RT-1179,DD-172494,2026-12-29,DAMAGED,The foot is cracked right through.
+RT-1145,DD-170497,2026-12-31,DAMAGED,n/a
+RT-1163,DD 171479 ,2026-12-31,DAMAGED,"It came ten days late, and then the rim is bent too."
+RT-1171,DD 172133 ,2026-12-31,NO_LONGER_NEEDED,It looked smaller in the picture.
+RT-1160,DD-171226,2027-01-01,DAMAGED,"Hello,
+
+There is a crack across the bowl. The water is now in my shoes."
+RT-1169,DD-171965,2027-01-01,DAMAGED,A piece of the foot was broken off when I opened the box.
+RT-1176,DD-172310,2027-01-01,OTHER,The box was crushed and so was the bath.
+RT-1181,DD-172581,2027-01-01,OTHER,The foot is cracked right through.
+RT-1141,DD-170426,2027-01-03,DAMAGED,
+RT-1148,DD-170744,2027-01-03,DAMAGED,-
+RT-1190,DD-173249,2027-01-03,OTHER,There is a dent in the bowl the size of my fist.
+RT-1186,DD-172916,2027-01-04,OTHER,The lawn mower bent the foot. My fault. Do you sell feet?
+RT-1130,DD-169665,2027-01-06,DAMAGED,Enamel chipped in three places.
+RT-1164,DD-171570,2027-01-07,NO_LONGER_NEEDED,
+RT-1174,DD-172189,2027-01-07,DAMAGED,The birds walk around it and look at me.
+RT-1184,172789,2027-01-08,DAMAGED,"Box dented, bath perfect. Just so you know."
+RT-1188,173025,2027-01-08,DAMAGED,n/a
+RT-1165,171615,2027-01-09,DAMAGED,
+RT-1166,#171719,2027-01-09,NO_LONGER_NEEDED,The birds walk around it and look at me.
+RT-1049,DD 163652 ,2027-01-10,DAMAGED,Broken. I only opened the box now.
+RT-1195,DD-173432,2027-01-10,DAMAGED,
+RT-1168,DD-171959,2027-01-11,OTHER,-
+RT-1182,DD 172601 ,2027-01-12,DAMAGED,
+RT-1189,dd173057,2027-01-13,DAMAGED,-
+RT-1162,DD-171319,2027-01-15,DAMAGED,
+RT-1185,DD-172818,2027-01-16,DAMAGED,The birds walk around it and look at me.
+RT-1198,DD-173721,2027-01-16,WRONG_ITEM,
+RT-1170,#172131,2027-01-17,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-1178,DD 172387 ,2027-01-18,DAMAGED,"It came ten days late, and then the rim is bent too."
+RT-1196,#173479,2027-01-18,OTHER,The box was crushed and so was the bath.
+RT-1203,173957,2027-01-18,WRONG_ITEM,It does not stand straight. Something heavy must have sat on it.
+RT-1206,dd174111,2027-01-18,DAMAGED,"Dent in the bowl, and the wrong blue as well."
+RT-1193,#173356,2027-01-20,OTHER,Arived craked. Not hapy.
+RT-1208,DD 174142 ,2027-01-20,DAMAGED,Broken on arrival.
+RT-1213,#174583,2027-01-20,OTHER,-
+RT-1187,dd173009,2027-01-21,DAMAGED,Squashed on one side. The birds now have a deep end.
+RT-1173,DD-172183,2027-01-22,OTHER,The box was crushed and so was the bath.
+RT-1183,172640,2027-01-23,WRONG_ITEM,"IT CAME NINE DAYS LATE, AND THEN THE RIM IS BENT TOO."
+RT-1202,DD 173856 ,2027-01-23,DAMAGED,n/a
+RT-1210,174190,2027-01-23,DAMAGED,"I ordered green. This is blue. The birds do not care, I do."
+RT-1212,DD 174279 ,2027-01-23,DAMAGED,-
+RT-1192,dd173318,2027-01-24,DAMAGED,n/a
+RT-1217,DD-174998,2027-01-25,DAMAGED,n/a
+RT-1219,DD-175005,2027-01-25,NO_LONGER_NEEDED,"Hi, The birds walk around it and look at me."
+RT-1199,DD-173748,2027-01-26,DAMAGED,n/a
+RT-1200,DD-173786,2027-01-26,NO_LONGER_NEEDED,Changed my mind.
+RT-1221,175080,2027-01-26,DAMAGED,I can put a finger through the hole in the bowl.
+RT-1214,DD-174739,2027-01-27,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-1215,174886,2027-01-27,NO_LONGER_NEEDED,No birds so far. Do you also sell birds?
+RT-1194,DD-173370,2027-01-29,DAMAGED,Enamel chipped in three places. I found the pieces in the box.
+RT-1191,#173258,2027-01-31,DAMAGED,I can put a finger through the hole in the bowl.
+RT-1201,173837,2027-01-31,DAMAGED,THE LAWN MOWER BENT THE FOOT. MY FAULT. DO YOU SELL FEET?
+RT-1209,174172,2027-01-31,OTHER,The box looked perfect. The bath in it did not: big dent.
+RT-1211,DD 174242 ,2027-01-31,DAMAGED,There is a dent in the bowl the size of an egg.
+RT-1227,175547,2027-01-31,NO_LONGER_NEEDED,-
+RT-1128,DD-169592,2027-02-03,DAMAGED,Took it out of the garage today. The rim is bent.
+RT-1204,174085,2027-02-03,OTHER,I left the water in overnight and the frost cracked it.
+RT-1229,DD-175661,2027-02-04,DAMAGED,
+RT-1235,DD-175926,2027-02-05,OTHER,
+RT-1207,DD-174118,2027-02-06,DAMAGED,n/a
+RT-1234,#175899,2027-02-06,NO_LONGER_NEEDED,Changed my mind.
+RT-1220,DD-175028,2027-02-07,DAMAGED,-
+RT-1216,DD 174979 ,2027-02-08,DAMAGED,The box was crushed and so was the bath.
+RT-1197,173573,2027-02-09,OTHER,"Hi, Arrived in two pieces. I ordered one."
+RT-1090,#166951,2027-02-14,DAMAGED,There is a crack across the bowl. The water is now in my shoes.
+RT-1244,dd176920,2027-02-14,DAMAGED,-
+RT-1232,dd175835,2027-02-15,DAMAGED,-
+RT-1242,176606,2027-02-15,NO_LONGER_NEEDED,The birds walk around it and look at me.
+RT-1218,dd175003,2027-02-16,DAMAGED,
+RT-1226,DD-175453,2027-02-16,DAMAGED,The box was crushed and so was the bath.
+RT-1233,#175839,2027-02-17,DAMAGED,n/a
+RT-1205,#174097,2027-02-18,DAMAGED,Enamel chipped in four places.
+RT-1223,DD-175147,2027-02-18,DAMAGED,
+RT-1224,DD-175163,2027-02-18,DAMAGED,n/a
+RT-1143,DD-170438,2027-02-20,DAMAGED,Broken. I only opened the box now.
+RT-1222,DD 175139 ,2027-02-20,NO_LONGER_NEEDED,
+RT-1237,dd176087,2027-02-20,DAMAGED,"Hello,
+
+The stem got bent on the way, so it leans."
+RT-1241,DD-176368,2027-02-20,WRONG_ITEM,The rim arrived bent. It looks surprised.
+RT-1243,DD 176643 ,2027-02-22,DAMAGED,My son stood in it and now it has a crack. What is a new bowl?
+RT-1250,dd177696,2027-02-22,OTHER,n/a
+RT-1245,dd176940,2027-02-23,OTHER,What do I do with all this paper? It took an hour to unpack.
+RT-1240,DD-176158,2027-02-25,DAMAGED,"The stem got bent on the way, so it leans."
+RT-1228,dd175595,2027-02-26,OTHER,"Box dented, bath perfect. Just so you know."
+RT-1246,DD-177005,2027-02-26,WRONG_ITEM,The foot has snapped off.
+RT-1249,DD-177282,2027-02-26,DAMAGED,"Hi, There was no foot in the box."
+RT-1172,DD-172177,2027-02-27,DAMAGED,Broken. I only opened the box now.
+RT-1225,#175403,2027-02-27,DAMAGED,-
+RT-1230,#175674,2027-02-27,DAMAGED,-
+RT-1247,#177189,2027-02-27,NO_LONGER_NEEDED,Changed my mind.
+RT-1251,dd177822,2027-02-27,OTHER,"Hello,
+
+The box is bigger than my car."
+RT-1239,DD 176130 ,2027-02-28,WRONG_ITEM,It does not stand straight. Something heavy must have sat on it.
+RT-1248,DD-177247,2027-02-28,OTHER,"Hi, I can put a finger through the hole in the bowl."
+RT-1231,dd175819,2027-03-01,OTHER,"Hello,
+
+The rim arrived bent. It looks surprised."
+RT-1236,DD-176049,2027-03-01,DAMAGED,"Hello,
+
+Arived craked. Not hapy."
+RT-1238,dd176123,2027-03-01,NO_LONGER_NEEDED,n/a

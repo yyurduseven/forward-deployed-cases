@@ -1,0 +1,39 @@
+{
+  "takenOn": "2027-03-01",
+  "sizes": {
+    "wren": {
+      "pack": "undecided",
+      "parcels": {
+        "compact": 4,
+        "roomy": 4
+      },
+      "hurtPer100": {
+        "compact": null,
+        "roomy": null
+      },
+      "roomyWorth": {
+        "value": null,
+        "low": null,
+        "high": null
+      },
+      "why": "too few parcels"
+    },
+    "heron": {
+      "pack": "roomy",
+      "parcels": {
+        "compact": 12,
+        "roomy": 12
+      },
+      "hurtPer100": {
+        "compact": 66.67,
+        "roomy": 0
+      },
+      "roomyWorth": {
+        "value": 47,
+        "low": 29.54,
+        "high": 64.46
+      },
+      "why": "low is above zero"
+    }
+  }
+}

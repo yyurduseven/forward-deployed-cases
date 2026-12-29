@@ -1,0 +1,13 @@
+{
+  "company": "Grackle & Gable",
+  "zone": "America/Boise",
+  "takenAt": "2026-12-14T04:10:00Z",
+  "recordsFrom": "2025-01-01",
+  "missing": [
+    {
+      "table": "shipments",
+      "from": "2025-08-12",
+      "to": "2025-08-14"
+    }
+  ]
+}

@@ -1,0 +1,15 @@
+sku,name,type,pieces,list_price
+FIXER-UPPER,The Fixer-Upper,house,1,39.00
+STARTER-HOME,Starter Home for Wrens,House,1,49.00
+STUDIO,"Studio, No Cats",house ,1,59.00
+SPLIT-LEVEL,Split-Level for Chickadees,house,1,89.00
+PENTHOUSE,"Penthouse, Some Wind",House,1,1240.00
+GATED-SIX,Gated Community (set of six),house ,6,259.00
+BREAKFAST,Continental Breakfast Feeder,feeder,1,35.00
+ALL-DAY,All-Day Buffet Feeder,Feeder,1,64.00
+DRIVE-THRU,Drive-Through Feeder for Hummingbirds,feeder ,1,28.00
+EN-SUITE,En-Suite Bird Bath,bath,1,110.00
+PLUNGE,"Plunge Pool, 3 Inches Deep",Bath,1,75.00
+DOORBELL,Doorbell for Owls,extra ,1,24.00
+NO-SOLICITING,"""No Soliciting"" Sign, 2 Inches",extra,1,12.00
+DETERRENT,Squirrel Deterrent (Decorative),Extra,1,45.00

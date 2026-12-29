@@ -1,0 +1,92 @@
+{
+  "lines": 18,
+  "judged": 8,
+  "wrong": [
+    {
+      "parcel": "DD-100063",
+      "supplier": "Grumley Enamel",
+      "size": "heron",
+      "rule": "roomy",
+      "packed": "compact",
+      "dollars": -5
+    },
+    {
+      "parcel": "DD-100077",
+      "supplier": "Slow River Tin",
+      "size": "heron",
+      "rule": "roomy",
+      "packed": "compact",
+      "dollars": -5
+    },
+    {
+      "parcel": "DD-100119",
+      "supplier": "Grumley Enamel",
+      "size": "heron",
+      "rule": "roomy",
+      "packed": "compact",
+      "dollars": -5
+    },
+    {
+      "parcel": "DD-100133",
+      "supplier": "Slow River Tin",
+      "size": "heron",
+      "rule": "roomy",
+      "packed": "compact",
+      "dollars": -5
+    }
+  ],
+  "cost": 0,
+  "saved": 20,
+  "notJudged": [
+    {
+      "line": "DW-501",
+      "parcel": "DD-100007",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-502",
+      "parcel": "DD-100014",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-503",
+      "parcel": "DD-100021",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-504",
+      "parcel": "DD-100028",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-513",
+      "parcel": "DD-100175",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-514",
+      "parcel": "DD-100182",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-515",
+      "parcel": "DD-100189",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-516",
+      "parcel": "DD-100196",
+      "why": "before-rule"
+    },
+    {
+      "line": "DW-517",
+      "parcel": "DD-101013",
+      "why": "unknown-parcel"
+    },
+    {
+      "line": "DW-518",
+      "parcel": "DD-100084",
+      "why": "no-box"
+    }
+  ]
+}

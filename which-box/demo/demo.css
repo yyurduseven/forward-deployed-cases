@@ -1,0 +1,27 @@
+/* Which box should it go in? Colors come from the page around it and fall back to these. */
+.wb {
+  --wb-ink: var(--ink, #101827); --wb-mute: var(--mute, #5b6476); --wb-one: var(--line, #ff4a1c); --wb-sig: var(--sig, #c2360c); --wb-face: var(--surface, #f8f9fb); --wb-grid: var(--grid, #d5dbe6); --wb-show: var(--display, ui-sans-serif, system-ui, sans-serif);
+  color: var(--wb-ink); font-size: 16px; line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) { .wb { --wb-ink: var(--ink, #eef1f6); --wb-mute: var(--mute, #a3abbd); --wb-one: var(--line, #ff5a2e); --wb-sig: var(--sig, #ff8a63); --wb-face: var(--surface, #131a2b); --wb-grid: var(--grid, #262f43); } }
+.wb *, .wb *::before { box-sizing: border-box; }
+.wb h3 { font-size: 24px; line-height: 1.2; margin: 0 0 8px; } .wb h4 { font-size: 20px; margin: 0 0 6px; } .wb p { margin: 0 0 10px; max-width: 62ch; } .wb section + section { margin-top: 56px; }
+.wb button { font: inherit; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--wb-mute); background: var(--wb-face); color: var(--wb-ink); padding: 8px 14px; cursor: pointer; font-weight: 600; text-align: left; }
+.wb button:focus-visible, .wb input:focus-visible { outline: 3px solid var(--wb-sig); outline-offset: 2px; }
+.wb button[aria-pressed="true"]:not(.wb-size) { border-color: var(--wb-one); box-shadow: inset 5px 0 0 var(--wb-one); }
+
+.wb .wb-ends { display: flex; justify-content: space-between; max-width: none; margin: 0 10.5em 4px 6.5em; color: var(--wb-mute); }
+.wb-size.wb-size { display: grid; grid-template-columns: 6em 1fr 10em; gap: 0 .5em; align-items: center; width: 100%; border: 0; border-radius: 0; border-top: 1px solid var(--wb-grid); background: none; padding: 0; font-weight: 400; min-height: 48px; }
+.wb-size[aria-pressed="true"] { background: var(--wb-face); } .wb-name { font-weight: 600; padding-left: 10px; } .wb-size[aria-pressed="true"] .wb-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+/* The one line: here both boxes cost the same. */
+.wb-line { position: relative; height: 48px; } .wb-line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: var(--wb-one); }
+.wb-range { position: absolute; top: 20px; height: 8px; border-radius: 4px; background: var(--wb-mute); opacity: .55; transition: left .3s, width .3s; } .wb-dot { position: absolute; top: 15px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--wb-ink); border: 3px solid var(--wb-face); transition: left .3s; }
+@media (prefers-reduced-motion: reduce) { .wb-range, .wb-dot { transition: none; } }
+.wb-pack { font-weight: 700; } .wb-size[data-v="undecided"] .wb-pack { font-weight: 400; color: var(--wb-mute); }
+.wb-how { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); gap: 36px; margin-top: 26px; } .wb-steps { display: grid; gap: 8px; } .wb .wb-says { margin-top: 12px; min-height: 4.4em; }
+.wb-cost { display: block; margin-bottom: 18px; } .wb-cost b { font: 800 26px/1 var(--wb-show); font-variant-numeric: tabular-nums; } .wb-cost input { display: block; width: 100%; height: 44px; margin: 4px 0 0; accent-color: var(--wb-sig); }
+.wb-detail { min-height: 270px; } .wb-ask { list-style: none; padding: 0; margin: 16px 0; } .wb-ask li { border-top: 1px solid var(--wb-grid); padding: 10px 0; max-width: 76ch; } .wb-ask small { display: block; color: var(--wb-mute); font-size: 15px; } .wb .wb-mute { color: var(--wb-mute); }
+.wb-buttons { display: flex; flex-wrap: wrap; gap: 8px; } .wb .wb-big { font-size: 20px; margin: 18px 0 6px; } .wb-big b { font: 800 52px/1 var(--wb-show); } .wb-card { min-height: 190px; }
+@media (max-width: 860px) {
+  .wb-how { grid-template-columns: minmax(0, 1fr); gap: 24px; } .wb .wb-ends { margin: 0 0 4px; } .wb-size.wb-size { grid-template-columns: 1fr auto; padding: 8px 0 0; } .wb-line { grid-column: 1 / -1; grid-row: 2; height: 34px; } .wb-range { top: 13px; } .wb-dot { top: 8px; } .wb-pack { padding-right: 10px; }
+}

@@ -1,0 +1,25 @@
+{"at":"2026-12-29T14:35:39.728Z","step":1,"event":"start","note":"a new version from nothing, of a problem that was solved with a team before"}
+{"at":"2026-12-29T14:35:39.903Z","step":1,"event":"wait","on":"author","note":"a separate agent makes up the company, its data and a sealed exam"}
+{"at":"2026-12-29T15:16:59.436Z","step":1,"event":"resume","note":"the company, its data and a sealed exam are there"}
+{"at":"2026-12-29T15:16:59.704Z","step":1,"event":"wait","on":"run-once","note":"the case before this one is finished first"}
+{"at":"2026-12-29T15:32:29.541Z","step":1,"event":"resume","note":"the other case only waits for a machine"}
+{"at":"2026-12-29T15:32:38.901Z","step":1,"event":"wait","on":"customer","note":"the opening message"}
+{"at":"2026-12-29T15:32:57.045Z","step":1,"event":"resume","note":"the opening message is there"}
+{"at":"2026-12-29T15:32:57.275Z","step":1,"event":"wait","on":"customer","note":"twelve questions"}
+{"at":"2026-12-29T15:45:20.720Z","step":1,"event":"resume","note":"twelve answers"}
+{"at":"2026-12-29T15:45:48.841Z","step":1,"event":"end"}
+{"at":"2026-12-29T15:45:49.075Z","step":2,"event":"start","note":"the plan"}
+{"at":"2026-12-29T15:47:03.967Z","step":2,"event":"wait","on":"challenger","note":"another agent attacks the plan"}
+{"at":"2026-12-29T15:58:08.007Z","step":2,"event":"resume","note":"eight objections"}
+{"at":"2026-12-29T15:58:08.154Z","step":2,"event":"end"}
+{"at":"2026-12-29T15:58:08.335Z","step":3,"event":"start","note":"one page"}
+{"at":"2026-12-29T15:58:08.702Z","step":3,"event":"end"}
+{"at":"2026-12-29T15:58:08.923Z","step":4,"event":"start","note":"design"}
+{"at":"2026-12-29T15:58:26.670Z","step":4,"event":"end"}
+{"at":"2026-12-29T15:58:26.883Z","step":5,"event":"start","note":"build, forty minutes"}
+{"at":"2026-12-29T16:21:46.750Z","step":5,"event":"end"}
+{"at":"2026-12-29T16:21:46.949Z","step":6,"event":"start","note":"tests, and tests of the tests"}
+{"at":"2026-12-29T16:23:36.754Z","step":6,"event":"wait","on":"mutants","note":"38 faults on purpose"}
+{"at":"2026-12-29T16:34:47.029Z","step":6,"event":"resume","note":"the round is over: four got through"}
+{"at":"2026-12-29T16:36:23.507Z","step":6,"event":"end"}
+{"at":"2026-12-29T16:36:23.756Z","step":7,"event":"start","note":"break it"}

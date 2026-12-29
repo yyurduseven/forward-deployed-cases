@@ -1,0 +1,35 @@
+parcel,shipped,delivered,status,supplier,carrier,zone,size,color,slip_pack
+DD-100007,2027-01-04,2027-01-08,delivered,Grumley Enamel,Dropwell,1,Heron,green,compact
+DD-100014,2027-01-04,2027-01-08,delivered,Grumley Enamel,Dropwell,1,Heron,green,roomy
+DD-100021,2027-01-05,2027-01-09,delivered,Slow River Tin,Dropwell,2,Heron,blue,compact
+DD-100028,2027-01-05,2027-01-09,delivered,Slow River Tin,Dropwell,2,Heron,blue,roomy
+DD-100035,2027-01-06,2027-01-10,delivered,Grumley Enamel,Perhaps Parcel,3,Heron,gray,compact
+DD-100042,2027-01-06,2027-01-10,delivered,Grumley Enamel,Perhaps Parcel,3,Heron,gray,roomy
+DD-100049,2027-01-07,2027-01-11,delivered,Slow River Tin,Perhaps Parcel,1,Heron,green,compact
+DD-100056,2027-01-07,2027-01-11,delivered,Slow River Tin,Perhaps Parcel,1,Heron,green,roomy
+DD-100063,2027-01-08,2027-01-12,delivered,Grumley Enamel,Dropwell,2,Heron,blue,compact
+DD-100070,2027-01-08,2027-01-12,delivered,Grumley Enamel,Dropwell,2,Heron,blue,roomy
+DD-100077,2027-01-11,2027-01-15,delivered,Slow River Tin,Dropwell,3,Heron,gray,compact
+DD-100084,2027-01-11,2027-01-15,delivered,Slow River Tin,Dropwell,3,Heron,gray,roomy
+DD-100091,2027-01-12,2027-01-16,delivered,Grumley Enamel,Perhaps Parcel,1,Heron,green,compact
+DD-100098,2027-01-12,2027-01-16,delivered,Grumley Enamel,Perhaps Parcel,1,Heron,green,roomy
+DD-100105,2027-01-13,2027-01-17,delivered,Slow River Tin,Perhaps Parcel,2,Heron,blue,compact
+DD-100112,2027-01-13,2027-01-17,delivered,Slow River Tin,Perhaps Parcel,2,Heron,blue,roomy
+DD-100119,2027-01-14,2027-01-18,delivered,Grumley Enamel,Dropwell,3,Heron,gray,compact
+DD-100126,2027-01-14,2027-01-18,delivered,Grumley Enamel,Dropwell,3,Heron,gray,roomy
+DD-100133,2027-01-15,2027-01-19,delivered,Slow River Tin,Dropwell,1,Heron,green,compact
+DD-100140,2027-01-15,2027-01-19,delivered,Slow River Tin,Dropwell,1,Heron,green,roomy
+DD-100147,2027-01-18,2027-01-22,delivered,Grumley Enamel,Perhaps Parcel,2,Heron,blue,compact
+DD-100154,2027-01-18,2027-01-22,delivered,Grumley Enamel,Perhaps Parcel,2,Heron,blue,roomy
+DD-100161,2027-01-19,2027-01-23,delivered,Slow River Tin,Perhaps Parcel,3,Heron,gray,compact
+DD-100168,2027-01-19,2027-01-23,delivered,Slow River Tin,Perhaps Parcel,3,Heron,gray,roomy
+DD-100175,2027-01-04,2027-01-08,delivered,Grumley Enamel,Dropwell,1,Wren,green,compact
+DD-100182,2027-01-04,2027-01-08,delivered,Grumley Enamel,Dropwell,1,Wren,green,roomy
+DD-100189,2027-01-05,2027-01-09,delivered,Slow River Tin,Dropwell,2,Wren,blue,compact
+DD-100196,2027-01-05,2027-01-09,delivered,Slow River Tin,Dropwell,2,Wren,blue,roomy
+DD-100203,2027-01-06,2027-01-10,delivered,Grumley Enamel,Perhaps Parcel,3,Wren,gray,compact
+DD-100210,2027-01-06,2027-01-10,delivered,Grumley Enamel,Perhaps Parcel,3,Wren,gray,roomy
+DD-100217,2027-01-07,2027-01-11,delivered,Slow River Tin,Perhaps Parcel,1,Wren,green,compact
+DD-100224,2027-01-07,2027-01-11,delivered,Slow River Tin,Perhaps Parcel,1,Wren,green,roomy
+DD-100231,2027-02-26,,on the way,Slow River Tin,Dropwell,2,Heron,green,roomy
+DD-100021,2027-01-05,2027-01-09,delivered,Slow River Tin,Dropwell,2,Heron,blue,compact

@@ -1,0 +1,498 @@
+return_id,order_id,line_no,quantity,reason,comment,asked_at,received_at,desk,outcome,written_at
+R-1002,G-10019,1,1,not as described,,2025-01-06 05:08,,warehouse,refund,2025-01-06T12:09:28Z
+R-1002,G-10019,1,1,not as described,,2025-01-06 05:08,2025-01-20 11:20,warehouse,refund,2025-01-20T18:21:00Z
+R-1006,G-10036,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-01-31 01:11,,warehouse,refund,2025-01-31T08:12:43Z
+R-1001,G-10017,1,1,damaged,,2025-01-31 09:07,,warehouse,refund,2025-01-31T16:08:35Z
+R-1007,G-10037,1,1,changed my mind,The wrens have decided to rent,2025-02-05 12:31,,warehouse,refund,2025-02-05T19:32:56Z
+R-1005,G-10032,1,1,wrong item,,2025-02-04 05:53,2025-02-09 14:43,warehouse,refund,2025-02-09T21:44:00Z
+R-1008,G-10042,2,1,not as described,,2025-02-13 01:26,,warehouse,refund,2025-02-13T08:27:58Z
+R-1001,G-10017,1,1,damaged,,2025-01-31 09:07,2025-02-15 09:22,warehouse,refund,2025-02-15T16:23:00Z
+R-1006,G-10036,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-01-31 01:11,2025-02-15 13:44,warehouse,refund,2025-02-15T20:45:00Z
+R-1007,G-10037,1,1,changed my mind,The wrens have decided to rent,2025-02-05 12:31,2025-02-18 14:07,warehouse,refund,2025-02-18T21:08:00Z
+R-1003,G-10027,3,1,too small,Our owl is a large owl,2025-02-22 08:17,,warehouse,exchange,2025-02-22T15:18:40Z
+R-1008,G-10042,2,1,not as described,,2025-02-13 01:26,2025-02-22 14:35,warehouse,refund,2025-02-22T21:36:00Z
+R-1009,G-10043,1,1,too small,,2025-02-19 09:26,2025-02-23 09:13,warehouse,refund,2025-02-23T16:14:00Z
+R-1011,B-10002,1,1,not as described,,2025-02-19 03:54,2025-02-24 15:54,barn,refund,2025-02-24T22:55:00Z
+R-1017,G-10100,1,1,wrong item,,2025-03-03 12:52,,barn,refund,2025-03-03T19:53:47Z
+R-1010,G-10046,1,1,too small,,2025-02-12 01:32,2025-02-17 13:42,warehouse,refund,2025-02-17T20:43:00Z
+R-1003,G-10027,3,1,too small,Our owl is a large owl,2025-02-22 08:17,2025-03-03 15:02,warehouse,exchange,2025-03-03T22:03:00Z
+R-1017,G-10100,1,1,wrong item,,2025-03-03 12:52,2025-03-09 12:26,barn,refund,2025-03-09T18:27:00Z
+R-1004,G-10027,1,1,changed my mind,,2025-02-22 08:17,2025-03-10 13:20,warehouse,exchange,2025-03-10T19:21:00Z
+R-1020,B-10012,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-03-10 01:15,2025-03-17 10:05,barn,refund,2025-03-17T16:06:00Z
+R-1024,G-10139,1,3,too small,,2025-03-17 16:18,,warehouse,refund,2025-03-17T22:19:49Z
+R-1026,B-10020,1,1,changed my mind,The wrens have decided to rent,2025-03-19 05:48,,barn,refund,2025-03-19T11:49:14Z
+R-1026,B-10020,1,1,changed my mind,The wrens have decided to rent,2025-03-19 05:48,2025-03-25 13:20,barn,refund,2025-03-25T19:21:00Z
+R-1018,G-10108,1,1,damaged,,2025-03-25 19:01,,warehouse,refund,2025-03-26T01:02:59Z
+R-1012,B-10005,1,1,changed my mind,The wrens have decided to rent,2025-03-11 21:41,2025-03-26 14:05,barn,refund,2025-03-26T20:06:00Z
+R-1014,G-10095,1,1,not as described,,2025-03-27 08:59,,warehouse,exchange,2025-03-27T15:00:05Z
+R-1019,G-10114,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-03-12 18:10,2025-03-28 14:20,warehouse,refund,2025-03-28T20:21:00Z
+R-1022,G-10124,1,1,not as described,,2025-03-21 10:22,2025-03-28 14:29,warehouse,refund,2025-03-28T20:30:00Z
+R-1018,G-10108,1,1,damaged,,2025-03-25 19:01,2025-03-29 11:41,warehouse,refund,2025-03-29T17:42:00Z
+R-1024,G-10139,1,3,too small,,2025-03-17 16:18,2025-03-29 16:17,warehouse,refund,2025-03-29T22:18:00Z
+R-1015,G-10098,3,2,wrong item,"I ordered a bath, this is a doorbell",2025-03-30 16:09,,warehouse,exchange,2025-03-30T22:10:35Z
+R-1015,G-10098,3,2,wrong item,"I ordered a bath, this is a doorbell",2025-03-30 16:09,2025-04-02 15:45,warehouse,exchange,2025-04-02T21:46:00Z
+R-1025,B-10019,1,1,too small,,2025-04-07 19:15,,barn,refund,2025-04-08T01:16:33Z
+R-1036,B-10032,3,1,wrong item,"I ordered a bath, this is a doorbell",2025-04-07 22:43,,barn,refund,2025-04-08T04:44:09Z
+R-1025,B-10019,1,1,too small,,2025-04-07 19:15,2025-04-10 10:16,barn,refund,2025-04-10T16:17:00Z
+R-1036,B-10032,3,1,wrong item,"I ordered a bath, this is a doorbell",2025-04-07 22:43,2025-04-10 15:46,barn,refund,2025-04-10T21:47:00Z
+R-1027,G-10148,2,1,damaged,,2025-04-13 13:24,,barn,refund,2025-04-13T19:25:12Z
+R-1023,G-10124,2,1,not as described,,2025-03-21 10:22,2025-04-15 14:55,warehouse,refund,2025-04-15T20:56:00Z
+R-1021,G-10123,1,1,damaged,,2025-04-08 22:20,2025-04-15 15:23,warehouse,refund,2025-04-15T21:24:00Z
+R-1016,G-10099,1,1,changed my mind,The wrens have decided to rent,2025-04-17 11:43,,warehouse,refund,2025-04-17T17:44:36Z
+R-1013,G-10084,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-03-11 16:58,2025-03-23 13:25,warehouse,refund,2025-03-23T19:26:00Z
+R-1030,G-10156,1,1,wrong item,,2025-04-21 13:25,,warehouse,refund,2025-04-21T19:26:29Z
+R-1016,G-10099,1,1,changed my mind,The wrens have decided to rent,2025-04-17 11:43,2025-04-23 10:30,warehouse,refund,2025-04-23T16:31:00Z
+R-1028,G-10152,1,1,not as described,It says no cats. There was a cat,2025-04-25 14:15,,warehouse,refund,2025-04-25T20:16:17Z
+R-1029,G-10152,3,1,wrong item,,2025-04-25 14:15,,warehouse,refund,2025-04-25T20:16:17Z
+R-1033,G-10179,2,1,damaged,"Roof came off, ""some wind"" indeed",2025-04-27 00:21,,warehouse,exchange,2025-04-27T06:22:03Z
+R-1035,G-10179,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-04-27 00:21,,warehouse,exchange,2025-04-27T06:22:03Z
+R-1030,G-10156,1,1,wrong item,,2025-04-21 13:25,2025-04-30 09:01,warehouse,refund,2025-04-30T15:02:00Z
+R-1038,B-10037,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-04-21 15:36,2025-04-30 13:00,barn,refund,2025-04-30T19:01:00Z
+R-1041,G-10229,1,1,too small,,2025-05-01 06:35,,warehouse,refund,2025-05-01T12:36:07Z
+R-1032,G-10178,1,1,too small,,2025-04-20 19:35,2025-05-01 15:25,warehouse,refund,2025-05-01T21:26:00Z
+R-1028,G-10152,1,1,not as described,It says no cats. There was a cat,2025-04-25 14:15,2025-05-02 12:29,warehouse,refund,2025-05-02T18:30:00Z
+R-1033,G-10179,2,1,damaged,"Roof came off, ""some wind"" indeed",2025-04-27 00:21,2025-05-11 11:32,warehouse,exchange,2025-05-11T17:33:00Z
+R-1044,B-10049,1,1,too small,Our owl is a large owl,2025-05-11 23:11,,barn,refund,2025-05-12T05:12:57Z
+R-1042,B-10047,2,1,not as described,It says no cats. There was a cat,2025-05-12 08:28,,barn,refund,2025-05-12T14:29:48Z
+R-1043,B-10047,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-05-12 08:28,,barn,refund,2025-05-12T14:29:48Z
+R-1047,B-10058,1,1,damaged,,2025-05-14 02:24,,barn,refund,2025-05-14T08:25:53Z
+R-1041,G-10229,1,1,too small,,2025-05-01 06:35,2025-05-14 13:26,warehouse,refund,2025-05-14T19:27:00Z
+R-1031,G-10161,1,1,too small,Our owl is a large owl,2025-05-04 17:39,2025-05-14 14:06,barn,refund,2025-05-14T20:07:00Z
+R-1048,B-10060,1,1,damaged,,2025-05-15 17:15,,barn,refund,2025-05-15T23:16:48Z
+R-1040,G-10217,3,1,wrong item,,2025-05-16 03:31,,warehouse,refund,2025-05-16T09:32:20Z
+R-1039,G-10215,2,1,damaged,"Roof came off, ""some wind"" indeed",2025-05-16 12:59,,warehouse,refund,2025-05-16T19:00:41Z
+R-1050,G-10253,1,1,damaged,,2025-05-17 23:37,,warehouse,exchange,2025-05-18T05:38:25Z
+R-1029,G-10152,3,1,wrong item,,2025-04-25 14:15,2025-05-18 12:36,warehouse,refund,2025-05-18T18:37:00Z
+R-1037,G-10202,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-05-04 00:52,2025-05-19 09:35,warehouse,refund,2025-05-19T15:36:00Z
+R-1053,G-10263,1,1,too small,,2025-05-20 04:08,,warehouse,refund,2025-05-20T10:09:28Z
+R-1050,G-10253,1,1,damaged,,2025-05-17 23:37,2025-05-20 16:02,warehouse,exchange,2025-05-20T22:03:00Z
+R-1039,G-10215,2,1,damaged,"Roof came off, ""some wind"" indeed",2025-05-16 12:59,2025-05-22 15:28,warehouse,refund,2025-05-22T21:29:00Z
+R-1048,B-10060,1,1,damaged,,2025-05-15 17:15,2025-05-23 10:13,barn,refund,2025-05-23T16:14:00Z
+R-1054,B-10069,1,1,damaged,,2025-05-24 10:53,,barn,refund,2025-05-24T16:54:34Z
+R-1053,G-10263,1,1,too small,,2025-05-20 04:08,2025-05-24 14:23,warehouse,refund,2025-05-24T20:24:00Z
+R-1045,G-10236,1,2,changed my mind,,2025-05-25 05:12,,warehouse,refund,2025-05-25T11:13:12Z
+R-1046,G-10236,2,2,not as described,,2025-05-25 05:12,,warehouse,refund,2025-05-25T11:13:12Z
+R-1044,B-10049,1,1,too small,Our owl is a large owl,2025-05-11 23:11,2025-05-25 15:29,barn,refund,2025-05-25T21:30:00Z
+R-1042,B-10047,2,1,not as described,It says no cats. There was a cat,2025-05-12 08:28,2025-05-26 10:00,barn,refund,2025-05-26T16:01:00Z
+R-1057,B-10073,1,1,wrong item,,2025-05-26 12:25,,barn,exchange,2025-05-26T18:26:47Z
+R-1034,G-10180,1,1,changed my mind,The wrens have decided to rent,2025-05-27 10:52,,warehouse,refund,2025-05-27T16:53:25Z
+R-1040,G-10217,3,1,wrong item,,2025-05-16 03:31,2025-05-29 12:31,warehouse,refund,2025-05-29T18:32:00Z
+R-1045,G-10236,1,2,changed my mind,,2025-05-25 05:12,2025-05-29 15:51,warehouse,refund,2025-05-29T21:52:00Z
+R-1043,B-10047,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-05-12 08:28,2025-05-31 15:33,barn,refund,2025-05-31T21:34:00Z
+R-1034,G-10180,1,1,changed my mind,The wrens have decided to rent,2025-05-27 10:52,2025-06-02 12:31,warehouse,refund,2025-06-02T18:32:00Z
+R-1052,B-10066,1,1,not as described,,2025-06-03 12:41,,barn,exchange,2025-06-03T18:42:20Z
+R-1049,G-10252,1,1,not as described,It says no cats. There was a cat,2025-06-04 00:03,,warehouse,refund,2025-06-04T06:04:36Z
+R-1055,G-10286,2,1,wrong item,,2025-06-04 00:58,,warehouse,refund,2025-06-04T06:59:16Z
+R-1056,G-10286,1,1,too small,Our owl is a large owl,2025-06-04 00:58,,warehouse,refund,2025-06-04T06:59:16Z
+R-1054,B-10069,1,1,damaged,,2025-05-24 10:53,2025-06-06 15:18,barn,refund,2025-06-06T21:19:00Z
+R-1051,G-10256,3,1,too small,Our owl is a large owl,2025-05-25 16:23,2025-06-09 14:13,warehouse,refund,2025-06-09T20:14:00Z
+R-1049,G-10252,1,1,not as described,It says no cats. There was a cat,2025-06-04 00:03,2025-06-12 13:38,warehouse,refund,2025-06-12T19:39:00Z
+R-1059,B-10078,1,2,too small,,2025-06-04 13:26,2025-06-15 15:26,barn,refund,2025-06-15T21:27:00Z
+R-1064,G-10323,2,1,too small,,2025-06-17 09:02,,warehouse,refund,2025-06-17T15:03:11Z
+R-1055,G-10286,2,1,wrong item,,2025-06-04 00:58,2025-06-18 09:14,warehouse,refund,2025-06-18T15:15:00Z
+R-1058,G-10291,1,1,not as described,It says no cats. There was a cat,2025-06-04 08:45,2025-06-18 12:38,warehouse,refund,2025-06-18T18:39:00Z
+R-1052,B-10066,1,1,not as described,,2025-06-03 12:41,2025-06-19 11:56,barn,exchange,2025-06-19T17:57:00Z
+R-1062,B-10086,1,1,not as described,It says no cats. There was a cat,2025-06-23 14:42,,barn,refund,2025-06-23T20:43:48Z
+R-1057,B-10073,1,1,wrong item,,2025-05-26 12:25,2025-06-03 15:37,barn,exchange,2025-06-03T21:38:00Z
+R-1061,B-10085,1,1,too small,,2025-06-03 21:14,2025-06-12 11:50,barn,refund,2025-06-12T17:51:00Z
+R-1069,G-10348,1,1,wrong item,,2025-06-19 21:11,2025-06-29 12:06,warehouse,refund,2025-06-29T18:07:00Z
+R-1064,G-10323,2,1,too small,,2025-06-17 09:02,2025-06-30 13:49,warehouse,refund,2025-06-30T19:50:00Z
+R-1069,G-10348,1,1,wrong item,,2025-06-19 21:11,,warehouse,refund,2025-06-20T03:12:14Z
+R-1078,G-10378,2,1,changed my mind,The wrens have decided to rent,2025-07-03 13:48,,warehouse,refund,2025-07-03T19:49:33Z
+R-1063,G-10317,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-06-28 12:53,2025-07-03 15:10,warehouse,exchange,2025-07-03T21:11:00Z
+R-1079,G-10379,1,1,damaged,,2025-07-03 17:30,,warehouse,refund,2025-07-03T23:31:45Z
+R-1056,G-10286,1,1,too small,Our owl is a large owl,2025-06-04 00:58,2025-07-04 14:23,warehouse,refund,2025-07-04T20:24:00Z
+R-1060,G-10306,1,1,wrong item,,2025-06-30 17:17,2025-07-08 09:47,barn,refund,2025-07-08T15:48:00Z
+R-1079,G-10379,1,1,damaged,,2025-07-03 17:30,2025-07-08 13:41,warehouse,refund,2025-07-08T19:42:00Z
+R-1075,G-10369,2,1,wrong item,,2025-07-08 14:54,,warehouse,exchange,2025-07-08T20:55:45Z
+R-1067,G-10336,2,2,damaged,,2025-07-08 18:27,,warehouse,refund,2025-07-09T00:28:43Z
+R-1068,G-10336,1,1,too small,Our owl is a large owl,2025-07-08 18:27,,warehouse,refund,2025-07-09T00:28:43Z
+R-1065,G-10333,1,1,not as described,It says no cats. There was a cat,2025-07-10 03:37,,warehouse,exchange,2025-07-10T09:38:58Z
+R-1071,G-10353,3,1,too small,Our owl is a large owl,2025-07-10 10:20,,warehouse,exchange,2025-07-10T16:21:34Z
+R-1067,G-10336,2,2,damaged,,2025-07-08 18:27,2025-07-12 08:31,warehouse,refund,2025-07-12T14:32:00Z
+R-1065,G-10333,1,1,not as described,It says no cats. There was a cat,2025-07-10 03:37,2025-07-15 12:44,warehouse,exchange,2025-07-15T18:45:00Z
+R-1081,G-10386,2,1,wrong item,,2025-07-16 12:34,,warehouse,refund,2025-07-16T18:35:31Z
+R-1070,G-10353,1,1,not as described,,2025-07-10 10:20,2025-07-16 15:56,warehouse,exchange,2025-07-16T21:57:00Z
+R-1080,B-10116,1,1,changed my mind,,2025-07-18 06:46,,barn,exchange,2025-07-18T12:47:06Z
+R-1072,B-10104,2,1,too small,Our owl is a large owl,2025-06-22 13:10,2025-06-28 08:48,barn,refund,2025-06-28T14:49:00Z
+R-1073,G-10359,1,1,changed my mind,,2025-07-19 11:50,,warehouse,exchange,2025-07-19T17:51:08Z
+R-1076,G-10375,1,1,too small,,2025-07-20 01:02,,warehouse,refund,2025-07-20T07:03:11Z
+R-1082,G-10397,1,1,not as described,,2025-07-20 11:55,,warehouse,exchange,2025-07-20T17:56:01Z
+R-1068,G-10336,1,1,too small,Our owl is a large owl,2025-07-08 18:27,2025-07-21 16:14,warehouse,refund,2025-07-21T22:15:00Z
+R-1086,G-10400,1,1,undeliverable,,2025-07-22 12:54,,warehouse,refund,2025-07-22T18:55:00Z
+R-1086,G-10400,1,1,undeliverable,,2025-07-22 12:54,2025-07-22 12:57,warehouse,refund,2025-07-22T18:58:00Z
+R-1074,G-10362,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-07-10 18:51,2025-07-24 12:32,warehouse,refund,2025-07-24T18:33:00Z
+R-1071,G-10353,3,1,too small,Our owl is a large owl,2025-07-10 10:20,2025-07-24 13:42,warehouse,exchange,2025-07-24T19:43:00Z
+R-1082,G-10397,1,1,not as described,,2025-07-20 11:55,2025-07-24 15:08,warehouse,exchange,2025-07-24T21:09:00Z
+R-1087,G-10403,1,1,damaged,,2025-07-26 00:53,,barn,refund,2025-07-26T06:54:35Z
+R-1081,G-10386,2,1,wrong item,,2025-07-16 12:34,2025-07-26 10:25,warehouse,refund,2025-07-26T16:26:00Z
+R-1077,G-10377,1,1,wrong item,,2025-07-22 08:16,2025-07-26 10:37,warehouse,refund,2025-07-26T16:38:00Z
+R-1084,B-10120,2,2,too small,,2025-07-27 06:01,,barn,refund,2025-07-27T12:02:35Z
+R-1085,B-10120,1,1,changed my mind,The wrens have decided to rent,2025-07-27 06:01,,barn,refund,2025-07-27T12:02:35Z
+R-1066,G-10334,1,1,wrong item,,2025-07-28 11:48,,warehouse,refund,2025-07-28T17:49:02Z
+R-1073,G-10359,1,1,changed my mind,,2025-07-19 11:50,2025-08-01 13:44,warehouse,exchange,2025-08-01T19:45:00Z
+R-1080,B-10116,1,1,changed my mind,,2025-07-18 06:46,2025-08-01 15:05,barn,exchange,2025-08-01T21:06:00Z
+R-1091,B-10133,1,1,too small,,2025-07-28 20:22,2025-08-02 11:28,barn,refund,2025-08-02T17:29:00Z
+R-1087,G-10403,1,1,damaged,,2025-07-26 00:53,2025-08-03 08:59,barn,refund,2025-08-03T15:00:00Z
+R-1066,G-10334,1,1,wrong item,,2025-07-28 11:48,2025-08-03 14:15,warehouse,refund,2025-08-03T20:16:00Z
+R-1076,G-10375,1,1,too small,,2025-07-20 01:02,2025-08-05 12:50,warehouse,refund,2025-08-05T18:51:00Z
+R-1088,B-10129,2,1,changed my mind,,2025-08-09 22:24,,barn,refund,2025-08-10T04:25:37Z
+R-1089,B-10129,3,1,wrong item,,2025-08-09 22:24,,barn,refund,2025-08-10T04:25:37Z
+R-1084,B-10120,2,2,too small,,2025-07-27 06:01,2025-08-11 08:47,barn,refund,2025-08-11T14:48:00Z
+R-1096,G-10434,1,1,damaged,,2025-08-12 13:36,,warehouse,refund,2025-08-12T19:37:22Z
+R-1085,B-10120,1,1,changed my mind,The wrens have decided to rent,2025-07-27 06:01,2025-08-16 15:05,barn,refund,2025-08-16T21:06:00Z
+R-1090,G-10415,1,2,damaged,,2025-08-18 19:15,,warehouse,refund,2025-08-19T01:16:17Z
+R-1088,B-10129,2,1,changed my mind,,2025-08-09 22:24,2025-08-20 11:02,barn,refund,2025-08-20T17:03:00Z
+R-1100,G-10443,1,1,too small,,2025-08-23 13:29,,warehouse,refund,2025-08-23T19:30:34Z
+R-1098,B-10148,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-08-24 03:15,,barn,refund,2025-08-24T09:16:20Z
+R-1095,G-10432,1,1,undeliverable,,2025-08-24 09:14,2025-08-24 09:28,warehouse,refund,2025-08-24T15:29:00Z
+R-1083,G-10399,1,1,too small,Our owl is a large owl,2025-08-14 04:41,2025-08-24 12:00,barn,refund,2025-08-24T18:01:00Z
+R-1089,B-10129,3,1,wrong item,,2025-08-09 22:24,2025-08-26 11:10,barn,refund,2025-08-26T17:11:00Z
+R-1093,G-10426,2,1,wrong item,"I ordered a bath, this is a doorbell",2025-08-28 10:49,,warehouse,exchange,2025-08-28T16:50:54Z
+R-1097,B-10146,1,1,too small,Our owl is a large owl,2025-08-28 11:53,,barn,refund,2025-08-28T17:54:39Z
+R-1100,G-10443,1,1,too small,,2025-08-23 13:29,2025-08-30 13:09,warehouse,refund,2025-08-30T19:10:00Z
+R-1092,G-10425,1,2,changed my mind,The wrens have decided to rent,2025-08-31 19:43,,warehouse,refund,2025-09-01T01:44:12Z
+R-1090,G-10415,1,2,damaged,,2025-08-18 19:15,2025-09-02 11:02,warehouse,refund,2025-09-02T17:03:00Z
+R-1099,G-10442,1,1,not as described,,2025-09-03 21:04,,warehouse,refund,2025-09-04T03:05:47Z
+R-1092,G-10425,1,2,changed my mind,The wrens have decided to rent,2025-08-31 19:43,2025-09-06 15:52,warehouse,refund,2025-09-06T21:53:00Z
+R-1106,G-10474,1,1,changed my mind,,2025-09-06 20:57,,warehouse,refund,2025-09-07T02:58:20Z
+R-1098,B-10148,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-08-24 03:15,2025-09-07 14:32,barn,refund,2025-09-07T20:33:00Z
+R-1097,B-10146,1,1,too small,Our owl is a large owl,2025-08-28 11:53,2025-09-09 09:28,barn,refund,2025-09-09T15:29:00Z
+R-1106,G-10474,1,1,changed my mind,,2025-09-06 20:57,2025-09-11 15:40,warehouse,refund,2025-09-11T21:41:00Z
+R-1093,G-10426,2,1,wrong item,"I ordered a bath, this is a doorbell",2025-08-28 10:49,2025-09-12 13:07,warehouse,exchange,2025-09-12T19:08:00Z
+R-1101,G-10454,1,1,not as described,It says no cats. There was a cat,2025-09-02 13:02,2025-09-12 13:56,barn,exchange,2025-09-12T19:57:00Z
+R-1099,G-10442,1,1,not as described,,2025-09-03 21:04,2025-09-15 12:48,warehouse,refund,2025-09-15T18:49:00Z
+R-1107,B-10166,1,1,too small,,2025-09-01 17:18,2025-09-15 14:07,barn,refund,2025-09-15T20:08:00Z
+R-1112,G-10484,1,1,changed my mind,The wrens have decided to rent,2025-09-21 09:20,,barn,refund,2025-09-21T15:21:27Z
+R-1110,G-10483,1,1,undeliverable,,2025-09-21 15:53,2025-09-21 14:42,warehouse,refund,2025-09-21T20:43:00Z
+R-1114,B-10176,1,2,not as described,,2025-09-25 17:53,,barn,refund,2025-09-25T23:54:57Z
+R-1114,B-10176,1,2,not as described,,2025-09-25 17:53,2025-09-28 09:01,barn,refund,2025-09-28T15:02:00Z
+R-1104,G-10472,1,1,not as described,,2025-09-22 19:13,2025-09-29 09:37,warehouse,exchange,2025-09-29T15:38:00Z
+R-1103,G-10470,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-10-01 02:00,,warehouse,refund,2025-10-01T08:01:19Z
+R-1111,B-10172,1,1,not as described,,2025-10-02 02:33,,barn,refund,2025-10-02T08:34:28Z
+R-1102,G-10455,1,1,not as described,,2025-10-03 10:01,,warehouse,refund,2025-10-03T16:02:15Z
+R-1115,B-10178,3,2,too small,Our owl is a large owl,2025-10-01 23:00,2025-10-04 10:37,barn,refund,2025-10-04T16:38:00Z
+R-1116,G-10502,1,1,damaged,,2025-10-04 13:50,,warehouse,refund,2025-10-04T19:51:52Z
+R-1103,G-10470,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-10-01 02:00,2025-10-06 08:47,warehouse,refund,2025-10-06T14:48:00Z
+R-1112,G-10484,1,1,changed my mind,The wrens have decided to rent,2025-09-21 09:20,2025-10-06 12:57,barn,refund,2025-10-06T18:58:00Z
+R-1094,G-10427,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-10-01 09:29,2025-10-07 14:31,warehouse,refund,2025-10-07T20:32:00Z
+R-1111,B-10172,1,1,not as described,,2025-10-02 02:33,2025-10-09 10:40,barn,refund,2025-10-09T16:41:00Z
+R-1102,G-10455,1,1,not as described,,2025-10-03 10:01,2025-10-09 11:01,warehouse,refund,2025-10-09T17:02:00Z
+R-1116,G-10502,1,1,damaged,,2025-10-04 13:50,2025-10-12 08:49,warehouse,refund,2025-10-12T14:50:00Z
+R-1119,G-10532,1,1,not as described,It says no cats. There was a cat,2025-10-13 07:41,,barn,refund,2025-10-13T13:42:02Z
+R-1109,G-10479,1,1,not as described,,2025-10-07 04:01,2025-10-16 11:32,warehouse,refund,2025-10-16T17:33:00Z
+R-1121,G-10534,1,1,too small,,2025-10-18 03:15,,warehouse,refund,2025-10-18T09:16:52Z
+R-1108,G-10478,1,2,not as described,It says no cats. There was a cat,2025-10-05 05:54,2025-10-21 10:51,warehouse,refund,2025-10-21T16:52:00Z
+R-1113,G-10485,1,1,too small,,2025-10-07 01:17,2025-10-21 13:31,warehouse,exchange,2025-10-21T19:32:00Z
+R-1105,G-10473,1,1,wrong item,,2025-10-17 10:37,2025-10-23 14:07,warehouse,refund,2025-10-23T20:08:00Z
+R-1119,G-10532,1,1,not as described,It says no cats. There was a cat,2025-10-13 07:41,2025-10-25 13:02,barn,refund,2025-10-25T19:03:00Z
+R-1117,G-10514,1,1,not as described,,2025-10-27 08:21,,warehouse,refund,2025-10-27T14:22:26Z
+R-1120,G-10533,1,1,not as described,,2025-10-16 08:22,2025-10-27 16:01,warehouse,refund,2025-10-27T22:02:00Z
+R-1121,G-10534,1,1,too small,,2025-10-18 03:15,2025-10-28 13:25,warehouse,refund,2025-10-28T19:26:00Z
+R-1125,B-10208,1,1,too small,,2025-10-29 07:56,,barn,refund,2025-10-29T13:57:02Z
+R-1122,G-10540,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-11-07 21:22,,warehouse,refund,2025-11-08T04:23:15Z
+R-1130,G-10587,2,1,damaged,"Roof came off, ""some wind"" indeed",2025-11-09 02:55,,warehouse,refund,2025-11-09T09:56:12Z
+R-1117,G-10514,1,1,not as described,,2025-10-27 08:21,2025-11-10 16:25,warehouse,refund,2025-11-10T23:26:00Z
+R-1125,B-10208,1,1,too small,,2025-10-29 07:56,2025-11-12 14:01,barn,refund,2025-11-12T21:02:00Z
+R-1124,G-10543,2,1,wrong item,"I ordered a bath, this is a doorbell",2025-11-05 17:28,2025-11-13 12:07,warehouse,exchange,2025-11-13T19:08:00Z
+R-1127,G-10561,1,1,too small,Our owl is a large owl,2025-11-13 20:49,,warehouse,refund,2025-11-14T03:50:58Z
+R-1129,G-10578,1,2,not as described,,2025-11-16 14:44,,barn,refund,2025-11-16T21:45:42Z
+R-1118,G-10525,2,1,wrong item,"I ordered a bath, this is a doorbell",2025-11-07 09:22,2025-11-17 08:55,warehouse,refund,2025-11-17T15:56:00Z
+R-1122,G-10540,1,1,damaged,"Roof came off, ""some wind"" indeed",2025-11-07 21:22,2025-11-17 14:44,warehouse,refund,2025-11-17T21:45:00Z
+R-1123,G-10541,1,1,too small,Our owl is a large owl,2025-11-11 11:50,2025-11-18 14:08,warehouse,refund,2025-11-18T21:09:00Z
+R-1126,B-10210,1,1,too small,Our owl is a large owl,2025-11-18 21:14,,barn,refund,2025-11-19T04:15:05Z
+R-1133,G-10620,1,1,too small,Our owl is a large owl,2025-11-20 10:16,2025-11-24 15:34,barn,refund,2025-11-24T22:35:00Z
+R-1137,B-10230,1,1,damaged,,2025-11-26 01:21,,barn,exchange,2025-11-26T08:22:35Z
+R-1136,G-10625,2,2,not as described,It says no cats. There was a cat,2025-11-28 05:03,,warehouse,refund,2025-11-28T12:04:07Z
+R-1127,G-10561,1,1,too small,Our owl is a large owl,2025-11-13 20:49,2025-11-28 14:34,warehouse,refund,2025-11-28T21:35:00Z
+R-1134,G-10623,1,2,damaged,,2025-11-30 00:48,,warehouse,refund,2025-11-30T07:49:23Z
+R-1135,G-10623,3,1,changed my mind,,2025-11-30 00:48,,warehouse,refund,2025-11-30T07:49:23Z
+R-1129,G-10578,1,2,not as described,,2025-11-16 14:44,2025-12-01 12:01,barn,refund,2025-12-01T19:02:00Z
+R-1139,G-10638,1,1,changed my mind,The wrens have decided to rent,2025-12-02 02:45,,barn,exchange,2025-12-02T09:46:44Z
+R-1136,G-10625,2,2,not as described,It says no cats. There was a cat,2025-11-28 05:03,2025-12-03 16:14,warehouse,refund,2025-12-03T23:15:00Z
+R-1126,B-10210,1,1,too small,Our owl is a large owl,2025-11-18 21:14,2025-12-04 10:19,barn,refund,2025-12-04T17:20:00Z
+R-1131,G-10607,1,3,changed my mind,,2025-12-04 10:42,,warehouse,refund,2025-12-04T17:43:40Z
+R-1137,B-10230,1,1,damaged,,2025-11-26 01:21,2025-12-09 11:07,barn,exchange,2025-12-09T18:08:00Z
+R-1139,G-10638,1,1,changed my mind,The wrens have decided to rent,2025-12-02 02:45,2025-12-10 09:33,barn,exchange,2025-12-10T16:34:00Z
+R-1134,G-10623,1,2,damaged,,2025-11-30 00:48,2025-12-10 15:37,warehouse,refund,2025-12-10T22:38:00Z
+R-1132,G-10615,1,1,wrong item,,2025-12-10 22:39,,warehouse,refund,2025-12-11T05:40:20Z
+R-1145,G-10660,1,2,wrong item,,2025-12-06 10:36,2025-12-11 08:48,warehouse,refund,2025-12-11T15:49:00Z
+R-1150,G-10691,1,1,changed my mind,The wrens have decided to rent,2025-12-12 06:01,,warehouse,exchange,2025-12-12T13:02:44Z
+R-1153,B-10247,2,1,not as described,It says no cats. There was a cat,2025-12-14 10:00,,barn,refund,2025-12-14T17:01:41Z
+R-1150,G-10691,1,1,changed my mind,The wrens have decided to rent,2025-12-12 06:01,2025-12-17 16:01,warehouse,exchange,2025-12-17T23:02:00Z
+R-1152,B-10246,1,2,changed my mind,,2025-12-18 02:42,,barn,refund,2025-12-18T09:43:11Z
+R-1146,G-10669,1,1,not as described,,2025-12-16 07:35,2025-12-19 09:27,warehouse,exchange,2025-12-19T16:28:00Z
+R-1132,G-10615,1,1,wrong item,,2025-12-10 22:39,2025-12-20 11:57,warehouse,refund,2025-12-20T18:58:00Z
+R-1135,G-10623,3,1,changed my mind,,2025-11-30 00:48,2025-12-20 13:26,warehouse,refund,2025-12-20T20:27:00Z
+R-1138,G-10636,1,1,wrong item,"I ordered a bath, this is a doorbell",2025-12-21 01:44,,warehouse,refund,2025-12-21T08:45:18Z
+R-1155,G-10707,1,2,too small,,2025-12-21 19:11,,warehouse,exchange,2025-12-22T02:12:10Z
+R-1154,B-10248,1,1,wrong item,,2025-12-21 20:06,,barn,refund,2025-12-22T03:07:42Z
+R-1153,B-10247,2,1,not as described,It says no cats. There was a cat,2025-12-14 10:00,2025-12-23 15:05,barn,refund,2025-12-23T22:06:00Z
+R-1154,B-10248,1,1,wrong item,,2025-12-21 20:06,2025-12-25 12:17,barn,refund,2025-12-25T19:18:00Z
+R-1147,G-10679,2,1,changed my mind,,2025-12-27 07:28,,warehouse,refund,2025-12-27T14:29:55Z
+R-1155,G-10707,1,2,too small,,2025-12-21 19:11,2025-12-28 12:22,warehouse,exchange,2025-12-28T19:23:00Z
+R-1128,G-10566,3,1,damaged,,2025-12-01 01:24,2025-12-12 10:24,warehouse,refund,2025-12-12T17:25:00Z
+R-1141,G-10647,1,1,too small,,2025-12-24 04:57,2025-12-30 11:18,warehouse,refund,2025-12-30T18:19:00Z
+R-1142,B-10236,1,1,too small,,2025-12-07 12:29,2025-12-11 08:57,barn,refund,2025-12-11T15:58:00Z
+R-1140,G-10639,1,1,not as described,It says no cats. There was a cat,2025-12-25 11:27,2025-12-31 11:40,warehouse,refund,2025-12-31T18:41:00Z
+R-1143,G-10654,1,1,too small,Our owl is a large owl,2026-01-01 03:15,,warehouse,refund,2026-01-01T10:16:10Z
+R-1152,B-10246,1,2,changed my mind,,2025-12-18 02:42,2026-01-01 14:39,barn,refund,2026-01-01T21:40:00Z
+R-1162,B-10270,1,1,not as described,It says no cats. There was a cat,2026-01-03 19:30,,barn,exchange,2026-01-04T02:31:24Z
+R-1148,B-10243,1,1,too small,Our owl is a large owl,2026-01-04 17:27,,barn,refund,2026-01-05T00:28:46Z
+R-1144,G-10657,1,1,too small,Our owl is a large owl,2025-12-25 21:34,2026-01-05 13:36,warehouse,refund,2026-01-05T20:37:00Z
+R-1151,G-10692,1,1,changed my mind,The wrens have decided to rent,2025-12-30 11:01,2026-01-05 14:59,warehouse,refund,2026-01-05T22:00:00Z
+R-1147,G-10679,2,1,changed my mind,,2025-12-27 07:28,2026-01-05 16:01,warehouse,refund,2026-01-05T23:02:00Z
+R-1164,G-10739,2,1,damaged,,2026-01-07 08:20,,warehouse,exchange,2026-01-07T15:21:10Z
+R-1156,G-10713,1,3,too small,,2026-01-02 07:24,2026-01-09 09:59,warehouse,refund,2026-01-09T17:00:00Z
+R-1148,B-10243,1,1,too small,Our owl is a large owl,2026-01-04 17:27,2026-01-10 08:50,barn,refund,2026-01-10T15:51:00Z
+R-1158,B-10261,1,1,damaged,,2025-12-27 20:46,2026-01-11 09:14,barn,refund,2026-01-11T16:15:00Z
+R-1162,B-10270,1,1,not as described,It says no cats. There was a cat,2026-01-03 19:30,2026-01-11 10:58,barn,exchange,2026-01-11T17:59:00Z
+R-1157,B-10260,1,1,too small,,2026-01-13 22:09,,barn,refund,2026-01-14T05:10:28Z
+R-1164,G-10739,2,1,damaged,,2026-01-07 08:20,2026-01-17 10:25,warehouse,exchange,2026-01-17T17:26:00Z
+R-1157,B-10260,1,1,too small,,2026-01-13 22:09,2026-01-19 11:42,barn,refund,2026-01-19T18:43:00Z
+R-1149,B-10243,3,1,changed my mind,The wrens have decided to rent,2026-01-04 17:27,2026-01-20 15:35,barn,refund,2026-01-20T22:36:00Z
+R-1161,B-10265,1,3,wrong item,,2026-01-21 19:03,,barn,exchange,2026-01-22T02:04:06Z
+R-1159,G-10724,1,1,not as described,It says no cats. There was a cat,2026-01-23 12:26,,warehouse,refund,2026-01-23T19:27:53Z
+R-1160,G-10724,2,1,changed my mind,,2026-01-23 12:26,,barn,refund,2026-01-23T19:27:53Z
+R-1169,G-10763,1,1,too small,,2026-01-24 23:31,,warehouse,refund,2026-01-25T06:32:39Z
+R-1170,G-10765,1,1,undeliverable,,2026-01-25 14:30,2026-01-25 12:51,warehouse,refund,2026-01-25T19:52:00Z
+R-1166,G-10745,2,1,damaged,,2026-01-25 15:16,,warehouse,refund,2026-01-25T22:17:47Z
+R-1165,B-10273,2,1,not as described,,2026-01-26 23:25,,barn,refund,2026-01-27T06:26:14Z
+R-1168,G-10747,1,1,undeliverable,,2026-01-17 11:46,2026-01-17 14:02,warehouse,refund,2026-01-17T21:03:00Z
+R-1163,B-10271,1,1,changed my mind,,2026-01-29 10:37,,warehouse,refund,2026-01-29T17:38:11Z
+R-1151,G-10692,1,1,changed my mind,The wrens have decided to rent,2025-12-30 11:01,,warehouse,refund,2025-12-30T18:02:34Z
+R-1161,B-10265,1,3,wrong item,,2026-01-21 19:03,2026-01-30 13:42,barn,exchange,2026-01-30T20:43:00Z
+R-1165,B-10273,2,1,not as described,,2026-01-26 23:25,2026-02-01 12:46,barn,refund,2026-02-01T19:47:00Z
+R-1166,G-10745,2,1,damaged,,2026-01-25 15:16,2026-02-03 11:15,warehouse,refund,2026-02-03T18:16:00Z
+R-1163,B-10271,1,1,changed my mind,,2026-01-29 10:37,2026-02-04 09:13,warehouse,refund,2026-02-04T16:14:00Z
+R-1169,G-10763,1,1,too small,,2026-01-24 23:31,2026-02-05 13:41,warehouse,refund,2026-02-05T20:42:00Z
+R-1159,G-10724,1,1,not as described,It says no cats. There was a cat,2026-01-23 12:26,2026-02-08 14:49,warehouse,refund,2026-02-08T21:50:00Z
+R-1176,G-10796,1,1,changed my mind,,2026-02-09 16:28,,warehouse,refund,2026-02-09T23:29:12Z
+R-1177,G-10796,2,2,not as described,,2026-02-09 16:28,,barn,refund,2026-02-09T23:29:12Z
+R-1167,G-10745,1,1,damaged,,2026-01-25 15:16,2026-02-12 13:11,warehouse,refund,2026-02-12T20:12:00Z
+R-1160,G-10724,2,1,changed my mind,,2026-01-23 12:26,2026-02-12 16:23,barn,refund,2026-02-12T23:24:00Z
+R-1171,G-10768,1,1,damaged,,2026-02-16 08:25,,warehouse,refund,2026-02-16T15:26:49Z
+R-1173,G-10783,2,1,too small,,2026-02-16 09:55,,warehouse,refund,2026-02-16T16:56:44Z
+R-1172,G-10778,3,1,changed my mind,The wrens have decided to rent,2026-02-18 11:23,,warehouse,refund,2026-02-18T18:24:45Z
+R-1171,G-10768,1,1,damaged,,2026-02-16 08:25,2026-02-21 16:00,warehouse,refund,2026-02-21T23:01:00Z
+R-1172,G-10778,3,1,changed my mind,The wrens have decided to rent,2026-02-18 11:23,2026-02-22 13:39,warehouse,refund,2026-02-22T20:40:00Z
+R-1176,G-10796,1,1,changed my mind,,2026-02-09 16:28,2026-02-22 14:16,warehouse,refund,2026-02-22T21:17:00Z
+R-1180,G-10807,1,1,damaged,,2026-02-19 06:16,2026-02-23 12:21,warehouse,exchange,2026-02-23T19:22:00Z
+R-1177,G-10796,2,2,not as described,,2026-02-09 16:28,2026-03-01 15:17,barn,refund,2026-03-01T22:18:00Z
+R-1173,G-10783,2,1,too small,,2026-02-16 09:55,2026-03-04 08:38,warehouse,refund,2026-03-04T15:39:00Z
+R-1179,G-10803,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-02-19 00:51,2026-03-05 14:36,barn,refund,2026-03-05T21:37:00Z
+R-1175,G-10794,1,2,damaged,"Roof came off, ""some wind"" indeed",2026-03-09 05:00,,warehouse,refund,2026-03-09T11:01:05Z
+R-1189,G-10851,1,1,not as described,It says no cats. There was a cat,2026-03-12 01:28,,warehouse,exchange,2026-03-12T07:29:03Z
+R-1175,G-10794,1,2,damaged,"Roof came off, ""some wind"" indeed",2026-03-09 05:00,2026-03-13 10:33,warehouse,refund,2026-03-13T16:34:00Z
+R-1174,G-10783,1,1,changed my mind,The wrens have decided to rent,2026-02-16 09:55,2026-03-14 12:52,warehouse,refund,2026-03-14T18:53:00Z
+R-1183,G-10816,1,1,too small,,2026-03-14 22:43,,warehouse,refund,2026-03-15T04:44:12Z
+R-1181,G-10810,1,2,too small,Our owl is a large owl,2026-03-19 10:00,,warehouse,exchange,2026-03-19T16:01:02Z
+R-1194,G-10864,1,1,damaged,,2026-03-21 01:38,,warehouse,refund,2026-03-21T07:39:31Z
+R-1193,G-10863,1,1,changed my mind,The wrens have decided to rent,2026-03-21 07:58,,barn,refund,2026-03-21T13:59:20Z
+R-1181,G-10810,1,2,too small,Our owl is a large owl,2026-03-19 10:00,2026-03-22 10:52,warehouse,exchange,2026-03-22T16:53:00Z
+R-1192,B-10288,1,1,not as described,,2026-03-23 12:07,,barn,refund,2026-03-23T18:08:10Z
+R-1184,G-10829,1,1,changed my mind,The wrens have decided to rent,2026-03-23 12:10,,warehouse,exchange,2026-03-23T18:11:16Z
+R-1189,G-10851,1,1,not as described,It says no cats. There was a cat,2026-03-12 01:28,2026-03-23 15:10,warehouse,exchange,2026-03-23T21:11:00Z
+R-1183,G-10816,1,1,too small,,2026-03-14 22:43,2026-03-25 11:20,warehouse,refund,2026-03-25T17:21:00Z
+R-1178,G-10802,1,1,not as described,,2026-03-10 15:01,2026-03-26 09:42,warehouse,refund,2026-03-26T15:43:00Z
+R-1193,G-10863,1,1,changed my mind,The wrens have decided to rent,2026-03-21 07:58,2026-03-28 09:40,barn,refund,2026-03-28T15:41:00Z
+R-1184,G-10829,1,1,changed my mind,The wrens have decided to rent,2026-03-23 12:10,2026-03-29 14:54,warehouse,exchange,2026-03-29T20:55:00Z
+R-1196,G-10868,1,1,not as described,,2026-04-02 11:10,,barn,refund,2026-04-02T17:11:26Z
+R-1192,B-10288,1,1,not as described,,2026-03-23 12:07,2026-04-05 10:07,barn,refund,2026-04-05T16:08:00Z
+R-1190,G-10852,1,1,not as described,It says no cats. There was a cat,2026-04-07 10:01,,warehouse,refund,2026-04-07T16:02:07Z
+R-1185,G-10834,2,1,too small,Our owl is a large owl,2026-03-23 23:54,2026-04-08 08:52,warehouse,exchange,2026-04-08T14:53:00Z
+R-1187,G-10841,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-09 12:25,,warehouse,refund,2026-04-09T18:26:12Z
+R-1188,G-10848,1,2,not as described,It says no cats. There was a cat,2026-04-10 10:48,,warehouse,refund,2026-04-10T16:49:24Z
+R-1196,G-10868,1,1,not as described,,2026-04-02 11:10,2026-04-11 13:51,barn,refund,2026-04-11T19:52:00Z
+R-1190,G-10852,1,1,not as described,It says no cats. There was a cat,2026-04-07 10:01,2026-04-13 08:33,warehouse,refund,2026-04-13T14:34:00Z
+R-1182,G-10811,1,1,too small,,2026-04-08 10:47,2026-04-14 11:08,warehouse,refund,2026-04-14T17:09:00Z
+R-1197,G-10895,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-16 12:24,,warehouse,refund,2026-04-16T18:25:18Z
+R-1188,G-10848,1,2,not as described,It says no cats. There was a cat,2026-04-10 10:48,2026-04-18 14:17,warehouse,refund,2026-04-18T20:18:00Z
+R-1186,G-10838,1,1,not as described,It says no cats. There was a cat,2026-04-03 08:14,2026-04-19 08:54,warehouse,refund,2026-04-19T14:55:00Z
+R-1198,G-10910,1,1,changed my mind,The wrens have decided to rent,2026-04-21 10:48,,warehouse,refund,2026-04-21T16:49:52Z
+R-1197,G-10895,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-16 12:24,2026-04-22 11:12,warehouse,refund,2026-04-22T17:13:00Z
+R-1201,B-10308,1,1,too small,,2026-04-23 13:08,,barn,refund,2026-04-23T19:09:30Z
+R-1187,G-10841,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-09 12:25,2026-04-25 14:55,warehouse,refund,2026-04-25T20:56:00Z
+R-1200,G-10919,1,1,changed my mind,,2026-04-26 22:29,,barn,refund,2026-04-27T04:30:14Z
+R-1200,G-10919,1,1,changed my mind,,2026-04-26 22:29,2026-04-29 11:22,barn,refund,2026-04-29T17:23:00Z
+R-1202,G-10928,1,1,not as described,It says no cats. There was a cat,2026-04-30 14:31,,warehouse,refund,2026-04-30T20:32:27Z
+R-1204,B-10319,1,2,too small,,2026-04-30 14:51,,barn,refund,2026-04-30T20:52:48Z
+R-1208,B-10324,2,1,changed my mind,The wrens have decided to rent,2026-04-30 16:02,,barn,exchange,2026-04-30T22:03:02Z
+R-1209,B-10324,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-30 16:02,,barn,exchange,2026-04-30T22:03:02Z
+R-1201,B-10308,1,1,too small,,2026-04-23 13:08,2026-05-01 14:29,barn,refund,2026-05-01T20:30:00Z
+R-1195,G-10866,1,1,changed my mind,,2026-04-03 14:50,2026-04-17 10:33,warehouse,refund,2026-04-17T16:34:00Z
+R-1199,B-10303,1,1,not as described,It says no cats. There was a cat,2026-04-18 03:23,2026-05-04 13:38,barn,refund,2026-05-04T19:39:00Z
+R-1198,G-10910,1,1,changed my mind,The wrens have decided to rent,2026-04-21 10:48,2026-05-04 13:59,warehouse,refund,2026-05-04T20:00:00Z
+R-1191,G-10858,2,1,damaged,,2026-04-14 04:39,2026-04-27 12:12,warehouse,refund,2026-04-27T18:13:00Z
+R-1208,B-10324,2,1,changed my mind,The wrens have decided to rent,2026-04-30 16:02,2026-05-08 13:48,barn,exchange,2026-05-08T19:49:00Z
+R-1202,G-10928,1,1,not as described,It says no cats. There was a cat,2026-04-30 14:31,2026-05-09 10:55,warehouse,refund,2026-05-09T16:56:00Z
+R-1213,G-10985,1,1,changed my mind,The wrens have decided to rent,2026-05-11 05:34,,warehouse,refund,2026-05-11T11:35:34Z
+R-1204,B-10319,1,2,too small,,2026-04-30 14:51,2026-05-11 09:42,barn,refund,2026-05-11T15:43:00Z
+R-1205,B-10322,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-05-13 13:56,,barn,refund,2026-05-13T19:57:36Z
+R-1209,B-10324,1,1,wrong item,"I ordered a bath, this is a doorbell",2026-04-30 16:02,2026-05-14 10:11,barn,exchange,2026-05-14T16:12:00Z
+R-1213,G-10985,1,1,changed my mind,The wrens have decided to rent,2026-05-11 05:34,2026-05-18 09:39,warehouse,refund,2026-05-18T15:40:00Z
+R-1203,G-10943,1,1,not as described,,2026-05-18 15:38,,warehouse,refund,2026-05-18T21:39:28Z
+R-1212,G-10982,1,1,too small,Our owl is a large owl,2026-05-20 06:54,,warehouse,refund,2026-05-20T12:55:06Z
+R-1210,G-10979,1,1,wrong item,,2026-05-21 23:41,,warehouse,refund,2026-05-22T05:42:00Z
+R-1217,G-11012,1,1,wrong item,,2026-05-22 03:13,,warehouse,exchange,2026-05-22T09:14:09Z
+R-1216,B-10348,1,1,not as described,,2026-05-22 12:50,,barn,exchange,2026-05-22T18:51:38Z
+R-1212,G-10982,1,1,too small,Our owl is a large owl,2026-05-20 06:54,2026-05-26 10:57,warehouse,refund,2026-05-26T16:58:00Z
+R-1215,G-11010,1,2,changed my mind,The wrens have decided to rent,2026-05-27 19:44,,warehouse,refund,2026-05-28T01:45:12Z
+R-1205,B-10322,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-05-13 13:56,2026-05-28 14:56,barn,refund,2026-05-28T20:57:00Z
+R-1217,G-11012,1,1,wrong item,,2026-05-22 03:13,2026-05-29 14:16,warehouse,exchange,2026-05-29T20:17:00Z
+R-1221,G-11035,1,1,changed my mind,The wrens have decided to rent,2026-05-31 01:35,,warehouse,refund,2026-05-31T07:36:22Z
+R-1214,G-11007,1,1,not as described,,2026-05-22 01:02,2026-05-31 13:57,barn,refund,2026-05-31T19:58:00Z
+R-1203,G-10943,1,1,not as described,,2026-05-18 15:38,2026-06-01 15:35,warehouse,refund,2026-06-01T21:36:00Z
+R-1210,G-10979,1,1,wrong item,,2026-05-21 23:41,2026-06-03 12:46,warehouse,refund,2026-06-03T18:47:00Z
+R-1216,B-10348,1,1,not as described,,2026-05-22 12:50,2026-06-04 12:01,barn,exchange,2026-06-04T18:02:00Z
+R-1211,G-10981,1,1,too small,,2026-05-24 09:57,2026-06-05 13:50,warehouse,refund,2026-06-05T19:51:00Z
+R-1221,G-11035,1,1,changed my mind,The wrens have decided to rent,2026-05-31 01:35,2026-06-10 11:32,warehouse,refund,2026-06-10T17:33:00Z
+R-1220,G-11034,1,2,undeliverable,,2026-06-10 09:17,2026-06-10 14:08,warehouse,refund,2026-06-10T20:09:00Z
+R-1206,G-10961,1,1,too small,,2026-05-30 23:25,2026-06-08 08:39,warehouse,exchange,2026-06-08T14:40:00Z
+R-1231,G-11061,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-06-16 05:35,,warehouse,refund,2026-06-16T11:36:07Z
+R-1223,G-11045,1,1,too small,,2026-06-22 03:55,,warehouse,refund,2026-06-22T09:56:08Z
+R-1219,G-11027,1,1,too small,,2026-06-07 22:21,2026-06-21 12:28,warehouse,refund,2026-06-21T18:29:00Z
+R-1222,B-10357,2,1,too small,Our owl is a large owl,2026-06-22 18:58,,barn,refund,2026-06-23T00:59:05Z
+R-1235,B-10379,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-06-22 23:43,,barn,refund,2026-06-23T05:44:53Z
+R-1206,G-10961,1,1,too small,,2026-05-30 23:25,,warehouse,exchange,2026-05-31T05:26:56Z
+R-1218,G-11017,1,1,too small,,2026-06-11 19:39,2026-06-24 13:43,warehouse,refund,2026-06-24T19:44:00Z
+R-1231,G-11061,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-06-16 05:35,2026-06-25 16:07,warehouse,refund,2026-06-25T22:08:00Z
+R-1237,B-10385,1,2,changed my mind,,2026-06-28 21:04,,barn,refund,2026-06-29T03:05:57Z
+R-1236,B-10381,1,1,undeliverable,,2026-07-01 13:55,2026-07-01 12:27,warehouse,refund,2026-07-01T18:28:00Z
+R-1222,B-10357,2,1,too small,Our owl is a large owl,2026-06-22 18:58,2026-07-01 14:07,barn,refund,2026-07-01T20:08:00Z
+R-1228,G-11056,1,1,wrong item,,2026-06-27 09:57,2026-07-04 10:53,warehouse,refund,2026-07-04T16:54:00Z
+R-1207,G-10962,1,1,damaged,,2026-06-29 14:12,2026-07-05 11:59,warehouse,refund,2026-07-05T18:00:00Z
+R-1235,B-10379,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-06-22 23:43,2026-07-05 15:11,barn,refund,2026-07-05T21:12:00Z
+R-1223,G-11045,1,1,too small,,2026-06-22 03:55,2026-07-06 10:34,warehouse,refund,2026-07-06T16:35:00Z
+R-1224,G-11050,2,1,wrong item,,2026-07-07 17:35,,warehouse,exchange,2026-07-07T23:36:49Z
+R-1225,G-11050,1,1,not as described,,2026-07-07 17:35,,warehouse,exchange,2026-07-07T23:36:49Z
+R-1233,B-10375,1,1,changed my mind,,2026-07-08 03:52,,barn,exchange,2026-07-08T09:53:46Z
+R-1237,B-10385,1,2,changed my mind,,2026-06-28 21:04,2026-07-08 15:48,barn,refund,2026-07-08T21:49:00Z
+R-1234,B-10377,2,1,damaged,,2026-07-08 20:16,,barn,refund,2026-07-09T02:17:00Z
+R-1232,G-11062,2,1,wrong item,,2026-07-11 17:03,,warehouse,refund,2026-07-11T23:04:47Z
+R-1238,G-11096,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-07-09 18:16,2026-07-12 15:49,warehouse,refund,2026-07-12T21:50:00Z
+R-1224,G-11050,2,1,wrong item,,2026-07-07 17:35,2026-07-14 14:26,warehouse,exchange,2026-07-14T20:27:00Z
+R-1227,G-11054,2,1,damaged,,2026-07-15 02:06,,warehouse,refund,2026-07-15T08:07:54Z
+R-1229,B-10363,1,2,changed my mind,The wrens have decided to rent,2026-07-03 04:08,2026-07-18 09:29,barn,refund,2026-07-18T15:30:00Z
+R-1234,B-10377,2,1,damaged,,2026-07-08 20:16,2026-07-22 11:36,barn,refund,2026-07-22T17:37:00Z
+R-1233,B-10375,1,1,changed my mind,,2026-07-08 03:52,2026-07-21 12:58,barn,exchange,2026-07-21T18:59:00Z
+R-1247,B-10397,1,1,not as described,It says no cats. There was a cat,2026-07-25 00:11,,barn,refund,2026-07-25T06:12:41Z
+R-1245,B-10394,2,1,damaged,"Roof came off, ""some wind"" indeed",2026-07-28 19:23,,barn,refund,2026-07-29T01:24:16Z
+R-1226,G-11054,1,1,too small,,2026-07-15 02:06,2026-07-29 15:58,warehouse,refund,2026-07-29T21:59:00Z
+R-1225,G-11050,1,1,not as described,,2026-07-07 17:35,2026-07-29 16:20,warehouse,exchange,2026-07-29T22:21:00Z
+R-1232,G-11062,2,1,wrong item,,2026-07-11 17:03,2026-07-17 10:20,warehouse,refund,2026-07-17T16:21:00Z
+R-1239,G-11098,1,1,damaged,,2026-08-02 08:55,,warehouse,exchange,2026-08-02T14:56:31Z
+R-1248,B-10403,1,1,changed my mind,,2026-08-02 16:35,,barn,refund,2026-08-02T22:36:27Z
+R-1230,B-10363,2,2,wrong item,"I ordered a bath, this is a doorbell",2026-07-03 04:08,2026-08-03 10:17,barn,refund,2026-08-03T16:18:00Z
+R-1245,B-10394,2,1,damaged,"Roof came off, ""some wind"" indeed",2026-07-28 19:23,2026-08-04 10:48,barn,refund,2026-08-04T16:49:00Z
+R-1248,B-10403,1,1,changed my mind,,2026-08-02 16:35,2026-08-08 09:40,barn,refund,2026-08-08T15:41:00Z
+R-1239,G-11098,1,1,damaged,,2026-08-02 08:55,2026-08-08 16:25,warehouse,exchange,2026-08-08T22:26:00Z
+R-1244,G-11114,1,1,changed my mind,,2026-08-10 03:05,,barn,refund,2026-08-10T09:06:59Z
+R-1243,G-11112,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-08-11 12:27,,warehouse,refund,2026-08-11T18:28:46Z
+R-1249,G-11131,1,1,changed my mind,,2026-08-01 04:09,2026-08-11 12:43,barn,refund,2026-08-11T18:44:00Z
+R-1227,G-11054,2,1,damaged,,2026-07-15 02:06,2026-08-11 15:26,warehouse,refund,2026-08-11T21:27:00Z
+R-1257,B-10420,1,1,not as described,,2026-08-13 07:09,,barn,exchange,2026-08-13T13:10:21Z
+R-1252,G-11142,1,3,undeliverable,,2026-08-13 16:25,2026-08-13 08:41,warehouse,refund,2026-08-13T14:42:00Z
+R-1254,G-11145,1,1,undeliverable,,2026-08-14 09:55,2026-08-14 13:17,warehouse,refund,2026-08-14T19:18:00Z
+R-1247,B-10397,1,1,not as described,It says no cats. There was a cat,2026-07-25 00:11,2026-08-05 11:58,barn,refund,2026-08-05T17:59:00Z
+R-1242,G-11112,1,1,not as described,It says no cats. There was a cat,2026-08-11 12:27,2026-08-18 15:24,warehouse,refund,2026-08-18T21:25:00Z
+R-1256,B-10415,1,1,too small,,2026-08-19 19:50,,barn,refund,2026-08-20T01:51:56Z
+R-1244,G-11114,1,1,changed my mind,,2026-08-10 03:05,2026-08-20 12:25,barn,refund,2026-08-20T18:26:00Z
+R-1240,G-11110,2,1,damaged,,2026-08-06 03:51,2026-08-20 14:31,warehouse,refund,2026-08-20T20:32:00Z
+R-1258,G-11156,1,1,not as described,,2026-08-20 20:04,,warehouse,refund,2026-08-21T02:05:13Z
+R-1255,G-11149,1,1,not as described,It says no cats. There was a cat,2026-08-21 09:59,,warehouse,refund,2026-08-21T16:00:30Z
+R-1249,G-11131,1,1,changed my mind,,2026-08-01 04:09,,barn,refund,2026-08-01T10:10:26Z
+R-1246,B-10394,3,1,wrong item,,2026-07-28 19:23,2026-08-22 12:05,barn,refund,2026-08-22T18:06:00Z
+R-1257,B-10420,1,1,not as described,,2026-08-13 07:09,2026-08-22 12:53,barn,exchange,2026-08-22T18:54:00Z
+R-1250,G-11135,1,1,not as described,It says no cats. There was a cat,2026-08-14 07:21,2026-08-23 12:02,warehouse,refund,2026-08-23T18:03:00Z
+R-1253,B-10411,1,1,too small,,2026-08-25 13:20,,barn,refund,2026-08-25T19:21:53Z
+R-1251,G-11137,2,1,too small,,2026-08-26 05:41,,warehouse,exchange,2026-08-26T11:42:23Z
+R-1246,B-10394,3,1,wrong item,,2026-07-28 19:23,,barn,refund,2026-07-29T01:24:16Z
+R-1243,G-11112,2,1,wrong item,"I ordered a bath, this is a doorbell",2026-08-11 12:27,2026-08-27 08:36,warehouse,refund,2026-08-27T14:37:00Z
+R-1258,G-11156,1,1,not as described,,2026-08-20 20:04,2026-08-27 12:52,warehouse,refund,2026-08-27T18:53:00Z
+R-1241,G-11110,1,1,damaged,,2026-08-06 03:51,2026-08-27 15:42,barn,refund,2026-08-27T21:43:00Z
+R-1259,G-11158,2,1,not as described,,2026-08-21 11:47,2026-08-28 10:33,warehouse,refund,2026-08-28T16:34:00Z
+R-1255,G-11149,1,1,not as described,It says no cats. There was a cat,2026-08-21 09:59,2026-08-31 14:01,warehouse,refund,2026-08-31T20:02:00Z
+R-1264,G-11170,1,1,damaged,,2026-09-02 09:40,,warehouse,refund,2026-09-02T15:41:55Z
+R-1262,G-11168,2,1,wrong item,,2026-08-27 17:47,2026-09-04 15:39,warehouse,exchange,2026-09-04T21:40:00Z
+R-1251,G-11137,2,1,too small,,2026-08-26 05:41,2026-09-08 09:11,warehouse,exchange,2026-09-08T15:12:00Z
+R-1263,B-10427,1,1,not as described,,2026-09-09 16:27,,barn,exchange,2026-09-09T22:28:03Z
+R-1261,G-11164,1,2,too small,,2026-09-03 15:01,2026-09-10 10:32,warehouse,exchange,2026-09-10T16:33:00Z
+R-1264,G-11170,1,1,damaged,,2026-09-02 09:40,2026-09-10 13:24,warehouse,refund,2026-09-10T19:25:00Z
+R-1261,G-11164,1,2,too small,,2026-09-03 15:01,,warehouse,exchange,2026-09-03T21:02:55Z
+R-1266,G-11183,1,2,changed my mind,The wrens have decided to rent,2026-09-13 07:19,,barn,refund,2026-09-13T13:20:16Z
+R-1260,B-10426,1,1,changed my mind,The wrens have decided to rent,2026-09-08 11:37,2026-09-15 09:07,barn,refund,2026-09-15T15:08:00Z
+R-1263,B-10427,1,1,not as described,,2026-09-09 16:27,2026-09-19 13:06,barn,exchange,2026-09-19T19:07:00Z
+R-1265,G-11179,1,2,wrong item,,2026-09-20 19:06,,warehouse,refund,2026-09-21T01:07:19Z
+R-1268,G-11194,1,1,undeliverable,,2026-09-21 15:37,2026-09-21 12:28,warehouse,refund,2026-09-21T18:29:00Z
+R-1267,G-11186,1,1,too small,,2026-09-22 18:43,,warehouse,refund,2026-09-23T00:44:43Z
+R-1266,G-11183,1,2,changed my mind,The wrens have decided to rent,2026-09-13 07:19,2026-09-16 09:26,barn,refund,2026-09-16T15:27:00Z
+R-1265,G-11179,1,2,wrong item,,2026-09-20 19:06,2026-09-27 12:40,warehouse,refund,2026-09-27T18:41:00Z
+R-1269,B-10443,1,1,too small,,2026-09-18 12:14,2026-09-30 11:11,barn,refund,2026-09-30T17:12:00Z
+R-1271,G-11207,1,3,damaged,"Roof came off, ""some wind"" indeed",2026-10-01 19:35,,warehouse,refund,2026-10-02T01:36:48Z
+R-1270,B-10448,3,1,too small,,2026-10-03 21:34,,barn,refund,2026-10-04T03:35:15Z
+R-1275,G-11233,1,1,too small,,2026-10-04 10:27,,warehouse,refund,2026-10-04T16:28:09Z
+R-1276,G-11233,2,1,too small,Our owl is a large owl,2026-10-04 10:27,,warehouse,refund,2026-10-04T16:28:09Z
+R-1277,G-11234,1,1,too small,,2026-10-04 18:53,,warehouse,refund,2026-10-05T00:54:20Z
+R-1278,G-11234,2,1,too small,,2026-10-04 18:53,,warehouse,refund,2026-10-05T00:54:20Z
+R-1267,G-11186,1,1,too small,,2026-09-22 18:43,2026-10-05 12:19,warehouse,refund,2026-10-05T18:20:00Z
+R-1271,G-11207,1,3,damaged,"Roof came off, ""some wind"" indeed",2026-10-01 19:35,2026-10-08 08:31,warehouse,refund,2026-10-08T14:32:00Z
+R-1277,G-11234,1,1,too small,,2026-10-04 18:53,2026-10-11 10:50,warehouse,refund,2026-10-11T16:51:00Z
+R-1270,B-10448,3,1,too small,,2026-10-03 21:34,2026-10-11 11:47,barn,refund,2026-10-11T17:48:00Z
+R-1275,G-11233,1,1,too small,,2026-10-04 10:27,2026-10-15 09:37,warehouse,refund,2026-10-15T15:38:00Z
+R-1278,G-11234,2,1,too small,,2026-10-04 18:53,2026-10-15 16:25,warehouse,refund,2026-10-15T22:26:00Z
+R-1272,G-11220,1,1,too small,,2026-10-17 18:20,,warehouse,refund,2026-10-18T00:21:40Z
+R-1273,G-11224,1,1,too small,,2026-10-19 06:57,,warehouse,exchange,2026-10-19T12:58:15Z
+R-1281,G-11238,2,1,damaged,,2026-10-21 03:51,,warehouse,refund,2026-10-21T09:52:06Z
+R-1283,G-11264,1,1,wrong item,,2026-10-24 06:29,,barn,refund,2026-10-24T12:30:43Z
+R-1272,G-11220,1,1,too small,,2026-10-17 18:20,2026-10-24 09:39,warehouse,refund,2026-10-24T15:40:00Z
+R-1280,G-11237,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-10-25 04:44,,warehouse,refund,2026-10-25T10:45:51Z
+R-1273,G-11224,1,1,too small,,2026-10-19 06:57,2026-10-25 08:52,warehouse,exchange,2026-10-25T14:53:00Z
+R-1290,G-11279,1,1,undeliverable,,2026-10-28 14:43,2026-10-28 10:55,warehouse,refund,2026-10-28T16:56:00Z
+R-1274,G-11230,1,1,changed my mind,,2026-10-21 17:26,2026-10-30 10:34,warehouse,exchange,2026-10-30T16:35:00Z
+R-1282,G-11245,1,1,not as described,,2026-10-18 17:29,2026-10-30 11:47,warehouse,refund,2026-10-30T17:48:00Z
+R-1283,G-11264,1,1,wrong item,,2026-10-24 06:29,2026-10-30 13:51,barn,refund,2026-10-30T19:52:00Z
+R-1276,G-11233,2,1,too small,Our owl is a large owl,2026-10-04 10:27,2026-11-01 08:43,warehouse,refund,2026-11-01T15:44:00Z
+R-1289,B-10473,1,1,undeliverable,,2026-11-01 11:34,2026-11-01 09:59,warehouse,refund,2026-11-01T17:00:00Z
+R-1281,G-11238,2,1,damaged,,2026-10-21 03:51,2026-11-02 11:01,warehouse,refund,2026-11-02T18:02:00Z
+R-1280,G-11237,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-10-25 04:44,2026-11-02 11:17,warehouse,refund,2026-11-02T18:18:00Z
+R-1287,G-11275,1,2,wrong item,"I ordered a bath, this is a doorbell",2026-11-04 08:26,,warehouse,exchange,2026-11-04T15:27:56Z
+R-1291,G-11284,1,1,damaged,,2026-11-05 21:11,,warehouse,refund,2026-11-06T04:12:06Z
+R-1279,G-11235,1,1,changed my mind,The wrens have decided to rent,2026-10-18 17:25,2026-11-01 11:17,warehouse,exchange,2026-11-01T18:18:00Z
+R-1284,G-11266,1,1,undeliverable,,2026-11-10 12:46,,warehouse,refund,2026-11-10T19:47:00Z
+R-1284,G-11266,1,1,undeliverable,,2026-11-10 12:46,2026-11-10 13:17,warehouse,refund,2026-11-10T20:18:00Z
+R-1286,G-11274,2,1,changed my mind,The wrens have decided to rent,2026-11-14 03:35,,warehouse,refund,2026-11-14T10:36:24Z
+R-1291,G-11284,1,1,damaged,,2026-11-05 21:11,2026-11-14 11:27,warehouse,refund,2026-11-14T18:28:00Z
+R-1295,G-11304,1,1,undeliverable,,2026-11-16 10:12,2026-11-16 09:03,warehouse,refund,2026-11-16T16:04:00Z
+R-1287,G-11275,1,2,wrong item,"I ordered a bath, this is a doorbell",2026-11-04 08:26,2026-11-18 13:16,warehouse,exchange,2026-11-18T20:17:00Z
+R-1292,B-10478,1,1,damaged,"Roof came off, ""some wind"" indeed",2026-11-06 07:24,2026-11-20 12:44,barn,refund,2026-11-20T19:45:00Z
+R-1312,B-10502,1,1,changed my mind,The wrens have decided to rent,2026-11-23 04:19,,barn,refund,2026-11-23T11:20:47Z
+R-1313,B-10502,2,1,damaged,,2026-11-23 04:19,,barn,refund,2026-11-23T11:20:47Z
+R-1294,B-10484,1,1,wrong item,,2026-11-24 18:21,,barn,refund,2026-11-25T01:22:30Z
+R-1297,G-11336,2,1,changed my mind,,2026-11-25 06:17,,barn,refund,2026-11-25T13:18:24Z
+R-1298,G-11336,1,1,changed my mind,The wrens have decided to rent,2026-11-25 06:17,,barn,refund,2026-11-25T13:18:24Z
+R-1305,G-11343,1,1,changed my mind,The wrens have decided to rent,2026-11-26 16:29,,warehouse,exchange,2026-11-26T23:30:30Z
+R-1312,B-10502,1,1,changed my mind,The wrens have decided to rent,2026-11-23 04:19,2026-11-27 09:38,barn,refund,2026-11-27T16:39:00Z
+R-1314,B-10503,1,3,wrong item,,2026-11-21 05:47,2026-11-28 11:30,barn,exchange,2026-11-28T18:31:00Z
+R-1297,G-11336,2,1,changed my mind,,2026-11-25 06:17,2026-11-28 11:54,barn,refund,2026-11-28T18:55:00Z
+R-1306,G-11348,1,3,too small,Our owl is a large owl,2026-11-28 21:32,,warehouse,exchange,2026-11-29T04:33:42Z
+R-1285,G-11274,1,2,changed my mind,The wrens have decided to rent,2026-11-14 03:35,2026-11-29 13:14,warehouse,refund,2026-11-29T20:15:00Z
+R-1293,B-10482,1,1,changed my mind,The wrens have decided to rent,2026-11-21 06:36,2026-11-29 16:25,barn,exchange,2026-11-29T23:26:00Z
+R-1313,B-10502,2,1,damaged,,2026-11-23 04:19,2026-12-01 14:53,barn,refund,2026-12-01T21:54:00Z
+R-1318,G-11368,1,1,changed my mind,,2026-11-29 21:42,,warehouse,refund,2026-11-30T04:43:26Z
+R-1308,G-11350,2,1,changed my mind,The wrens have decided to rent,2026-12-06 01:02,,barn,refund,2026-12-06T08:03:28Z
+R-1306,G-11348,1,3,too small,Our owl is a large owl,2026-11-28 21:32,2026-12-06 11:26,warehouse,exchange,2026-12-06T18:27:00Z
+R-1324,B-10512,1,1,changed my mind,,2026-12-08 03:52,,barn,refund,2026-12-08T10:53:29Z
+R-1317,B-10505,1,1,too small,,2026-12-09 01:35,,barn,refund,2026-12-09T08:36:28Z
+R-1294,B-10484,1,1,wrong item,,2026-11-24 18:21,2026-12-09 10:51,barn,refund,2026-12-09T17:52:00Z
+R-1285,G-11274,1,2,changed my mind,The wrens have decided to rent,2026-11-14 03:35,,warehouse,refund,2026-11-14T10:36:24Z
+R-1288,G-11276,1,1,not as described,,2026-12-04 15:18,2026-12-10 11:21,warehouse,refund,2026-12-10T18:22:00Z
+R-1296,G-11313,1,1,not as described,,2026-11-27 16:26,2026-12-10 12:57,warehouse,refund,2026-12-10T19:58:00Z
+R-1298,G-11336,1,1,changed my mind,The wrens have decided to rent,2026-11-25 06:17,2026-12-11 12:33,barn,refund,2026-12-11T19:34:00Z
+R-1316,G-11364,1,1,not as described,,2026-12-11 13:33,,warehouse,refund,2026-12-11T20:34:06Z
+R-1315,B-10504,1,1,changed my mind,,2026-12-12 10:57,,warehouse,refund,2026-12-12T17:58:58Z
+R-1299,B-10498,2,1,wrong item,,2026-12-13 10:33,,barn,refund,2026-12-13T17:34:17Z
+R-1322,G-11384,1,2,undeliverable,,2026-12-13 10:38,2026-12-13 12:15,warehouse,refund,2026-12-13T19:16:00Z
+R-1318,G-11368,1,1,changed my mind,,2026-11-29 21:42,2026-12-13 15:42,warehouse,refund,2026-12-13T22:43:00Z
+R-1305,G-11343,1,1,changed my mind,The wrens have decided to rent,2026-11-26 16:29,2026-12-01 09:11,warehouse,exchange,2026-12-01T16:12:00Z
+R-1300,B-10498,1,1,too small,,2026-12-13 10:33,,barn,refund,2026-12-13T17:34:17Z

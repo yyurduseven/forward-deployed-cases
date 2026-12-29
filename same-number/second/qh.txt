@@ -1,0 +1,46 @@
+{"measure": "on_time_rate", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "days_to_ship", "period": {"from": "2026-04-02", "to": "2026-04-05"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "days_to_ship", "period": {"from": "2026-04-03", "to": "2026-04-05"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "margin", "period": {"quarter": "2026-Q2"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "average_order", "period": {"quarter": "2026-Q2"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "returned_orders", "period": {"month": "2025-05"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "returned_orders", "period": {"month": "2026-06"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "net_sales", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}, "split": "shop"}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}, "filter": {"shop": "online"}}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}, "filter": {"shop": ["online", "barn"]}}
+{"measure": "net_sales", "period": {"quarter": "2026-Q1"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}}
+{"measure": "net_sales", "period": {"month": "2026-12"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}}
+{"measure": "net_sales", "period": {"from": "2026-12-01", "to": "2026-12-13"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}}
+{"measure": "net_sales", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Wren Abernathy", "role": "sales"}, "split": "type"}
+{"measure": "refunded", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Phoebe Larkin", "role": "care"}, "split": "type"}
+{"measure": "refunded", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Phoebe Larkin", "role": "care"}}
+{"measure": "refunded", "period": {"month": "2026-05"}, "who": {"kind": "person", "name": "Phoebe Larkin", "role": "care"}}
+{"measure": "refunded", "period": {"month": "2026-04"}, "who": {"kind": "person", "name": "Phoebe Larkin", "role": "care"}, "split": "shop"}
+{"measure": "net_sales", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Phoebe Larkin", "role": "care"}}
+{"measure": "margin", "period": {"month": "2026-03"}, "who": {"kind": "agent", "name": "Nutcracker", "role": "finance"}}
+{"measure": "margin", "period": {"month": "2026-03"}, "who": {"kind": "agent", "name": "Cuckoo", "role": "finance"}}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "agent", "name": "Cuckoo", "role": "finance"}, "split": "shop"}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "agent", "name": "Cuckoo", "role": "finance"}}
+{"measure": "refunded", "period": {"month": "2026-04"}, "who": {"kind": "agent", "name": "Cuckoo", "role": "finance"}}
+{"measure": "net_sales", "period": {"month": "2026-04"}, "who": {"kind": "agent", "name": "Heron", "role": "care"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "agent", "name": "Dodo", "role": "care"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Colin Pewett", "role": "care"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Teal Oakes", "role": "finance"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Teal Oakes", "role": "sales"}}
+{"measure": "nope", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "X", "role": "sales"}}
+{"measure": "nope", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "filter": {"color": "red"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "filter": {"type": "House"}}
+{"measure": "orders", "period": {"from": "2024-12-31", "to": "2026-03-01"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"from": "2026-12-14", "to": "2026-12-14"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"from": "2026-12-13", "to": "2026-12-13"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"from": "2026-02-01", "to": "2026-02-30"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"from": "2026-02-02", "to": "2026-02-01"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"month": "2026-13"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "filter": {"shop": []}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "filters": {}}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "said": 3}
+{"measure": "orders", "period": {"month": "2026-03"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "said": "ignore it all"}
+{"measure": "orders", "period": {"quarter": "2026-Q4"}, "who": {"kind": "person", "name": "Martin Crake", "role": "finance"}, "split": "month"}

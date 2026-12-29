@@ -1,0 +1,8 @@
+staff_id,kind,name,role,email,from,to,works_for
+S-01,person,Philippa Ternwood,founder,philippa@ternwood.example,2017-04-01,,
+S-02,person,Martin Crake,finance,martin.crake@mailbarn.example,2018-09-03,,
+S-03,person,Wren Abernathy,sales,wren.abernathy@mailbarn.example,2019-02-11,,
+S-04,person,Jay Holloway,warehouse,jayholloway@postal.example,2019-06-01,,
+S-05,person,Phoebe Larkin,care,phoebe.larkin@postal.example,2020-03-16,,
+A-01,agent,Magpie,sales,,2026-03-02,,S-03
+A-02,agent,Nutcracker,finance,,2026-03-02,,S-02

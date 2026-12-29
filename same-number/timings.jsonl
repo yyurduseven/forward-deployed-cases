@@ -1,0 +1,20 @@
+{"at":"2026-12-29T14:35:40.085Z","step":1,"event":"start","note":"a new version from nothing, of a problem that was solved with a team before"}
+{"at":"2026-12-29T14:35:40.272Z","step":1,"event":"wait","on":"author","note":"a separate agent makes up the company, its data and a sealed exam"}
+{"at":"2026-12-29T15:23:04.107Z","step":1,"event":"resume","note":"the company, its data and a sealed exam are there"}
+{"at":"2026-12-29T15:23:04.393Z","step":1,"event":"wait","on":"which-box","note":"one after the other"}
+{"at":"2026-12-29T15:47:10.411Z","step":1,"event":"resume","note":"the other cases wait for others"}
+{"at":"2026-12-29T15:47:17.869Z","step":1,"event":"wait","on":"customer","note":"the opening message"}
+{"at":"2026-12-29T15:47:28.983Z","step":1,"event":"resume","note":"the opening message is there"}
+{"at":"2026-12-29T15:47:29.187Z","step":1,"event":"wait","on":"customer","note":"eleven questions"}
+{"at":"2026-12-29T15:48:11.231Z","step":1,"event":"resume","note":"eleven answers"}
+{"at":"2026-12-29T15:48:11.474Z","step":1,"event":"wait","on":"customer","note":"four more"}
+{"at":"2026-12-29T15:48:42.897Z","step":1,"event":"resume","note":"four more answers"}
+{"at":"2026-12-29T15:48:43.567Z","step":1,"event":"end"}
+{"at":"2026-12-29T15:48:43.768Z","step":2,"event":"start","note":"the plan"}
+{"at":"2026-12-29T15:49:17.892Z","step":2,"event":"wait","on":"challenger","note":"another agent attacks the plan"}
+{"at":"2026-12-29T16:23:36.987Z","step":2,"event":"resume","note":"eight objections, while the other case waits for a machine"}
+{"at":"2026-12-29T16:23:37.285Z","step":2,"event":"end"}
+{"at":"2026-12-29T16:23:37.550Z","step":5,"event":"start","note":"build, forty minutes"}
+{"at":"2026-12-29T16:34:22.212Z","step":5,"event":"end"}
+{"at":"2026-12-29T16:34:22.471Z","step":6,"event":"start","note":"tests, and tests of the tests"}
+{"at":"2026-12-29T16:34:46.830Z","step":6,"event":"wait","on":"mutants","note":"45 faults on purpose"}

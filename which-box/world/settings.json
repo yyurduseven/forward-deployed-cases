@@ -1,0 +1,6 @@
+{
+  "hurtCost": 78,
+  "windowDays": 30,
+  "sureness": 0.9,
+  "fewestParcels": 50
+}

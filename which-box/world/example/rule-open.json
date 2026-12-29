@@ -1,0 +1,20 @@
+{
+  "from": "2027-01-11",
+  "approvedBy": "Marguerite Oduya",
+  "approvedOn": "2027-01-08",
+  "settings": {
+    "hurtCost": 78,
+    "windowDays": 30,
+    "sureness": 0.9,
+    "fewestParcels": 50
+  },
+  "packs": {
+    "wren": "roomy",
+    "robin": "roomy",
+    "starling": "undecided",
+    "magpie": "compact",
+    "crow": "roomy",
+    "heron": "compact",
+    "goose": "compact"
+  }
+}
