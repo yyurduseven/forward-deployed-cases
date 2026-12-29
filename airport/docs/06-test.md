@@ -1,6 +1,6 @@
 # Test
 
-63 tests of ours, and 24 that came with the airport. The steps after this one added more: now it is 75 tests of ours and 69 deliberate breaks.
+63 tests of ours, and 24 that came with the airport. The steps after this one added more: now it is 80 tests of ours and 73 deliberate breaks.
 
 ## Who judges the judge?
 

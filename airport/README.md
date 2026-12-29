@@ -16,7 +16,8 @@ npm run day            # one whole day in a second
 npm run days -- 1 200  # two hundred days, and what went wrong
 npm run luck -- 1 200  # low fuel: was it us, or could nobody have known?
 npm test
-npm run mutants        # breaks the code on purpose, 69 times
+npm run sealed         # the twelve sealed days with the hidden referee
+npm run mutants        # breaks the code on purpose, 73 times
 ```
 
 ## What is where
@@ -26,6 +27,7 @@ npm run mutants        # breaks the code on purpose, 69 times
 | `world/` | the airport as we got it: the rules, the simulation, five days, and a simple tower to beat |
 | `src/` | our tower. `sight.ts` keeps what was heard, `board.ts` knows the gaps, `plan.ts` makes the order, `tower.ts` proposes, `person.ts` says yes, `judge.ts` is our own referee |
 | `tools/` | many days at once |
+| `sealed/` | what was under the seals: twelve days, the hidden referee, the towers of its author, and the sheet of the customer |
 
 ## Read it
 

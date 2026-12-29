@@ -35,6 +35,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['whoever is not on the list was misheard', 'sight', 'ours?.kind !== word && !this.meantFor(p, word, now)', 'false'],
   ['only the last word to each plane is remembered', 'tower', '[...this.sight.told.filter(t => now - t.at < 10), { command: c, at: now }]', '[...this.sight.told.filter(t => now - t.at < 10 && t.command.flight !== c.flight), { command: c, at: now }]'],
   ['what a person has said is not remembered', 'sight', 'if (byHand) p.byHand = true;', ''],
+  ['a plane that is down goes back to its hold when it says "unable"', 'sight', "if (r.command === 'go-around' && p.phase === 'way')", "if (r.command === 'go-around' && p.phase !== 'final')"],
   // the board
   ['no seconds to spare', 'board', 'SPARE = 4', 'SPARE = -1'],
   ['nobody waits for "has left the runway"', 'board', 'need = Math.max(need, leaves(a) - a.hi + 1 + 29);', 'need = need + 0;'],
@@ -48,6 +49,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['a seat is never kept', 'plan', 'const had = w.rank < 3 ? undefined : kept.get(w.plane.id);', 'const had = undefined as { runway: Runway; at: number } | undefined;'],
   ['who is low on fuel keeps his seat too', 'plan', 'w.rank < 3 ? undefined : kept.get', 'kept.get'],
   ['everybody gets a seat, however many there are', 'plan', 'export const SEATS = 60;', 'export const SEATS = 6000;'],
+  ['one plane is given up so that another one is in time', 'plan', '3000 + (s.at - w.by) ** 2', '3000'],
   // the list
   ['the list dances', 'list', 'const CALM = 15;', 'const CALM = 0;'],
   ['red lines stand in the queue', 'list', 'Number(b.urgent) - Number(a.urgent) ||', ''],
@@ -58,6 +60,8 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['a command is repeated without a second look', 'tower', 'if (again && !p.emergency && !this.unusable(again.runway, p.size, now, p))', 'if (again)'],
   ['nobody thinks of the silent one in the hold', 'tower', 'if (eta.hi + 300 > g.lo && eta.lo < g.hi + 300) turn(', 'if (false) turn('],
   ['who needs nothing is not on the list', 'tower', 'if (!shown.has(p.id)) {', 'if (false) {'],
+  ['the fuel is not said out loud', 'tower', "l.why = `${Math.max(0,", "void `${Math.max(0,"],
+  ['a list with a hole in it proposes all the same', 'tower', 'if (missing.length === 0) return lines;', 'return lines;'],
   ['a landing needs no yes', 'tower', "line(p, 'land', r, no ?? 'the runway is his', { needsYes: true,", "line(p, 'land', r, no ?? 'the runway is his', { needsYes: false,"],
   ['a take-off needs no yes', 'tower', 'ready, why: unseen && at.at <= now + 29 ? `${unseen.id} has not left the runway yet` : why, needsYes: true,', 'ready, why: unseen && at.at <= now + 29 ? `${unseen.id} has not left the runway yet` : why, needsYes: false,'],
   ['a closed runway is open', 'tower', 'if (shut) return `runway closed: ${shut.reason}`;', ''],

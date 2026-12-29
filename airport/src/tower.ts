@@ -11,7 +11,7 @@ import { Sight } from './sight.ts';
 import type { Plane, Window } from './sight.ts';
 
 export interface Line {
-  flight: string; /** `wait`: it has no turn yet. `watch`: nothing to say to it now, but it is there. */ word: Command['kind'] | 'wait' | 'watch'; runway: Runway | null;
+  /** Empty only if the line is about the list itself. */ flight: string; /** `wait`: it has no turn yet. `watch`: nothing to say to it now, but it is there. */ word: Command['kind'] | 'wait' | 'watch'; runway: Runway | null;
   /** The second in which it can be said. */ at: number;
   /** True if everything fits right now. A minute later it may not. */ ready: boolean;
   why: string;
@@ -86,11 +86,18 @@ export class Desk {
       spoken.add(p.id);
     }
     lines.push(...this.plan(planes.filter(p => !spoken.has(p.id)), [...this.past, ...busy], now, free));
-    for (const l of lines) if (l.word !== 'cancel' && s.planes.get(l.flight)!.byHand) l.needsYes = true;
+    for (const l of lines) {
+      const p = s.planes.get(l.flight)!; if (l.word !== 'cancel' && p.byHand) l.needsYes = true;
+      // "The fuel I want out loud, as a number, because that's the one who won't make a fuss."
+      if (p.arrival && p.lowSince !== null && p.phase !== 'down') l.why = `${Math.max(0, Math.floor(s.fuelNow(p, now)))} minutes of fuel, ${l.why}`;
+    }
     // "The list shows every plane, always", also those that need nothing at the moment.
     const shown = new Set(lines.map(l => l.flight));
     for (const p of planes) if (!shown.has(p.id)) { const [why, at] = this.whereabouts(p, now); line(p, 'watch', p.runway, why, { ready: false, at }); }
-    return lines;
+    // Somebody is up there whom we do not know, or we have only just been started. Then nothing is proposed: a calm list with a hole in it is the worst of all.
+    const missing = s.missing(); if (missing.length === 0) return lines;
+    for (const l of lines) l.ready = false;
+    return [{ flight: '', word: 'watch', runway: null, at: now, ready: false, why: `This list does not know ${missing.slice(0, 3).join(', ')}${missing.length > 3 ? ` and ${missing.length - 3} more` : ''}. It proposes nothing until it does.`, needsYes: false, urgent: true }, ...lines];
   }
 
   /** In a few words, and the second in which it will be on the ground. */

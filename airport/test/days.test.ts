@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs';
 import test from 'node:test';
 import firstCome from '../world/first-come.ts';
 import type { Day, Log } from '../world/types.ts';
-import { run } from '../world/world.ts';
+import { World, run } from '../world/world.ts';
 import { DAYS } from '../demo/days.ts';
 import { judge } from '../src/judge.ts';
 import { withPerson } from '../src/person.ts';
@@ -31,6 +31,20 @@ test('days of another agent: with a quick person nothing breaks, with a slow one
   for (const yes of [2, 40]) {
     const all = many(numbers, () => withPerson({ yes })), s = summary(all), broken = all.flatMap(r => r.v.broken.map(b => `day ${r.n}: ${b.rule} ${b.what}`));
     assert.equal(s.errors, 0); assert.equal(s.unfinished, 0); assert.deepEqual(yes === 2 ? broken : broken.filter(x => /A1|A5|A6|A8/.test(x)), [], `yes after ${yes}`);
+  }
+});
+test('what the list believes is true, in every second: nobody flies on it who is down, and nobody who flies is missing from it', () => {
+  for (const n of [5, 47, 99, 114, 146, 379, 2118, 2168, 2274]) {
+    const d = makeDay(n), down = new Map<string, number>(), wrong: string[] = []; let world: World | null = null, read = 0;
+    const seat = withPerson({ watch: (now, desk) => {
+      const events = world!.log.events; for (; read < events.length; read++) { const e = events[read]!; if (e.kind === 'threshold' || e.kind === 'ran-dry') down.set(e.flight, e.t); }
+      for (const p of desk.sight.planes.values()) if (p.arrival) {
+        const at = down.get(p.id), flies = ['hold', 'way', 'final', 'over'].includes(p.phase);
+        if (at !== undefined && now > at + 32 && flies) wrong.push(`day ${n}, ${now}: ${p.id} is down since ${at}, and on the list ${p.phase}`); // a report may be 30 seconds late
+        if (at === undefined && !flies) wrong.push(`day ${n}, ${now}: ${p.id} still flies, and on the list it is ${p.phase}`);
+      }
+    } });
+    world = new World(d, seat); while (world.step()); assert.deepEqual(wrong.slice(0, 3), []);
   }
 });
 test('the tower never knows more than what it has heard: it has no way to the world', () => {

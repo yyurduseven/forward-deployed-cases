@@ -81,6 +81,10 @@ test('a plane that would land with too little fuel goes ahead of a sick passenge
   assert.equal(ids(order.arrange([sick, low], [], 900)), 'thirsty sick one');
   assert.equal(ids(new Order().arrange([sick, { ...low, by: 2000 }], [], 900)), 'sick one thirsty', 'and only then');
 });
+test('one hole and two planes low on fuel: it goes to the one who is worse off, even if that makes both of them late', () => {
+  const wall = Array.from({ length: 6 }, (_, i) => slot(`wall ${i}`, 1090 + 80 * i)), worse = waiting('worse', 100, { rank: 1, by: 990 }), other = waiting('other', 200, { rank: 1, by: 1010 });
+  assert.equal(ids(new Order().arrange([worse, other], wall, 900)), 'worse other');
+});
 test('a seat is kept through small changes, but not by a plane that is low on fuel', () => {
   const w = waiting('kept', 100, { from: 1000 }), wall = slot('wall', 1500), kept = new Map([['kept', { runway: '27' as const, at: 1412 }]]);
   const tight = 1500 - 80 - 4 - 2; // two seconds to spare, not four

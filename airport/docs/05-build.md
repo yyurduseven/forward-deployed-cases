@@ -43,8 +43,8 @@ Roz had said: landing, take-off and stopping a take-off are only proposed, and a
 
 | Seconds until the yes | 2 | 5 | 10 | 20 | 40 |
 |---|---|---|---|---|---|
-| Bad days, if "stop" waits for a yes too | 7 | 8 | 39 | 48 | 64 |
-| Bad days, if "stop" goes out at once | 7 | 7 | 7 | 10 | 28 |
+| Bad days, if "stop" waits for a yes too | 7 | 8 | 39 | 48 | 65 |
+| Bad days, if "stop" goes out at once | 7 | 7 | 7 | 10 | 29 |
 | Average wait, minutes | 8.9 | 9.4 | 10.7 | 13.0 | 20.1 |
 
 These are the numbers after a correction in step 7. The first table was too kind to slow people.

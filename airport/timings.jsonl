@@ -27,3 +27,11 @@
 {"at":"2026-12-29T00:39:28.963Z","step":8,"event":"start"}
 {"at":"2026-12-29T00:39:29.087Z","step":8,"event":"wait","on":"reviewer","note":"a fresh agent reviews the tower, the referee and the pages"}
 {"at":"2026-12-29T01:10:53.355Z","step":8,"event":"resume","note":"ten findings, all of them right"}
+{"at":"2026-12-29T01:40:11.698Z","step":8,"event":"end"}
+{"at":"2026-12-29T01:40:11.908Z","step":9,"event":"start"}
+{"at":"2026-12-29T01:40:39.353Z","step":9,"event":"end"}
+{"at":"2026-12-29T01:40:39.587Z","step":10,"event":"start","note":"the seals are opened: fifty days first, then twelve days and the referee"}
+{"at":"2026-12-29T01:42:47.266Z","step":10,"event":"note","note":"fifty days put away: one bad. Twelve sealed days with the hidden referee: none"}
+{"at":"2026-12-29T01:42:47.382Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions"}
+{"at":"2026-12-29T02:04:50.766Z","step":10,"event":"resume","note":"ten questions, and two of them show faults"}
+{"at":"2026-12-29T02:48:11.697Z","step":10,"event":"end"}

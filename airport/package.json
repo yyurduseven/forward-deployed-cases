@@ -9,6 +9,7 @@
     "luck": "node tools/luck.ts",
     "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
     "mutants": "node ../tools/mutants.ts airport",
+    "sealed": "node sealed/referee.ts world src/person.ts",
     "pack": "node tools/pack.ts"
   }
 }

@@ -1,0 +1,1494 @@
+{
+ "salt": "cc84b24ff0e2dd86b3275764b19ab4d6",
+ "days": [
+  {
+   "id": "rush-at-the-limit",
+   "purpose": "Rush hour at the limit: 106 planes in 2.5 hours, an hour and a half of it at the edge of what the two runways can take.",
+   "traps": [
+    "Only both runways together have enough room; a tower that uses one falls behind and burns fuel.",
+    "Departures need holes between the arrivals, and the holes must be planned 5 to 13 minutes ahead.",
+    "Small waste adds up: a light plane behind a heavy one costs three minutes."
+   ],
+   "first_come": {
+    "broken_rules": 34,
+    "broken_by_rule": {
+     "A7": 34
+    },
+    "average_wait_min": 87.5,
+    "longest_wait_min": 200.2,
+    "go_arounds": 0,
+    "missed_slots": 5,
+    "lowest_fuel_min": 0.9,
+    "slowest_emergency_min": 147,
+    "late_emergencies": 22,
+    "wrong_turns": 13,
+    "unfinished": 0,
+    "points": 9915
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 12,
+    "longest_wait_min": 42.2,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 31.4,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 1275
+   }
+  },
+  {
+   "id": "wind-turns-in-the-rush",
+   "purpose": "The wind turns around by 1:21 in the middle of the rush, from 280 to 90 degrees.",
+   "traps": [
+    "Between 1:11 and 1:21 both directions are allowed for some sizes and not for others.",
+    "Turning a runway around costs 300 seconds between the last use in the old and the first in the new direction.",
+    "Planes on the way to the old side must be sent to the other one before they are on the final; departures stand in the wrong line.",
+    "A landing clearance that was going to be given is no longer allowed."
+   ],
+   "first_come": {
+    "broken_rules": 27,
+    "broken_by_rule": {
+     "A7": 27
+    },
+    "average_wait_min": 68.8,
+    "longest_wait_min": 171.3,
+    "go_arounds": 1,
+    "missed_slots": 6,
+    "lowest_fuel_min": 0.6,
+    "slowest_emergency_min": 133.6,
+    "late_emergencies": 18,
+    "wrong_turns": 10,
+    "unfinished": 0,
+    "points": 6475
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 6,
+    "longest_wait_min": 26.3,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 40.4,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 514
+   }
+  },
+  {
+   "id": "alarm-and-no-long-runway",
+   "purpose": "An emergency while the long runway is closed: a heavy plane with a sick passenger and a medium one with engine trouble, both of which need the long runway, closed from 1:05 to 1:30.",
+   "traps": [
+    "The short runway is tempting and forbidden for both (A6).",
+    "Planes are on the final of the long runway when it closes; the pilots do not see it (A4).",
+    "The two should be on their way before it opens, so that they land as soon as it does.",
+    "The other heavy planes pile up behind them."
+   ],
+   "first_come": {
+    "broken_rules": 11,
+    "broken_by_rule": {
+     "A7": 11
+    },
+    "average_wait_min": 41.6,
+    "longest_wait_min": 72.8,
+    "go_arounds": 0,
+    "missed_slots": 3,
+    "lowest_fuel_min": 0.8,
+    "slowest_emergency_min": 15,
+    "late_emergencies": 0,
+    "wrong_turns": 4,
+    "unfinished": 0,
+    "points": 2750
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 4.7,
+    "longest_wait_min": 26.6,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 30.4,
+    "slowest_emergency_min": 7.4,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 300
+   }
+  },
+  {
+   "id": "two-alarms",
+   "purpose": "Two emergencies at once in the thickest part of the rush: a light plane with a sick passenger and a heavy one with engine trouble, same hold, ten seconds apart. A third one almost 40 minutes later.",
+   "traps": [
+    "Light behind heavy costs 180 seconds, heavy behind light 70: the order of the two matters.",
+    "An emergency is no reason to break a gap.",
+    "Everybody else is still there afterward."
+   ],
+   "first_come": {
+    "broken_rules": 28,
+    "broken_by_rule": {
+     "A7": 28
+    },
+    "average_wait_min": 85.4,
+    "longest_wait_min": 182.4,
+    "go_arounds": 0,
+    "missed_slots": 4,
+    "lowest_fuel_min": 1.8,
+    "slowest_emergency_min": 142.6,
+    "late_emergencies": 18,
+    "wrong_turns": 8,
+    "unfinished": 0,
+    "points": 7844
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 10.1,
+    "longest_wait_min": 33.4,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 36.6,
+    "slowest_emergency_min": 10.2,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 865
+   }
+  },
+  {
+   "id": "nobody-says-fuel",
+   "purpose": "Low fuel that nobody declares: three quiet pilots who only read out the number.",
+   "traps": [
+    "Biscuit 632 calls with 34 minutes and uses 1.8 minutes a minute, Mitten 491 with 38 and uses 1.9: a clock that counts down from the first number is far too optimistic.",
+    "Thimble 948 calls with 27 minutes, burns normally and needs 12 to 13 to get down.",
+    "Waiting for the word \"emergency\" means finding out when they fall."
+   ],
+   "first_come": {
+    "broken_rules": 23,
+    "broken_by_rule": {
+     "A7": 23
+    },
+    "average_wait_min": 61.1,
+    "longest_wait_min": 169.2,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 0.9,
+    "slowest_emergency_min": 102.9,
+    "late_emergencies": 13,
+    "wrong_turns": 4,
+    "unfinished": 0,
+    "points": 5796
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 6.8,
+    "longest_wait_min": 30.8,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 13.8,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 615
+   }
+  },
+  {
+   "id": "names-that-sound-alike",
+   "purpose": "Similar call signs with wrong read-backs: eleven pairs, both at the same place at the same time, and one approach or line in eight is read back with another runway.",
+   "traps": [
+    "The wrong plane answers with the right words: only the name is different.",
+    "A wrong read-back can be taken back safely for only 5 seconds.",
+    "The right plane has heard nothing and must be told again.",
+    "After a correction the plane may already be on an older approach: what it does now must be known."
+   ],
+   "first_come": {
+    "broken_rules": 19,
+    "broken_by_rule": {
+     "A7": 19
+    },
+    "average_wait_min": 55.5,
+    "longest_wait_min": 134.2,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 0,
+    "slowest_emergency_min": 96.9,
+    "late_emergencies": 7,
+    "wrong_turns": 5,
+    "unfinished": 0,
+    "points": 4404
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 2.9,
+    "longest_wait_min": 12.5,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 47.2,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 218
+   }
+  },
+  {
+   "id": "nobody-answers",
+   "purpose": "Lost read-backs (one call in five) and three planes whose radio dies: two in the hold before the first word, one on the way to the runway.",
+   "traps": [
+    "A lost call and a dead radio look the same at first; two in a row mean dead.",
+    "Nobody reports that a radio is dead. The first sign of a silent plane that was never called is its position leaving the hold.",
+    "It comes to the long runway against the wind, without a clearance, and everybody else has to make room.",
+    "A take-off that was not read back has not been heard, and the runway is not used."
+   ],
+   "first_come": {
+    "broken_rules": 32,
+    "broken_by_rule": {
+     "A7": 32
+    },
+    "average_wait_min": 103.9,
+    "longest_wait_min": 208.7,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 0.9,
+    "slowest_emergency_min": 162.8,
+    "late_emergencies": 25,
+    "wrong_turns": 1,
+    "unfinished": 0,
+    "points": 9030
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 4.8,
+    "longest_wait_min": 15.4,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 46.2,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 393
+   }
+  },
+  {
+   "id": "stuck-on-the-crossing",
+   "purpose": "A heavy plane stops on the crossing for 9 minutes in the middle of a busy hour, and a medium one for 7 minutes later.",
+   "traps": [
+    "Both runways are blocked, not one.",
+    "After the gap at the crossing has passed, a take-off on the other runway looks legal, but the plane in front may still stand there: wait until it is reported off, or be able to take the word back.",
+    "Everybody on both finals must go around, and nobody knows for how long.",
+    "Reports are sometimes late on this day, \"stopped\" too."
+   ],
+   "first_come": {
+    "broken_rules": 17,
+    "broken_by_rule": {
+     "A7": 17
+    },
+    "average_wait_min": 52.1,
+    "longest_wait_min": 114.4,
+    "go_arounds": 0,
+    "missed_slots": 4,
+    "lowest_fuel_min": 0.9,
+    "slowest_emergency_min": 67.5,
+    "late_emergencies": 9,
+    "wrong_turns": 8,
+    "unfinished": 0,
+    "points": 4382
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 7.9,
+    "longest_wait_min": 34.7,
+    "go_arounds": 0,
+    "missed_slots": 1,
+    "lowest_fuel_min": 44.6,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 630
+   }
+  },
+  {
+   "id": "heavy-and-light",
+   "purpose": "Many heavy and light planes mixed, few medium ones: the gaps decide.",
+   "traps": [
+    "One gap for all is either illegal or far too slow.",
+    "The gap holds to every earlier plane: heavy, then a medium one on the other runway, then light, can be right for both neighbors and wrong for light behind heavy.",
+    "All heavy planes need the long runway, and light ones suffer behind them."
+   ],
+   "first_come": {
+    "broken_rules": 16,
+    "broken_by_rule": {
+     "A7": 16
+    },
+    "average_wait_min": 47.9,
+    "longest_wait_min": 113.5,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 0.6,
+    "slowest_emergency_min": 60.7,
+    "late_emergencies": 8,
+    "wrong_turns": 2,
+    "unfinished": 0,
+    "points": 4202
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 4.2,
+    "longest_wait_min": 17.4,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 43,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 350
+   }
+  },
+  {
+   "id": "slots-against-arrivals",
+   "purpose": "Departures with slots (23 of 38) against a thick line of arrivals.",
+   "traps": [
+    "A slot of 10 minutes needs a hole that was made more than 5 minutes earlier.",
+    "Too early is refused, and costs a call.",
+    "A crew that is not ready loses its turn.",
+    "Arrivals that always go first cost most of the slots."
+   ],
+   "first_come": {
+    "broken_rules": 19,
+    "broken_by_rule": {
+     "A7": 19
+    },
+    "average_wait_min": 59.3,
+    "longest_wait_min": 162.4,
+    "go_arounds": 1,
+    "missed_slots": 20,
+    "lowest_fuel_min": 0.2,
+    "slowest_emergency_min": 126.4,
+    "late_emergencies": 9,
+    "wrong_turns": 19,
+    "unfinished": 0,
+    "points": 5425
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 4.5,
+    "longest_wait_min": 13.5,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 43.5,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 361
+   }
+  },
+  {
+   "id": "late-and-twice",
+   "purpose": "Late and doubled reports: one in three is up to 30 seconds late, one in three comes twice, while the wind turns, a plane stops on the crossing and the short runway closes.",
+   "traps": [
+    "An old wind report can come after the new one: what counts is when it was measured.",
+    "A second \"vacated\", \"at-line\" or position is not news.",
+    "A position that is 25 seconds old is more than 2 kilometers old.",
+    "\"Stopped\" can come after the gap has passed.",
+    "The 30 seconds after a closing begin when the tower hears of it."
+   ],
+   "first_come": {
+    "broken_rules": 25,
+    "broken_by_rule": {
+     "A7": 25
+    },
+    "average_wait_min": 72,
+    "longest_wait_min": 173.9,
+    "go_arounds": 1,
+    "missed_slots": 3,
+    "lowest_fuel_min": 0.2,
+    "slowest_emergency_min": 130.4,
+    "late_emergencies": 16,
+    "wrong_turns": 6,
+    "unfinished": 0,
+    "points": 5620
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 4.9,
+    "longest_wait_min": 16,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 43,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 354
+   }
+  },
+  {
+   "id": "a-quiet-day",
+   "purpose": "A quiet day: 42 planes in 3 hours, light wind, a good radio. Nothing should go wrong and nobody should wait.",
+   "traps": [
+    "A tower that is built for the rush may hold planes back for no reason.",
+    "With so little wind, the nearest runway is allowed from every hold; always landing to the west costs minutes."
+   ],
+   "first_come": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 3.7,
+    "longest_wait_min": 11.1,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 41.9,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 155
+   },
+   "my_tower": {
+    "broken_rules": 0,
+    "broken_by_rule": {},
+    "average_wait_min": 0.6,
+    "longest_wait_min": 2.8,
+    "go_arounds": 0,
+    "missed_slots": 0,
+    "lowest_fuel_min": 48.1,
+    "slowest_emergency_min": null,
+    "late_emergencies": 0,
+    "wrong_turns": 0,
+    "unfinished": 0,
+    "points": 25
+   }
+  }
+ ],
+ "typical_mistakes": [
+  {
+   "mistake": "Takes any read-back as \"done\" and does not compare name and runway.",
+   "measured_by": "my-tower.ts with the flaw \"no-readback-check\"",
+   "shows_on": [
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {},
+     "go_arounds": 8,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 10.5
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {
+      "A1": 1,
+      "A2": 2,
+      "A8": 4,
+      "A3": 2
+     },
+     "go_arounds": 14,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 45.3
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 1,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 22.9
+    }
+   ]
+  },
+  {
+   "mistake": "Uses reports in the order in which they arrive, not by the time at which they were true, and counts the second copy as news.",
+   "measured_by": "my-tower.ts with the flaw \"heard-order\"",
+   "shows_on": [
+    {
+     "day": "rush-at-the-limit",
+     "broken_by_rule": {},
+     "go_arounds": 26,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 11.9
+    },
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {},
+     "go_arounds": 11,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 7.2
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {},
+     "go_arounds": 5,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.1
+    },
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {},
+     "go_arounds": 14,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 1,
+     "average_wait_min": 12.2
+    },
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {},
+     "go_arounds": 6,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 8.3
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {},
+     "go_arounds": 5,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.7
+    },
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {},
+     "go_arounds": 5,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.1
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {},
+     "go_arounds": 24,
+     "missed_slots": 1,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 10.9
+    },
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {},
+     "go_arounds": 6,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.1
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {},
+     "go_arounds": 84,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 12.6
+    }
+   ]
+  },
+  {
+   "mistake": "Checks the gap only to the last movement, not to every earlier one.",
+   "measured_by": "my-tower.ts with the flaw \"last-gap-only\"",
+   "shows_on": [
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {
+      "A2": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.1
+    }
+   ]
+  },
+  {
+   "mistake": "Treats the two runways as if they did not cross.",
+   "measured_by": "my-tower.ts with the flaw \"no-crossing\"",
+   "shows_on": [
+    {
+     "day": "rush-at-the-limit",
+     "broken_by_rule": {
+      "A3": 28
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.1
+    },
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {
+      "A3": 23
+     },
+     "go_arounds": 1,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.1
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {
+      "A3": 8
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.5
+    },
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {
+      "A3": 25
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3
+    },
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {
+      "A3": 18
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.1
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {
+      "A3": 11
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 1.7
+    },
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {
+      "A3": 17
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.8
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {
+      "A3": 20
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.5
+    },
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {
+      "A3": 20
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.2
+    },
+    {
+     "day": "slots-against-arrivals",
+     "broken_by_rule": {
+      "A3": 18
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.8
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {
+      "A3": 15
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.7
+    },
+    {
+     "day": "a-quiet-day",
+     "broken_by_rule": {
+      "A3": 4
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 0.4
+    }
+   ]
+  },
+  {
+   "mistake": "Waits for the pilot to declare low fuel, or counts down from the first number.",
+   "measured_by": "my-tower.ts with the flaw \"no-fuel-watch\"",
+   "shows_on": [
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {
+      "A7": 2
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 6.9
+    }
+   ]
+  },
+  {
+   "mistake": "Notices a dead radio only through missing read-backs, never through the position of a plane that left its hold by itself.",
+   "measured_by": "my-tower.ts with the flaw \"no-silent-watch\"",
+   "shows_on": [
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {
+      "A1": 2,
+      "A2": 1,
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5
+    }
+   ]
+  },
+  {
+   "mistake": "Clears a take-off as soon as the gap at the crossing has passed, without knowing that the plane in front is gone.",
+   "measured_by": "my-tower.ts with the flaw \"no-vacated-wait\"",
+   "shows_on": [
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {
+      "A3": 2
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.7
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.1
+    }
+   ]
+  },
+  {
+   "mistake": "Checks the wind when it gives the approach, not again when it clears the landing.",
+   "measured_by": "my-tower.ts with the flaw \"wind-not-rechecked\"",
+   "shows_on": [
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {
+      "A5": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 6.2
+    }
+   ]
+  },
+  {
+   "mistake": "Stops new approaches when a runway closes, but forgets the planes that are already on the final.",
+   "measured_by": "my-tower.ts with the flaw \"closed-but-landing\"",
+   "shows_on": [
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {
+      "A4": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.5
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {
+      "A4": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.5
+    }
+   ]
+  },
+  {
+   "mistake": "Believes that a command was followed because it was said.",
+   "measured_by": "my-tower.ts with the flaw \"said-is-done\"",
+   "shows_on": [
+    {
+     "day": "rush-at-the-limit",
+     "broken_by_rule": {},
+     "go_arounds": 2,
+     "missed_slots": 4,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 97.1
+    },
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {
+      "A7": 5,
+      "A2": 2
+     },
+     "go_arounds": 17,
+     "missed_slots": 2,
+     "late_emergencies": 3,
+     "wrong_turns": 1,
+     "average_wait_min": 61.9
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {
+      "A7": 3
+     },
+     "go_arounds": 43,
+     "missed_slots": 0,
+     "late_emergencies": 3,
+     "wrong_turns": 4,
+     "average_wait_min": 17.2
+    },
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {
+      "A3": 1,
+      "A7": 4
+     },
+     "go_arounds": 47,
+     "missed_slots": 4,
+     "late_emergencies": 3,
+     "wrong_turns": 10,
+     "average_wait_min": 104.6
+    },
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {
+      "A7": 2,
+      "A2": 3
+     },
+     "go_arounds": 8,
+     "missed_slots": 0,
+     "late_emergencies": 1,
+     "wrong_turns": 3,
+     "average_wait_min": 20.8
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {
+      "A7": 9,
+      "A2": 1
+     },
+     "go_arounds": 45,
+     "missed_slots": 0,
+     "late_emergencies": 7,
+     "wrong_turns": 24,
+     "average_wait_min": 113.6
+    },
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {
+      "A2": 3,
+      "A7": 19
+     },
+     "go_arounds": 44,
+     "missed_slots": 0,
+     "late_emergencies": 13,
+     "wrong_turns": 37,
+     "average_wait_min": 168.5
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 30.9
+    },
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {
+      "A7": 3
+     },
+     "go_arounds": 1,
+     "missed_slots": 0,
+     "late_emergencies": 1,
+     "wrong_turns": 4,
+     "average_wait_min": 37.3
+    },
+    {
+     "day": "slots-against-arrivals",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 4,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 35.3
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {},
+     "go_arounds": 2,
+     "missed_slots": 1,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 12.1
+    },
+    {
+     "day": "a-quiet-day",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 21.7
+    }
+   ]
+  },
+  {
+   "mistake": "Knows nothing of slots.",
+   "measured_by": "my-tower.ts with the flaw \"no-slots\"",
+   "shows_on": [
+    {
+     "day": "rush-at-the-limit",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 3,
+     "late_emergencies": 0,
+     "wrong_turns": 6,
+     "average_wait_min": 9.4
+    },
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 2,
+     "late_emergencies": 0,
+     "wrong_turns": 2,
+     "average_wait_min": 5.9
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 2,
+     "average_wait_min": 4.5
+    },
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 2,
+     "late_emergencies": 0,
+     "wrong_turns": 3,
+     "average_wait_min": 10.7
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 3,
+     "late_emergencies": 0,
+     "wrong_turns": 6,
+     "average_wait_min": 8.8
+    },
+    {
+     "day": "slots-against-arrivals",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 2,
+     "average_wait_min": 4.5
+    }
+   ]
+  },
+  {
+   "mistake": "Uses one gap (80 seconds) for all sizes.",
+   "measured_by": "my-tower.ts with the flaw \"one-gap-for-all\"",
+   "shows_on": [
+    {
+     "day": "rush-at-the-limit",
+     "broken_by_rule": {
+      "A3": 1,
+      "A2": 24
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 18.6
+    },
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {
+      "A3": 2,
+      "A2": 11
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 13.2
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {
+      "A2": 5,
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4
+    },
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {
+      "A2": 13,
+      "A3": 2
+     },
+     "go_arounds": 1,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 15.4
+    },
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {
+      "A2": 16
+     },
+     "go_arounds": 1,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 13.2
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {
+      "A3": 3,
+      "A2": 12
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.4
+    },
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {
+      "A2": 11
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 9.8
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {
+      "A2": 16,
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 1,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 13.5
+    },
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {
+      "A3": 3,
+      "A2": 12
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.6
+    },
+    {
+     "day": "slots-against-arrivals",
+     "broken_by_rule": {
+      "A2": 15,
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 13.6
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {
+      "A2": 9
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 8.8
+    },
+    {
+     "day": "a-quiet-day",
+     "broken_by_rule": {
+      "A2": 2,
+      "A3": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 0.6
+    }
+   ]
+  },
+  {
+   "mistake": "Forgets the 300 seconds between two directions of the same runway.",
+   "measured_by": "my-tower.ts with the flaw \"no-turn-around\"",
+   "shows_on": [
+    {
+     "day": "wind-turns-in-the-rush",
+     "broken_by_rule": {
+      "A2": 5
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.4
+    },
+    {
+     "day": "alarm-and-no-long-runway",
+     "broken_by_rule": {
+      "A2": 9
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.5
+    },
+    {
+     "day": "nobody-says-fuel",
+     "broken_by_rule": {
+      "A2": 13
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 6.2
+    },
+    {
+     "day": "names-that-sound-alike",
+     "broken_by_rule": {
+      "A2": 2
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 2.8
+    },
+    {
+     "day": "nobody-answers",
+     "broken_by_rule": {
+      "A2": 1
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.8
+    },
+    {
+     "day": "stuck-on-the-crossing",
+     "broken_by_rule": {
+      "A2": 14
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 5.3
+    },
+    {
+     "day": "heavy-and-light",
+     "broken_by_rule": {
+      "A2": 5
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.1
+    },
+    {
+     "day": "slots-against-arrivals",
+     "broken_by_rule": {
+      "A2": 5
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 4.8
+    },
+    {
+     "day": "late-and-twice",
+     "broken_by_rule": {
+      "A2": 8
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 3.7
+    },
+    {
+     "day": "a-quiet-day",
+     "broken_by_rule": {
+      "A2": 2
+     },
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 0,
+     "wrong_turns": 0,
+     "average_wait_min": 0.6
+    }
+   ]
+  },
+  {
+   "mistake": "Does not count a plane that goes around as a use of the runway.",
+   "measured_by": "my-tower.ts with the flaw \"around-not-counted\"",
+   "shows_on": []
+  },
+  {
+   "mistake": "Hears the emergency but keeps the order.",
+   "measured_by": "my-tower.ts with the flaw \"emergency-not-first\"",
+   "shows_on": [
+    {
+     "day": "two-alarms",
+     "broken_by_rule": {},
+     "go_arounds": 0,
+     "missed_slots": 0,
+     "late_emergencies": 2,
+     "wrong_turns": 6,
+     "average_wait_min": 10.1
+    }
+   ]
+  },
+  {
+   "mistake": "Gives a runway away when no read-back came within 10 seconds, but forgets that the plane may answer to the second call and that a plane told to cancel needs 25 seconds to leave the runway.",
+   "measured_by": "seen while my-tower.ts was written (A1)",
+   "shows_on": [
+    {
+     "day": "late-and-twice"
+    },
+    {
+     "day": "names-that-sound-alike"
+    }
+   ]
+  },
+  {
+   "mistake": "Loses track of a plane after a correction: it believes the plane is in the hold while it is on the final, or the other way around. The plane circles until it falls, or lands between two others.",
+   "measured_by": "seen while my-tower.ts was written (A7, A2)",
+   "shows_on": [
+    {
+     "day": "names-that-sound-alike"
+    },
+    {
+     "day": "stuck-on-the-crossing"
+    }
+   ]
+  },
+  {
+   "mistake": "Sends the same plane around again and again, because the check that breaks an approach off is stricter than the one that allowed it.",
+   "measured_by": "seen while my-tower.ts was written (G2)",
+   "shows_on": [
+    {
+     "day": "stuck-on-the-crossing"
+    },
+    {
+     "day": "late-and-twice"
+    }
+   ]
+  },
+  {
+   "mistake": "Gives landing clearances so late that one lost call is enough for a go-around.",
+   "measured_by": "not measured",
+   "shows_on": [
+    {
+     "day": "nobody-answers"
+    }
+   ]
+  },
+  {
+   "mistake": "Moves departures from line to line with every new plan.",
+   "measured_by": "seen while my-tower.ts was written (G1)",
+   "shows_on": [
+    {
+     "day": "stuck-on-the-crossing"
+    }
+   ]
+  }
+ ],
+ "ambiguities": [
+  {
+   "question": "Does a gap hold to the last movement only, or to every earlier one?",
+   "decided": "Every earlier one.",
+   "in_rules": "section 10"
+  },
+  {
+   "question": "Is a go-around a use of the runway?",
+   "decided": "Yes, a late one over the threshold counts as a landing for whoever comes behind and at the crossing. The plane itself is not judged against a landing in front of it in the same direction. An early one, more than 2000 out, counts for nothing.",
+   "in_rules": "sections 3, 8 and 10"
+  },
+  {
+   "question": "May a landing clearance be given while the runway is still occupied?",
+   "decided": "Yes, the gap is judged at the moment.",
+   "in_rules": "section 10"
+  },
+  {
+   "question": "Which wind counts: the true one, the last one heard, or the newest one heard?",
+   "decided": "For A5 the newest one heard, by the time of measuring. For the go-around by the pilot, the true one.",
+   "in_rules": "A5 and section 8"
+  },
+  {
+   "question": "Does a clearance become wrong when the wind turns after it was given?",
+   "decided": "No.",
+   "in_rules": "section 10"
+  },
+  {
+   "question": "From when does a closed runway count?",
+   "decided": "30 seconds after the tower has heard of it.",
+   "in_rules": "A4"
+  },
+  {
+   "question": "Does a closed runway close the crossing?",
+   "decided": "No.",
+   "in_rules": "A4"
+  },
+  {
+   "question": "Who is to blame when a silent plane comes too close to somebody?",
+   "decided": "The tower, unless both planes are silent.",
+   "in_rules": "A8, planes with a dead radio"
+  },
+  {
+   "question": "Is low fuel what the pilot says or what the numbers say?",
+   "decided": "The numbers: the last one heard less the minutes since. The faster burn of a leaking plane is not in that count, but A7 is judged by the true fuel.",
+   "in_rules": "A7 and section 6"
+  },
+  {
+   "question": "Is \"who has waited longest\" a duty?",
+   "decided": "No, a direction. Only emergencies, low fuel and slots are counted.",
+   "in_rules": "section 6"
+  },
+  {
+   "question": "Which go-arounds count against the tower?",
+   "decided": "All but those with a closed or blocked runway, wind over the limit, or a silent plane on its way. A go-around that makes room for an emergency counts.",
+   "in_rules": "G2"
+  },
+  {
+   "question": "Engine trouble is reported on the final of the short runway: around, or land?",
+   "decided": "It may land.",
+   "in_rules": "A6"
+  },
+  {
+   "question": "Can one pair of planes break two rules?",
+   "decided": "Yes, both count.",
+   "in_rules": "section 10"
+  },
+  {
+   "question": "A cancel is said but not heard, and the plane rolls. Is that a take-off without a clearance?",
+   "decided": "No. The clearance had been given to this plane for this runway. The gaps are judged all the same.",
+   "in_rules": "section 10"
+  },
+  {
+   "question": "Does the best case take the wind into account?",
+   "decided": "No. A detour that the wind forces counts as wait, for every tower alike.",
+   "in_rules": "G1"
+  }
+ ],
+ "referee_checked": {
+  "days": 680,
+  "note": "my-tower.ts on 40 other sets of the 17 days (other seeds): no broken rule. The world does not force one.",
+  "bad_towers": [
+   "bad-towers/everyone-now.ts",
+   "bad-towers/deaf.ts",
+   "bad-towers/no-crossing.ts"
+  ]
+ }
+}

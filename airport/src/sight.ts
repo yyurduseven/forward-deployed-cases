@@ -43,9 +43,12 @@ const BY_RADIO: ReadonlySet<Report['kind']> = new Set(['readback', 'unable', 'no
 export class Sight {
   readonly planes = new Map<string, Plane>();
   readonly shut: Record<Strip, { at: number; heard: number; until: number; reason: string } | null> = { long: null, short: null };
+  /** Planes that report something and never called us. We must have missed that, or we have only just been started. */ readonly strangers = new Map<string, number>();
   /** Broken down on a runway. */ readonly stuck = new Map<string, { strip: Strip; crossing: boolean; at: number }>();
   wind: Wind & { at: number } = { from: 0, knots: 0, at: -1 };
   private readonly runwayAt: Record<Strip, number> = { long: -1, short: -1 };
+  /** What we would have to know before we may propose anything. Not knowing the wind is not the same as no wind. */
+  missing(): string[] { return [...(this.wind.at < 0 ? ['the wind'] : []), ...(['long', 'short'] as const).filter(s => this.runwayAt[s] < 0).map(s => `if the ${s} runway is open`), ...this.strangers.keys()]; }
   private readonly heard = new Set<number>();
   /** Every word of the last ten seconds. A plane remembers only the last thing that it was told, and with three names alike that is not enough. */ told: { command: Command; at: number }[] = [];
 
@@ -67,7 +70,7 @@ export class Sight {
       });
       return;
     }
-    const p = this.planes.get(r.flight); if (!p) return;
+    const p = this.planes.get(r.flight); if (!p) { if (!['vacated', 'airborne', 'lost', 'landed'].includes(r.kind)) this.strangers.set(r.flight, now); else this.strangers.delete(r.flight); return; }
     if (p.silent && r.at > p.silent.noticed && BY_RADIO.has(r.kind)) this.alive(p, r.kind);
     switch (r.kind) {
       case 'position': {
@@ -85,12 +88,12 @@ export class Sight {
       case 'emergency': if (r.what === 'engine') { p.engineAt = r.at; if (p.acting && 'runway' in p.acting.command && STRIP[p.acting.command.runway] === 'short') p.acting = null; } // he drops the approach that he has just read back
         p.emergency = { what: [...(p.emergency?.what ?? []), r.what], since: p.emergency?.since ?? now }; this.word(p, r.at); break;
       case 'readback': this.readback(p, r.command, r.runway, now); break;
-      case 'unable': this.word(p, r.at); if (r.command === 'go-around' && p.phase !== 'final') { p.phase = 'hold'; p.runway = null; p.circled = false; } // he is not where we believed him to be
+      case 'unable': this.word(p, r.at); if (r.command === 'go-around' && p.phase === 'way') { p.phase = 'hold'; p.runway = null; p.circled = false; } // he had never left. Only for one that we believe on his way: a plane that has landed says "unable" too
         p.out = null; p.misses = 0; p.acting = null; p.rolls = null; if (r.command === 'take-off') { p.phase = r.reason === 'wind' ? 'entering' : 'line'; } break;
       case 'not-ready': this.word(p, r.at); p.out = null; p.misses = 0; p.readyAt = Math.max(p.readyAt, r.at + r.seconds); p.rolls = null; p.acting = null; break;
       case 'ready': p.readyAt = Math.min(p.readyAt, r.at); break;
       case 'went-around': this.word(p, r.at); this.around(p, r.runway, r.reason === 'told', now); break;
-      case 'lost': p.phase = 'gone'; break;
+      case 'lost': p.phase = 'gone'; p.out = null; p.acting = null; break;
       case 'in-hold': if (p.phase === 'hold' || p.phase === 'over') { p.phase = 'hold'; p.byHand = false; this.word(p, r.at); } break;
       case 'on-final': if (p.phase === 'way' || p.phase === 'final') { p.phase = 'final'; p.runway = r.runway; p.finalAt = r.at; } this.word(p, r.at); break;
       // Reports overtake each other: "landed" and "stopped" can be heard after "vacated". Gone stays gone.

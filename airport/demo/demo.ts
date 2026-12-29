@@ -114,13 +114,13 @@ function mount(root: HTMLElement) {
   const ROWS = () => (matchMedia('(max-width: 860px)').matches ? 4 : 5);
   function drawList() {
     if (held) return;
-    const now = world.now, rows = seat.lines.filter(l => !['wait', 'line', 'watch'].includes(l.word)).slice(0, ROWS()), focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['yes'] : undefined;
+    const now = world.now, rows = seat.lines.filter(l => !l.flight || !['wait', 'line', 'watch'].includes(l.word)).slice(0, ROWS()), focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['yes'] : undefined;
     list.replaceChildren(...rows.map(l => {
       const k = Seat.key(l), wait = Math.max(0, l.at - now), when = l.ready ? 'now' : wait < 5 ? 'soon' : wait < 90 ? `in ${Math.round(wait / 5) * 5} s` : `in ${Math.round(wait / 60)} min`;
-      return h('li', { 'data-now': String(l.ready), 'data-red': String(l.urgent) }, h('b', {}, l.flight), h('span', { class: 'when' }, when), h('span', {}, `${WORD[l.word]}${l.runway ? ` ${l.runway}` : ''}`), h('small', {}, l.why),
+      return h('li', { 'data-now': String(l.ready), 'data-red': String(l.urgent) }, h('b', {}, l.flight), h('span', { class: 'when' }, l.flight ? when : ''), h('span', {}, `${WORD[l.word] ?? ''}${l.runway ? ` ${l.runway}` : ''}`), h('small', {}, l.why),
         you && l.needsYes && l.ready && h('button', { type: 'button', 'data-yes': k, click: () => { seat.yes.add(k); } }, 'Yes'));
     }), ...(rows.length ? [] : [h('li', { class: 'none' }, over ? 'The day is over.' : 'Nothing to do.')]));
-    const others = seat.lines.filter(l => !rows.includes(l)), soon = (l: Line) => `${l.flight} in ${Math.max(1, Math.round((l.at - now) / 60))} min`, say = (title: string, l: string[]) => (l.length ? `${title}: ${l.join(', ')}. ` : '');
+    const others = seat.lines.filter(l => l.flight && !rows.includes(l)), soon = (l: Line) => `${l.flight} in ${Math.max(1, Math.round((l.at - now) / 60))} min`, say = (title: string, l: string[]) => (l.length ? `${title}: ${l.join(', ')}. ` : '');
     rest.textContent = say('Coming in', others.filter(l => l.word === 'watch' && /(way|final) to/.test(l.why) && !/no radio/.test(l.why)).map(soon)) + say('No radio', others.filter(l => /no radio/.test(l.why)).map(soon)) + say('Still waiting', others.filter(l => ['wait', 'line', 'approach', 'take-off'].includes(l.word)).map(l => l.flight));
     if (focus) list.querySelector<HTMLElement>(`[data-yes="${focus}"]`)?.focus();
   }

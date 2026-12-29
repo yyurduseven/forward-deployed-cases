@@ -5,8 +5,9 @@
   "summary": "A list that keeps the order and the seconds for the person with the microphone: who lands, who takes off, on which runway, and why. Radios die, runways close, pilots mishear their names.",
   "try": "Watch the airport for a while. Then close a runway, kill a radio, or take the microphone and say yes yourself.",
   "open": "Open the airport",
-  "verdict": "",
+  "verdict": "No rule broken on the twelve sealed days. On days that nobody had opened, one in twenty still goes wrong.",
   "fiction": "The airport, its people, its planes and its rules are made up.",
+  "task": { "by": "Canva", "url": "https://canva.dev/blog/engineering/yes-you-can-use-ai-in-our-interviews", "text": "\"Build a control system for managing aircraft takeoffs and landings at a busy airport.\"" },
   "countedIn": { "3": 2, "4": 2 },
   "date": "2026-12-29",
   "cast": [

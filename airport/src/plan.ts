@@ -43,8 +43,8 @@ const TRIES = 60;
 /** It has a slot, and this seat is after the end of it. */
 const late = (w: Waiting, s: Seat): boolean => !!w.plane.slot && !w.plane.lostSlot && s.at + s.wish.width / 2 > w.plane.slot[1];
 /** Seconds of waiting of everybody. After half an hour each second counts ten times: "in my head forever is half an hour". A lost slot costs the twenty minutes until the next one.
- *  And no wait of anybody is worth a plane that lands with too little fuel. */
-const cost = (order: readonly Waiting[], seats: Map<string, Seat>): number => order.reduce((sum, w) => { const s = seats.get(w.plane.id); if (!s) return sum; const wait = s.at - w.plane.asked + (late(w, s) ? NEW_SLOT : 0); return sum + wait + 9 * Math.max(0, wait - WALL) + (s.at > w.by ? 50_000 + 20 * (s.at - w.by) : 0); }, 0);
+ *  And no wait of anybody is worth a plane that lands with too little fuel. Squared: two planes that are a bit late are better than one that is very late. */
+const cost = (order: readonly Waiting[], seats: Map<string, Seat>): number => order.reduce((sum, w) => { const s = seats.get(w.plane.id); if (!s) return sum; const wait = s.at - w.plane.asked + (late(w, s) ? NEW_SLOT : 0); return sum + wait + 9 * Math.max(0, wait - WALL) + (s.at > w.by ? 3000 + (s.at - w.by) ** 2 : 0); }, 0);
 
 export class Order {
   private last: string[] = [];

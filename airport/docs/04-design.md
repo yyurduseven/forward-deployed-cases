@@ -4,7 +4,7 @@
 
 | Thing | What it is | Why like this |
 |---|---|---|
-| plane | what we have heard: size, hold or line, place and speed with their second, fuel, what was said and what was read back | only reports go in. What we think and what we know are two fields |
+| plane | what we have heard: size, hold or line, place and speed with their second, fuel, what was said and what was read back | only reports go in. What we think and what we know should be two fields. It did not turn out that way, see question 6 in step 10 |
 | use | one use of a runway: from when the plane may be on it, its moment as earliest and latest second, and until when | the moment alone hides that a departure stands on the runway half a minute before it rolls |
 | board | all uses: past, on the way, reserved | there is one place in the program that knows the gaps, and everybody asks it |
 | proposal | plane, word, runway, last second, reason | after its last second nobody can say yes to it |
