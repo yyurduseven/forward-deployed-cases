@@ -9,10 +9,10 @@ export function rows(text: string, name: string, need: readonly string[]): Row[]
   const push = (): void => { lines.at(-1)!.push(cell.trim()); cell = ''; };
   for (let i = 0; i < s.length; i++) {
     const c = s[i]!;
-    if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+    if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += '"'; i++; } else { quoted = false; if (cell.includes('\n') && !/^[ \t]*(,|\r?\n|$)/.test(s.slice(i + 1, i + 40))) throw new Refused(`${name}: a quotation mark is never closed, before or in line ${s.slice(0, i).split('\n').length}`); } }
     else if (c === '"' && cell.trim() === '') { quoted = true; cell = ''; } else if (c === ',') push(); else if (c === '\n') { push(); lines.push([]); } else if (c !== '\r') cell += c;
   }
-  push(); const head = lines[0]!, missing = need.find(n => !head.includes(n)); if (missing !== undefined) throw new Refused(`${name} has no column "${missing}"`);
+  if (quoted) throw new Refused(`${name}: the last quotation mark is never closed`); push(); const head = lines[0]!, missing = need.find(n => !head.includes(n)); if (missing !== undefined) throw new Refused(`${name} has no column "${missing}"`);
   return lines.slice(1).filter(l => l.some(c => c !== '')).map(l => Object.fromEntries(head.map((h, i) => [h, l[i] ?? ''])));
 }
 

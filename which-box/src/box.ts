@@ -5,16 +5,16 @@ import { Refused } from './csv.ts';
 import { house, invoice } from './parcels.ts';
 import { check, decide, rule, scorecard, settings } from './rule.ts';
 
-const read = (file: string): string => { try { return readFileSync(file, 'utf8'); } catch { throw new Refused(`${basename(file)} cannot be read`); } };
-const json = (file: string): unknown => { const text = read(file); try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Refused(`${basename(file)} is not JSON`); } };
+export const read = (file: string): string => { try { return readFileSync(file, 'utf8'); } catch { throw new Refused(`${basename(file)} cannot be read`); } };
+export const json = (file: string): unknown => { const text = read(file); try { return JSON.parse(text.replace(/^\uFEFF/, '')); } catch { throw new Refused(`${basename(file)} is not JSON`); } };
 /** One folder of exports. */
-export function open(folder: string) {
+export function open(folder: string, reports = true) {
   if (!statSync(folder, { throwIfNoEntry: false })?.isDirectory()) throw new Refused(`there is no folder ${basename(folder)}`);
-  return house({ get: name => read(join(folder, name)), invoices: () => { let names: string[]; try { names = readdirSync(join(folder, 'invoices')); } catch { throw new Refused('there is no folder with invoices'); } return names.filter(n => n.toLowerCase().endsWith('.csv')).sort().map(n => ({ name: n, text: read(join(folder, 'invoices', n)) })); } });
+  return house({ get: name => read(join(folder, name)), invoices: () => { let names: string[]; try { names = readdirSync(join(folder, 'invoices')); } catch { throw new Refused('there is no folder with invoices'); } return names.filter(n => n.toLowerCase().endsWith('.csv')).sort().map(n => ({ name: n, text: read(join(folder, 'invoices', n)) })); } }, reports);
 }
 const COMMANDS: Record<string, [number, (...words: string[]) => object]> = {
   decide: [2, (folder, file) => { const s = settings(json(file!)); return decide(open(folder!), s); }],
-  check: [3, (folder, file, bill) => { const h = open(folder!), r = rule(json(file!), h); return check(h, r, invoice(basename(bill!), read(bill!))); }],
+  /** Only the parcel list, the boxes, the prices and who may sign. A broken list of reviews does not stop an invoice. */ check: [3, (folder, file, bill) => { const h = open(folder!, false), r = rule(json(file!), h); return check(h, r, invoice(basename(bill!), read(bill!))); }],
   scorecard: [3, (folder, file, week) => { const h = open(folder!); return scorecard(h, rule(json(file!), h), week!); }],
 };
 if (import.meta.main) {

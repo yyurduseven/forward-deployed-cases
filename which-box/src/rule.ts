@@ -1,7 +1,7 @@
 // The rule: how it is found, how one invoice is held against it, and the card of a week. No disk here, so the page in the browser uses the same file.
 import type { Check, Decision, NotJudged, Numbers, Rule, Scorecard, Settings, SizeDecision, WrongParcel } from '../world/types.ts';
-import { compare } from './compare.ts';
-import type { Cell, Target } from './compare.ts';
+import { compareParts } from './compare.ts';
+import type { Cell, Target, Worth } from './compare.ts';
 import { Refused, dayOf, textOf } from './csv.ts';
 import { boxOf, hurt } from './parcels.ts';
 import type { House, Line, Pack, Parcel } from './parcels.ts';
@@ -43,9 +43,17 @@ export function evidence(h: House, size: string, s: Settings): { cells: Cell[]; 
   return { cells, targets, counts: { compact: known.filter(p => p.box === 'compact').length, roomy: known.filter(p => p.box === 'roomy').length } };
 }
 const nothing = (counts: Record<Pack, number>, why: string): SizeDecision => ({ pack: 'undecided', parcels: counts, hurtPer100: { compact: null, roomy: null }, roomyWorth: { value: null, low: null, high: null }, why });
-export function decideSize(h: House, size: string, s: Settings): SizeDecision {
-  const { cells, targets, counts } = evidence(h, size, s), fewest = Math.min(counts.compact, counts.roomy); if (fewest < 5 || targets.length === 0) return nothing(counts, `only ${counts.compact} compact and ${counts.roomy} roomy${h.quiet.length ? `, because a list has a hole: no ${h.quiet[0]!.list} at all in ${h.quiet[0]!.month}` : ''}`);
-  const w = compare(cells, targets, s.hurtCost, s.sureness), low = cents(w.low), high = cents(w.high), out = { parcels: counts, hurtPer100: { compact: cents(w.per100.compact), roomy: cents(w.per100.roomy) }, roomyWorth: { value: cents(w.value), low, high } };
+/** Baths that have a neighbor: the same workshop, the same month, and the other box. Without a single one, whatever the box does, the workshop or the month could have done it. */
+export const together = (cells: readonly Cell[]): number => { const both = new Map<string, [number, number]>(); for (const c of cells) { const k = `${c.workshop}|${c.month}`, n = both.get(k) ?? both.set(k, [0, 0]).get(k)!; n[c.roomy ? 1 : 0] += c.n; } return [...both.values()].reduce((n, [c, r]) => n + Math.min(c, r), 0); };
+export const decideSize = (h: House, size: string, s: Settings): SizeDecision => decideWith(h, size, s).decision;
+/** The decision, and what it rests on, for the page: `all`, and one for each workshop. */
+export function decideWith(h: House, size: string, s: Settings): { decision: SizeDecision; all: Worth | null; workshops: { name: string; worth: Worth; counts: Record<Pack, number> }[] } {
+  const e = evidence(h, size, s), names = h.suppliers.filter(w => e.targets.some(t => t.workshop === w)), count = (w: string, roomy: boolean): number => e.cells.filter(c => c.workshop === w && c.roomy === roomy).reduce((n, c) => n + c.n, 0), can = Math.min(e.counts.compact, e.counts.roomy) >= 5 && e.targets.length > 0 && together(e.cells) > 0;
+  const [all = null, ...each] = can ? compareParts(e.cells, e.targets, s.hurtCost, s.sureness, [() => true, ...names.map(w => (t: Target) => t.workshop === w)]) : []; return { decision: judge(h, s, e, all), all, workshops: each.map((worth, i) => ({ name: names[i]!, worth, counts: { compact: count(names[i]!, false), roomy: count(names[i]!, true) } })) };
+}
+function judge(h: House, s: Settings, { cells, targets, counts }: ReturnType<typeof evidence>, w: Worth | null): SizeDecision {
+  const fewest = Math.min(counts.compact, counts.roomy); if (fewest < 5 || targets.length === 0) return nothing(counts, `only ${counts.compact} compact and ${counts.roomy} roomy${h.quiet.length ? `, because a list has a hole: no ${h.quiet[0]!.list} at all in ${h.quiet[0]!.month}, or none about a hurt bath` : ''}`);
+  if (!w || together(cells) === 0) return nothing(counts, 'no workshop has used both boxes in the same month, so the box cannot be told apart from the workshop and the season'); const low = cents(w.low), high = cents(w.high), out = { parcels: counts, hurtPer100: { compact: cents(w.per100.compact), roomy: cents(w.per100.roomy) }, roomyWorth: { value: cents(w.value), low, high } };
   if (fewest < s.fewestParcels) return { pack: 'undecided', ...out, why: `only ${counts.compact} compact and ${counts.roomy} roomy, and ${s.fewestParcels} of each are needed` };
   return low > 0 ? { pack: 'roomy', ...out, why: 'the hurt baths that it saves are worth more than its freight' } : high < 0 ? { pack: 'compact', ...out, why: 'the freight that it saves is worth more than the hurt baths' } : { pack: 'undecided', ...out, why: 'zero is between low and high' };
 }
@@ -53,9 +61,12 @@ export const decide = (h: House, s: Settings): Decision => ({ takenOn: textOf(h.
 
 // ---- check
 
+/** On the day it went out. If one of the two prices is not in the list, nobody can say it, and one price alone is not the answer. */
+const moreFreight = (h: House, p: Parcel, packed: Pack, rule: Pack): number => { const a = h.price(p, packed, p.shipped!), b = h.price(p, rule, p.shipped!); return a === null || b === null ? 0 : a - b; };
+
 export function check(h: House, r: Rule, lines: readonly Line[]): Check {
   const from = dayOf(r.from)!, wrong: WrongParcel[] = [], notJudged: NotJudged[] = [], groups = new Map<string, Line[]>(); let judged = 0, cost = 0, saved = 0;
-  const no = (l: Line, why: NotJudged['why']): void => { const parcel = l.id ? `DD-${l.id}` : null; if (!notJudged.some(n => n.line === l.line && n.parcel === parcel && n.why === why)) notJudged.push({ line: l.line, parcel, why }); };
+  const no = (l: Line, why: NotJudged['why']): void => { const parcel = l.id ? `DD-${l.id}` : null; if (l.line === '' || !notJudged.some(n => n.line === l.line && n.parcel === parcel && n.why === why)) notJudged.push({ line: l.line, parcel, why }); };
   for (const l of lines) if (!l.id || !h.parcels.has(l.id)) no(l, 'unknown-parcel'); else (groups.get(l.id) ?? groups.set(l.id, []).get(l.id)!).push(l);
   for (const [id, own] of groups) {
     const p = h.parcels.get(id)!, want = r.packs[p.size], boxes = own.map(l => boxOf(l.sides, h.boxes.get(p.size))), seen = new Set(boxes.filter(b => b !== null)), first = !h.sizes.includes(p.size) ? 'unknown-size' : p.shipped === null || p.shipped < from ? 'before-rule' : want === 'undecided' ? 'no-rule' : null;
@@ -63,7 +74,7 @@ export function check(h: House, r: Rule, lines: readonly Line[]): Check {
     // A line that cannot be read is listed, also if another line of the same parcel can.
     for (const [i, l] of own.entries()) { const why = !l.sides ? 'no-box' : boxes[i] === null ? 'other-box' : seen.size > 1 ? 'two-boxes' : null; if (why) no(l, why); } if (seen.size !== 1) continue;
     judged++; const packed = [...seen][0]!, rulePack = want as Pack; if (packed === rulePack) continue;
-    const dollars = cents((h.price(p, packed, p.shipped!) ?? 0) - (h.price(p, rulePack, p.shipped!) ?? 0)); wrong.push({ parcel: `DD-${id}`, supplier: p.supplier, size: p.size, rule: rulePack, packed, dollars }); if (dollars > 0) cost += dollars; else saved -= dollars;
+    const dollars = cents(moreFreight(h, p, packed, rulePack)); wrong.push({ parcel: `DD-${id}`, supplier: p.supplier, size: p.size, rule: rulePack, packed, dollars }); if (dollars > 0) cost += dollars; else saved -= dollars;
   }
   return { lines: lines.length, judged, wrong, cost: cents(cost), saved: cents(saved), notJudged };
 }
@@ -81,7 +92,7 @@ export function scorecard(h: House, r: Rule, week: string): Scorecard {
   for (const p of h.parcels.values()) {
     const row = sizes[p.size], want = r.packs[p.size]; if (!row || p.delivered === null || p.delivered < start || p.delivered > start + 6) continue; const bad = hurt(p, r.settings.windowDays), counts = p.box !== null && want !== 'undecided' && p.shipped !== null && p.shipped >= from;
     for (const n of [row, sum]) { n.parcels++; n[p.box ?? 'unknown']++; if (bad) n.hurt++; if (counts) { n.judged++; if (p.box === want) n.asTheRule++; } }
-    if (counts && p.box !== want) freight += (h.price(p, p.box!, p.shipped!) ?? 0) - (h.price(p, other(p.box!), p.shipped!) ?? 0);
+    if (counts && p.box !== want) freight += moreFreight(h, p, p.box!, other(p.box!));
   }
   return { week, from: textOf(start), to: textOf(start + 6), complete: start + 6 + r.settings.windowDays <= h.takenOn, ...sum, hurtPer100: sum.parcels ? cents((100 * sum.hurt) / sum.parcels) : null, hurtDollars: cents(sum.hurt * r.settings.hurtCost), freightDollars: cents(freight), sizes };
 }

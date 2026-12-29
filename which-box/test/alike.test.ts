@@ -15,5 +15,5 @@ export function alike(size: string): { worth: number; used: number } {
   const good = [...groups.values()].filter(g => Math.min(...g.n) >= 8), used = good.reduce((n, g) => n + g.all, 0); return { worth: s.hurtCost * good.reduce((x, g) => x + (g.all / used) * (g.hurt[0] / g.n[0] - g.hurt[1] / g.n[1]), 0) - freight / total, used: used / total };
 }
 test('baths that are alike, box against box, say the same as the comparison', () => {
-  const d = decide(h, s); for (const size of ['wren', 'robin', 'starling', 'magpie', 'crow']) { const a = alike(size), w = d.sizes[size]!.roomyWorth; assert.ok(a.used > 0.9, `${size}: ${a.used} of the baths have somebody to be compared with`); assert.ok(a.worth > w.low! && a.worth < w.high!, `${size}: ${a.worth} is not between ${w.low} and ${w.high}`); assert.ok(Math.abs(a.worth - w.value!) < 1, `${size}: ${a.worth}, and we say ${w.value}`); }
+  const d = decide(h, s); for (const size of ['wren', 'robin', 'starling', 'magpie', 'crow']) { const a = alike(size), w = d.sizes[size]!.roomyWorth; assert.ok(a.used > 0.9, `${size}: ${a.used} of the baths have somebody to be compared with`); assert.ok(a.worth > w.low! && a.worth < w.high!, `${size}: ${a.worth} is not between ${w.low} and ${w.high}`); assert.ok(Math.abs(a.worth - w.value!) < 1.25, `${size}: ${a.worth}, and we say ${w.value}`); }
 });

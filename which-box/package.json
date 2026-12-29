@@ -5,7 +5,11 @@
   "scripts": {
     "start": "node ../tools/serve.ts which-box",
     "decide": "node src/box.ts decide world/data world/settings.json",
+    "page": "node src/page.ts",
+    "questions": "node src/page.ts questions world/data world/example/rule-open.json world/data/invoices/dropwell-2027-02.csv",
+    "card": "node src/page.ts card world/data world/example/rule-open.json",
     "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "sealed": "node sealed/exam.ts world src/box.ts",
     "mutants": "node ../tools/mutants.ts which-box"
   }
 }

@@ -22,7 +22,7 @@ Not "how many compact baths were hurt". Slow River hurts more baths than Grumley
 
 - **For some sizes nobody can know it.** Then the page says so, and what it would take to find out. For some that is years.
 - **Your thirty days hide the newest habits.** If the workshops changed something in January, you see it in March.
-- **Seventy-eight dollars is wrong for a wren and wrong for a goose.** We decide with it because you have decided so. For each size we say at which price the line would turn.
+- **Seventy-eight dollars is wrong for a wren and wrong for a goose.** We decide with it because you have decided so. For each size that can be compared we say at which price the line would turn.
 - **The garden centers are missing.** One bath in eight, and they do not write, they deduct. The number of hurt baths is too low until somebody opens Lionel's drawer.
 - **"The next morning" is not possible yet.** The carriers send one invoice a month. Lionel would have to ask them for a daily file.
 - **The roomy box costs Agnes $1.10 and ten minutes,** and that is not in any number here. If the rule says roomy, she pays for it, unless you change what you pay her.

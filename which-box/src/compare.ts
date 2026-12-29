@@ -4,13 +4,17 @@
 
 export interface Cell { roomy: boolean; workshop: string; carrier: string; zone: string; month: string; n: number; hurt: number }
 export interface Target { workshop: string; carrier: string; zone: string; month: string; n: number; /** Freight at today's prices, in dollars for one parcel. */ compact: number; roomy: number }
-export interface Worth { value: number; low: number; high: number; per100: { compact: number; roomy: number } }
+export interface Three { value: number; low: number; high: number }
+/** `apart`: so many hurt baths fewer for each bath, if it goes roomy. `freight`: so much more it costs to send. With any price for a hurt bath: price × apart − freight. */
+export interface Worth extends Three { per100: { compact: number; roomy: number }; apart: Three; freight: number }
+export const worthAt = (hurtCost: number, w: { apart: Three; freight: number }): Three => { const at = (x: number): number => hurtCost * x - w.freight; return { value: at(w.apart.value), low: at(w.apart.low), high: at(w.apart.high) }; };
 
 /** How far from "makes no difference" each thing may reasonably be, in log odds. 1 is about three times as often. */
-export type Widths = Record<'start' | 'box' | 'workshop' | 'carrier' | 'zone' | 'month' | 'boxWorkshop' | 'boxCarrier', number>;
-export const WIDTH: Widths = { start: 5, box: 2, workshop: 1, carrier: 1, zone: 0.5, month: 1, boxWorkshop: 0.5, boxCarrier: 0.5 };
+export type Widths = Record<'start' | 'box' | 'workshop' | 'carrier' | 'zone' | 'month' | 'boxWorkshop' | 'boxCarrier' | 'turn' | 'turnWorkshop', number>;
+/** `turn`: a winter is not one bad month but a month from which on everything is worse. `turnWorkshop`: and this can happen in one workshop alone. Without these two, a box that came in together with the winter gets the blame for it. */
+export const WIDTH: Widths = { start: 5, box: 2, workshop: 1, carrier: 1, zone: 0.5, month: 0.7, boxWorkshop: 0.5, boxCarrier: 0.5, turn: 0.5, turnWorkshop: 0.3 };
 /** For the one number in the middle, the parcels speak for themselves: 8 of 12 are 67 of 100, and not a little less because that would be more usual. */
-const FREE: Widths = { start: 30, box: 30, workshop: 3, carrier: 3, zone: 1, month: 2, boxWorkshop: 0.7, boxCarrier: 0.7 };
+const FREE: Widths = { start: 30, box: 30, workshop: 3, carrier: 3, zone: 1, month: 2, boxWorkshop: 0.7, boxCarrier: 0.7, turn: 0.5, turnWorkshop: 0.3 };
 const DRAWS = 1500;
 
 /** Fixed points of a normal cloud, always the same ones, each with its mirror image. There is no chance in this program. */
@@ -25,36 +29,41 @@ const up = (L: Float64Array[], b: Float64Array): Float64Array => { const y = b.s
 const chance = (x: number): number => 1 / (1 + Math.exp(-x));
 
 type Place = { workshop: string; carrier: string; zone: string; month: string };
-type Fit = { b: Float64Array; L: Float64Array[]; line: (t: Place, roomy: boolean) => [number, number][] };
-const dot = (x: [number, number][], b: Float64Array): number => { let s = 0; for (const [k, v] of x) s += v * b[k]!; return s; };
+type Fit = { b: Float64Array; L: Float64Array[]; line: (t: Place, roomy: boolean) => [number, number][]; /** Everything that belongs to the month, in one number for each workshop, behind the other numbers. */ short: (t: Place, roomy: boolean) => [number, number][]; long: (b: Float64Array) => Float64Array };
+const dot = (x: [number, number][], b: Float64Array): number => { let s = 0; for (let i = 0; i < x.length; i++) { const t = x[i]!; s += t[1] * b[t[0]]!; } return s; };
 /** The middle of the cloud, and its shape. */
 function fit(cells: readonly Cell[], targets: readonly Target[], width: Widths): Fit {
   // One column for each thing. The sorting makes the answer the same in whatever order the parcels came.
   const columns = new Map<string, { at: number; width: number }>(), col = (name: string, width: number): number => (columns.get(name) ?? columns.set(name, { at: columns.size, width }).get(name)!).at;
   col('start', width.start); col('box', width.box); const all = [...cells, ...targets], levels = (k: 'workshop' | 'carrier' | 'zone' | 'month'): string[] => [...new Set(all.map(c => c[k]))].sort();
-  for (const w of levels('workshop')) { col(`workshop ${w}`, width.workshop); col(`box in ${w}`, width.boxWorkshop); } for (const c of levels('carrier')) { col(`carrier ${c}`, width.carrier); col(`box with ${c}`, width.boxCarrier); } for (const z of levels('zone')) col(`zone ${z}`, width.zone); for (const m of levels('month')) col(`month ${m}`, width.month);
+  for (const w of levels('workshop')) { col(`workshop ${w}`, width.workshop); col(`box in ${w}`, width.boxWorkshop); } for (const c of levels('carrier')) { col(`carrier ${c}`, width.carrier); col(`box with ${c}`, width.boxCarrier); } for (const z of levels('zone')) col(`zone ${z}`, width.zone); const months = levels('month'), shops = levels('workshop'); for (const m of months) col(`month ${m}`, width.month); for (const m of months.slice(1)) { col(`from ${m}`, width.turn); for (const w of shops) col(`${w} from ${m}`, width.turnWorkshop); }
   const size = columns.size, at = (name: string): number => columns.get(name)!.at, narrow = Float64Array.from([...columns.values()], c => 1 / c.width ** 2);
+  const time = (w: string, m: string): [number, number][] => [[at(`month ${m}`), 1], ...months.slice(1).filter(x => x <= m).flatMap((x): [number, number][] => [[at(`from ${x}`), 1], [at(`${w} from ${x}`), 1]])];
   /** The columns that are not zero, and their values. */
-  const line = (t: Place, roomy: boolean): [number, number][] => { const b = roomy ? 0.5 : -0.5; return [[at('start'), 1], [at('box'), b], [at(`workshop ${t.workshop}`), 1], [at(`box in ${t.workshop}`), b], [at(`carrier ${t.carrier}`), 1], [at(`box with ${t.carrier}`), b], [at(`zone ${t.zone}`), 1], [at(`month ${t.month}`), 1]]; };
-  const data = cells.map(c => ({ x: line(c, c.roomy), n: c.n, hurt: c.hurt }));
+  const line = (t: Place, roomy: boolean): [number, number][] => { const b = roomy ? 0.5 : -0.5; return [[at('start'), 1], [at('box'), b], [at(`workshop ${t.workshop}`), 1], [at(`box in ${t.workshop}`), b], [at(`carrier ${t.carrier}`), 1], [at(`box with ${t.carrier}`), b], [at(`zone ${t.zone}`), 1], ...time(t.workshop, t.month)]; };
+  const extra = new Map(shops.flatMap(w => months.map(m => [`${w} ${m}`, time(w, m)] as const)).map(([k, x], i) => [k, { at: size + i, x }] as const)), short = (t: Place, roomy: boolean): [number, number][] => { const x = line(t, roomy).slice(0, 7); x.push([extra.get(`${t.workshop} ${t.month}`)!.at, 1]); return x; }, long = (b: Float64Array): Float64Array => { const q = new Float64Array(size + extra.size); q.set(b); for (const e of extra.values()) q[e.at] = dot(e.x, b); return q; };
+  const data = cells.map(c => ({ x: line(c, c.roomy), y: short(c, c.roomy), n: c.n, hurt: c.hurt }));
   // Newton's way, and if a step makes it worse, half of it. With 0 hurt of 12 the best answer is infinitely far away; the width of the start holds it back.
   let b = new Float64Array(size), L: Float64Array[] = []; b[0] = -2;
-  const score = (q: Float64Array): number => { let s = 0; for (let k = 0; k < size; k++) s -= 0.5 * narrow[k]! * (k === 0 ? q[0]! + 2 : q[k]!) ** 2; for (const d of data) { const e = dot(d.x, q); s += d.hurt * e - d.n * (e > 30 ? e : Math.log1p(Math.exp(e))); } return s; };
+  const score = (q: Float64Array): number => { let s = 0; for (let k = 0; k < size; k++) s -= 0.5 * narrow[k]! * (k === 0 ? q[0]! + 2 : q[k]!) ** 2; const all = long(q); for (const d of data) { const e = dot(d.y, all); s += d.hurt * e - d.n * (e > 30 ? e : Math.log1p(Math.exp(e))); } return s; };
   for (let step = 0, now = score(b); step < 100; step++) {
     const g = new Float64Array(size), H = Array.from({ length: size }, () => new Float64Array(size)); for (let k = 0; k < size; k++) { g[k] = -narrow[k]! * (k === 0 ? b[0]! + 2 : b[k]!); H[k]![k] = narrow[k]!; }
     for (const d of data) { const p = chance(dot(d.x, b)), w = d.n * p * (1 - p), r = d.hurt - d.n * p; for (const [i, v] of d.x) { g[i]! += v * r; for (const [j, u] of d.x) H[i]![j]! += v * u * w; } }
     L = triangle(H); const move = up(L, down(L, g)); let part = 1, next = b, better = now; for (; part > 1e-6; part /= 2) { next = b.map((v, k) => v + part * move[k]!); better = score(next); if (better >= now) break; } const gain = better - now; b = next; now = better; if (gain < 1e-10) break;
   }
-  return { b, L, line };
+  return { b, L, line, short, long };
 }
 
-/** `only`: the answer for a part of the parcels, for example one workshop. The cloud is the same. */
-export function compare(cells: readonly Cell[], targets: readonly Target[], hurtCost: number, sureness: number, only: (t: Target) => boolean = () => true, width: Widths = WIDTH): Worth {
-  const mine = targets.filter(only), n = mine.reduce((s, t) => s + t.n, 0), freight = mine.reduce((s, t) => s + t.n * (t.roomy - t.compact), 0) / n;
-  const free = fit(cells, targets, FREE), wide = fit(cells, targets, width), per100 = (f: Fit): { compact: number; roomy: number } => { let c = 0, r = 0; for (const t of mine) { c += t.n * chance(dot(f.line(t, false), f.b)); r += t.n * chance(dot(f.line(t, true), f.b)); } return { compact: (100 * c) / n, roomy: (100 * r) / n }; }, middle = per100(free);
+export const compare = (cells: readonly Cell[], targets: readonly Target[], hurtCost: number, sureness: number, width: Widths = WIDTH): Worth => compareParts(cells, targets, hurtCost, sureness, [() => true], width)[0]!;
+/** The answer for each part of the parcels, for example for each workshop. The cloud is the same for all of them. */
+export function compareParts(cells: readonly Cell[], targets: readonly Target[], hurtCost: number, sureness: number, parts: readonly ((t: Target) => boolean)[], width: Widths = WIDTH): Worth[] {
+  const free = fit(cells, targets, FREE), wide = fit(cells, targets, width), points = [...cloud(wide.b.length)].map(z => wide.long(up(wide.L, z).map((v, k) => v + wide.b[k]!))); return parts.map(only => part(targets.filter(only), free, wide, points, hurtCost, sureness));
+}
+function part(mine: readonly Target[], free: Fit, wide: Fit, points: readonly Float64Array[], hurtCost: number, sureness: number): Worth {
+  const n = mine.reduce((s, t) => s + t.n, 0), freight = mine.reduce((s, t) => s + t.n * (t.roomy - t.compact), 0) / n, per100 = (f: Fit): { compact: number; roomy: number } => { let c = 0, r = 0; for (const t of mine) { c += t.n * chance(dot(f.line(t, false), f.b)); r += t.n * chance(dot(f.line(t, true), f.b)); } return { compact: (100 * c) / n, roomy: (100 * r) / n }; }, middle = per100(free);
   // Each point of the cloud packs all parcels compact, and then all roomy.
-  const lines = mine.map(t => ({ n: t.n, c: wide.line(t, false), r: wide.line(t, true) })), worth: number[] = [];
-  for (const z of cloud(wide.b.length)) { const q = up(wide.L, z).map((v, k) => v + wide.b[k]!); let c = 0, r = 0; for (const l of lines) { c += l.n * chance(dot(l.c, q)); r += l.n * chance(dot(l.r, q)); } worth.push(hurtCost * (c - r) / n - freight); }
-  worth.sort((x, y) => x - y); const edge = (1 - sureness) / 2, pick = (f: number): number => { const i = f * (worth.length - 1), lo = Math.floor(i); return worth[lo]! + (i - lo) * ((worth[lo + 1] ?? worth[lo]!) - worth[lo]!); };
-  return { value: hurtCost * (middle.compact - middle.roomy) / 100 - freight, low: pick(edge), high: pick(1 - edge), per100: middle };
+  const lines = mine.map(t => ({ n: t.n, c: wide.short(t, false), r: wide.short(t, true) })), apart: number[] = [];
+  for (const q of points) { let c = 0, r = 0; for (const l of lines) { c += l.n * chance(dot(l.c, q)); r += l.n * chance(dot(l.r, q)); } apart.push((c - r) / n); }
+  apart.sort((x, y) => x - y); const edge = (1 - sureness) / 2, pick = (f: number): number => { const i = f * (apart.length - 1), lo = Math.floor(i); return apart[lo]! + (i - lo) * ((apart[lo + 1] ?? apart[lo]!) - apart[lo]!); };
+  const out = { apart: { value: (middle.compact - middle.roomy) / 100, low: pick(edge), high: pick(1 - edge) }, freight }; return { ...worthAt(hurtCost, out), ...out, per100: middle };
 }

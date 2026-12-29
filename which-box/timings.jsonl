@@ -26,3 +26,12 @@
 {"at":"2026-12-29T16:39:18.348Z","step":7,"event":"end"}
 {"at":"2026-12-29T16:39:18.573Z","step":8,"event":"start","note":"review"}
 {"at":"2026-12-29T16:39:18.807Z","step":8,"event":"wait","on":"reviewer","note":"an agent that has never seen it"}
+{"at":"2026-12-29T17:45:03.092Z","step":8,"event":"resume","note":"the review is there, and the numbers case waits"}
+{"at":"2026-12-29T17:51:33.640Z","step":8,"event":"wait","on":"counting","note":"how often the truth is in the range, four times"}
+{"at":"2026-12-29T17:54:12.440Z","step":8,"event":"resume","note":"the counting is done"}
+{"at":"2026-12-29T18:07:44.844Z","step":8,"event":"wait","on":"counting","note":"how often the truth is in the range, a hundred times each"}
+{"at":"2026-12-29T18:08:44.571Z","step":8,"event":"resume","note":"writing the review down, the counting still runs"}
+{"at":"2026-12-29T18:10:14.874Z","step":8,"event":"wait","on":"tests","note":"all tests, and then every fault against them"}
+{"at":"2026-12-29T18:12:35.820Z","step":8,"event":"resume","note":"writing step nine, the faults go on running"}
+{"at":"2026-12-29T18:12:36.090Z","step":8,"event":"end"}
+{"at":"2026-12-29T18:12:36.349Z","step":9,"event":"start","note":"ship"}

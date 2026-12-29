@@ -2,7 +2,7 @@
 
 ## The first five answers
 
-| | As the spreadsheet did | Our answer | One bath |
+| | Count everything | Our answer | One bath |
 |---|---|---|---|
 | wren | compact | compact | $5.60, somewhere from $3.70 to $7.46 |
 | robin | **roomy** | **compact** | $4.62, from $1.92 to $7.08 |
@@ -11,6 +11,8 @@
 | crow | **compact** | **roomy** | $6.70, from $4.14 to $9.39 |
 | heron | compact | nobody can know yet | |
 | goose | compact | nobody can know yet | |
+
+(These are the numbers of this step. In step 8 the comparison learned something about winters, and they moved by at most 28 cents.)
 
 The challenger had built its own version of the comparison for its attack. For the four sizes that can be decided it says the same, and the ends of its ranges are never more than 35 cents away from ours. The two were written differently: it draws the parcels again five hundred times, we do not draw at all.
 
@@ -40,7 +42,7 @@ It says "somewhere from $3.70 to $7.46", and that is meant to hold in nine of te
 | hardly anything breaks | 90 |
 | almost everything breaks | 89 |
 
-In the first version "both switch in December" was the bad one: the range was in the right place only because it was wide, and one decision in ten was wrong. The winter and the box had been mixed up, because we had told the program that months hardly differ. We allow them to differ twice as much now, and it is four in a hundred. The 86 stays. There the roomy box is a little better than we say.
+In the first version "both switch in December" was the bad one: the range was in the right place only because it was wide, and one decision in ten was wrong. The winter and the box had been mixed up, because we had told the program that months hardly differ. We allow them to differ twice as much now, and in this count it was four in a hundred. The reviewer counted again and got between six and nine. In step 8 we found out why this world is hard. The 86 stays. There the roomy box is a little better than we say.
 
 ## What is built
 
@@ -52,4 +54,4 @@ In the first version "both switch in December" was the bad one: the range was in
 | `rule.ts` | decide, check, scorecard |
 | `pages.ts`, `page.ts` | the page to sign, the questions, the card |
 
-Nothing was cut.
+We had written "nothing was cut" here. The reviewer went through what we had promised and found six things that were not there. They are in step 8.

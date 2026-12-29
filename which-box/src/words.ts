@@ -76,9 +76,10 @@ your people bent over backwards to help me. thank you.`;
 const LIST = [[HURT, true], [FINE, false]].flatMap(([text, hurt]) => (text as string).split('\n').map(s => [new RegExp(`^${s.replace(/[.?+()]/g, '\\$&').replace(/\*/g, '.{1,40}?')}$`), hurt as boolean] as const));
 
 /** For a sentence that nobody has read yet: what is said about the bath, unless it is somebody's own fault, a question, or a "not". */
-const DAMAGE = /\b(dent(s|ed)?|crack(s|ed)?|chip(s|ped)?|bent|broke(n)?|smash(ed)?|squash(ed)?|shatter(ed)?|snapped|hole)\b/, LATER = /\?|\b(not? (a )?(single )?(dent|crack|chip|scratch|broken)|squirrel|frost|mower|my (son|daughter|dog|cat|fault|back)|knocked|promise)\b/;
-/** `read`: the sentence is on the list. */
-export function verdict(text: string): { hurt: boolean; read: boolean } {
+const DAMAGE = /\b(damaged?|in (two|three|four|half|halves|pieces|\d+) (halves|pieces|parts)|dent(s|ed)?|crack(s|ed)?|chip(s|ped)?|bent|broke(n)?|smash(ed)?|squash(ed)?|shatter(ed)?|snapped|hole)\b/, LATER = /\b(not? (a )?(single )?(dent|crack|chip|scratch|broken)|squirrel|frost|mower|my (son|daughter|dog|cat|fault|back)|knocked|promise)\b/;
+export interface Verdict { hurt: boolean; /** The sentence is on the list. */ read: boolean }
+export function verdict(text: string): Verdict {
   const s = plain(text), known = LIST.find(([r]) => r.test(s)); if (known) return { hurt: known[1], read: true };
-  return { hurt: DAMAGE.test(s) && !LATER.test(s) && !/\b(box|parcel|package|carton)\b.*\b(bath|bowl) (is |was )?(fine|perfect|ok|whole)/.test(s), read: false };
+  // "Broken on arrival. What now?" is a report with a question behind it. "Does it crack?" is only a question.
+  const told = s.split(/(?<=[.!?]) /).filter(x => !x.endsWith('?')).join(' '); return { hurt: DAMAGE.test(told) && !LATER.test(s) && !/\b(box|parcel|package|carton)\b.*\b(bath|bowl) (is |was )?(fine|perfect|ok|whole)/.test(s), read: false };
 }

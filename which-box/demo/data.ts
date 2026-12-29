@@ -1,5 +1,6 @@
 // Made by make-data.ts from the exports. A test makes it again and compares.
-export const DATA = {
+import type { Screen } from './demo.ts';
+export const DATA: Screen = {
  "takenOn": "2027-03-01",
  "settings": {
   "hurtCost": 78,
@@ -7,644 +8,828 @@ export const DATA = {
   "sureness": 0.9,
   "fewestParcels": 50
  },
- "delivered": 7910,
  "sizes": [
   {
    "size": "wren",
-   "pack": "compact",
-   "parcels": {
+   "counts": {
     "compact": 488,
     "roomy": 508
    },
-   "hurtPer100": {
-    "compact": 4.5,
-    "roomy": 4.45
-   },
-   "roomyWorth": {
-    "value": -5.6,
-    "low": -7.46,
-    "high": -3.7
-   },
    "why": "the freight that it saves is worth more than the hurt baths",
-   "stands": true,
+   "found": {
+    "per100": {
+     "compact": 4.574083,
+     "roomy": 4.487385
+    },
+    "apart": {
+     "value": 0.000867,
+     "low": -0.025079,
+     "high": 0.025433
+    },
+    "freight": 5.637696
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": -6.171,
-     "low": -7.873,
-     "high": -4.402
+     "counts": {
+      "compact": 264,
+      "roomy": 283
+     },
+     "apart": {
+      "value": -0.005949,
+      "low": -0.027985,
+      "high": 0.017186
+     },
+     "freight": 5.653617
     },
     {
      "name": "Slow River Tin",
-     "value": -4.891,
-     "low": -8.132,
-     "high": -1.833
+     "counts": {
+      "compact": 220,
+      "roomy": 225
+     },
+     "apart": {
+      "value": 0.009279,
+      "low": -0.034817,
+      "high": 0.048688
+     },
+     "freight": 5.624297
     }
    ],
-   "turnsAt": null,
-   "months": 2.113,
-   "now": {
-    "compact": 71,
-    "roomy": 63,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
+   "silent": {
+    "compact": {
+     "value": 0.04083,
+     "low": 0.007794,
+     "high": 0.076391
+    },
+    "roomy": {
+     "value": -0.033264,
+     "low": -0.07063,
+     "high": -0.00285
     }
    },
-   "young": 71,
-   "lost": {
-    "compact": 4,
-    "roomy": 2
+   "habits": [],
+   "perMonth": 96.969529,
+   "year": {
+    "compact": 532,
+    "roomy": 551
    },
-   "freight": 5.639,
-   "steps": [
-    -2.094,
-    -2.848,
-    -5.603,
-    -5.595
-   ]
+   "young": 71
   },
   {
    "size": "robin",
-   "pack": "compact",
-   "parcels": {
+   "counts": {
     "compact": 928,
     "roomy": 886
    },
-   "hurtPer100": {
-    "compact": 11.6,
-    "roomy": 8.66
-   },
-   "roomyWorth": {
-    "value": -4.62,
-    "low": -7.08,
-    "high": -1.92
-   },
    "why": "the freight that it saves is worth more than the hurt baths",
-   "stands": false,
+   "found": {
+    "per100": {
+     "compact": 11.707302,
+     "roomy": 8.784406
+    },
+    "apart": {
+     "value": 0.029229,
+     "low": -0.002784,
+     "high": 0.065987
+    },
+    "freight": 6.911883
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": -4.726,
-     "low": -6.934,
-     "high": -1.573
+     "counts": {
+      "compact": 134,
+      "roomy": 754
+     },
+     "apart": {
+      "value": 0.027426,
+      "low": -0.000416,
+      "high": 0.069029
+     },
+     "freight": 6.926739
     },
     {
      "name": "Slow River Tin",
-     "value": -4.495,
-     "low": -8.594,
-     "high": -0.562
+     "counts": {
+      "compact": 791,
+      "roomy": 125
+     },
+     "apart": {
+      "value": 0.03121,
+      "low": -0.023559,
+      "high": 0.083156
+     },
+     "freight": 6.900983
     }
    ],
-   "turnsAt": 235.143,
-   "months": 3.611,
-   "now": {
-    "compact": 134,
-    "roomy": 139,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
+   "silent": {
+    "compact": {
+     "value": 0.071555,
+     "low": 0.027588,
+     "high": 0.119541
+    },
+    "roomy": {
+     "value": -0.055582,
+     "low": -0.100093,
+     "high": 0.004784
     }
    },
-   "young": 147,
-   "lost": {
-    "compact": 9,
-    "roomy": 1
+   "habits": [],
+   "perMonth": 177.074792,
+   "year": {
+    "compact": 1020,
+    "roomy": 970
    },
-   "freight": 6.913,
-   "steps": [
-    1.315,
-    2.131,
-    0.66,
-    0.822
-   ]
+   "young": 147
   },
   {
    "size": "starling",
-   "pack": "undecided",
-   "parcels": {
+   "counts": {
     "compact": 531,
     "roomy": 564
    },
-   "hurtPer100": {
-    "compact": 11.24,
-    "roomy": 5.34
-   },
-   "roomyWorth": {
-    "value": 0.19,
-    "low": -1.93,
-    "high": 2.61
-   },
    "why": "zero is between low and high",
-   "stands": null,
+   "found": {
+    "per100": {
+     "compact": 11.352954,
+     "roomy": 5.358682
+    },
+    "apart": {
+     "value": 0.059943,
+     "low": 0.032844,
+     "high": 0.091865
+    },
+    "freight": 4.403258
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": -1.813,
-     "low": -3.612,
-     "high": 0.223
+     "counts": {
+      "compact": 325,
+      "roomy": 234
+     },
+     "apart": {
+      "value": 0.034392,
+      "low": 0.010876,
+      "high": 0.06423
+     },
+     "freight": 4.415521
     },
     {
      "name": "Slow River Tin",
-     "value": 2.319,
-     "low": -1.374,
-     "high": 6.434
+     "counts": {
+      "compact": 203,
+      "roomy": 324
+     },
+     "apart": {
+      "value": 0.087061,
+      "low": 0.040992,
+      "high": 0.140286
+     },
+     "freight": 4.39357
     }
    ],
-   "turnsAt": 74.78,
-   "months": 26.79,
-   "now": {
-    "compact": 71,
-    "roomy": 83,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
+   "silent": {
+    "compact": {
+     "value": 0.162865,
+     "low": 0.118008,
+     "high": 0.204107
+    },
+    "roomy": {
+     "value": 0.029455,
+     "low": -0.002443,
+     "high": 0.064142
     }
    },
-   "young": 84,
-   "lost": {
-    "compact": 3,
-    "roomy": 1
+   "habits": [],
+   "perMonth": 105.401662,
+   "year": {
+    "compact": 576,
+    "roomy": 614
    },
-   "freight": 4.412,
-   "steps": [
-    -0.997,
-    -1.373,
-    -0.864,
-    -1.079
-   ]
+   "young": 84
   },
   {
    "size": "magpie",
-   "pack": "roomy",
-   "parcels": {
+   "counts": {
     "compact": 813,
     "roomy": 498
    },
-   "hurtPer100": {
-    "compact": 18.6,
-    "roomy": 6.17
-   },
-   "roomyWorth": {
-    "value": 7.17,
-    "low": 4.59,
-    "high": 9.61
-   },
    "why": "the hurt baths that it saves are worth more than its freight",
-   "stands": true,
+   "found": {
+    "per100": {
+     "compact": 18.583633,
+     "roomy": 6.179439
+    },
+    "apart": {
+     "value": 0.124042,
+     "low": 0.091902,
+     "high": 0.156222
+    },
+    "freight": 2.528617
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": 3.954,
-     "low": 1.42,
-     "high": 6.289
+     "counts": {
+      "compact": 485,
+      "roomy": 164
+     },
+     "apart": {
+      "value": 0.083654,
+      "low": 0.050921,
+      "high": 0.114557
+     },
+     "freight": 2.530726
     },
     {
      "name": "Slow River Tin",
-     "value": 10.344,
-     "low": 6.309,
-     "high": 14.146
+     "counts": {
+      "compact": 328,
+      "roomy": 332
+     },
+     "apart": {
+      "value": 0.163953,
+      "low": 0.111908,
+      "high": 0.215537
+     },
+     "freight": 2.526353
     }
    ],
-   "turnsAt": 20.317,
-   "months": 2.419,
-   "now": {
-    "compact": 45,
-    "roomy": 132,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
+   "silent": {
+    "compact": {
+     "value": 0.244479,
+     "low": 0.199089,
+     "high": 0.278207
+    },
+    "roomy": {
+     "value": 0.080284,
+     "low": 0.040759,
+     "high": 0.117331
     }
    },
-   "young": 86,
-   "lost": {
-    "compact": 8,
-    "roomy": 1
+   "habits": [
+    {
+     "name": "Slow River Tin",
+     "since": "2026-12-02",
+     "before": {
+      "compact": 329,
+      "roomy": 238
+     },
+     "after": {
+      "compact": 4,
+      "roomy": 151
+     }
+    }
+   ],
+   "perMonth": 126.481994,
+   "year": {
+    "compact": 848,
+    "roomy": 572
    },
-   "freight": 2.525,
-   "steps": [
-    6.939,
-    8.716,
-    5.383,
-    5.044
-   ]
+   "young": 86
   },
   {
    "size": "crow",
-   "pack": "roomy",
-   "parcels": {
+   "counts": {
     "compact": 486,
     "roomy": 520
    },
-   "hurtPer100": {
-    "compact": 18.68,
-    "roomy": 5.24
-   },
-   "roomyWorth": {
-    "value": 6.7,
-    "low": 4.14,
-    "high": 9.39
-   },
    "why": "the hurt baths that it saves are worth more than its freight",
-   "stands": true,
+   "found": {
+    "per100": {
+     "compact": 18.893621,
+     "roomy": 5.311835
+    },
+    "apart": {
+     "value": 0.135818,
+     "low": 0.104511,
+     "high": 0.172332
+    },
+    "freight": 3.773697
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": 2.004,
-     "low": -0.182,
-     "high": 4.79
+     "counts": {
+      "compact": 253,
+      "roomy": 259
+     },
+     "apart": {
+      "value": 0.074712,
+      "low": 0.047595,
+      "high": 0.114866
+     },
+     "freight": 3.765557
     },
     {
      "name": "Slow River Tin",
-     "value": 11.434,
-     "low": 7.115,
-     "high": 15.544
+     "counts": {
+      "compact": 232,
+      "roomy": 259
+     },
+     "apart": {
+      "value": 0.197307,
+      "low": 0.143482,
+      "high": 0.251212
+     },
+     "freight": 3.778372
     }
    ],
-   "turnsAt": 28.149,
-   "months": 3.479,
-   "now": {
-    "compact": 76,
-    "roomy": 71,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
+   "silent": {
+    "compact": {
+     "value": 0.261934,
+     "low": 0.214516,
+     "high": 0.299019
+    },
+    "roomy": {
+     "value": 0.097074,
+     "low": 0.058774,
+     "high": 0.136698
     }
    },
-   "young": 81,
-   "lost": {
-    "compact": 4,
-    "roomy": 1
+   "habits": [],
+   "perMonth": 96.969529,
+   "year": {
+    "compact": 541,
+    "roomy": 559
    },
-   "freight": 3.783,
-   "steps": [
-    -5.707,
-    1.532,
-    6.092,
-    6.291
-   ]
+   "young": 81
   },
   {
    "size": "heron",
-   "pack": "undecided",
-   "parcels": {
+   "counts": {
     "compact": 12,
     "roomy": 694
    },
-   "hurtPer100": {
-    "compact": 17.06,
-    "roomy": 6.73
-   },
-   "roomyWorth": {
-    "value": 4.29,
-    "low": -5.16,
-    "high": 17.91
-   },
    "why": "only 12 compact and 694 roomy, and 50 of each are needed",
-   "stands": null,
+   "found": {
+    "per100": {
+     "compact": 18.323963,
+     "roomy": 6.943623
+    },
+    "apart": {
+     "value": 0.113803,
+     "low": -0.015459,
+     "high": 0.298353
+    },
+    "freight": 3.770572
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": -1.593,
-     "low": -4.583,
-     "high": 10.463
+     "counts": {
+      "compact": 6,
+      "roomy": 359
+     },
+     "apart": {
+      "value": 0.033645,
+      "low": -0.009374,
+      "high": 0.206928
+     },
+     "freight": 3.796302
     },
     {
      "name": "Slow River Tin",
-     "value": 10.768,
-     "low": -6.527,
-     "high": 29.146
+     "counts": {
+      "compact": 6,
+      "roomy": 333
+     },
+     "apart": {
+      "value": 0.202164,
+      "low": -0.029663,
+      "high": 0.44637
+     },
+     "freight": 3.741578
     }
    ],
-   "turnsAt": 36.47,
-   "months": 12.363,
-   "now": {
-    "compact": 58,
-    "roomy": 47,
-    "since": "2027-01-26",
-    "before": {
-     "compact": 9,
-     "roomy": 700
+   "silent": null,
+   "habits": [
+    {
+     "name": "Grumley Enamel",
+     "since": "2027-01-26",
+     "before": {
+      "compact": 4,
+      "roomy": 363
+     },
+     "after": {
+      "compact": 28,
+      "roomy": 4
+     }
+    },
+    {
+     "name": "Slow River Tin",
+     "since": "2027-01-26",
+     "before": {
+      "compact": 5,
+      "roomy": 335
+     },
+     "after": {
+      "compact": 29,
+      "roomy": 1
+     }
     }
+   ],
+   "perMonth": 67.457064,
+   "year": {
+    "compact": 66,
+    "roomy": 705
    },
-   "young": 54,
-   "lost": {
-    "compact": 0,
-    "roomy": 6
-   },
-   "freight": 3.767,
-   "steps": [
-    -9.606,
-    -8.721,
-    -2.91,
-    4.551
-   ]
+   "young": 54
   },
   {
    "size": "goose",
-   "pack": "undecided",
-   "parcels": {
+   "counts": {
     "compact": 25,
     "roomy": 31
    },
-   "hurtPer100": {
-    "compact": 5.86,
-    "roomy": 4.14
-   },
-   "roomyWorth": {
-    "value": -4.99,
-    "low": -13.86,
-    "high": 5.56
-   },
    "why": "only 25 compact and 31 roomy, and 50 of each are needed",
-   "stands": null,
+   "found": {
+    "per100": {
+     "compact": 5.523823,
+     "roomy": 4.652979
+    },
+    "apart": {
+     "value": 0.008708,
+     "low": -0.104563,
+     "high": 0.143076
+    },
+    "freight": 6.322419
+   },
    "workshops": [
     {
      "name": "Grumley Enamel",
-     "value": -6.177,
-     "low": -12.027,
-     "high": 2.513
+     "counts": {
+      "compact": 9,
+      "roomy": 16
+     },
+     "apart": {
+      "value": 0.001265,
+      "low": -0.07919,
+      "high": 0.112253
+     },
+     "freight": 6.373103
     },
     {
      "name": "Slow River Tin",
-     "value": -3.942,
-     "low": -15.867,
-     "high": 9.806
+     "counts": {
+      "compact": 16,
+      "roomy": 15
+     },
+     "apart": {
+      "value": 0.01525,
+      "low": -0.140105,
+      "high": 0.189532
+     },
+     "freight": 6.277879
     }
    ],
-   "turnsAt": 368.116,
-   "months": 51.277,
-   "now": {
-    "compact": 7,
-    "roomy": 1,
-    "since": null,
-    "before": {
-     "compact": 0,
-     "roomy": 0
-    }
+   "silent": null,
+   "habits": [],
+   "perMonth": 5.58212,
+   "year": {
+    "compact": 30,
+    "roomy": 33
    },
-   "young": 5,
-   "lost": {
-    "compact": 0,
-    "roomy": 1
+   "young": 5
+  }
+ ],
+ "steps": {
+  "wren": [
+   {
+    "apart": 0.045792,
+    "freight": 5.665301
    },
-   "freight": 6.332,
-   "steps": [
-    -4.451,
-    -8.587,
-    -3.964,
-    -3.389
-   ]
+   {
+    "apart": 0.03685,
+    "freight": 5.72267
+   },
+   {
+    "apart": 0.001536,
+    "freight": 5.72267
+   },
+   {
+    "apart": 0.001775,
+    "freight": 5.733419
+   }
+  ],
+  "robin": [
+   {
+    "apart": 0.105511,
+    "freight": 6.915147
+   },
+   {
+    "apart": 0.116064,
+    "freight": 6.92197
+   },
+   {
+    "apart": 0.097207,
+    "freight": 6.92197
+   },
+   {
+    "apart": 0.098994,
+    "freight": 6.899557
+   }
+  ],
+  "starling": [
+   {
+    "apart": 0.043414,
+    "freight": 4.383151
+   },
+   {
+    "apart": 0.038303,
+    "freight": 4.360391
+   },
+   {
+    "apart": 0.04483,
+    "freight": 4.360391
+   },
+   {
+    "apart": 0.041411,
+    "freight": 4.309108
+   }
+  ],
+  "magpie": [
+   {
+    "apart": 0.123047,
+    "freight": 2.65876
+   },
+   {
+    "apart": 0.14576,
+    "freight": 2.653125
+   },
+   {
+    "apart": 0.103026,
+    "freight": 2.653125
+   },
+   {
+    "apart": 0.098683,
+    "freight": 2.65286
+   }
+  ],
+  "crow": [
+   {
+    "apart": -0.024578,
+    "freight": 3.790354
+   },
+   {
+    "apart": 0.068203,
+    "freight": 3.788074
+   },
+   {
+    "apart": 0.126665,
+    "freight": 3.788074
+   },
+   {
+    "apart": 0.129281,
+    "freight": 3.793112
+   }
+  ],
+  "heron": [
+   {
+    "apart": -0.074964,
+    "freight": 3.759258
+   },
+   {
+    "apart": -0.059781,
+    "freight": 4.058351
+   },
+   {
+    "apart": 0.014728,
+    "freight": 4.058351
+   },
+   {
+    "apart": 0.098943,
+    "freight": 3.166559
+   }
+  ],
+  "goose": [
+   {
+    "apart": 0.022321,
+    "freight": 6.192545
+   },
+   {
+    "apart": -0.021552,
+    "freight": 6.905884
+   },
+   {
+    "apart": 0.037716,
+    "freight": 6.905884
+   },
+   {
+    "apart": 0.047742,
+    "freight": 7.113277
+   }
+  ]
+ },
+ "changes": [
+  {
+   "name": "Slow River Tin",
+   "size": "heron",
+   "pack": "roomy",
+   "since": "2026-09-01",
+   "before": 6.060606,
+   "after": 20.740741
   }
  ],
  "invoice": {
-  "name": "dropwell-2027-02.csv",
   "lines": 292,
   "judged": 204,
   "wrong": 84,
-  "notJudged": {
-   "before-rule": 2,
-   "no-rule": 76,
-   "two-boxes": 2,
-   "no-box": 4,
-   "unknown-size": 1,
-   "other-box": 1
+  "rest": {
+   "notJudged": {
+    "before-rule": 2,
+    "no-rule": 76,
+    "two-boxes": 2,
+    "no-box": 4,
+    "unknown-size": 1,
+    "other-box": 1
+   },
+   "doubtful": 0,
+   "nobody": 0
   },
-  "doubtful": 0,
   "ask": [
    {
     "supplier": "Grumley Enamel",
     "size": "robin",
     "rule": "compact",
-    "n": 31,
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
     "slipSaysRule": 2,
     "dollars": 207.21,
-    "hurtDollars": -71.089
-   },
-   {
-    "supplier": "Grumley Enamel",
-    "size": "wren",
-    "rule": "compact",
-    "n": 11,
-    "slipSaysRule": 1,
-    "dollars": 59.83,
-    "hurtDollars": -0.429
+    "hurtDollars": -66.316382
    },
    {
     "supplier": "Grumley Enamel",
     "size": "crow",
     "rule": "roomy",
-    "n": 11,
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
     "slipSaysRule": 0,
     "dollars": -39.1,
-    "hurtDollars": 115.315
+    "hurtDollars": 64.103088
+   },
+   {
+    "supplier": "Grumley Enamel",
+    "size": "wren",
+    "rule": "compact",
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "slipSaysRule": 1,
+    "dollars": 59.83,
+    "hurtDollars": 5.104586
+   },
+   {
+    "supplier": "Slow River Tin",
+    "size": "crow",
+    "rule": "roomy",
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
+    "slipSaysRule": 8,
+    "dollars": -37.58,
+    "hurtDollars": 153.899162
    },
    {
     "supplier": "Grumley Enamel",
     "size": "magpie",
     "rule": "roomy",
-    "n": 10,
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
     "slipSaysRule": 1,
     "dollars": -22.72,
-    "hurtDollars": 96.954
-   },
-   {
-    "supplier": "Slow River Tin",
-    "size": "crow",
-    "rule": "roomy",
-    "n": 10,
-    "slipSaysRule": 8,
-    "dollars": -37.58,
-    "hurtDollars": 104.832
+    "hurtDollars": 65.249895
    },
    {
     "supplier": "Slow River Tin",
     "size": "wren",
     "rule": "compact",
-    "n": 7,
+    "parcels": [
+     "",
+     "",
+     "",
+     "",
+     "",
+     "",
+     ""
+    ],
     "slipSaysRule": 0,
     "dollars": 35.85,
-    "hurtDollars": -0.273
+    "hurtDollars": -5.066382
    },
    {
     "supplier": "Slow River Tin",
     "size": "robin",
     "rule": "compact",
-    "n": 4,
+    "parcels": [
+     "",
+     "",
+     "",
+     ""
+    ],
     "slipSaysRule": 0,
     "dollars": 26.74,
-    "hurtDollars": -9.173
+    "hurtDollars": -9.737602
    }
   ]
  },
  "monday": {
   "complete": {
-   "week": "2027-W03",
    "from": "2027-01-18",
    "to": "2027-01-24",
    "complete": true,
    "parcels": 85,
-   "compact": 34,
-   "roomy": 50,
-   "unknown": 1,
-   "judged": 0,
-   "asTheRule": 0,
    "hurt": 10,
-   "hurtPer100": 11.76,
    "hurtDollars": 780,
-   "freightDollars": 0,
-   "sizes": {
-    "wren": {
-     "parcels": 14,
-     "compact": 7,
-     "roomy": 6,
-     "unknown": 1,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 2
-    },
-    "robin": {
-     "parcels": 16,
-     "compact": 8,
-     "roomy": 8,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 1
-    },
-    "starling": {
-     "parcels": 16,
-     "compact": 8,
-     "roomy": 8,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 1
-    },
-    "magpie": {
-     "parcels": 18,
-     "compact": 4,
-     "roomy": 14,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 0
-    },
-    "crow": {
-     "parcels": 13,
-     "compact": 7,
-     "roomy": 6,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 4
-    },
-    "heron": {
-     "parcels": 8,
-     "compact": 0,
-     "roomy": 8,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 2
-    },
-    "goose": {
-     "parcels": 0,
-     "compact": 0,
-     "roomy": 0,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 0
-    }
-   }
+   "otherBox": 0,
+   "freight": 0,
+   "otherHurtDollars": 0,
+   "usual": 5.652174
   },
   "newest": {
-   "week": "2027-W08",
    "from": "2027-02-22",
    "to": "2027-02-28",
    "complete": false,
    "parcels": 144,
-   "compact": 66,
-   "roomy": 69,
-   "unknown": 9,
-   "judged": 101,
-   "asTheRule": 59,
    "hurt": 0,
-   "hurtPer100": 0,
    "hurtDollars": 0,
-   "freightDollars": 131.69,
-   "sizes": {
-    "wren": {
-     "parcels": 18,
-     "compact": 8,
-     "roomy": 10,
-     "unknown": 0,
-     "judged": 18,
-     "asTheRule": 8,
-     "hurt": 0
-    },
-    "robin": {
-     "parcels": 49,
-     "compact": 27,
-     "roomy": 18,
-     "unknown": 4,
-     "judged": 45,
-     "asTheRule": 27,
-     "hurt": 0
-    },
-    "starling": {
-     "parcels": 22,
-     "compact": 5,
-     "roomy": 15,
-     "unknown": 2,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 0
-    },
-    "magpie": {
-     "parcels": 20,
-     "compact": 4,
-     "roomy": 15,
-     "unknown": 1,
-     "judged": 19,
-     "asTheRule": 15,
-     "hurt": 0
-    },
-    "crow": {
-     "parcels": 20,
-     "compact": 10,
-     "roomy": 9,
-     "unknown": 1,
-     "judged": 19,
-     "asTheRule": 9,
-     "hurt": 0
-    },
-    "heron": {
-     "parcels": 14,
-     "compact": 11,
-     "roomy": 2,
-     "unknown": 1,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 0
-    },
-    "goose": {
-     "parcels": 1,
-     "compact": 1,
-     "roomy": 0,
-     "unknown": 0,
-     "judged": 0,
-     "asTheRule": 0,
-     "hurt": 0
-    }
-   }
-  },
-  "usual": 5.652
+   "otherBox": 42,
+   "freight": 131.69,
+   "otherHurtDollars": 93.275101,
+   "usual": 5.652174
+  }
  }
-} as const;
+};

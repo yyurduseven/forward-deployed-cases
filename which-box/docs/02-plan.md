@@ -51,13 +51,13 @@ A separate agent attacked the plan before a line was built. It worked with the r
 
 > Heron: both workshops switched on January 26. Since then 57 compact and 5 roomy went out, before that only 9 compact in the whole year. Nobody approved it. The 30-day cut removes exactly the new practice. The plan prints "undecided", and every heron stays compact.
 
-**Changed:** "undecided" says what goes on meanwhile. If the habit changed not long ago and nobody approved it, the line for this size says so, with the day. And if a box was only used in months in which the other one was not, the range has to be so wide that nobody can decide on it.
+**Changed:** "undecided" says what goes on meanwhile. If the habit changed not long ago and nobody approved it, the line for this size says so, with the day. And if a box was only used in months in which the other one was not, the range has to be so wide that nobody can decide on it. (It was not, see step 8.)
 
 ### 2. The roomy pack is not one thing all year
 
 > Slow River, roomy heron: 15 hurt of 220 before October 1, 25 of 113 after. Grumley, same box, same winter: 5 of 260, then 2 of 99.
 
-**Changed:** we do not know what happened there, and a model that averages it hides it. The page has a question for Agnes: "What changed in the roomy box around October 1?" It is asked before anybody calls that box the gentle one.
+**Changed:** we do not know what happened there, and a model that averages it hides it. The page has a question for Agnes: "What changed in the roomy box around October 1?" It is asked before anybody calls that box the gentle one. (We forgot it, and the reviewer noticed. Now the program looks for such things by itself.)
 
 ### 3. One "undecided" hides two workshops
 
