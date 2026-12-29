@@ -20,7 +20,7 @@ test('the shelf in the middle: one in front of it is carried aside, and then it 
 });
 test('the way out goes past as few shelves as possible, and not through a wall', () => {
   const w = new Ways(three), at = (x: number, y: number): number => y * three.width + x, full = new Set([2, 3, 4].flatMap(y => [3, 4, 5, 6].map(x => at(x, y)))), dig = (x: number, y: number): string | null => { const d = w.dig(at(x, y), [at(4, 7)], c => full.has(c)); return d && d.places.map(c => `${c % three.width},${Math.floor(c / three.width)}`).join(' '); };
-  assert.equal(dig(3, 3), '', 'this one stands on the aisle'); assert.equal(dig(4, 3)!.split(' ').length, 1); full.delete(at(4, 2)); assert.equal(dig(4, 3), '4,2', 'where one is missing already');
+  assert.equal(dig(3, 3), '', 'this one stands on the aisle'); assert.equal(dig(4, 3)!.split(' ').length, 1); full.delete(at(4, 2)); assert.equal(dig(4, 3), '4,2', 'where one is missing already'); full.add(at(4, 2)); full.delete(at(3, 3)); assert.equal(dig(4, 3), '3,3', 'and there, too, although it is the last side to be looked at');
   const walls = hall('walls', '#######', '#P....#', '#######', '#SSS..#', '#######'), v = new Ways(walls); assert.equal(v.dig(3 * 7 + 1, [1 * 7 + 1], () => true), null, 'the other half of a hall');
 });
 test('a hall without rows behind rows does not know any of this', () => { for (const name of ['potting-shed', 'seed-room', 'long-hall', 'two-doors', 'main-floor']) { const map = mapOf(name), y = map.rows.findIndex(r => r.includes('.')); let kept = 0; watch(map, day(map, [{ id: 'R1', x: map.rows[y]!.indexOf('.'), y, facing: 'E', battery: 500 }], [{ id: 'O1', shelf: 'S1', table: 'P1', at: 1, due: 500 }]), (_, s) => { kept += s.work.kept.size; }); assert.equal(kept, 0, name); } });
@@ -36,6 +36,10 @@ export function deepDay(seed: number, map: FloorMap): Day {
 }
 test('sixty halls with rows three to five deep: nobody crashes, nearly everything is in time, and nobody is shut in', () => {
   let orders = 0, inTime = 0, stuck = 0; for (let s = 1; s <= 60; s++) { const map = deep(s), v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []], `hall ${s}`); orders += v.orders; inTime += v.inTime; if ((v.longest?.steps ?? 0) > 150) stuck++; } assert.ok(inTime / orders > 0.965, `${inTime} of ${orders}`); assert.ok(stuck <= 1, `${stuck} halls with somebody shut in`);
+});
+test('six halls of 1,200 in which somebody was shut in with a shelf on the back: by its own last shelf, or by somebody else', () => { for (const s of [58, 156, 880, 412, 733, 945]) { const map = deep(s), v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []]); assert.ok((v.longest?.steps ?? 0) < 100, `hall ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps`); } });
+test('nobody sets out for the one behind before the one in front is on somebody\'s back', () => {
+  let early = 0, lifted = 0; const r = watch(three, day(three, [{ id: 'R1', x: 1, y: 6, facing: 'N', battery: 500 }, { id: 'R2', x: 8, y: 6, facing: 'N', battery: 500 }], [{ id: 'O1', shelf: 'S6', table: 'P1', at: 1, due: 300 }]), (_, s) => { if (s.sight.turtles.some(t => t.shelf !== null)) lifted = 1; if (!lifted && [...s.work.trips.values()].some(t => t.shelf === 'S6')) early++; }); assert.equal(early, 0); assert.equal(judge(r).inTime, 1);
 });
 test('nobody lifts a shelf that cannot get out, and no place in front of a wanted one is filled', () => {
   for (const s of [3, 8, 14, 21, 33]) { const map = deep(s); let lifts = 0; const r = watch(map, deepDay(s, map), (now, st) => { for (const t of st.work.trips.values()) if (t.place !== null) assert.ok(!st.work.kept.has(t.place) || st.sight.turtles.some(x => x.list.some(i => i.what === 'put')), `hall ${s}, step ${now}: ${t.shelf} is on its way to a place that has to stay free`); }); for (const e of r.events) if (e.kind === 'lifted') lifts++; assert.ok(lifts > 5); }

@@ -36,3 +36,4 @@
 {"at":"2026-12-29T23:04:06.741Z","step":10,"event":"start","note":"the sealed exam, for the first time"}
 {"at":"2026-12-29T23:05:40.898Z","step":10,"event":"note","note":"first run: 10 days, nobody crashed, 292 of 319 doable orders in time, 25 given up that could be done. The seals are open now"}
 {"at":"2026-12-29T23:13:24.913Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions, with the seals open"}
+{"at":"2026-12-29T23:38:57.005Z","step":10,"event":"resume","note":"ten questions. In the first one the doorkeeper itself drives shelves into shelves"}

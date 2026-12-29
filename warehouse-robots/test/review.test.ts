@@ -62,7 +62,7 @@ test('five robots, four chargers, all of them nearly empty: whoever is full make
 });
 
 test('the green door: people give a list of cells, and nobody stands in them, not even to wait', () => {
-  const stood = (keepFree: Cell[]): Map<number, number> => { const n = new Map<number, number>(); for (const s of [3, 8, 13, 18, 23]) run(made(s, { trouble: 0, map: 'two-doors', robots: 10, busy: 0.9 }), start => { const st = new Steering(start, keepFree); return (now, reports) => { const out = st.step(now, reports); for (const t of st.sight.turtles) if (t.list.length === 0 && start.map.rows[Math.floor(t.cell / 32)]![t.cell % 32] === '.') n.set(t.cell, (n.get(t.cell) ?? 0) + 1); return out; }; }); return n; };
+  const stood = (keepFree: Cell[]): Map<number, number> => { const n = new Map<number, number>(); for (const s of [3, 8, 13, 18, 23]) run(made(s, { trouble: 0, map: 'two-doors', robots: 10, busy: 0.9 }), start => { const st = new Steering(start, { keepFree }); return (now, reports) => { const out = st.step(now, reports); for (const t of st.sight.turtles) if (t.list.length === 0 && start.map.rows[Math.floor(t.cell / 32)]![t.cell % 32] === '.') n.set(t.cell, (n.get(t.cell) ?? 0) + 1); return out; }; }); return n; };
   // the four cells in which they like to wait most are now the ones that have to be free
   const free = stood([]), worst = [...free].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => c), kept = stood(worst.map(c => [c % 32, Math.floor(c / 32)])), sum = (m: Map<number, number>): number => worst.reduce((s, c) => s + (m.get(c) ?? 0), 0); assert.ok(sum(free) > 100 && sum(kept) < sum(free) / 4, `${sum(free)} steps without the list, ${sum(kept)} with it`);
 });

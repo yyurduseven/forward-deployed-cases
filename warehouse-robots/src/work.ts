@@ -9,7 +9,7 @@ import type { Leg, Ways } from './ways.ts';
 
 /** One robot, one shelf. The orders are looked up when they are needed: whoever wants this shelf while it is on its way, gets it. */
 export type Trip = { robot: string; shelf: string; stage: 'fetch' | 'bring' | 'pack' | 'back'; table: string | null; place: number | null };
-export type Sad = { order: string; since: number; /** Said to the people, so the customer can be called. */ said: number | null; /** Packed after all. */ after: number | null };
+export type Sad = { order: string; since: number; /** Said to the people, so the customer can be called. */ said: number | null; /** Packed after all. */ after: number | null; /** Since when it looks as if it would make it after all. */ good: number | null };
 
 /** Driving takes longer than the shortest way: somebody is always in it. */
 const SLOW = 1.2;
@@ -17,12 +17,16 @@ const SLOW = 1.2;
 const CHANGE = 5;
 /** So many steps before the promised time an order has to be done in our plan. */
 const SPARE = 4;
+/** Three times as long as packing takes: then nobody packs at this table. And after so many steps we try it again. */
+const NOBODY = 3 * NUMBERS.pack, AGAIN = 200;
 /** Battery that is never planned with. */
 const RESERVE = 30;
 
 type Free = { t: Turtle; at: number; cell: number; battery: number };
 type Job = { shelf: string; free: Free; begins: number; ends: number; length: number; at: Map<string, number>; orders: string[]; tidy: boolean };
 type Open = Order & { since: number };
+
+export type SavedWork = { trips: Trip[]; sad: Sad[]; expected: [string, number][]; charging: [string, number][]; next: number; left: string[]; jobs: { begins: number; orders: string[]; robot: string }[]; changes: number; known: number; empty: [string, number][]; waits: [string, { orders: number; since: number }][] };
 
 export class Work {
   readonly start: Start;
@@ -39,8 +43,18 @@ export class Work {
   readonly #tables: Map<string, number>;
   #next = 0; #left = new Set<string>(); #jobs: Job[] = []; #changes = -1; #known = 0;
 
-  constructor(start: Start, sight: Sight, ways: Ways) {
+  /** Tables at which a robot has waited for nothing: nobody packs there. With the step in which we have noticed it. */
+  readonly empty = new Map<string, number>();
+  /** Who stands at a table, for how many orders, and since when nothing has happened. */
+  readonly #waits = new Map<string, { orders: number; since: number }>();
+  save(): SavedWork { return { trips: [...this.trips.values()], sad: [...this.sad.values()], expected: [...this.expected], charging: [...this.charging], next: this.#next, left: [...this.#left], jobs: this.#jobs.map(j => ({ begins: j.begins, orders: j.orders, robot: j.free.t.id })), changes: this.#changes, known: this.#known, empty: [...this.empty], waits: [...this.#waits] }; }
+
+  constructor(start: Start, sight: Sight, ways: Ways, saved?: SavedWork) {
     this.start = start; this.sight = sight; this.ways = ways; const w = start.map.width;
+    if (saved) {
+      const fill = <K, V>(m: Map<K, V>, all: [K, V][]): void => { for (const [k, v] of all) m.set(k, v); }; fill(this.trips, saved.trips.map(t => [t.robot, t])); fill(this.sad, saved.sad.map(s => [s.order, s])); fill(this.expected, saved.expected); fill(this.charging, saved.charging); fill(this.empty, saved.empty); fill(this.#waits, saved.waits);
+      this.#next = saved.next; this.#left = new Set(saved.left); this.#changes = saved.changes; this.#known = saved.known; this.#jobs = saved.jobs.map(j => ({ begins: j.begins, orders: j.orders, free: { t: sight.turtles.find(t => t.id === j.robot)! } }) as Job);
+    }
     this.#tables = new Map(start.tables.map(t => [t.id, t.y * w + t.x]));
     const cells = Array.from({ length: ways.size }, (_, c) => c); this.chargers = cells.filter(c => letterAt(start.map, ...cellOf(c, w)) === 'C'); this.places = cells.filter(c => ways.kind[c] === 2);
     const out = ways.table([...this.#tables.values()], true, true, false); this.#deep = this.places.some(p => Math.min(out[p * 4]!, out[p * 4 + 1]!, out[p * 4 + 2]!, out[p * 4 + 3]!) >= FAR);
@@ -52,7 +66,16 @@ export class Work {
   /** What the keeper wants to see in a battery before it lets a robot with a shelf come here. Whoever plans with less, stands still on the way. */
   #least(cell: number): number { return ENOUGH(this.#home(cell, true) + 2, true); }
   /** Open orders for a shelf, the most urgent first. */
-  wanted(shelf: string): Open[] { return [...this.sight.orders.values()].filter(o => o.shelf === shelf).sort((a, b) => a.due - b.due); }
+  wanted(shelf: string): Open[] { return [...this.sight.orders.values()].filter(o => o.shelf === shelf && !this.nobodyAt(o.table)).sort((a, b) => a.due - b.due); }
+  /** Nobody packs there, as far as we know. After a while somebody tries it again. */
+  nobodyAt(table: string): boolean { const since = this.empty.get(table); return since !== undefined && this.sight.now - since < AGAIN; }
+  /** A packer needs a few steps for an order. If nothing at all happens for much longer than that, there is no packer: she has gone home, or to lunch. */
+  #look(now: number): void {
+    for (const t of this.sight.turtles) {
+      const trip = this.trips.get(t.id), orders = trip?.stage === 'pack' && t.state === 'works' && t.list.length === 0 && t.cell === this.table(trip.table!) && t.shelf === trip.shelf ? this.wanted(trip.shelf).filter(o => o.table === trip.table).length : 0, old = this.#waits.get(t.id);
+      if (orders === 0) this.#waits.delete(t.id); else if (old?.orders !== orders) this.#waits.set(t.id, { orders, since: now }); else if (now - old.since > NOBODY) { this.empty.set(trip!.table!, now); this.#waits.delete(t.id); this.#next = 0; }
+    }
+  }
 
   /** Shelf places that have to stay empty, because a shelf from behind is carried out through them. */
   readonly kept = new Set<number>();
@@ -65,19 +88,29 @@ export class Work {
   /** Where a shelf is wanted that nobody can carry out, because other shelves stand around it. "There is no way" is not the end: somebody carries another one aside first. */
   dig(): void {
     this.kept.clear(); this.#behind.clear(); this.#front.clear(); this.#shut.clear(); if (!this.#deep) return; const { sight, ways } = this;
-    const look = (cell: number, goals: number[], mine: Trip | undefined): { front: string[]; steps: number } | null => {
+    const look = (cell: number, goals: number[], mine: Trip | undefined, need = -1): { front: string[]; steps: number } | null => {
       const far = ways.table(goals, true, true, false); if (Math.min(far[cell * 4]!, far[cell * 4 + 1]!, far[cell * 4 + 2]!, far[cell * 4 + 3]!) < FAR) return null;
-      const out = ways.dig(cell, goals, this.#full(mine)); if (!out) return null; for (const p of out.places) this.kept.add(p); return { front: out.places.flatMap(p => sight.standing.get(p) ?? []).reverse(), steps: out.steps };
+      const out = ways.dig(cell, goals, this.#full(mine)); if (!out) return null; if (need >= 0 && free.filter(p => !this.kept.has(p) && !out.places.includes(p)).length < need) return null;
+      for (const p of out.places) this.kept.add(p); return { front: out.places.flatMap(p => this.#shelfAt(p) ?? []).reverse(), steps: out.steps };
     };
-    for (const shelf of new Set([...sight.orders.values()].sort((a, b) => a.due - b.due).map(o => o.shelf))) { const cell = sight.where.get(shelf); if (cell === undefined || ways.kind[cell] !== 2) continue; const found = look(cell, [this.table(this.wanted(shelf)[0]!.table)], undefined); if (found) { this.#behind.set(shelf, found); if (found.front[0]) this.#front.add(found.front[0]); } }
-    // and a shelf that is on its way out already, or on its way in
+    const free = [...this.#reach(this.#full())].filter(c => ways.kind[c] === 2 && !sight.closed.has(c));
+    // first the shelves that are on their way out already, or on their way in
     for (const t of sight.turtles) { const end = atTheEnd(t, this.start.map.width), trip = this.trips.get(t.id), way = trip?.stage === 'back' && trip.place !== null ? [trip.place] : []; if (end.loaded) for (const c of new Set([t.cell, end.cell, ...way])) if (ways.kind[c] === 2) { const shut = look(c, [...this.#tables.values()], trip)?.front[0]; if (shut) { this.#front.add(shut); this.#shut.add(shut); } } }
+    // Then those that are wanted, the most urgent first. But whoever has a shelf on the back needs a place for it: if all empty places were kept for ways out, it would stand at its table for ever
+    const need = sight.turtles.filter(t => t.state === 'works' && atTheEnd(t, this.start.map.width).loaded && (this.trips.get(t.id)?.place ?? null) === null).length;
+    for (const shelf of new Set([...sight.orders.values()].sort((a, b) => a.due - b.due).map(o => o.shelf))) { const cell = sight.where.get(shelf); if (cell === undefined || ways.kind[cell] !== 2) continue; const first = this.wanted(shelf)[0]; if (!first) continue; const found = look(cell, [this.table(first.table)], undefined, need); if (found) { this.#behind.set(shelf, found); if (found.front[0]) this.#front.add(found.front[0]); } }
   }
+
+  /** The shelf in this cell, or the one that a robot has been told to put there. In between, the place looks empty, and it is not. */
+  #shelfAt(cell: number): string | null { return this.sight.standing.get(cell) ?? this.sight.turtles.find(t => t.list.some(i => i.what === 'put' && i.cell === cell))?.shelf ?? null; }
+  /** Empty places through which a shelf from behind may be carried now. */
+  gaps(): number[] { return [...this.kept].filter(c => this.#shelfAt(c) === null); }
 
   /** At the beginning of a step: what has changed, and who begins something new. */
   step(now: number): void {
     const { sight } = this;
     for (const id of sight.packed) { const s = this.sad.get(id); if (s && s.after === null) s.after = now; }
+    this.#look(now);
     for (const [robot, trip] of this.trips) {
       const t = sight.turtles.find(t => t.id === robot)!;
       if (t.state === 'gone') { this.trips.delete(robot); this.#next = 0; } else if (t.state === 'works') this.#move(trip, t);
@@ -160,7 +193,7 @@ export class Work {
       frees.push({ t, at: time + NUMBERS.put, cell: trip.place ?? cell, battery });
     }
     for (const due of bound.values()) for (const [o, at] of due) this.expected.set(o, at);
-    const open = [...sight.orders.values()].filter(o => !bound.has(o.shelf)).sort((a, b) => a.due - b.due), left = new Set<string>(), limit = (o: Open): number => Math.min(o.due, last) - SPARE;
+    const open = [...sight.orders.values()].filter(o => !bound.has(o.shelf) && !this.nobodyAt(o.table)).sort((a, b) => a.due - b.due), left = new Set<string>(), limit = (o: Open): number => Math.min(o.due, last) - SPARE;
     const lone = [...sight.where].filter(([shelf, c]) => this.ways.kind[c] !== 2 && !bound.has(shelf)).map(([shelf]) => shelf);
     // whoever is wanted from behind has to wait until those in front of it are out of the way
     const serve = (o: Open, free: Free[], busy: Map<number, number>, jobs: Map<string, Job>, until = Infinity): number => { let from = now; for (const f of this.#behind.get(o.shelf)?.front ?? []) { if (!bound.has(f)) this.#give(f, [], free, busy, jobs, now, until, from); from = Math.max(from, jobs.get(f)?.ends ?? frees.find(x => this.trips.get(x.t.id)?.shelf === f)?.at ?? now); } return this.#give(o.shelf, [o], free, busy, jobs, now, until, from); };
@@ -205,7 +238,7 @@ export class Work {
     const seen = new Set<string>();
     let room = this.#deep ? [...this.#reach(this.#full())].filter(c => this.ways.kind[c] === 2 && !this.kept.has(c) && !this.sight.closed.has(c)).length - [...this.trips.values()].filter(t => t.place === null).length : 0;
     for (const j of this.#jobs.sort((a, b) => a.begins - b.begins)) {
-      const { t } = j.free; if (seen.has(t.id) || (this.#behind.get(j.shelf)?.front.length ?? 0) > 0) continue;
+      const { t } = j.free; if (seen.has(t.id)) continue;
       // nobody carries a shelf aside before it is its turn, or if there is no place to put it
       if (j.tidy && this.#placed(j.shelf) && (!this.#front.has(j.shelf) || room-- <= 0)) continue; seen.add(t.id);
       // it can begin as soon as its list is done. While it drives to a charger, that is never now
@@ -254,12 +287,12 @@ export class Work {
     for (const o of this.sight.orders.values()) {
       // the day can be over before the promised time
       const s = this.sad.get(o.id), at = this.expected.get(o.id) ?? FAR, last = Math.min(o.due, this.start.steps);
-      if (s?.said != null) continue;
+      if (s?.said != null) { s.good = at <= last ? s.good ?? now : null; continue; }
       // nobody gets there now, but somebody may be on the way to open it. There is time to wait for that, until five minutes before the promise
       if (at >= FAR && last - now > 180) continue;
       // twice in a row, and not only for the moment in which a door closes. But shortly before the end there is no second look
       if (at <= last) { if (s) this.sad.delete(o.id); if (now < last - 3) continue; }
-      const mine = s ?? { order: o.id, since: now, said: null, after: null }; this.sad.set(o.id, mine);
+      const mine = s ?? { order: o.id, since: now, said: null, after: null, good: null }; this.sad.set(o.id, mine);
       if (now - mine.since >= 12 || now >= last - 12) { mine.said = now; out.push(mine); }
     }
     return out;

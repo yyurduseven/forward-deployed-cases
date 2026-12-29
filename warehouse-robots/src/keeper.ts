@@ -5,7 +5,7 @@ import { atTheEnd, cellOf, quarters, side } from './sight.ts';
 import type { Item, Sight, Turtle } from './sight.ts';
 
 /** Why a robot does not get a cell. `who` has it. */
-export type No = { why: 'taken'; who: string } | { why: 'shelf' | 'closed' | 'battery' | 'wall' | 'full' | 'stopping' | 'dead' | 'nonsense' } | { why: 'pushed'; who: string };
+export type No = { why: 'taken'; who: string } | { why: 'shelf' | 'closed' | 'battery' | 'wall' | 'full' | 'stopping' | 'dead' | 'nonsense' | 'lost' } | { why: 'pushed'; who: string };
 export type Wish = { what: 'cell'; cell: number } | { what: 'lift' | 'put' };
 /** Steps from here to the nearest charger, turns included. */
 export type Home = (cell: number, facing: number, loaded: boolean) => number;
@@ -14,6 +14,8 @@ export type Home = (cell: number, facing: number, loaded: boolean) => number;
 export const NEAR = 3;
 /** The way to a charger can be a third longer than we think, and a little more. */
 export const ENOUGH = (steps: number, loaded: boolean): number => Math.ceil((steps * (loaded ? NUMBERS.loaded : NUMBERS.empty) * 4) / 3) + 8;
+
+export type SavedKeeper = { pushed: string[]; waitedFor: string[]; since: (number | null)[][] };
 
 export class Keeper {
   readonly map: FloorMap;
@@ -25,7 +27,11 @@ export class Keeper {
   /** Who has a cell. Worked out anew in every step from what was said, so nothing can be forgotten in here. */
   #has = new Map<number, Turtle>();
 
-  constructor(map: FloorMap, sight: Sight, home: Home) { this.map = map; this.sight = sight; this.home = home; }
+  constructor(map: FloorMap, sight: Sight, home: Home, saved?: SavedKeeper) {
+    this.map = map; this.sight = sight; this.home = home; if (!saved) return;
+    for (const r of saved.pushed) this.pushed.add(r); this.#waitedFor = new Set(saved.waitedFor); sight.turtles.forEach((t, i) => t.open.forEach((c, k) => { const since = saved.since[i]?.[k]; if (since != null) this.#since.set(c, since); }));
+  }
+  save(): SavedKeeper { return { pushed: [...this.pushed], waitedFor: [...this.#waitedFor], since: this.sight.turtles.map(t => t.open.map(c => this.#since.get(c) ?? null)) }; }
 
   /** Robots for which somebody has waited in the last step, or that were looking for a way to their charger. */
   #inTheWay = new Set<string>(); #waitedFor = new Set<string>();
@@ -57,6 +63,8 @@ export class Keeper {
 
   /** Asks for the next thing on a robot's list. Null is a yes, and then it has been said. */
   ask(t: Turtle, wish: Wish): No | null {
+    // whoever does not know where the shelves are moves nobody
+    if (this.sight.lost) return { why: 'lost' };
     if (t.state !== 'works') return { why: 'dead' };
     if (t.stopping !== null) return { why: 'stopping' };
     if (t.list.length >= NUMBERS.list) return { why: 'full' };

@@ -1,12 +1,17 @@
 // Puts the parts together. The floor calls this once after every step.
-import type { Cell, Command, MakeSteering, Report, Start } from '../floor/types.ts';
+import type { Cell, Command, MakeSteering, Order, Report, Start } from '../floor/types.ts';
+import { HALLS, nameOf } from './halls.ts';
+import type { Hall } from './halls.ts';
 import { Keeper, NEAR } from './keeper.ts';
-import type { No, Wish } from './keeper.ts';
+import type { No, SavedKeeper, Wish } from './keeper.ts';
 import { Sight, atTheEnd, cellOf, side, quarters } from './sight.ts';
-import type { Closed, Turtle } from './sight.ts';
+import type { Closed, SavedSight, Turtle } from './sight.ts';
 import { DEEP, FAR, Ways } from './ways.ts';
 import type { Body, Plan } from './ways.ts';
 import { Work } from './work.ts';
+import type { SavedWork } from './work.ts';
+
+type Saved = { sight: SavedSight; keeper: SavedKeeper; work: SavedWork; says: [string, string][]; called: [string, number][]; moved: [number, number][] };
 
 /** So many things on a list, and not more. Enough for the steps that a lost word takes. */
 export const AHEAD = 3;
@@ -30,23 +35,35 @@ export class Steering {
   /** The last step in which each robot had something on its list. */
   readonly #moved = new Map<number, number>(); #turn: Turtle | null = null;
 
-  /** `keepFree`: cells in which nobody may stand without need, such as the one in front of the green door. People make this list, by walking around and looking. */
-  constructor(start: Start, keepFree: readonly Cell[] = []) {
-    this.sight = new Sight(start); this.ways = new Ways(start.map); this.work = new Work(start, this.sight, this.ways);
+  /** Cells in which nobody may stand without need. */
+  readonly #free: Set<number>; readonly #hall: Hall | undefined;
+  /** The open orders, as the office knows them, if this program has just been started again with what it had saved. */
+  #again: readonly Order[] | null = null;
+
+  /** `keepFree`: people make this list, by walking around and looking. `listens`: somebody else steers. `saved`: what another one of us had saved. `open`: it was away for a while, and these are the open orders from the office. Without them it goes on in the next step. */
+  constructor(start: Start, { keepFree, listens = false, saved, open }: { keepFree?: readonly Cell[]; listens?: boolean; saved?: string; open?: readonly Order[] } = {}) {
+    const old = saved === undefined ? undefined : JSON.parse(saved) as Saved; this.sight = new Sight(start, { listens, ...(old ? { saved: old.sight } : {}) }); this.ways = new Ways(start.map); this.work = new Work(start, this.sight, this.ways, old?.work);
+    this.#hall = HALLS[start.map.name]; this.#free = new Set((keepFree ?? this.#hall?.keepFree ?? []).map(([x, y]) => y * start.map.width + x)); if (old) { for (const [k, v] of old.says) this.says.set(k, v); for (const [k, v] of old.called) this.called.set(k, v); for (const [k, v] of old.moved) this.#moved.set(k, v); this.#again = open ?? null; }
     const all = (cell: number, facing: number, loaded: boolean): number => { const near = this.ways.table(this.work.chargers, loaded)[cell * 4 + facing]!; return near === FAR ? this.ways.table(this.work.chargers, loaded, true)[cell * 4 + facing]! : near; };
-    this.keeper = new Keeper(start.map, this.sight, all);
+    this.keeper = new Keeper(start.map, this.sight, all, old?.keeper);
     // standing is free, but not everywhere: in front of a table, in a door and in a narrow aisle somebody else has to pass
     const { ways } = this; this.#costly = new Uint8Array(ways.size); this.#ends = ways.deadEnds(); this.#dead = this.#ends;
     for (let c = 0; c < ways.size; c++) if (ways.kind[c] === 1) this.#costly[c] = ways.around(c).some(n => this.#ends.has(n)) ? 2 : ways.out(c).length === 2 ? 1 : 0;
-    for (const [x, y] of keepFree) this.#costly[y * start.map.width + x] = 20;
+    for (const c of this.#free) this.#costly[c] = 8;
   }
+  /** What has to be on the disk before the commands of this step go out. With it, another one of us can go on. */
+  save(): string { const all: Saved = { sight: this.sight.save(), keeper: this.keeper.save(), work: this.work.save(), says: [...this.says], called: [...this.called], moved: [...this.#moved] }; return JSON.stringify(all); }
 
   step(now: number, reports: readonly Report[]): Command[] {
-    this.now = now; const { sight, ways, keeper, work } = this; sight.hear(now, reports);
+    this.now = now; const { sight, ways, keeper, work } = this; if (this.#again) { sight.wake(now, this.#again); this.called.clear(); } sight.hear(now, reports);
     for (const r of reports) if (r.kind === 'visit') this.called.delete(r.robot);
-    work.dig(); const lone = [...sight.standing.keys()].filter(c => ways.kind[c] !== 2), gaps = [...work.kept].filter(c => !sight.standing.has(c)), key = `${sight.changes} ${lone.join()} ${gaps.join()}`; if (key !== this.#changes) { this.#changes = key; ways.close(sight.closed.keys(), lone, gaps); this.#dead = ways.deadEnds([...sight.closed.keys(), ...lone]); }
-    keeper.begin(); this.#people(now); work.step(now);
-    for (const s of work.sayings(now)) { const late = work.late(s.order); keeper.cannot(s.order, late === null ? 'nobody can bring this shelf now' : `it would be packed ${Math.max(1, late)} steps too late`); }
+    if (sight.listens) { keeper.begin(); this.#people(now); for (const t of sight.turtles) this.says.set(t.id, t.state === 'gone' ? 'has been taken off the floor' : t.state === 'dead' ? 'is dead' : `${t.shelf ? `carries ${t.shelf}, and ` : ''}${t.doing}`); return []; }
+    work.dig(); const lone = [...sight.standing.keys()].filter(c => ways.kind[c] !== 2), gaps = work.gaps(), key = `${sight.changes} ${lone.join()} ${gaps.join()}`; if (key !== this.#changes) { this.#changes = key; ways.close(sight.closed.keys(), lone, gaps); this.#dead = ways.deadEnds([...sight.closed.keys(), ...lone]); }
+    keeper.begin();
+    // Whatever was said while we were away is lost. So everybody stops first, and we go on from where they really are
+    if (this.#again) { this.#again = null; for (const t of sight.turtles) keeper.stop(t); }
+    this.#people(now); work.step(now);
+    for (const s of work.sayings(now)) { const late = work.late(s.order), { table } = sight.orders.get(s.order)!; keeper.cannot(s.order, work.nobodyAt(table) ? `nobody packs at ${table}` : late === null ? 'nobody can bring this shelf now' : `it would be packed ${Math.max(1, late)} steps too late`); }
 
     this.#turn = this.#whoseTurn(now); const parked = new Set<number>(), bodies = sight.turtles.filter(t => t.state !== 'gone').map(t => this.#body(t, now, parked)).sort((a, b) => a.urgent - b.urgent || a.index - b.index), plans = ways.plan(bodies, this.#costly); this.#plans.clear(); for (const p of plans) this.#plans.set(p.index, p);
     for (const p of plans) this.#give(sight.turtles[p.index]!, p);
@@ -124,7 +141,7 @@ export class Steering {
   /** The truth about one robot, in the words of somebody who works there. */
   #sentence(t: Turtle, no: No | null, who: string | null): string {
     const { work, keeper, ways } = this, trip = work.trips.get(t.id), charger = work.charging.get(t.id);
-    if (t.state === 'dead') return 'is dead. Somebody is on the way';
+    if (t.state === 'dead') return 'is dead. Somebody is on the way'; if (this.sight.lost) return 'gets nothing from us. We do not know where the shelves are';
     if (keeper.pushed.has(t.id)) return t.stopping !== null || t.list.length > 0 ? 'was pushed. We have told it to stop' : 'was pushed. It stands still until somebody says that it is back';
     if (t.stopping !== null || no?.why === 'stopping') return 'stops, and thinks again';
     if (charger === t.cell) return t.shelf ? `charges, with ${t.shelf} on its back` : 'charges';
@@ -144,8 +161,10 @@ export class Steering {
   back(robot: string): void { this.keeper.back(robot); }
   /** The cells that it will drive over: what it has been told, and what we plan after that. */
   line(robot: string): number[] { const t = this.sight.turtles.find(t => t.id === robot)!, all = [t.cell, ...t.list.map(i => i.cell), ...(this.#plans.get(t.index)?.cells ?? [])]; return all.filter((c, i) => c !== all[i - 1]); }
-  /** The place of a robot in words that one can walk to. */
-  place(robot: string): string { const t = this.sight.turtles.find(t => t.id === robot)!, [x, y] = cellOf(t.cell, this.ways.map.width); return `row ${y}, cell ${x}`; }
+  /** A place in words that one can walk to. */
+  place(cell: number): string { const [x, y] = cellOf(cell, this.ways.map.width), name = nameOf(this.#hall, x, y); return `${name ? `${name}, ` : ''}row ${y}, cell ${x}`; }
+  /** Somebody has said that this cell has to be free at all times. */
+  hasToBeFree(cell: number): boolean { return this.#free.has(cell); }
 }
 export { NEAR };
 
