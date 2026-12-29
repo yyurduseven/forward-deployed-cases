@@ -73,7 +73,9 @@ function mount(root: HTMLElement) {
   const chooser = h('select', { 'data-k': 'day', change: e => { pick = Number((e.target as HTMLSelectElement).value); restart(); } }, ...DAYS.map((d, i) => h('option', { value: String(i), selected: i === pick }, `${d.title}, ${d.flights.length} planes`)));
   const play = h('button', { type: 'button', class: 'ap-main', 'data-k': 'play', click: () => { if (over) { restart(); playing = true; } else playing = !playing; draw(); } });
   const pace = h('input', { type: 'range', min: '1', max: '120', value: String(speed), 'data-k': 'speed', input: e => { speed = Number((e.target as HTMLInputElement).value); draw(); } }), paceText = h('output', {});
-  const mic = h('button', { type: 'button', 'data-k': 'mic', click: () => { you = !you; seat.you = you; if (you) { speed = Math.min(speed, 12); (pace as HTMLInputElement).value = String(speed); } draw(); } });
+  const mic = h('button', { type: 'button', 'data-k': 'mic', click: () => { you = !you; seat.you = you; if (you) { speed = Math.min(speed, 12); (pace as HTMLInputElement).value = String(speed); } draw(); if (you) inView(); } });
+  /** On a phone the list is under the map, and the button for the yes would be below the edge of the screen. Nobody would know that a pilot waits. */
+  const inView = () => { if (list.getBoundingClientRect().top + 130 > innerHeight) root.querySelector('.ap-top')!.scrollIntoView({ block: 'start', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); };
   const both = (change: (d: Day) => void) => { change(day); change((other as unknown as { day: Day }).day); };
   const flying = () => { const l = world.log.events, down = new Set(l.flatMap(e => (e.kind === 'threshold' || e.kind === 'ran-dry' ? [e.flight] : []))); return day.flights.filter(f => f.kind === 'arrival' && f.at < world.now - 15 && !down.has(f.id)); };
   const trouble: [string, string, () => void][] = [

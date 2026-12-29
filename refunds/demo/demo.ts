@@ -193,7 +193,8 @@ export async function mount(root: HTMLElement, api: Api): Promise<void> {
 
     desk.replaceChildren(
       h('h3', {}, 'The refund desk'), h('p', { class: 'rd-where' }, where), answer, wrote, never ?? '', ...lines, buttons,
-      h('p', { class: 'rd-said', role: 'status' }, said));
+      // on a phone the answer is far above the button, so it is said here, too. Whoever listens to the page has heard it already
+      said || !pressed ? h('p', { class: 'rd-said', role: 'status' }, said) : h('p', { class: 'rd-said', 'aria-hidden': 'true' }, `Have they had their money? ${view.answer.head}${/[.?!]$/.test(view.answer.head) ? '' : '.'} ${view.answer.text}`));
   }
 
   function renderBank() {
