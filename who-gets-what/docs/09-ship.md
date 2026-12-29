@@ -51,8 +51,8 @@ The published task ends with a change in the company's own product. We have no s
 
 It came back with eight places. We took the two that belong together:
 
-- **"The best I could send was `#review`."** It wanted to send one passage to a colleague. The passages on a case page are folded, and none of them had an address.
-- **"The printout has the questions and not the answers."** Forty folded rows, printed closed.
+- **"The best I could send was `#review`."** It wanted to send one passage to a colleague. The passages on a case page are closed until somebody opens them, and none of them had an address.
+- **"The printout has the questions and not the answers."** Forty rows, and all of them were printed closed.
 
 **First we measured, on the live site, before anything was touched.** That showed two more mistakes, which nobody had seen, the reader included. When a row is opened, everything below it moves down, and the drawing on the left stayed where it was, up to 430 pixels off. And all ten steps came out of the printer in pale gray, because on the screen they get their color only when somebody scrolls to them.
 
