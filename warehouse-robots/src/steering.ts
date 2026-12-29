@@ -61,8 +61,8 @@ export class Steering {
     const all = sight.closures, w = this.ways.map.width, near = (a: Closed, b: Closed): boolean => a.cells.some(x => b.cells.some(y => Math.abs((x % w) - (y % w)) + Math.abs(Math.floor(x / w) - Math.floor(y / w)) <= 2));
     for (const c of all) {
       // whoever goes to one of two cells next to each other sees the other one, too
-      if (c.asked === null && all.some(o => o !== c && o.asked !== null && now - o.asked <= 62 && near(o, c))) continue;
-      if (now - Math.max(c.since, c.asked ?? -Infinity) >= (c.asked === null && !c.purpose ? 0 : OLD) && this.#inTheWay(c)) { c.asked = now; keeper.call({ cell: c.cells[0]! }); }
+      if (c.sent || all.some(o => o !== c && o.sent && near(o, c))) continue;
+      if (now - Math.max(c.since, c.asked ?? -Infinity) >= (c.asked === null && !c.purpose ? 0 : OLD) && this.#inTheWay(c)) { c.asked = now; c.sent = true; keeper.call({ cell: c.cells[0]! }); }
     }
   }
   /** Nobody is sent to a box that is in nobody's way: it stands before a shelf or in a dead end, or around it there is a real detour. */

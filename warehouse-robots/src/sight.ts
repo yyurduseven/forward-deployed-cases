@@ -20,8 +20,8 @@ export type Turtle = {
   stopping: number | null;
   state: 'works' | 'dead' | 'gone';
 };
-/** Why cells are closed: a robot has seen something, or a person has said so. Only a person can open the second kind. `purpose`: nobody can carry it away. `asked`: when somebody was last sent, or came back. */
-export type Closed = { by: 'eye' | 'person'; since: number; why: string; cells: number[]; purpose: boolean; asked: number | null };
+/** Why cells are closed: a robot has seen something, or a person has said so. Only a person can open the second kind. `purpose`: nobody can carry it away. `asked`: when somebody was last sent, or came back. `sent`: somebody is on the way there now. */
+export type Closed = { by: 'eye' | 'person'; since: number; why: string; cells: number[]; purpose: boolean; asked: number | null; sent: boolean };
 /** Aisles that people close on purpose. For everything else, somebody can carry it away. */
 const ON_PURPOSE = /sweep|wet|spill|clean|wash|paint|repair|dry/i;
 const SEEN = 'something is there';
@@ -64,7 +64,7 @@ export class Sight {
   }
   #close(cells: number[], by: Closed['by'], why: string, at: number, purpose = by === 'person' && ON_PURPOSE.test(why)): void {
     // what a robot has seen there was this
-    if (by === 'person') this.closures = this.closures.filter(c => c.by === 'person' || !c.cells.every(x => cells.includes(x))); this.closures.push({ by, since: at, why, cells, purpose, asked: null }); this.#lay();
+    if (by === 'person') this.closures = this.closures.filter(c => c.by === 'person' || !c.cells.every(x => cells.includes(x))); this.closures.push({ by, since: at, why, cells, purpose, asked: null, sent: false }); this.#lay();
   }
   #lay(): void { this.closed.clear(); for (const c of [...this.closures].sort((a, b) => Number(a.purpose) - Number(b.purpose))) for (const x of c.cells) this.closed.set(x, c); this.changes += 1; }
 
@@ -86,11 +86,12 @@ export class Sight {
 
   #visitCell(cell: number, found: 'cleared' | 'stays' | 'nothing', at: number): void {
     const w = this.width, here = this.closures.filter(c => c.cells.includes(cell)), next = (c: Closed): boolean => c.by === 'eye' && c.cells.some(x => Math.abs((x % w) - (cell % w)) + Math.abs(Math.floor(x / w) - Math.floor(cell / w)) <= 2);
+    for (const c of here) { c.sent = false; c.asked = at; }
     if (found === 'stays') {
       if (here.length === 0) { this.#close([cell], 'person', 'somebody has closed it', at, true); return; }
       // what robots have seen right next to it belongs to it. Otherwise somebody walks there once for each cell of one wet floor
       const beside = this.closures.filter(c => !here.includes(c) && next(c)); here[0]!.cells = [...here[0]!.cells, ...beside.flatMap(c => c.cells)]; this.closures = this.closures.filter(c => !beside.includes(c));
-      for (const c of here) { c.by = 'person'; c.purpose = true; c.asked = at; if (c.why === SEEN) c.why = 'somebody has closed it'; } this.#lay(); return;
+      for (const c of here) { c.by = 'person'; c.purpose = true; if (c.why === SEEN) c.why = 'somebody has closed it'; } this.#lay(); return;
     }
     // A cell with a robot in it is not closed, whatever lies around it. So "nothing" in there says nothing about the others
     if (found === 'nothing' && this.turtles.some(t => t.state !== 'gone' && t.cell === cell)) { this.#open(c => c.by === 'eye' && c.cells.includes(cell), at); return; }

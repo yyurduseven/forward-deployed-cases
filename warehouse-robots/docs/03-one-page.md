@@ -22,9 +22,16 @@ People in the aisles: nobody here can see them, and it does not pretend to. The 
 
 - Not one crash, not one shelf, not one flat battery: on five days that we know, on some hundred that we have made up, and on some that nobody has seen.
 - Nobody stands still for long without a cause from outside.
-- No order misses its time without a word. And where five minutes were possible, it was five minutes.
+- No order misses its time without a word. And where five minutes were possible, it was five minutes. (This one we have not reached. It is half of the time. [Step 8](08-review.md) says why.)
 - More orders in time than with one turtle after the other.
 
 ## What would stop us
 
-If people go on pushing turtles with the hip and nobody presses the button. Then a turtle is not where it thinks it is, and nothing in here can know that. Before anybody uses this, everybody who works on the floor has pressed that button once.
+If people go on pushing turtles with the hip and nobody presses the button. Then a turtle is not where it thinks it is, and nothing in here can know that. Before anybody uses this, everybody who works on the floor has pressed that button once. A bumper on the turtles would be better than any button. That is a question for the people who sell them.
+
+## Still open, with a name on it
+
+These two were promised in step 1, and forgotten on this page until the reviewer missed them.
+
+- **Who looks after this in a year?** Nobody has said. Winnie asks for a name before the first day, and not after.
+- **Where must nobody stand?** The doors and the tables are known. The green door is not on any map that we have. Winnie, Marge and Lin walk around once and write the cells down. The list has a place in the program.

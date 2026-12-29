@@ -18,7 +18,7 @@ npm run turtles              # "they told me to buy four more": the same days wi
 npm run watch -- day-5 300   # the floor at one step, with a sentence for each robot
 npm test
 npm run sealed               # the sealed days with the hidden referee, see step 10
-npm run mutants              # breaks the code on purpose, 53 times
+npm run mutants              # breaks the code on purpose, 99 times
 ```
 
 ## What is where
@@ -26,7 +26,7 @@ npm run mutants              # breaks the code on purpose, 53 times
 | Folder | |
 |---|---|
 | `floor/` | the warehouse as we got it: the rules, the simulation, five maps, five days, and a steering that moves one robot at a time |
-| `src/` | ours. `keeper.ts` is the doorkeeper: no cell goes to two robots. `sight.ts` keeps what was heard, `ways.ts` plans ways in time, `work.ts` decides who fetches what and who is told that it will not make it, `steering.ts` puts them together. `judge.ts` is our own referee |
+| `src/` | ours. `keeper.ts` is the doorkeeper: no cell goes to two robots. `sight.ts` keeps what was heard, `ways.ts` plans ways in time, `work.ts` decides who fetches what and who is told that it will not make it, `steering.ts` puts them together, `page.ts` is what Winnie reads. `judge.ts` is our own referee |
 | `test/` | the doorkeeper against dice, whole days, and the referee against steerings that are bad on purpose |
 | `tools/` | many days at once, and a look at one step |
 | `demo/` | the screen |

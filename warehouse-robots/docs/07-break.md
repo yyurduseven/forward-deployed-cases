@@ -2,14 +2,14 @@
 
 The days in step 6 were bad, but they were days for which this was made. So we left the rules of our own test, and tried things that nobody had thought of.
 
-| | Crashes | What happened |
-|---|---|---|
-| Twenty robots in a hall for eight | 0 | some stood for 770 steps |
-| Ten in the seed room, which is for four | 0 | 362 steps |
-| A radio that swallows two commands of three | 0 | nothing moved any more: 7 of 100 orders in time |
-| Half of all robots die | 0 | 56 of 100, and nobody stands for long |
-| Everybody begins with a nearly empty battery | 0 | some never get to a charger |
-| Five times as many orders | 0 | 17 of 100 in time. The rest is said |
+| | Crashes | On the first try | After step 8 |
+|---|---|---|---|
+| Twenty robots in a hall for eight | 0 | one stood for 770 steps | 46 |
+| Ten in the seed room, which is for four | 0 | one stood for 362 steps | 189 |
+| A radio that swallows two commands of three | 0 | 7 of 100 orders in time | 41 |
+| Half of all robots die | 0 | 56 of 100 | 56 |
+| Everybody begins with a nearly empty battery | 0 | 39 of 100. Some never get to a charger | 42 |
+| Five times as many orders | 0 | 17 of 100. The rest is said | 17 |
 
 **The doorkeeper let nobody crash, not once, on any of these days.** It is 124 lines, and it has never been the problem. Everything below is about standing still.
 
@@ -19,7 +19,7 @@ The days in step 6 were bad, but they were days for which this was made. So we l
 
 It is the worst radio that the rules allow, and no real one is so regular. But two robots could stand like that for a while on any day, and nobody would know why.
 
-**Fixed.** If the first command is not heard for five steps, it is said alone. 43 of 100 orders in time now, and not 7.
+**Fixed.** If the first command is not heard for five steps, it is said alone.
 
 ## 2. The doorkeeper and the polite robot
 
@@ -41,9 +41,9 @@ We have no rule for this one, because the warehouse that we got does not know it
 
 If you press the button right away, everybody near it stops. **If you press it one second too late, the shelf falls.** We did, on the first try. The robot had three more cells in its head, and the third one was a shelf, one cell further than it thought.
 
-We cannot repair that with software. A bumper would, or a mark on the floor under each cell that the robot reads. It is on Winnie's page, and on the list for the people who sell robots.
+We cannot repair that with software. A bumper would, or a mark on the floor under each cell that the robot reads. It is a question for the people who sell robots.
 
 ## What it still cannot do
 
-- **Too many robots.** Sixteen in a hall for eight still work: with twice the orders, 75 of 100 are in time and not 84. We do not know a number from which on it is too many. We only know that nobody crashes.
+- **Too many robots.** Sixteen in a hall for eight still work: with twice the orders, 74 of 100 are in time and not 86. We do not know a number from which on it is too many. We only know that nobody crashes.
 - **A robot that is empty in the middle of the hall.** Nobody can carry it to a charger. If it begins the day with 12 units, and the nearest charger is farther than that, it stays there.

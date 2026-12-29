@@ -18,7 +18,7 @@ Everything to the left of the keeper may be wrong and costs time. Only the keepe
 | list | for each robot: all things we have said since its last restart, with their numbers | from `heard` and `left` of the newest report one knows exactly which of them are done. A cell can be on it twice |
 | cell | who has it, or nobody | derived from the lists in every step and never kept. So it cannot be forgotten, and it cannot get lost |
 | shelf | in a cell, or on a robot | a shelf whose lift has been said belongs to nobody else, but it is a wall until the lift is heard |
-| closed | cell, who said so (a person or a robot's eye), and in which step | a box may be tried again. The word of a person holds until a person takes it back |
+| closing | its cells, who said so (a person or a robot's eye), why, and when somebody last looked | two of them can lie over one cell. It is open when none does any more. The word of a person holds until a person takes it back |
 | trip | robot, shelf, orders, and where it is: fetch, bring, pack, back | an order belongs to one trip or to none |
 | line | all open orders with the step in which each would be packed | worked out anew when something changes. It says who fetches what, and who is left over |
 | reason | for each robot one sentence, with a name or a cell in it | it comes from the part that has said no |
@@ -41,10 +41,12 @@ A search through cell, direction and step, forty steps deep. The far part is not
 
 One after the other, and the order matters:
 
-1. who is in a dead end (at a table, at a charger)
+1. who packs, and who is in a dead end: at a table, at a charger, between two boxes
 2. who carries a shelf
 3. who is on the way to one
 4. and among those of one kind, whoever is nearest to its goal
+
+If two or more stand for longer than 40 steps, they get turns: each of them goes before everybody else for a while. (The turns and the boxes came in step 8.)
 
 Every way starts where the robot will be when it has done what it has already been told. This is done again in every step. Each robot hears only the next three cells.
 
@@ -70,10 +72,10 @@ The line is played through with all robots: the next one that is free takes the 
 
 ## What Winnie sees
 
-Two lists in large print: **go and look** (a name, a robot, a place) and **the sad ones** (the order, since when, and which came back). If both are empty, one line: "All is well."
+Short lists in large print: **go and look** (a name, a robot, a place), **stands for more than a minute** (who, and why), and **the sad ones** (the order, how long there is still time, how late it would be, and which came back). If all are empty, one line: "All is well."
 
 Below that, for everybody else, the floor from above, with the sentence of each robot.
 
 ## Files
 
-`sight.ts` keeps what was heard. `keeper.ts` has the five questions. `ways.ts` searches. `work.ts` plays the line through. `steering.ts` puts them together, and is what the floor calls. `judge.ts` is our own referee, from the rules page, and imports none of the others.
+`sight.ts` keeps what was heard. `keeper.ts` has the five questions. `ways.ts` searches. `work.ts` plays the line through. `steering.ts` puts them together, and is what the floor calls. `page.ts` is what Winnie reads. `judge.ts` is our own referee, from the rules page, and imports none of the others.

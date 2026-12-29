@@ -16,13 +16,15 @@ A small program makes days that nobody would want to have: robots with a nearly 
 |---|---|---|
 | Crashes, swaps, shelves, empty batteries | **0** | **0** |
 | Orders that missed their time without a word | **0** | **0** |
-| Packed in time | 74 of 100 | 81 of 100 |
-| Longest stand with a shelf on the back | 368 steps, behind a closed aisle | 89 steps |
-| Tobias was sent for nothing | 528 of 2,741 times | never |
+| Packed in time | 76 of 100 | 82 of 100 |
+| Longest stand with a shelf on the back | 364 steps, behind a closed aisle | 88 steps |
+| Tobias was sent for nothing | 478 of 2,387 times | never |
+
+(These are the numbers of the same days after step 8. Before it they were a little worse, and one of them was wrong: the longest stand was not 368 steps but 552.)
 
 Not every order can be in time. On these days many of them are promised for a moment that no robot could reach. The same quiet days with one robot at a time: 5 of 100.
 
-**528 times for nothing is too much.** Winnie had told us what happens then: "after a week they stop walking". They are all boxes. Somebody had carried them away while Tobias was on his way. Not one of them was a robot: when we say that a robot is dead, it is dead.
+**478 times for nothing is too much.** Winnie had told us what happens then: "after a week they stop walking". They are all boxes. Somebody had carried them away while Tobias was on his way. Not one of them was a robot: when we say that a robot is dead, it is dead.
 
 ## Who watches the referee?
 
@@ -34,12 +36,12 @@ The same forty days, with fewer robots and with more of them:
 
 | Robots on the main floor | A full day | Half as many orders again |
 |---|---|---|
-| 8 | 84% in time | 56% |
-| 10 | 95% | 69% |
+| 8 | 85% in time | 56% |
+| 10 | 96% | 70% |
 | **12, as today** | **98%** | **80%** |
-| 14 | 99% | 88% |
-| 16 | 98% | 92% |
+| 14 | 98% | 89% |
+| 16 | 99% | 93% |
 
-So Winnie is right on a full day. Four more would bring nothing, and even ten would nearly do. On the worst Saturdays of the spring the people who want to sell her four are right, too: they would bring 12 more orders of 100. That is a number that she can put next to a price.
+So Winnie is right on a full day. Four more would bring nearly nothing, and even ten would nearly do. On the worst Saturdays of the spring the people who want to sell her four are right, too: they would bring 13 more orders of 100. That is a number that she can put next to a price.
 
 What she did not say: the jam on that Saturday in April had nothing to do with how many there were. It was two.

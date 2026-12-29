@@ -30,3 +30,5 @@
 {"at":"2026-12-29T21:24:39.057Z","step":8,"event":"start"}
 {"at":"2026-12-29T21:24:39.194Z","step":8,"event":"wait","on":"reviewer","note":"somebody who has never seen this"}
 {"at":"2026-12-29T22:00:08.619Z","step":8,"event":"resume","note":"no crash in 23,000 days of the reviewer's own, and still: I would not let her use it yet"}
+{"at":"2026-12-29T23:02:29.020Z","step":8,"event":"end"}
+{"at":"2026-12-29T23:02:29.179Z","step":9,"event":"start"}
