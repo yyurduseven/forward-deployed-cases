@@ -44,7 +44,7 @@ export class Steering {
   step(now: number, reports: readonly Report[]): Command[] {
     this.now = now; const { sight, ways, keeper, work } = this; sight.hear(now, reports);
     for (const r of reports) if (r.kind === 'visit') this.called.delete(r.robot);
-    const lone = [...sight.standing.keys()].filter(c => ways.kind[c] !== 2), key = `${sight.changes} ${lone.join()}`; if (key !== this.#changes) { this.#changes = key; ways.close(sight.closed.keys(), lone); this.#dead = ways.deadEnds([...sight.closed.keys(), ...lone]); }
+    work.dig(); const lone = [...sight.standing.keys()].filter(c => ways.kind[c] !== 2), gaps = [...work.kept].filter(c => !sight.standing.has(c)), key = `${sight.changes} ${lone.join()} ${gaps.join()}`; if (key !== this.#changes) { this.#changes = key; ways.close(sight.closed.keys(), lone, gaps); this.#dead = ways.deadEnds([...sight.closed.keys(), ...lone]); }
     keeper.begin(); this.#people(now); work.step(now);
     for (const s of work.sayings(now)) { const late = work.late(s.order); keeper.cannot(s.order, late === null ? 'nobody can bring this shelf now' : `it would be packed ${Math.max(1, late)} steps too late`); }
 
