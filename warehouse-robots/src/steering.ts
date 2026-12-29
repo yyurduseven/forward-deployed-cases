@@ -1,0 +1,120 @@
+// Puts the parts together. The floor calls this once after every step.
+import type { Command, MakeSteering, Report, Start } from '../floor/types.ts';
+import { Keeper, NEAR } from './keeper.ts';
+import type { No, Wish } from './keeper.ts';
+import { Sight, atTheEnd, cellOf, side, quarters } from './sight.ts';
+import type { Closed, Turtle } from './sight.ts';
+import { DEEP, FAR, Ways } from './ways.ts';
+import type { Body, Plan } from './ways.ts';
+import { Work } from './work.ts';
+
+/** So many things on a list, and not more. Enough for the steps that a lost word takes. */
+export const AHEAD = 4;
+/** Aisles that people close on purpose. For everything else, somebody can carry it away. */
+const ON_PURPOSE = /sweep|wet|spill|clean|wash|paint|repair|dry/i;
+/** After so long, somebody has to look if an aisle is really still closed. */
+const OLD = 200;
+
+export class Steering {
+  readonly sight: Sight; readonly ways: Ways; readonly keeper: Keeper; readonly work: Work;
+  /** One sentence for each robot: what it does, or for whom it waits. */
+  readonly says = new Map<string, string>();
+  /** Robots to which somebody was sent, with the step. */
+  readonly called = new Map<string, number>();
+  now = 0;
+  #changes = -1; #costly: Uint8Array; #nowhere = new Set<number>(); #plans = new Map<number, Plan>();
+  readonly #dead: Set<number>;
+
+  constructor(start: Start) {
+    this.sight = new Sight(start); this.ways = new Ways(start.map); this.work = new Work(start, this.sight, this.ways);
+    const all = (cell: number, facing: number, loaded: boolean): number => { const near = this.ways.table(this.work.chargers, loaded)[cell * 4 + facing]!; return near === FAR ? this.ways.table(this.work.chargers, loaded, true)[cell * 4 + facing]! : near; };
+    this.keeper = new Keeper(start.map, this.sight, all);
+    // standing is free, but not everywhere: in front of a table, in a door and in a narrow aisle somebody else has to pass
+    const open = (c: number): number[] => [c - start.map.width, c + 1, c + start.map.width, c - 1].filter(n => this.ways.kind[n] === 1); this.#costly = new Uint8Array(this.ways.size); this.#dead = new Set();
+    for (let c = 0; c < this.ways.size; c++) if (this.ways.kind[c] === 1) { const n = open(c); if (n.length <= 1) this.#dead.add(c); else if (n.length === 2) this.#costly[c] = 1; if (n.some(x => open(x).length <= 1)) this.#costly[c] = 2; }
+  }
+
+  step(now: number, reports: readonly Report[]): Command[] {
+    this.now = now; const { sight, ways, keeper, work } = this; sight.hear(now, reports);
+    for (const r of reports) if (r.kind === 'visit') this.called.delete(r.robot);
+    if (sight.changes !== this.#changes) { this.#changes = sight.changes; ways.close(sight.closed.keys()); }
+    keeper.begin(); this.#people(now); work.step(now);
+    for (const s of work.sayings(now)) keeper.cannot(s.order, work.expected.has(s.order) ? `it would be packed ${Math.max(1, work.expected.get(s.order)! - sight.orders.get(s.order)!.due)} steps too late` : 'nobody can bring this shelf in time');
+
+    const parked = new Set<number>(), bodies = sight.turtles.filter(t => t.state !== 'gone').map(t => this.#body(t, now, parked)).sort((a, b) => a.urgent - b.urgent || a.index - b.index), plans = ways.plan(bodies, this.#costly); this.#nowhere.clear(); this.#plans.clear();
+    for (const p of plans) { this.#plans.set(p.index, p); if (!p.found) this.#nowhere.add(p.index); }
+    for (const p of plans) this.#give(sight.turtles[p.index]!, p);
+    return keeper.end();
+  }
+
+  /** Who has to go and look. One name, one place, and only if it is certain. */
+  #people(now: number): void {
+    const { sight, keeper } = this;
+    for (const t of sight.turtles) if (t.state === 'dead' && !this.called.has(t.id)) { this.called.set(t.id, now); keeper.call({ robot: t.id }); }
+    for (const c of new Set(sight.closed.values())) {
+      const wait = c.by === 'eye' || !ON_PURPOSE.test(c.why) ? 0 : OLD;
+      if (now - Math.max(c.since, c.asked ?? -Infinity) >= (c.asked === null ? wait : OLD) && this.#inTheWay(c)) { c.asked = now; keeper.call({ cell: c.cells[0]! }); }
+    }
+  }
+  /** Nobody is sent to a box that is in nobody's way: around it there has to be a real detour. */
+  #inTheWay(c: Closed): boolean {
+    const w = this.ways.map.width, next = c.cells.flatMap(x => [x - w, x + 1, x + w, x - 1]).filter(x => this.ways.kind[x]! > 0 && !c.cells.includes(x) && this.ways.kind[x] === 1); if (c.cells.some(x => this.#dead.has(x))) return true;
+    for (const a of next) for (const b of next) if (a < b) { const now = this.ways.far(a, 0, b, true), open = this.ways.table([b], true, true)[a * 4]!; if (now > open + 6) return true; } return false;
+  }
+
+  #body(t: Turtle, now: number, parked: Set<number>): Body {
+    const w = this.ways.map.width, end = atTheEnd(t, w), stands = t.state !== 'works' || t.doing === 'blocked' || t.stopping !== null, holds: Body['holds'] = []; let k = t.at - now, cell = t.cell, facing = t.facing, a = 0;
+    // its own cells, with the steps in which it is probably there
+    for (const i of t.list) { if (i.what !== 'cell') { k += 2; continue; } const to = side(cell, i.cell, w); k += quarters(facing, to) + 1; holds.push({ cell, a, b: stands ? DEEP : Math.max(1, k - 1) }); a = Math.max(0, k); cell = i.cell; facing = to; }
+    for (const i of t.list) if (i.what !== 'cell' && i === t.list.at(-1)) k = Math.max(k, t.at - now + end.steps);
+    const from = Math.min(DEEP, Math.max(0, t.at + end.steps - now)); holds.push({ cell: end.cell, a, b: stands ? DEEP : from });
+    const legs = stands ? [] : this.work.legs(t, now, parked), trip = this.work.trips.get(t.id), due = trip ? Math.min(9999, ...this.work.wanted(trip.shelf).map(o => o.due)) : 9999;
+    const urgent = (this.#nowhere.has(t.index) ? 0 : this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 : end.loaded ? 2 : trip ? 3 : this.work.charging.has(t.id) ? 4 : 5) * 10000 + due;
+    return { index: t.index, cell: end.cell, facing: end.facing, from, legs, holds, stuck: stands, urgent: t.state === 'works' ? urgent : -1 };
+  }
+
+  /** Gives a robot the next things of its way, as many as the keeper allows. */
+  #give(t: Turtle, plan: Plan): void {
+    const { keeper, ways, work, sight } = this, trip = work.trips.get(t.id), w = ways.map.width; let no: No | null = null;
+    if (t.state === 'works' && t.stopping === null) {
+      for (let i = 1; i < plan.cells.length && t.list.length < AHEAD; i++) {
+        const cell = plan.cells[i]!, was = plan.cells[i - 1]!; if (cell === was) { if (plan.facings[i] !== plan.facings[i - 1]) continue; break; }
+        // somebody else is planned to be there before: the order of the plan is kept, also if one of them is late
+        const first = ways.other(t.index, cell, 0, plan.from + i - 1); if (first !== null) { no = { why: 'taken', who: sight.turtles[first]!.id }; break; }
+        no = keeper.ask(t, { what: 'cell', cell }); if (no) break;
+      }
+      const end = atTheEnd(t, w), act = (wish: Wish): void => { no = keeper.ask(t, wish) ?? no; };
+      if (work.charging.has(t.id)) { /* first the battery */ }
+      else if (trip?.stage === 'fetch' && !end.loaded && end.cell === sight.where.get(trip.shelf) && t.list.length < AHEAD + 2) act({ what: 'lift' });
+      else if (trip?.stage === 'back' && end.loaded && end.cell === trip.place && t.list.length < AHEAD + 2) act({ what: 'put' });
+    }
+    this.says.set(t.id, this.#sentence(t, plan, no));
+  }
+
+  /** The truth about one robot, in the words of somebody who works there. */
+  #sentence(t: Turtle, plan: Plan, no: No | null): string {
+    const { sight, work, keeper } = this, trip = work.trips.get(t.id), order = trip ? work.wanted(trip.shelf)[0] : undefined;
+    if (t.state === 'gone') return 'has been taken off the floor';
+    if (t.state === 'dead') return 'is dead. Somebody is on the way';
+    if (keeper.pushed.has(t.id)) return 'was pushed. It stands still until somebody says that it is back';
+    if (t.stopping !== null || no?.why === 'stopping') return 'stops, and thinks again';
+    const does = work.charging.has(t.id) ? (trip && t.shelf ? `charges, with ${t.shelf} on its back` : 'charges') : !trip ? 'has nothing to do' : trip.stage === 'fetch' ? `fetches ${trip.shelf}${order ? ` for ${order.id}` : ', which stands in the way'}` : trip.stage === 'back' ? `takes ${trip.shelf} back` : trip.stage === 'pack' ? `stands at ${trip.table} until ${order?.id ?? 'the last order'} is packed` : `brings ${trip.shelf} to ${trip.table}`;
+    if (t.list.length > 0 || trip?.stage === 'pack') return does;
+    if (no?.why === 'taken' || no?.why === 'pushed') return no.why === 'pushed' ? `${does}. It waits, because ${no.who} was pushed near here` : `${does}. It waits for ${no.who}`;
+    if (no?.why === 'closed') return `${does}. It waits before a closed aisle`;
+    if (no?.why === 'battery') return `${does}. Its battery is too low for that`;
+    const goal = plan.cells.at(-1)!; if (goal === plan.cells[0]) return does;
+    const next = plan.cells.findIndex(c => c !== plan.cells[0]), who = next > 0 ? this.ways.other(t.index, plan.cells[next]!, 0, plan.from + next - 1) : null;
+    return who !== null ? `${does}. It waits for ${sight.turtles[who]!.id}` : plan.found ? does : `${does}. It finds no way`;
+  }
+
+  /** A person has pushed it a little. Everybody within three cells stops. */
+  push(robot: string): void { this.keeper.push(robot); }
+  back(robot: string): void { this.keeper.back(robot); }
+  /** The place of a robot in words that one can walk to. */
+  place(robot: string): string { const t = this.sight.turtles.find(t => t.id === robot)!, [x, y] = cellOf(t.cell, this.ways.map.width); return `row ${y}, cell ${x}`; }
+}
+export { NEAR };
+
+const make: MakeSteering = start => { const s = new Steering(start); return (now, reports) => s.step(now, reports); };
+export default make;

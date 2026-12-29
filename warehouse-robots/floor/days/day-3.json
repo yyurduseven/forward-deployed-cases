@@ -1,0 +1,63 @@
+{
+  "id": "day-3",
+  "title": "Somebody sweeps the long hall",
+  "map": "long-hall",
+  "steps": 900,
+  "seed": 33,
+  "radio": { "lost": 4, "late": [20, 8] },
+  "robots": [
+    { "id": "R1", "x": 27, "y": 1, "facing": "W", "battery": 500 },
+    { "id": "R2", "x": 27, "y": 2, "facing": "W", "battery": 500 },
+    { "id": "R3", "x": 27, "y": 3, "facing": "W", "battery": 500 },
+    { "id": "R4", "x": 27, "y": 4, "facing": "W", "battery": 500 },
+    { "id": "R5", "x": 28, "y": 5, "facing": "W", "battery": 380 },
+    { "id": "R6", "x": 26, "y": 7, "facing": "W", "battery": 260 }
+  ],
+  "orders": [
+    { "id": "O1", "at": 1, "shelf": "S80", "table": "P2", "due": 186 },
+    { "id": "O2", "at": 1, "shelf": "S78", "table": "P2", "due": 226 },
+    { "id": "O3", "at": 1, "shelf": "S80", "table": "P1", "due": 216 },
+    { "id": "O4", "at": 1, "shelf": "S15", "table": "P2", "due": 281 },
+    { "id": "O5", "at": 1, "shelf": "S56", "table": "P2", "due": 191 },
+    { "id": "O6", "at": 1, "shelf": "S8", "table": "P1", "due": 136 },
+    { "id": "O7", "at": 10, "shelf": "S46", "table": "P1", "due": 205 },
+    { "id": "O8", "at": 49, "shelf": "S68", "table": "P2", "due": 304 },
+    { "id": "O9", "at": 77, "shelf": "S76", "table": "P2", "due": 207 },
+    { "id": "O10", "at": 137, "shelf": "S67", "table": "P2", "due": 417 },
+    { "id": "O11", "at": 139, "shelf": "S80", "table": "P1", "due": 399 },
+    { "id": "O12", "at": 160, "shelf": "S64", "table": "P2", "due": 345 },
+    { "id": "O13", "at": 165, "shelf": "S76", "table": "P2", "due": 325 },
+    { "id": "O14", "at": 194, "shelf": "S6", "table": "P2", "due": 399 },
+    { "id": "O15", "at": 253, "shelf": "S35", "table": "P2", "due": 528 },
+    { "id": "O16", "at": 268, "shelf": "S80", "table": "P1", "due": 398 },
+    { "id": "O17", "at": 331, "shelf": "S70", "table": "P2", "due": 621 },
+    { "id": "O18", "at": 334, "shelf": "S23", "table": "P2", "due": 604 },
+    { "id": "O19", "at": 338, "shelf": "S87", "table": "P2", "due": 573 },
+    { "id": "O20", "at": 342, "shelf": "S6", "table": "P1", "due": 572 },
+    { "id": "O21", "at": 356, "shelf": "S6", "table": "P2", "due": 656 },
+    { "id": "O22", "at": 373, "shelf": "S35", "table": "P1", "due": 638 },
+    { "id": "O23", "at": 373, "shelf": "S13", "table": "P1", "due": 628 },
+    { "id": "O24", "at": 378, "shelf": "S34", "table": "P2", "due": 553 },
+    { "id": "O25", "at": 404, "shelf": "S58", "table": "P1", "due": 604 },
+    { "id": "O26", "at": 410, "shelf": "S24", "table": "P1", "due": 700 },
+    { "id": "O27", "at": 439, "shelf": "S23", "table": "P1", "due": 634 },
+    { "id": "O28", "at": 444, "shelf": "S84", "table": "P1", "due": 579 },
+    { "id": "O29", "at": 475, "shelf": "S24", "table": "P2", "due": 745 },
+    { "id": "O30", "at": 486, "shelf": "S3", "table": "P2", "due": 696 },
+    { "id": "O31", "at": 492, "shelf": "S18", "table": "P1", "due": 767 },
+    { "id": "O32", "at": 492, "shelf": "S18", "table": "P1", "due": 712 },
+    { "id": "O33", "at": 500, "shelf": "S8", "table": "P1", "due": 725 },
+    { "id": "O34", "at": 503, "shelf": "S3", "table": "P1", "due": 758 },
+    { "id": "O35", "at": 514, "shelf": "S28", "table": "P2", "due": 659 },
+    { "id": "O36", "at": 578, "shelf": "S18", "table": "P1", "due": 823 }
+  ],
+  "blockages": [
+    { "what": "closed", "why": "sweeping", "cells": [[4, 8], [5, 8], [6, 8], [7, 8], [8, 8], [9, 8], [10, 8], [11, 8]], "begins": {"step": 200}, "lasts": 150, "told": 5, "toldFree": true },
+    { "what": "closed", "why": "sweeping", "cells": [[14, 8], [15, 8], [16, 8], [17, 8], [18, 8], [19, 8], [20, 8], [21, 8]], "begins": {"step": 350}, "lasts": 150, "told": 5, "toldFree": true },
+    { "what": "box", "why": "a box of bags", "cells": [[13, 5]], "begins": {"step": 120} },
+    { "what": "box", "why": "a ladder", "cells": [[2, 9], [2, 10]], "begins": {"step": 480}, "lasts": 200, "told": 60 }
+  ],
+  "breakdowns": [
+    { "robot": "R3", "begins": {"step": 260}, "help": "restart" }
+  ]
+}

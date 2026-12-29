@@ -1,0 +1,22 @@
+{"at":"2026-12-29T11:44:19.771Z","step":1,"event":"start"}
+{"at":"2026-12-29T11:44:20.016Z","step":1,"event":"wait","on":"author","note":"a separate agent builds the warehouse, its rules and a sealed exam"}
+{"at":"2026-12-29T12:28:05.385Z","step":1,"event":"resume","note":"the warehouse and the sealed exam are there"}
+{"at":"2026-12-29T12:28:05.600Z","step":1,"event":"wait","on":"run-once","note":"two cases before this one are finished first"}
+{"at":"2026-12-29T18:47:26.857Z","step":1,"event":"resume","note":"two cases wait for tests and a reviewer"}
+{"at":"2026-12-29T18:47:44.757Z","step":1,"event":"wait","on":"customer","note":"twelve questions"}
+{"at":"2026-12-29T18:49:31.424Z","step":1,"event":"resume","note":"twelve answers"}
+{"at":"2026-12-29T18:49:31.618Z","step":1,"event":"note","note":"seven more questions to the customer, while the answers are written up"}
+{"at":"2026-12-29T18:51:09.256Z","step":1,"event":"end"}
+{"at":"2026-12-29T18:51:09.466Z","step":2,"event":"start"}
+{"at":"2026-12-29T18:51:32.466Z","step":2,"event":"wait","on":"challenger","note":"a separate agent attacks the plan"}
+{"at":"2026-12-29T19:00:48.884Z","step":2,"event":"resume","note":"eight objections, all of them right"}
+{"at":"2026-12-29T19:00:49.115Z","step":2,"event":"end"}
+{"at":"2026-12-29T19:00:49.350Z","step":3,"event":"start"}
+{"at":"2026-12-29T19:00:54.110Z","step":3,"event":"wait","on":"which-box","note":"a survivor there"}
+{"at":"2026-12-29T19:01:10.458Z","step":3,"event":"resume"}
+{"at":"2026-12-29T19:01:29.825Z","step":3,"event":"end"}
+{"at":"2026-12-29T19:01:30.065Z","step":4,"event":"start","note":"written together with step 3, both in one go"}
+{"at":"2026-12-29T19:01:30.315Z","step":4,"event":"end"}
+{"at":"2026-12-29T19:01:30.542Z","step":5,"event":"start"}
+{"at":"2026-12-29T19:05:34.919Z","step":5,"event":"wait","on":"who-gets-what","note":"the review of that case is there, and it goes first"}
+{"at":"2026-12-29T20:16:42.489Z","step":5,"event":"resume","note":"the case before this one is live"}

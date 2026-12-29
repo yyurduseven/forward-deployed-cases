@@ -1,0 +1,23 @@
+{
+  "id": "day-1",
+  "title": "A quiet morning in the potting shed",
+  "map": "potting-shed",
+  "steps": 400,
+  "seed": 11,
+  "radio": { "lost": 0, "late": [0, 0] },
+  "robots": [
+    { "id": "R1", "x": 1, "y": 1, "facing": "S", "battery": 500 },
+    { "id": "R2", "x": 7, "y": 1, "facing": "S", "battery": 500 }
+  ],
+  "orders": [
+    { "id": "O1", "at": 1, "shelf": "S3", "table": "P1", "due": 121 },
+    { "id": "O2", "at": 1, "shelf": "S2", "table": "P1", "due": 146 },
+    { "id": "O3", "at": 103, "shelf": "S3", "table": "P1", "due": 198 },
+    { "id": "O4", "at": 106, "shelf": "S2", "table": "P1", "due": 216 },
+    { "id": "O5", "at": 119, "shelf": "S1", "table": "P1", "due": 244 },
+    { "id": "O6", "at": 122, "shelf": "S4", "table": "P1", "due": 262 },
+    { "id": "O7", "at": 171, "shelf": "S3", "table": "P1", "due": 256 }
+  ],
+  "blockages": [],
+  "breakdowns": []
+}

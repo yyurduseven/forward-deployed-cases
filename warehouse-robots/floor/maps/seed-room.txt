@@ -1,0 +1,12 @@
+; The seed room. Three or four robots, two tables.
+################
+#C.C......C.C..#
+#..............#
+#..SSSS..SSSS..#
+#..SSSs..SSSS..#
+#..............#
+#..SSSS..SsSS..#
+#..SSSS..SSSS..#
+#..............#
+#..............#
+####P######P####

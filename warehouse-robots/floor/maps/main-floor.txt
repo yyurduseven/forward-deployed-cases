@@ -1,0 +1,26 @@
+; The main floor. 40 by 25 cells, up to twelve robots, four tables, eight chargers.
+########################################
+####C###C###C###C#####C###C###C###C#####
+#......................................#
+#......................................#
+#..SSSSSSs..SSSSSSS..SSsSSSS..SSSSSsS..#
+#..SSSSSSS..SSSSSSS..SSSsSSs..SSSSSSS..#
+#......................................#
+#..SsSsSSs..SSSssSS..SSSSSSS..SSSSSsS..#
+#..SSSSSSS..SSSSSSS..SsSSSSS..SSSsSsS..#
+#......................................#
+#..SSSSSSS..SSSSSSS..SSSSSSS..SSSSSSS..#
+#..SSSSSSS..SSSSSSS..SSSSSSs..SSSSSSS..#
+#......................................#
+#..SSSSSSS..SSSSSSS..SSSSSSS..SSSSSSS..#
+#..sSSSSSS..sSSsSSS..SsSSSSS..SsSSSSS..#
+#......................................#
+#..SsSSSSS..SSSSSSS..SSSSSSS..sSSSSSS..#
+#..SSSSSSS..SSSSSSS..SSSSSSS..SSSsSSS..#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+#......................................#
+######P########P########P########P######
+########################################

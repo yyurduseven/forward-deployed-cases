@@ -1,0 +1,46 @@
+{
+  "id": "day-2",
+  "title": "Tomatoes and sweet peas",
+  "map": "seed-room",
+  "steps": 700,
+  "seed": 22,
+  "radio": { "lost": 3, "late": [15, 5] },
+  "robots": [
+    { "id": "R1", "x": 1, "y": 1, "facing": "S", "battery": 500 },
+    { "id": "R2", "x": 3, "y": 1, "facing": "S", "battery": 500 },
+    { "id": "R3", "x": 10, "y": 1, "facing": "S", "battery": 500 },
+    { "id": "R4", "x": 12, "y": 1, "facing": "S", "battery": 500 }
+  ],
+  "orders": [
+    { "id": "O1", "at": 1, "shelf": "S20", "table": "P1", "due": 91 },
+    { "id": "O2", "at": 1, "shelf": "S20", "table": "P1", "due": 111 },
+    { "id": "O3", "at": 1, "shelf": "S25", "table": "P1", "due": 131 },
+    { "id": "O4", "at": 1, "shelf": "S20", "table": "P1", "due": 106 },
+    { "id": "O5", "at": 8, "shelf": "S12", "table": "P1", "due": 98 },
+    { "id": "O6", "at": 49, "shelf": "S2", "table": "P2", "due": 219 },
+    { "id": "O7", "at": 52, "shelf": "S20", "table": "P2", "due": 177 },
+    { "id": "O8", "at": 65, "shelf": "S6", "table": "P1", "due": 240 },
+    { "id": "O9", "at": 75, "shelf": "S27", "table": "P1", "due": 190 },
+    { "id": "O10", "at": 88, "shelf": "S13", "table": "P2", "due": 248 },
+    { "id": "O11", "at": 99, "shelf": "S27", "table": "P1", "due": 234 },
+    { "id": "O12", "at": 108, "shelf": "S4", "table": "P1", "due": 243 },
+    { "id": "O13", "at": 109, "shelf": "S15", "table": "P2", "due": 249 },
+    { "id": "O14", "at": 114, "shelf": "S2", "table": "P2", "due": 279 },
+    { "id": "O15", "at": 175, "shelf": "S12", "table": "P1", "due": 285 },
+    { "id": "O16", "at": 214, "shelf": "S6", "table": "P1", "due": 324 },
+    { "id": "O17", "at": 239, "shelf": "S12", "table": "P2", "due": 444 },
+    { "id": "O18", "at": 265, "shelf": "S22", "table": "P1", "due": 430 },
+    { "id": "O19", "at": 270, "shelf": "S28", "table": "P1", "due": 490 },
+    { "id": "O20", "at": 299, "shelf": "S12", "table": "P2", "due": 399 },
+    { "id": "O21", "at": 320, "shelf": "S2", "table": "P2", "due": 440 },
+    { "id": "O22", "at": 324, "shelf": "S17", "table": "P2", "due": 479 },
+    { "id": "O23", "at": 358, "shelf": "S7", "table": "P1", "due": 508 },
+    { "id": "O24", "at": 372, "shelf": "S19", "table": "P1", "due": 577 },
+    { "id": "O25", "at": 376, "shelf": "S23", "table": "P2", "due": 596 },
+    { "id": "O26", "at": 431, "shelf": "S24", "table": "P1", "due": 566 }
+  ],
+  "blockages": [
+    { "what": "box", "why": "a box", "cells": [[7, 4]], "begins": {"step": 150}, "lasts": 120, "told": 20, "toldFree": true }
+  ],
+  "breakdowns": []
+}

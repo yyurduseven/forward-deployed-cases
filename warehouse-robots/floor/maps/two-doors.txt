@@ -1,0 +1,19 @@
+; Storage on the left, packing on the right, a wall with two doors between them. Eight robots.
+################################
+#....................#.........#
+#..SSSSSS..SSSSSSS...#........C#
+#..SSSsSS..SSSSSSS...#........C#
+#..............................P
+#..SSSSSS..SSSsSSS...#........C#
+#..SSSSSS..SSSSSSS...#........C#
+#....................#.........#
+#..SSSSSS..SSSSSSS...#.........P
+#..SSSSSS..SsSSSSS...#.........#
+#....................#.........#
+#..SSSSSS..SSSSSSS...#........C#
+#..SSsSSS..SSSSSSs...#........C#
+#..............................P
+#..SSSSSS..SSSSSSS...#........C#
+#..SSSSSS..SSSSSSS...#.........#
+#....................#.........#
+################################

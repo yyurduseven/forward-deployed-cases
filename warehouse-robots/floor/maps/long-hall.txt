@@ -1,0 +1,15 @@
+; The long hall. Six robots. The tables are at one end, the chargers at the other.
+##############################
+#..........................C.#
+#..........................C.#
+#...SSSSSSSS..SSSSSSSS.....C.#
+#...SSSsSSSS..SSSSSSSs.....C.#
+P...........................C#
+#...SSSSSSSS..SSSSsSSS.......#
+#...SSSSSSSS..SSSSSSSS.......#
+#............................#
+#...SSSSsSSS..SSSSSSSS.......#
+#...SSSSSSSS..SsSSSSSS.......#
+P............................#
+#............................#
+##############################

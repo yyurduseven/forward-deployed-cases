@@ -1,0 +1,7 @@
+; The potting shed. Two robots, five shelves, one table. Good for trying things out.
+#########
+#C.....C#
+#..SS...#
+#..SSs..#
+#.......#
+####P####
