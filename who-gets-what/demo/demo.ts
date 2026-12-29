@@ -2,12 +2,12 @@
 // Nothing is decided in here. What may be shown and printed is in src/desk.ts.
 import type { Input } from '../fund/types.ts';
 import { read } from '../src/books.ts';
-import { longDay } from '../src/days.ts';
+import { dayOf, longDay } from '../src/days.ts';
 import { Desk } from '../src/desk.ts';
 import type { TypedBill } from '../src/desk.ts';
 import type { Block, Letter, Stretches } from '../src/letter.ts';
 import { dollars } from '../src/money.ts';
-import { KINDS, old } from '../src/morning.ts';
+import { KINDS, last, old } from '../src/morning.ts';
 import { MISTAKES, withMistakes } from '../src/sheet.ts';
 import { LEDGER } from './ledger.ts';
 
@@ -33,7 +33,7 @@ function was(books: Input): HTMLElement {
     end.textContent = broken.size === MISTAKES.length ? 'This is what was paid. The sum was right to the cent, both times, and not one of the eight amounts was.' : broken.size > 0 ? 'The sum is still right to the cent. It always was.' : 'Now everybody has what the agreement says.';
   };
   const fixes = MISTAKES.map(m => tick(`fix-${m.id}`, false, yes => { yes ? broken.delete(m.id) : broken.add(m.id); draw(); }, h('b', {}, m.name), ` ${m.says}`));
-  draw(); return h('section', { class: 'wg-was' }, h('h3', {}, 'Repair the old sheet'), h('p', {}, 'Five mistakes. Tick one, and see whose money it was.'), h('div', { class: 'wg-two' }, h('div', {}, ...fixes), h('div', {}, h('table', { class: 'wg-off' }, h('caption', {}, 'The two old payments together'), body, h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'All together'), h('td', { class: 'wg-bar' }, h('span')), h('td', { class: 'wg-num' }, '0.00')))), end)));
+  draw(); return h('section', { class: 'wg-was' }, h('h3', {}, 'Repair the old sheet'), h('p', {}, 'Five mistakes. Tick one to repair it, and see whose money it was.'), h('div', { class: 'wg-two' }, h('div', {}, ...fixes), h('div', {}, h('table', { class: 'wg-off' }, h('caption', {}, 'The two old payments together'), body, h('tfoot', {}, h('tr', {}, h('th', { scope: 'row' }, 'All together'), h('td', { class: 'wg-bar' }, h('span')), h('td', { class: 'wg-num' }, '0.00')))), end)));
 }
 
 const rows = (b: Block): HTMLElement => h('table', { class: 'wg-rows' }, h('tbody', {}, ...b.rows.map(r => h('tr', { 'data-op': r.op ?? '' }, h('th', { scope: 'row' }, r.text, r.math !== undefined && h('small', {}, r.math)), h('td', { class: 'wg-op' }, r.op === '-' ? '−' : r.op ?? ''), h('td', { class: 'wg-num' }, r.amount)))));
@@ -50,7 +50,7 @@ export function office(books: Input, live: boolean): HTMLElement {
   const desk = new Desk(books, !live), fund = books.fund.name; let who = live ? 'SIGN' : books.fund.register.find(p => p.code !== books.fund.manager)!.code, second = false, kept = '';
   const name = (code: string): string => (code === 'SIGN' ? 'the page that Corwin signs' : books.fund.register.find(p => p.code === code)!.name), fee = h('div');
   const known = h('p', { class: 'wg-known' }), fields = h('div', { class: 'wg-in' }), bills = h('div', { class: 'wg-pile' }), says = h('p', { class: 'wg-says', role: 'status' }), wonder = h('div', { class: 'wg-wonder', 'aria-live': 'polite' }), acts = h('div'), done = h('p', { class: 'wg-kept', role: 'status' }), list = h('div', { class: 'wg-list' }), sheet = h('div', { class: 'wg-sheet' });
-  const type = (what: Partial<Desk['typed']>, again = false): void => { desk.typed = { ...desk.typed, ...what }; if (again) form(); draw(); };
+  const type = (what: Partial<Desk['typed']>, again = false): void => { desk.typed = { ...desk.typed, ...what }; kept = ''; if (again) form(); draw(); };
   const change = (i: number, what: Partial<TypedBill>): void => type({ bills: desk.typed.bills.map((b, j) => (j === i ? { ...b, ...what } : b)) });
   const field = (label: string, el: HTMLElement): HTMLElement => h('label', {}, label, el);
   /** The fields are only made again when something else than typing has changed them. Otherwise the cursor would jump. */
@@ -69,7 +69,7 @@ export function office(books: Input, live: boolean): HTMLElement {
     fee.replaceChildren(...(again ? [h('p', { class: 'wg-note' }, `On the day of the last payment the bank charged ${dollars(BigInt(again.cents))}. Has it charged for this one, too? Afterward there is no place for that bill.`), button('fee', `Yes, it has charged ${dollars(BigInt(again.cents))}`, () => type({ bills: [...desk.typed.bills, { date: again.date, kind: again.kind, typed: dollars(BigInt(again.cents)) }] }, true))] : []));
     acts.replaceChildren(...(live ? [h('p', { class: 'wg-turn wg-do' }, button('print', `Print ${name(who)}`, () => window.print(), !s.ready), h('span', { class: 'wg-note', role: 'status' }, sent === desk.people.length ? `All ${sent} have gone to the printer.` : sent ? `${sent} of ${desk.people.length} have gone to the printer. This is the next one.` : 'One person after the other, so that nobody has the page of somebody else on the back.'))] : []),
       ...(s.ready ? [tick('left', desk.left, yes => { desk.left = yes; draw(); }, "The money has left on this day, and the bank's page shows all eight amounts exactly as they stand in the list. (If one is different, do not keep the payment. These books would say that the right amount was paid. Call us.)")] : []),
-      h('p', { class: 'wg-turn wg-do' }, button('keep', 'Keep this payment in the books', keep, !s.ready || !desk.left), desk.canUndo && button('undo', 'It has not left: take it out of the books again', () => { desk.undo(); kept = live ? 'The payment is out of the books again. Throw away the file that you have saved.' : 'The payment is out of the books again.'; form(); draw(); })));
+      h('p', { class: 'wg-turn wg-do' }, button('keep', 'Keep this payment in the books', keep, !s.ready || !desk.left), desk.canUndo && button('undo', `The money of ${longDay(dayOf(last(desk.books))!)} has not left: take it out of the books again`, () => { desk.undo(); kept = live ? 'The payment is out of the books again. Throw away the file that you have saved.' : 'The payment is out of the books again.'; form(); draw(); })));
     if (s.stuck) { list.replaceChildren(); sheet.replaceChildren(); } else {
       const { input, answer } = s, line = (code: string, amount: string): HTMLElement => h('button', { type: 'button', 'data-k': `who-${code}`, 'aria-pressed': String(who === code), click: () => { who = code; second = false; draw(); if (sheet.getBoundingClientRect().top > window.innerHeight * 0.8) sheet.scrollIntoView({ block: 'start' }); } }, h('span', {}, code === 'SIGN' ? 'The page that Corwin signs' : name(code), desk.printed(code) && h('small', {}, ' printed')), h('b', {}, amount));
       list.replaceChildren(...answer!.output.lines.map(l => line(l.code, dollars(BigInt(l.total_cents)))), line('SIGN', ''));

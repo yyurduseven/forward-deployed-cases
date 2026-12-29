@@ -89,6 +89,6 @@ export class Desk {
     try { this.books = read(text); this.#wrong = null; this.typed = EMPTY(); this.#before = null; } catch (e) { this.#wrong = `${(e as Error).message}.`.replace(/\.\.$/, '.'); }
   }
   /** The bills that are already in the books and wait for this payment. */
-  pile(): { id: string; text: string; amount: string; settled: boolean }[] { return pile(this.books).map(e => ({ id: e.id, text: `${(e as { note?: string }).note ?? e.kind}, ${longDay(dayOf(e.date)!)}`, amount: dollars(BigInt(e.amount_cents)), settled: this.typed.settled.includes(e.id) })); }
+  pile(): { id: string; text: string; amount: string; settled: boolean }[] { return pile(this.books).map(e => ({ id: e.id, text: `${(e as { note?: string }).note ?? e.kind}, ${longDay(dayOf(e.date)!)}${e.kind === 'travel' || e.kind === 'office' ? '. Not taken off: by Article 1 Corwin pays this himself' : ''}`, amount: dollars(BigInt(e.amount_cents)), settled: this.typed.settled.includes(e.id) })); }
 }
 const EMPTY = (): Typed => ({ day: '', arrived: '', bills: [], settled: [] });
