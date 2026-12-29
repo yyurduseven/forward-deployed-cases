@@ -20,7 +20,7 @@ export class Ways {
   /** Per cell: 0 wall, 1 a robot with a shelf may pass, 2 only without (a shelf place). */
   readonly kind: Uint8Array;
   readonly #next: Int32Array;
-  #closed = new Uint8Array(0);
+  #closed = new Uint8Array(0); #lone = new Uint8Array(0);
   #tables = new Map<string, Uint16Array>();
   #taken: Uint8Array;
   #stand: Uint8Array;
@@ -31,13 +31,13 @@ export class Ways {
     this.map = map; this.size = map.width * map.height;
     this.kind = Uint8Array.from({ length: this.size }, (_, c) => { const l = letterAt(map, c % map.width, Math.floor(c / map.width)); return l === '#' ? 0 : 'Ss'.includes(l) ? 2 : 1; });
     this.#next = Int32Array.from({ length: this.size * 4 }, (_, i) => { const c = i >> 2, x = c % map.width, y = Math.floor(c / map.width), [dx, dy] = ([[0, -1], [1, 0], [0, 1], [-1, 0]] as const)[i & 3]!; const l = letterAt(map, x + dx, y + dy); return l === '#' ? -1 : c + dx + dy * map.width; });
-    this.#closed = new Uint8Array(this.size);
+    this.#closed = new Uint8Array(this.size); this.#lone = new Uint8Array(this.size);
     this.#taken = new Uint8Array((DEEP + 1) * this.size);
     this.#stand = new Uint8Array(this.size);
     this.#stamp = new Uint32Array((DEEP + 1) * this.size * 4); this.#parent = new Int32Array((DEEP + 1) * this.size * 4);
   }
-  /** The cells that are closed now. All tables are made again when they are needed. */
-  close(cells: Iterable<number>): void { this.#closed.fill(0); for (const c of cells) this.#closed[c] = 1; for (const k of this.#tables.keys()) if (!k.startsWith('open')) this.#tables.delete(k); }
+  /** The cells that are closed now, and those in which a shelf stands alone where no shelf belongs. Nobody with a shelf gets past that one. All tables are made again when they are needed. */
+  close(cells: Iterable<number>, lone: Iterable<number> = []): void { this.#closed.fill(0); this.#lone.fill(0); for (const c of cells) this.#closed[c] = 1; for (const c of lone) this.#lone[c] = 1; for (const k of this.#tables.keys()) if (!k.startsWith('open')) this.#tables.delete(k); }
 
   /** Steps to the nearest of these goals from every cell and direction. With a shelf, shelf places are only beginnings and ends. */
   table(goals: readonly number[], loaded: boolean, evenClosed = false): Uint16Array {
@@ -50,7 +50,7 @@ export class Ways {
       for (const turned of [cell * 4 + ((f + 1) & 3), cell * 4 + ((f + 3) & 3)]) if (far[turned] === FAR) { far[turned] = d; line.push(turned); }
       const from = this.#next[cell * 4 + ((f + 2) & 3)]!;
       // nobody drives into a closed cell, and nobody with a shelf passes a shelf place
-      if (from < 0 || far[from * 4 + f] !== FAR || (!evenClosed && this.#closed[cell]) || (loaded && this.kind[cell] === 2 && !goals.includes(cell))) continue;
+      if (from < 0 || far[from * 4 + f] !== FAR || (!evenClosed && this.#closed[cell]) || (loaded && !evenClosed && this.#lone[cell]) || (loaded && this.kind[cell] === 2 && !goals.includes(cell))) continue;
       far[from * 4 + f] = d; line.push(from * 4 + f);
     }
     this.#tables.set(key, far);
@@ -103,7 +103,7 @@ export class Ways {
         const k1 = k + 1, add = (s1: number, more: number): void => put(k1 - k0 + h(s1) + extra + more, k1 * layer + s1, node);
         if (free(cell, k1)) { add(s, costly[cell]!); add(cell * 4 + ((dir + 1) & 3), 0); add(cell * 4 + ((dir + 3) & 3), 0); }
         const to = this.#next[s]!;
-        if (to >= 0 && !this.#closed[to] && !(loaded && this.kind[to] === 2 && to !== goal) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
+        if (to >= 0 && !this.#closed[to] && !(loaded && (this.#lone[to] || (this.kind[to] === 2 && to !== goal))) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
       }
     }
     return null;

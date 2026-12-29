@@ -1,11 +1,12 @@
-// Stops a day at a step and shows the floor, with the sentence of each robot:   node tools/watch.ts day-2 300 [more steps]
+// Stops a day at a step and shows the floor, with the sentence of each robot:   node tools/watch.ts day-2 300 [more steps], or made-43-1 for number 43 with trouble 1
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { Floor, readMap } from '../floor/floor.ts';
 import type { Command, Day } from '../floor/types.ts';
 import { Steering } from '../src/steering.ts';
+import { made } from '../test/made.ts';
 
-const floorDir = join(import.meta.dirname, '..', 'floor'), [name = 'day-1', ...steps] = process.argv.slice(2), day = (name.startsWith('{') ? JSON.parse(name) : JSON.parse(readFileSync(name.endsWith('.json') ? name : join(floorDir, 'days', `${name}.json`), 'utf8'))) as Day;
+const floorDir = join(import.meta.dirname, '..', 'floor'), [name = 'day-1', ...steps] = process.argv.slice(2), [, seed, trouble] = /^made-(\d+)-(\d)$/.exec(name) ?? [], day = seed ? made(Number(seed), { trouble: Number(trouble) }) : (JSON.parse(readFileSync(name.endsWith('.json') ? name : join(floorDir, 'days', `${name}.json`), 'utf8')) as Day);
 const map = readMap(day.map, readFileSync(join(floorDir, 'maps', `${day.map}.txt`), 'utf8')), floor = new Floor(map, day), s = new Steering(floor.start), stops = new Set(steps.map(Number)); let commands: readonly Command[] = [];
 while (!floor.over) {
   const reports = floor.step(commands); commands = s.step(floor.now, reports); if (!stops.has(floor.now)) continue;

@@ -9,7 +9,7 @@ import type { Body, Plan } from './ways.ts';
 import { Work } from './work.ts';
 
 /** So many things on a list, and not more. Enough for the steps that a lost word takes. */
-export const AHEAD = 4;
+export const AHEAD = 3;
 /** Aisles that people close on purpose. For everything else, somebody can carry it away. */
 const ON_PURPOSE = /sweep|wet|spill|clean|wash|paint|repair|dry/i;
 /** After so long, somebody has to look if an aisle is really still closed. */
@@ -22,7 +22,7 @@ export class Steering {
   /** Robots to which somebody was sent, with the step. */
   readonly called = new Map<string, number>();
   now = 0;
-  #changes = -1; #costly: Uint8Array; #nowhere = new Set<number>(); #plans = new Map<number, Plan>();
+  #changes = ''; #costly: Uint8Array; #nowhere = new Set<number>(); #plans = new Map<number, Plan>();
   readonly #dead: Set<number>;
 
   constructor(start: Start) {
@@ -37,7 +37,7 @@ export class Steering {
   step(now: number, reports: readonly Report[]): Command[] {
     this.now = now; const { sight, ways, keeper, work } = this; sight.hear(now, reports);
     for (const r of reports) if (r.kind === 'visit') this.called.delete(r.robot);
-    if (sight.changes !== this.#changes) { this.#changes = sight.changes; ways.close(sight.closed.keys()); }
+    const lone = [...sight.standing.keys()].filter(c => ways.kind[c] !== 2), key = `${sight.changes} ${lone.join()}`; if (key !== this.#changes) { this.#changes = key; ways.close(sight.closed.keys(), lone); }
     keeper.begin(); this.#people(now); work.step(now);
     for (const s of work.sayings(now)) keeper.cannot(s.order, work.expected.has(s.order) ? `it would be packed ${Math.max(1, work.expected.get(s.order)! - sight.orders.get(s.order)!.due)} steps too late` : 'nobody can bring this shelf in time');
 
@@ -56,8 +56,9 @@ export class Steering {
       if (now - Math.max(c.since, c.asked ?? -Infinity) >= (c.asked === null ? wait : OLD) && this.#inTheWay(c)) { c.asked = now; keeper.call({ cell: c.cells[0]! }); }
     }
   }
-  /** Nobody is sent to a box that is in nobody's way: around it there has to be a real detour. */
+  /** Nobody is sent to a box that is in nobody's way: it stands before a shelf or in a dead end, or around it there is a real detour. */
   #inTheWay(c: Closed): boolean {
+    if (c.cells.some(x => [x - this.ways.map.width, x + 1, x + this.ways.map.width, x - 1].some(n => this.ways.kind[n] === 2))) return true;
     const w = this.ways.map.width, next = c.cells.flatMap(x => [x - w, x + 1, x + w, x - 1]).filter(x => this.ways.kind[x]! > 0 && !c.cells.includes(x) && this.ways.kind[x] === 1); if (c.cells.some(x => this.#dead.has(x))) return true;
     for (const a of next) for (const b of next) if (a < b) { const now = this.ways.far(a, 0, b, true), open = this.ways.table([b], true, true)[a * 4]!; if (now > open + 6) return true; } return false;
   }
@@ -68,7 +69,8 @@ export class Steering {
     for (const i of t.list) { if (i.what !== 'cell') { k += 2; continue; } const to = side(cell, i.cell, w); k += quarters(facing, to) + 1; holds.push({ cell, a, b: stands ? DEEP : Math.max(1, k - 1) }); a = Math.max(0, k); cell = i.cell; facing = to; }
     for (const i of t.list) if (i.what !== 'cell' && i === t.list.at(-1)) k = Math.max(k, t.at - now + end.steps);
     const from = Math.min(DEEP, Math.max(0, t.at + end.steps - now)); holds.push({ cell: end.cell, a, b: stands ? DEEP : from });
-    const legs = stands ? [] : this.work.legs(t, now, parked), trip = this.work.trips.get(t.id), due = trip ? Math.min(9999, ...this.work.wanted(trip.shelf).map(o => o.due)) : 9999;
+    // among those of one kind, whoever is nearer to its goal goes first. Otherwise somebody stands in front of a table until everybody with an earlier promise has come from far away
+    const legs = stands ? [] : this.work.legs(t, now, parked), trip = this.work.trips.get(t.id), due = legs[0] ? Math.min(9999, this.ways.far(end.cell, end.facing, legs[0].goal, legs[0].loaded)) : 9999;
     const urgent = (this.#nowhere.has(t.index) ? 0 : this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 : end.loaded ? 2 : trip ? 3 : this.work.charging.has(t.id) ? 4 : 5) * 10000 + due;
     return { index: t.index, cell: end.cell, facing: end.facing, from, legs, holds, stuck: stands, urgent: t.state === 'works' ? urgent : -1 };
   }
@@ -111,6 +113,8 @@ export class Steering {
   /** A person has pushed it a little. Everybody within three cells stops. */
   push(robot: string): void { this.keeper.push(robot); }
   back(robot: string): void { this.keeper.back(robot); }
+  /** The cells that it will drive over: what it has been told, and what we plan after that. */
+  line(robot: string): number[] { const t = this.sight.turtles.find(t => t.id === robot)!, all = [t.cell, ...t.list.map(i => i.cell), ...(this.#plans.get(t.index)?.cells ?? [])]; return all.filter((c, i) => c !== all[i - 1]); }
   /** The place of a robot in words that one can walk to. */
   place(robot: string): string { const t = this.sight.turtles.find(t => t.id === robot)!, [x, y] = cellOf(t.cell, this.ways.map.width); return `row ${y}, cell ${x}`; }
 }

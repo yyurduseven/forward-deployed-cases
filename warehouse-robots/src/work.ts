@@ -86,9 +86,9 @@ export class Work {
     if (trip.stage === 'fetch') { const c = this.sight.where.get(trip.shelf); if (c === undefined) return; need += near(cell, c, false); cell = c; }
     for (const o of this.wanted(trip.shelf)) { const c = this.table(o.table); need += 2 * near(cell, c, true); cell = c; }
     need += 2 * (trip.place !== null ? near(cell, trip.place, true) : 14); need = Math.min(0.9 * NUMBERS.battery, Math.ceil(1.25 * need) + this.#least(trip.place ?? cell) + 6);
-    if (this.charging.has(t.id)) { if (t.battery >= Math.min(NUMBERS.battery, need + 50)) this.charging.delete(t.id); return; }
-    if (end.battery >= need || trip.stage === 'pack') return;
-    const taken = new Set(this.charging.values()); let best: number | null = null, far = FAR; for (const c of this.chargers) { if (taken.has(c) || this.sight.closed.has(c)) continue; const f = this.#far(end.cell, c, end.loaded); if (f < far) { far = f; best = c; } }
+    const mine = this.charging.get(t.id); if (mine !== undefined) { if (t.battery >= Math.min(NUMBERS.battery, need + 50)) { this.charging.delete(t.id); return; } if (end.cell === mine) return; } else if (end.battery >= need || trip.stage === 'pack') return;
+    // booked is not the same as empty: somebody can stand there who cannot leave. So whoever is still on the way looks again
+    const taken = new Set([...this.charging].filter(([r]) => r !== t.id).map(([, c]) => c)), stands = new Set(this.sight.turtles.filter(o => o !== t && o.state !== 'gone').map(o => o.cell)); let best: number | null = null, far = FAR; for (const c of this.chargers) { if (taken.has(c) || this.sight.closed.has(c)) continue; const f = this.#far(end.cell, c, end.loaded) + (stands.has(c) ? 30 : 0) - (c === mine ? 3 : 0); if (f < far) { far = f; best = c; } }
     // all booked: whoever has more than enough and nothing to do gives its place
     if (best === null) for (const [r, c] of this.charging) if (!this.trips.has(r)) { this.charging.delete(r); best = c; break; }
     if (best !== null) this.charging.set(t.id, best);
