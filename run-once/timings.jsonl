@@ -51,3 +51,9 @@
 {"at":"2026-12-29T15:23:10.552Z","step":10,"event":"wait","on":"mutants","note":"the two faults that got through, alone, with their new tests"}
 {"at":"2026-12-29T15:33:17.298Z","step":10,"event":"resume","note":"both are caught now"}
 {"at":"2026-12-29T15:33:17.417Z","step":10,"event":"end"}
+{"at":"2026-12-29T15:45:20.663Z","step":10,"event":"start","note":"one more complete round, so that the record says what is true now"}
+{"at":"2026-12-29T15:45:20.802Z","step":10,"event":"wait","on":"mutants","note":"92 faults again"}
+{"at":"2026-12-29T15:51:56.512Z","step":10,"event":"resume","note":"the second complete round is over"}
+{"at":"2026-12-29T15:58:26.531Z","step":10,"event":"wait","on":"mutants","note":"92 faults again, two at a time: with three the unbroken code itself was too slow once"}
+{"at":"2026-12-29T16:58:25.954Z","step":10,"event":"resume","note":"all 92 are caught"}
+{"at":"2026-12-29T16:58:26.227Z","step":10,"event":"end"}

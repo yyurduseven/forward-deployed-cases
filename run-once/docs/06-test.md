@@ -32,7 +32,7 @@ Fifty deliberate faults at first, 92 at the end. This is where most of the time 
 
 **Seven faults got through the first complete round.** Most of them sat in moments that take a hundredth of a second: the shell that does not look at the claim, the decision that is a moment old, the process number that belongs to a stranger. Killing at random does not hit such moments. Now there are tests that make them happen. One of the seven we called solved and it was not, the review found it. And one was plain logic: any bowl would do, also the one from yesterday.
 
-**The last complete round,** after everything that came in steps 8 and 10: 92 faults, 90 caught. The two that got through were a cancel that says ok a moment too early, and a bell that rings again at every refusal. Both have a test now, and tried alone both are caught.
+**The last complete round,** after everything that came in steps 8 and 10: 92 faults, 90 caught. The two that got through were a cancel that says ok a moment too early, and a bell that rings again at every refusal. Both have a test now. We ran the whole round once more, an hour of a computer's time, and all 92 are caught.
 
 The tool also runs the unbroken code first, with the same crowd on the computer. If something fails then, a "caught" would be worth nothing.
 
