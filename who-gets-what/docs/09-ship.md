@@ -6,15 +6,22 @@ Two things ship here. The page goes to Odette. And the second half of the publis
 
 **What she gets:** one file. It opens with a double click, without a network and without an installation. `node src/page.ts` makes it.
 
-**The morning, in five lines**
+**This week**
+
+- Corwin gets his page, with the planned numbers. His answers to the three questions come back in writing. If one of them is not what stands on the page, she does not use it on Friday. She calls us.
+- One hour of a lawyer for the first sentence on it. $19,176.35 hangs on the word "earlier".
+- A rehearsal on her own computer and her own printer, with the planned numbers: all nine printed, looked at, and thrown away. Without "Keep". We have looked at the paper only as pictures.
+
+**The morning, in six lines**
 
 1. Open the bank's page and the file next to each other.
-2. Type the day and the amount from the bank's page. Look at the four bills that wait, and tick any that is already paid.
+2. Type the day and the amount from the bank's page, with its cents. If the bank has charged for the transfers, press that button.
 3. If the page asks something, look at the bank's page again. It does not print before that.
-4. Print, on one side of the paper. Corwin signs his page first, and only then the money leaves.
-5. When the bank's page shows that it has left, keep the payment in the books. The file that is saved then is the one for December.
+4. Print one person after the other. Corwin's page comes first, and he signs it. Only then the money leaves.
+5. Type the eight amounts at the bank, and compare them with the list, line by line.
+6. When the bank's page shows them exactly like that, keep the payment in the books. The file that is saved then is the one for December.
 
-**Before the day:** once with last year's numbers, together, on her own computer and her own printer. We have looked at the pages only as pictures.
+(This is how it stands after step 10. The first version had five lines, and three of them were wrong.)
 
 **If it goes wrong:** nothing has been sent anywhere, and nothing is stored on that page. She closes it and opens it again. If the numbers look strange, a day later is only a day later. She said so herself.
 
@@ -30,7 +37,7 @@ In step 1 Odette said that she would sooner lose the job than have to write this
 >
 > For the two payments together you got $593.13 too little. Two things were wrong. The total of what everybody has paid in had been typed in too high, so your share was too small. And from the third year on, part of the return of the years before had been forgotten.
 >
-> You get it on January 8, together with the new payment. With these pages you can do every line again, and I would be glad if you did. If you find something, please write to me at once. You do not make a fuss.
+> You get it on January 8, together with the new payment. With these pages you can work out all three payments yourself, and I would be glad if you did. If you find something, please write to me at once. You do not make a fuss.
 >
 > I should have answered you the first time I read your letter. I read it four times.
 >

@@ -12,8 +12,8 @@ import { dollars } from './money.ts';
 import { after, last, morning, pile, planned } from './morning.ts';
 import type { Bill } from './morning.ts';
 
-/** 1,486,202.91 as a person means it, or null. */
-export const cents = (text: string): number | null => { const m = /^\s*\$?\s*(\d{1,3}(?:,?\d{3})*)(?:\.(\d{2}))?\s*$/.exec(text); return m ? Number(m[1]!.replace(/,/g, '') + (m[2] ?? '00')) : null; };
+/** 1,486,202.91 as a person means it, or null. Without the cents it is no amount: 300000 can be three hundred thousand, or three thousand and a point that was forgotten. */
+export const cents = (text: string): number | null => { const m = /^\s*\$?\s*(\d{1,3}(?:,?\d{3})*)\.(\d{2})\s*$/.exec(text); return m ? Number(m[1]!.replace(/,/g, '') + m[2]!) : null; };
 
 export interface TypedBill { date: string; kind: Bill['kind']; typed: string }
 export interface Typed { day: string; arrived: string; bills: TypedBill[]; /** Bills of the pile that the account has already paid. */ settled: string[] }
@@ -51,16 +51,31 @@ export class Desk {
     const stop = (says: string): Seen => ({ known, says, stuck: true, doubts: [], ready: false });
     if (this.#wrong !== null) return { ...stop(`These are not the books: ${this.#wrong} Nothing is shown until you open the right ones.`), known: '' };
     const at = dayOf(typed.day), money = cents(typed.arrived), before = last(books);
-    if (at === null || money === null) return stop(typed.day === '' && typed.arrived === '' ? "Type in the two things from the bank's page." : at === null ? 'Which day does the money leave?' : 'Type the amount like this: 1,486,202.91');
+    if (at === null || money === null) return stop(typed.day === '' && typed.arrived === '' ? "Type in the two things from the bank's page." : at === null ? 'Which day does the money leave?' : 'Type the amount with its cents, like this: 1,486,202.91');
     if (typed.day <= before) return stop(`The last payment went out on ${longDay(dayOf(before)!)}. This one has to be later.`);
-    const bills: Bill[] = []; for (const b of typed.bills) { const c = cents(b.typed); if (c === null) return stop('Type the amount of the bill like this: 1,210.00'); bills.push({ date: b.date, kind: b.kind, cents: c }); }
+    const bills: Bill[] = []; for (const b of typed.bills) { const c = cents(b.typed); if (c === null) return stop('Type the amount of the bill with its cents, like this: 1,210.00'); bills.push({ date: b.date, kind: b.kind, cents: c }); }
     try {
-      const input = read(JSON.stringify(morning(books, typed.day, money, bills, new Set(typed.settled)))), answer = divide(input), open = doubts(books, typed.day, money, bills);
+      const input = read(JSON.stringify(morning(books, typed.day, money, bills, new Set(typed.settled)))), answer = divide(input), open = doubts(books, typed.day, money, bills, new Set(typed.settled));
       return { known, says: `${weekday(at)}, ${longDay(at)}: ${dollars(BigInt(answer.output.distributable_cents))} to be divided${open.length ? '.' : ', and it comes out to the cent.'}`, stuck: false, doubts: open, ready: open.length === 0 || this.looked, input, answer };
     } catch (e) { return stop((e as Error).message); }
   }
-  /** Everything that goes on paper, Corwin's page first. Empty as long as something is open. */
-  papers(): Letter[] { const s = this.see(); return s.ready ? [toSign(s.input!, s.answer!), ...s.answer!.output.lines.map(l => letter(s.input!, s.answer!, l.code))] : []; }
+  /** Whose pages there are, in the order in which they are printed: whoever signs comes first. */
+  get people(): string[] { return ['SIGN', ...this.books.fund.register.map(p => p.code).sort()]; }
+  /** One page, for the screen or for paper. */
+  page(code: string): Letter | null { const { input, answer } = this.see(); return !input || !answer ? null : code === 'SIGN' ? toSign(input, answer, pile(this.books).filter(e => this.typed.settled.includes(e.id))) : letter(input, answer, code); }
+  /** What a printer gets, however somebody prints: one page, never those of two people. On both sides of a sheet, the end of one would have the beginning of the next on its back. Nothing as long as something is open. */
+  paper(code: string): Letter | null { return this.see().ready ? this.page(code) : null; }
+  /** Marks of what has been printed with exactly this on the desk. */
+  readonly #printed = new Map<string, string>();
+  printed(code: string): boolean { return this.#printed.get(code) === this.#key; }
+  /** This page was printed. Says which one is next, or null if everybody has one. */
+  next(code: string): string | null { this.#printed.set(code, this.#key); return this.people.find(p => !this.printed(p)) ?? null; }
+
+  /** The bank has taken a fee on the day of the last payment, and there is no such bill for today. Afterward there is no place for it. */
+  fee(): Bill | null {
+    const before = last(this.books), was = this.books.ledger.expenses.find(e => e.kind === 'bank' && e.date === before), { day, bills } = this.typed;
+    return was && dayOf(day) !== null && day > before && !bills.some(b => b.kind === 'bank' && b.date === day) && !this.books.ledger.expenses.some(e => e.kind === 'bank' && e.date === day) ? { date: day, kind: 'bank', cents: was.amount_cents } : null;
+  }
 
   /** The money has left. This payment is one of the old ones now, and the next one is open. */
   keep(): { file: string; text: string } {

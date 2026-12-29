@@ -2,9 +2,10 @@
 import type { Input } from '../fund/types.ts';
 import { RATE, YEAR } from './account.ts';
 import type { Period } from './account.ts';
-import { longDay } from './days.ts';
+import { dayOf, longDay } from './days.ts';
 import type { Answer, Contribution, Divided, Part } from './divide.ts';
 import { dollars, sum } from './money.ts';
+import { WHAT } from './morning.ts';
 import { explained, repairs } from './sheet.ts';
 
 /** `math` gives `amount` if fractions of a cent are dropped. Rows with + and - make the next row with =. */
@@ -34,7 +35,7 @@ function returns(periods: readonly Period[], before: bigint): Stretches[] {
 function money(d: Divided): Row[] {
   const bills = sum(d.deducted.map(e => BigInt(e.amount_cents)));
   if (bills > d.proceeds) return [{ text: 'The bills are greater than what came in, so there is nothing to divide', amount: dollars(d.amount) }];
-  return [{ text: 'What came in from the sale', amount: dollars(d.proceeds), op: '+' }, ...(bills > 0n ? [{ text: d.deducted.length === 1 ? 'The bill that is paid from it' : 'The bills that are paid from it', amount: dollars(bills), op: '-' as const }] : []), { text: 'To be divided among all', amount: dollars(d.amount), op: '=' }];
+  return [{ text: 'What came in from the sale', amount: dollars(d.proceeds), op: '+' }, ...d.deducted.map((e): Row => ({ text: `A bill for ${WHAT[e.kind]}, of ${longDay(dayOf(e.date)!)}`, amount: dollars(BigInt(e.amount_cents)), op: '-' })), { text: 'To be divided among all', amount: dollars(d.amount), op: '=' }];
 }
 /** One distribution for one person: share, money back, return, profit. Only the Manager sees what each Investor leaves to it. */
 function tiers(d: Divided, p: Part, manager: boolean, before: Part | null, name: (code: string) => string): Block[] {
@@ -68,7 +69,8 @@ export function letter(input: Input, answer: Answer, code: string): Letter {
   const correction = answer.corrections.get(code)!, open = answer.open.get(code)!, line = answer.output.lines.find(l => l.code === code)!, had = (id: string): bigint => BigInt(input.ledger.distributions.find(d => d.id === id)!.paid[code] ?? 0), mine = answer.contributions.get(code) ?? [];
   const together = (p: Part, carry: bigint): Row[] => [{ text: 'Your own money', amount: dollars(p.capital), op: '+' }, { text: 'Your eight percent', amount: dollars(p.preferred), op: '+' }, { text: 'Your profit', amount: dollars(p.profit), op: '+' }, ...(manager ? [{ text: "The Manager's part of the investors' profit", amount: dollars(carry), op: '+' as const }] : [])];
   // Nobody should find a correction in a table before it has been said in words.
-  const sorry = { lead: 'We have made a mistake. ', text: open < 0n ? `In the earlier payments you got ${size(open)} too much. You do not have to pay anything back. By 7.6 of the agreement it is taken from what you are paid now, without interest. We are sorry. Part 2 shows what was wrong.` : `In the earlier payments you got ${size(open)} too little. By 7.6 of the agreement it is put right now, without interest. We are sorry. Part 2 shows what was wrong.` };
+  const rest = open - correction, now_ = rest === 0n ? 'it is' : `${size(correction)} of it is`, later = rest === 0n ? '' : ` The other ${size(rest)} has to wait for the next payment, because there is not enough in this one.`;
+  const sorry = { lead: 'We have made a mistake. ', text: open < 0n ? `In the earlier payments you got ${size(open)} too much. You do not have to pay anything back. By 7.6 of the agreement ${now_} taken from what you are paid now, without interest.${later} We are sorry. Part 2 shows what was wrong.` : `In the earlier payments you got ${size(open)} too little. By 7.6 of the agreement ${now_} put right now, without interest.${later} We are sorry. Part 2 shows what was wrong.` };
   const first: Sheet = { title: `What you are paid on ${longDay(now.day)}`, blocks: [
     { title: 'In short', ...(open === 0n ? {} : { says: [sorry] }), rows: [...together(me, now.carry), ...signed(open < 0n ? 'Too much in earlier payments' : 'Too little in earlier payments', correction), { text: 'You are paid', amount: dollars(BigInt(line.total_cents)), op: '=' }] },
     ...tiers(now, me, manager, part(old.length - 1), named), paidIn(mine, now.day)] };
@@ -79,7 +81,7 @@ export function letter(input: Input, answer: Answer, code: string): Letter {
   const second: Sheet = { title: 'The earlier payments, worked out again', blocks: [
     { title: 'In short', rows: [...old.flatMap((d, i): Row[] => { const right: Row = { text: `${longDay(d.day)}: it should have been`, amount: dollars(should[i]!), op: less ? '-' : '+' }, was: Row = { text: `${longDay(d.day)}: you were paid`, amount: dollars(had(d.id)), op: less ? '+' : '-' }; return less ? [was, right] : [right, was]; }), { text: open === 0n ? 'So nothing is open' : less ? 'So you were paid too much' : 'So you were paid too little', amount: size(open), op: '=' },
       ...(open === correction ? [] : [{ text: 'Put right today', amount: size(correction) }, { text: 'Put right in the next payment', amount: size(open - correction) }])] },
-    ...(why.length === 0 ? [] : [{ title: 'What was wrong', rows: [...why, { text: less ? 'Together, too much' : 'Together, too little', amount: size(open), op: '=' as const }], note: 'The mistakes are repaired in this order, one after the other. In another order one would be worth a little more and another one a little less. The sum is the same.' }]),
+    ...(why.length === 0 ? [] : [{ title: 'What was wrong', rows: [...why, { text: less ? 'Together, too much' : 'Together, too little', amount: size(open), op: '=' as const }], note: 'This is the only list that cannot be worked out again from these pages: it comes from the old way of counting. Ask us, and we show it to you. The mistakes are repaired in this order, one after the other. In another order one would be worth a little more and another one a little less. The sum is the same.' }]),
     ...old.flatMap((d, i) => [...tiers(d, d.parts.get(code)!, manager, part(i - 1), named).map(b => ({ ...b, title: `${longDay(d.day)}. ${b.title}` })), { title: `${longDay(d.day)}. Together`, rows: [...together(d.parts.get(code)!, d.carry), { text: 'It should have been', amount: dollars(should[i]!), op: '=' as const }] }])] };
   return { name, code, day: longDay(now.day), total: dollars(BigInt(line.total_cents)), sheets: [first, second] };
 }

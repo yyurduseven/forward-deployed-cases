@@ -19,7 +19,7 @@ npm run divide        # the third payment as JSON, as the contract wants it
 npm test
 npm run compare       # both programs on three thousand made-up funds
 npm run sealed        # the exam that was under the seal, see step 10
-npm run mutants       # breaks the code on purpose, 105 times
+npm run mutants       # breaks the code on purpose, 123 times
 ```
 
 ## What is where
@@ -31,6 +31,7 @@ npm run mutants       # breaks the code on purpose, 105 times
 | `second/` | the other program, day by day, in Python |
 | `test/` | both programs against each other, a pencil that does every page again, and a very small browser that presses every button |
 | `demo/` | the screen |
+| `sealed/` | what was under the seal: the exam, two solutions that pass, a hurried one that does not, the truth, and the page of the customer. The hashes in `data/seal.json` are those of these files |
 
 ## Read it
 

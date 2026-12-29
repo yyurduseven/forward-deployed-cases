@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { bundle } from '../../tools/demo.ts';
 
 const root = join(import.meta.dirname, '..');
-const PRINT = `#print { display: none } @media print { @page { margin: 13mm 15mm 15mm; @bottom-right { content: "Side " counter(page); font: 11pt sans-serif } } body { background: #fff } main { display: none } #print { display: block; color: #000; line-height: 1.3; --ink: #000; --mute: #222; --grid: #bbb; --surface: #fff }
+const PRINT = `#print { display: none } @media print { @page { margin: 13mm 15mm 15mm; @bottom-right { content: "Side " counter(page) " of " counter(pages); font: 11pt sans-serif } } body { background: #fff } main { display: none } #print { display: block; color: #000; line-height: 1.3; --ink: #000; --mute: #222; --grid: #bbb; --surface: #fff }
 #print .wg-paper { border: 0; padding: 0; font-size: 15pt } #print .wg-paper + .wg-paper { break-before: page } #print .wg-paper > thead > tr > th, #print .wg-paper > tbody > tr > td { padding: 0; border: 0 } #print header { font-weight: 700; border-bottom: 1px solid #000; margin-bottom: 6pt; padding-bottom: 3pt }
 #print tr tr, #print h5, #print .wg-note, #print .wg-reading, #print .wg-sign { break-inside: avoid } #print h5, #print tr tr { break-after: avoid } #print tr[data-op="="] { break-after: auto }
 #print .wg-rows td, #print .wg-rows th { padding: 2.5pt 0 } #print .wg-days td { padding: 2pt 0 2pt 7pt } #print .wg-days td:first-child { padding-left: 0 } #print h4 { font-size: 22pt; margin: 6pt 0 0 } #print h5 { font-size: 16pt; margin: 12pt 0 2pt } #print small, #print .wg-note, #print .wg-days table, #print header { font-size: 13pt } #print p { margin-bottom: 4pt; max-width: none } #print .wg-days { margin: 4pt 0 6pt } }`;

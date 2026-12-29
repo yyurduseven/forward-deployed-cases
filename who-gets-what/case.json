@@ -1,0 +1,21 @@
+{
+  "slug": "who-gets-what",
+  "title": "Who gets what?",
+  "subject": "The books of a small investment fund, ten days before the money leaves",
+  "summary": "A spreadsheet has divided the money twice, and the total was right to the cent. The eight amounts were not. Now it is divided from the agreement, and each person gets a page that can be done again with a pencil.",
+  "try": "Repair the old sheet, one mistake after the other, and see whose money it was. Then be Odette: type in the day and the amount, forget the point, press a wrong tick, keep a payment too early.",
+  "open": "Open the books",
+  "verdict": "95 of 95 sealed checks on the first run. The division was never the problem. What could have paid out the wrong money was a tick, a missing point, and the back of a sheet of paper.",
+  "fiction": "The fund, its people, its agreement and its money are made up.",
+  "task": { "by": "AngelList", "url": "https://angellist.com/blog/the-interview-that-ships-to-production", "text": "Divide the money of a fund in three tiers with an AI at your side, and check what it gives you. Then change something in a product that people really use, and ship it." },
+  "date": "2026-12-29",
+  "countedIn": { "3": 2 },
+  "cast": [
+    ["The builder of the fund", "is a separate agent. It wrote the agreement, the books and the wrong spreadsheet, and sealed an exam."],
+    ["The customer", "is a second agent, playing the woman who keeps the books."],
+    ["The challenger", "is a third agent. It attacked the plan before a line was built."],
+    ["The second program", "is by a fourth agent, in another language, from the agreement alone. It has never seen ours."],
+    ["The reviewer", "is a fifth agent. It came twice, said no the first time, and asked the ten hard questions."],
+    ["The reader", "is a sixth agent. It visited this website like a stranger, and found what the real change should be."]
+  ]
+}

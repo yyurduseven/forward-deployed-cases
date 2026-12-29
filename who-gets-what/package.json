@@ -8,6 +8,8 @@
     "second": "python3 -I second/divide.py fund/ledger.json",
     "page": "node src/page.ts",
     "test": "node --test \"test/*.test.ts\"",
+    "compare": "node --test --test-name-pattern=\"both programs|second program\" test/divide.test.ts",
+    "sealed": "node sealed/exam.ts . src/main.ts",
     "mutants": "node ../tools/mutants.ts who-gets-what"
   }
 }

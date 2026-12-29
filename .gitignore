@@ -3,4 +3,5 @@ dist/
 *.db
 *.db-*
 .DS_Store
+last-input*.json
 .env*

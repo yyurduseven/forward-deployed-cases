@@ -7,6 +7,8 @@ import type { Answer } from './divide.ts';
 /** A bill that has come late. The agreement decides if it is taken from the sale, and not the person who types it in. */
 export interface Bill { date: string; kind: ExpenseKind; cents: number }
 export const KINDS: readonly (readonly [ExpenseKind, string])[] = [['sale', 'the sale itself'], ['legal', 'a lawyer'], ['audit', 'the audit'], ['tax', 'tax'], ['bank', 'the bank'], ['office', 'the office'], ['travel', 'a trip']];
+/** "A bill for ..." */
+export const WHAT: Record<ExpenseKind, string> = { ...(Object.fromEntries(KINDS) as Record<ExpenseKind, string>), management_fee: 'the management fee' };
 
 /** The day of the last payment, or nothing. */
 export const last = (books: Input): string => books.ledger.distributions.map(d => d.pay_date).sort().at(-1) ?? '';

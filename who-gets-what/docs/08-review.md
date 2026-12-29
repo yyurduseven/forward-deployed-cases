@@ -50,13 +50,15 @@ One thing we could not do: begin each person on a new sheet if the printer print
 
 ### 7. "Nothing was cut"
 
-That stood at the end of step 5. The letter to the investors was missing, and Corwin's page did not have what was wrong before, although we had promised both. They are there now.
+That stood at the end of step 5. The letter was missing, and Corwin's page did not have what was wrong before, although we had promised both. Now each page says it in its first sentence, there is a letter to Dalia in step 9, and Corwin's page has the list.
 
 ## The tests were worse than their number
 
 45 faults of 45 caught, we had written. The reviewer made 26 of its own, in the words, on the desk and on the paper. **23 of them went past our tests.** The page could swap "too much" and "too little", give everybody Dalia's page, or print nothing at all, and all tests were green. We had tested the division twenty-three thousand times and the page not once.
 
 So what the desk may do is a part of its own now, without a screen, and a test can press every button. The list of faults has grown from 58 to 105, and most of the new ones are the reviewer's.
+
+(Three of these repairs brought new faults with them. They are the first questions of step 10.)
 
 ## Not repaired
 

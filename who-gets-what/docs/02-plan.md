@@ -61,7 +61,7 @@ A separate agent attacked the plan before a line was built. It wrote its own sma
 
 > "An earlier Distribution stays at 20 percent, also when it is worked out again under 7.6." An honest reader can conclude that the payment of August 2025, now worked out again, stays at 20 percent. That moves $19,176.35 from Wilhelmina to Corwin. Two programs made from the same text can share this mistake, and Dalia's pencil cannot see it.
 
-**Changed:** the most dangerous one. "Earlier" means before January 1, 2025, because the first half of the same sentence says so. We do not ask him to choose. We tell him which reading we took and why, and next to each one stands what he himself wins or loses by the other. If he wants another one, the person who loses by it has to hear it from him.
+**Changed:** the most dangerous one. "Earlier" means before January 1, 2025, because the first half of the same sentence says so. We do not ask him to choose. We tell him which reading we took and why, and next to each one stands what he himself wins or loses by the other. If he wants another one, the person who loses by it has to hear it from him, and the page has to be changed before it is used.
 
 ### 3. The bank's bill for the eight transfers
 

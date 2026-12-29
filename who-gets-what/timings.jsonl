@@ -44,3 +44,5 @@
 {"at":"2026-12-29T19:53:04.432Z","step":10,"event":"start","note":"the sealed exam, once"}
 {"at":"2026-12-29T19:54:30.472Z","step":10,"event":"note","note":"95 of 95 on the first run, then the seals were opened"}
 {"at":"2026-12-29T19:54:30.600Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions"}
+{"at":"2026-12-29T20:01:59.801Z","step":10,"event":"resume","note":"ten questions, nine of them about something that is still wrong"}
+{"at":"2026-12-29T20:08:57.240Z","step":10,"event":"end"}
