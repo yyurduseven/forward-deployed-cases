@@ -12,7 +12,9 @@
 
 .wb .wb-ends { display: flex; justify-content: space-between; max-width: none; margin: 0 10.5em 4px 6.5em; color: var(--wb-mute); }
 .wb-size.wb-size { display: grid; grid-template-columns: 6em 1fr 10em; gap: 0 .5em; align-items: center; width: 100%; border: 0; border-radius: 0; border-top: 1px solid var(--wb-grid); background: none; padding: 0; font-weight: 400; min-height: 48px; }
-.wb-size[aria-pressed="true"] { background: var(--wb-face); } .wb-name { font-weight: 600; padding-left: 10px; } .wb-size[aria-pressed="true"] .wb-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
+.wb-size[aria-pressed="true"] { background: var(--wb-face); box-shadow: inset 5px 0 0 var(--wb-one); } .wb-size:hover .wb-name { text-decoration: underline; text-underline-offset: 4px; } .wb .wb-key { color: var(--wb-mute); margin: 10px 0 0; max-width: 72ch; min-height: 2.9em; }
+/* A bar that is longer than the picture ends in an arrow. */
+.wb-range[data-cut*="right"]::after, .wb-range[data-cut*="left"]::before { position: absolute; top: -13px; font: 800 24px/32px var(--wb-show); font-style: normal; color: var(--wb-ink); } .wb-range[data-cut*="right"]::after { content: "›"; right: 0; } .wb-range[data-cut*="left"]::before { content: "‹"; left: 0; } .wb-name { font-weight: 600; padding-left: 10px; } .wb-size[aria-pressed="true"] .wb-name { text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 2px; }
 /* The one line: here both boxes cost the same. */
 .wb-line { position: relative; height: 48px; } .wb-line::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; width: 5px; margin-left: -2.5px; background: var(--wb-one); }
 .wb-range { position: absolute; top: 20px; height: 8px; border-radius: 4px; background: var(--wb-mute); opacity: .55; transition: left .3s, width .3s; } .wb-dot { position: absolute; top: 15px; width: 18px; height: 18px; margin-left: -9px; border-radius: 50%; background: var(--wb-ink); border: 3px solid var(--wb-face); transition: left .3s; }

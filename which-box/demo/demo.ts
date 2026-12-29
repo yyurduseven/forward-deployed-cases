@@ -28,14 +28,14 @@ export function dot(l: SizeLine, step: number, cost: number): { value: number; l
 
 function mount(root: HTMLElement): void {
   root.classList.add('wb'); let step = 0, cost: number = DATA.settings.hurtCost, who = 'robin', young = false;
-  const list = h('div', { class: 'wb-sizes' }), how = h('div', { class: 'wb-steps' }), says = h('p', { class: 'wb-says', 'aria-live': 'polite' }), detail = h('div', { class: 'wb-detail', 'aria-live': 'polite' }), price = h('b', {}), board = h('div', { class: 'wb-card' });
+  const list = h('div', { class: 'wb-sizes' }), how = h('div', { class: 'wb-steps' }), says = h('p', { class: 'wb-says', 'aria-live': 'polite' }), detail = h('div', { class: 'wb-detail', 'aria-live': 'polite' }), price = h('b', {}), board = h('div', { class: 'wb-card' }), key = h('p', { class: 'wb-key' });
   const slide = h('input', { type: 'range', min: '20', max: '200', step: '1', value: String(cost), 'data-k': 'cost', 'aria-label': 'What one hurt bath costs', input: e => { cost = Number((e.target as HTMLInputElement).value); draw(); } });
-  const SPAN = 20, x = (v: number): number => 50 + (Math.max(-SPAN, Math.min(SPAN, v)) / SPAN) * 50;
+  const SPAN = 23, x = (v: number): number => 50 + (Math.max(-SPAN, Math.min(SPAN, v)) / SPAN) * 50;
   const draw = (): void => {
-    price.textContent = `$${cost}`; says.textContent = STEPS[step]!.says;
+    price.textContent = `$${cost}`; says.textContent = STEPS[step]!.says; key.textContent = step === LAST ? 'The dot is what a year of baths shows. The gray bar is where the truth can be. If it touches the orange line, nobody can know. An arrow: it goes on outside the picture.' : 'The dot is what this way of counting shows. Press a size, and its line stands below.';
     how.replaceChildren(...STEPS.map((s, i) => h('button', { type: 'button', 'data-k': `step-${i}`, 'aria-pressed': String(i === step), click: () => { step = i; draw(); } }, `${i + 1}. ${s.name}`)));
     list.replaceChildren(...DATA.sizes.map(s => {
-      const v = dot(s, step, cost), bar = h('i', { class: 'wb-range' }), point = h('i', { class: 'wb-dot' }); if (v?.low != null) { bar.style.left = `${x(v.low)}%`; bar.style.width = `${Math.max(0.6, x(v.high!) - x(v.low))}%`; } else bar.hidden = true; if (v) point.style.left = `${x(v.value)}%`; else point.hidden = true;
+      const v = dot(s, step, cost), bar = h('i', { class: 'wb-range' }), point = h('i', { class: 'wb-dot' }); if (v?.low != null) { bar.style.left = `${x(v.low)}%`; bar.style.width = `${Math.max(0.6, x(v.high!) - x(v.low))}%`; bar.dataset['cut'] = `${v.low < -SPAN ? 'left ' : ''}${v.high! > SPAN ? 'right' : ''}`; } else bar.hidden = true; if (v) point.style.left = `${x(v.value)}%`; else point.hidden = true;
       return h('button', { type: 'button', class: 'wb-size', 'data-k': `size-${s.size}`, 'data-v': v?.pack ?? 'undecided', 'aria-pressed': String(who === s.size), click: () => { who = s.size; draw(); } }, h('span', { class: 'wb-name' }, s.size), h('span', { class: 'wb-line' }, bar, point), h('span', { class: 'wb-pack' }, !v || v.pack === 'undecided' ? 'nobody can know' : v.pack));
     }));
     const s = DATA.sizes.find(z => z.size === who)!, v = dot(s, step, cost), [first = '', ...more] = step === LAST ? because(s, cost, DATA.settings) : [`Counting like this makes ${side(v!.value)}. ${step === 0 ? 'Go on, step by step, and see if it stays there.' : ''}`];
@@ -46,7 +46,7 @@ function mount(root: HTMLElement): void {
   };
   const a = DATA.invoice;
   root.replaceChildren(
-    h('section', {}, h('p', { class: 'wb-ends' }, h('span', {}, 'compact is better'), h('span', {}, 'roomy is better')), list, h('div', { class: 'wb-how' }, h('div', {}, how, says), h('div', {}, h('label', { class: 'wb-cost' }, h('span', {}, 'One hurt bath costs ', price), slide), detail))),
+    h('section', {}, h('p', { class: 'wb-ends' }, h('span', {}, 'compact is better'), h('span', {}, 'roomy is better')), list, key, h('div', { class: 'wb-how' }, h('div', {}, how, says), h('div', {}, h('label', { class: 'wb-cost' }, h('span', {}, 'One hurt bath costs ', price), slide), detail))),
     h('section', {}, h('h3', {}, 'An invoice comes in'), h('p', {}, `${a.lines} lines from Dropwell for February. If the rule had begun on January 4, ${a.judged} baths could be judged, and ${a.wrong} went out in the other box. That makes ${count(a.ask.length, 'question')} and not ${a.wrong} accusations.`),
       h('ul', { class: 'wb-ask' }, ...a.ask.map(q => { const [say, money] = ask(q); return h('li', {}, h('b', {}, `${q.supplier}, ${q.size}: `), say, h('small', {}, money)); })), h('p', { class: 'wb-mute' }, rest(a.rest))),
     h('section', {}, h('h3', {}, 'Monday, next to the coffee machine'), board));
