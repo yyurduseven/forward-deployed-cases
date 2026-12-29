@@ -1,0 +1,19 @@
+{
+  "slug": "airport",
+  "title": "Who lands next?",
+  "subject": "The tower of a small, busy airport with two runways that cross",
+  "summary": "A list that keeps the order and the seconds for the person with the microphone: who lands, who takes off, on which runway, and why. Radios die, runways close, pilots mishear their names.",
+  "try": "Watch the airport for a while. Then close a runway, kill a radio, or take the microphone and say yes yourself.",
+  "open": "Open the airport",
+  "verdict": "",
+  "fiction": "The airport, its people, its planes and its rules are made up.",
+  "countedIn": { "3": 2, "4": 2 },
+  "date": "2026-12-29",
+  "cast": [
+    ["The builder of the airport", "is a separate agent. It wrote the rules and the simulation, and sealed twelve days and a referee."],
+    ["The customer", "is a second agent, playing the head of the tower."],
+    ["The challenger", "is a third agent. It attacked the plan with the seconds of the rules in its hand."],
+    ["The maker of the days", "is a fourth agent. It had not read our plan, and put fifty days away."],
+    ["The reviewer", "is a fifth agent. It had seen nothing, and wrote its own days and its own referee."]
+  ]
+}
