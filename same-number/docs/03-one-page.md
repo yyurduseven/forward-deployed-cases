@@ -21,7 +21,7 @@ The banker will ask how much comes back. There are two right answers, and she sh
 
 Fix the question now, and use the same one in the letter and at the table: **January 1 to October 31, 2026.** It is final on December 16.
 
-**Do not put 2025 next to 2026.** The door will say 5.5 percent and 11.5 percent, and both are right. But 2025 was measured with 30 days and 2026 with 45. With the same ruler it is 11.4 and 11.5: nothing has happened. That is April and Dove again. Ask Phoebe if you may say it like that.
+**Do not put 2025 next to 2026.** The door will say 5.5 percent and 11.5 percent, and both are right. But 2025 was measured with 30 days and 2026 with 45. With 45 days for both it is 11.4 and 11.5: nothing has happened. That is April and Dove again. Ask Phoebe if you may say it like that.
 
 ## What has to happen before
 

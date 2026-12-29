@@ -12,8 +12,10 @@
 
 Two programs from the same text can share a mistake. So we laid the lists of "this sentence can be read in two ways" next to each other: ours, that of the challenger, and that of the second program. They had not seen each other's.
 
-They agree on almost everything, and all three stop at the same place. Three days of parcels are missing in August 2025. The contract says no to every period that touches these days. But a promise for August 16 can depend on a parcel of August 13, and August 16 does not touch them. So the door gives an answer there that may be wrong, and it is what the contract wants. This is on the page for Jay.
+They agree on almost everything, and all three stop at the same place. Three days of parcels are missing in August 2025. The contract says no to every period that touches these days. But a promise for August 16 can depend on a parcel of August 13, and August 16 does not touch them. So the door gives an answer there that may be wrong, and it is what the contract wants. It is on the list for Jay, in step 9.
 
 ## The tests, tested
 
-48 faults on purpose. In the first round there were 45, and 42 of them were caught. Two were real holes: a changed setting that forgets the setting next to it, and two owners at the same moment, where the second one stumbles instead of getting a clean no. The third was not a hole but a bad fault: it changed nothing that anybody could see. We put four better ones in its place, from the next step.
+In the first round there were 45 faults on purpose, and 42 of them were caught. Two were real holes: a changed setting that forgets the setting next to it, and two owners at the same moment, where the second one stumbles instead of getting a clean no. The third was not a hole but a bad fault: it changed nothing that anybody could see. We put four better ones in its place, from the next step.
+
+Then the reviewer came with nine faults of its own that none of our tests noticed. One of them: a definition that an owner has changed is kept, shown and explained, and never used for a number. The whole point of the command, and not one test asked for a number afterward. Now there are ROUND

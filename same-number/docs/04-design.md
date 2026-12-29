@@ -14,7 +14,7 @@ On top of them sits `answer.ts`: one function from a question to one line. The c
 
 Name, unit, owner, what it builds on, which tables it reads, which splits and filters it allows, who may see it, its versions, and one small function: *for these orders and this period, what is above the line, and what is below it?* A count has nothing below the line.
 
-Filters and splits are not in that function. They choose which orders, lines or refunds go into it. So "by shop" can never be calculated in another way than "as a whole".
+A split is not in that function. It calls the same function once for each part, with a filter. So "by shop" can never be calculated in another way than "as a whole".
 
 ## The moment and the day
 
@@ -39,11 +39,11 @@ The reasons stand in a list, in the order of the contract, and the first that is
 
 | | What we do |
 |---|---|
-| the tables are being copied while we read | look at the size and time of every file before and after, and read again if anything has moved |
+| the tables are being copied while we read | look at the size and time of every file before and after, and read again if anything has moved. A row that was written after the moment of the copy closes the table |
 | ten people ask at once | each question is one row in the list of use, written by the database |
 | somebody types an instruction into a note | no text from the tables is ever printed, and errors are caught before they can quote one |
 | a definition is changed for tomorrow | today's lines stay the same, byte for byte |
 
 ## The first line
 
-`say` is worked out from the answer and nothing else, so it cannot break the promise of the same bytes. It says, in this order: the number and what it is of, "so far" or "final", and the ruler. If more than one ruler was used, that comes before the number.
+`say` is worked out from the answer and nothing else, so it cannot break the promise of the same bytes. It says, in this order: the number and what it is of, whether it can still change, and the ruler. If more than one ruler was used, it names each of them with its days.

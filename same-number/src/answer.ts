@@ -1,8 +1,8 @@
 // From a question to one line. The command line, the conversation with an agent and the screen all call this, and none of them calculates.
 import type { Answer, FilterKey, Listing, Measure, No, Part, Question, Reason, Role, Settings, Split, Version, Who } from '../world/types.ts';
 import type { Facts } from './facts.ts';
-import { ENTRIES, ENTRY, ORDER_KINDS, counts, isMeasure, on } from './measures.ts';
-import type { Book, Entry, Scope, Sum } from './measures.ts';
+import { ENTRIES, ENTRY, NoCost, ORDER_KINDS, counts, isMeasure, on } from './measures.ts';
+import type { Book, Entry, Scope, Sum, Version as Kept } from './measures.ts';
 import { plus } from './tables.ts';
 
 /** Every no has one line, always the same one, whatever was asked. It says where to go, and nothing else. */
@@ -26,7 +26,7 @@ const NO: Record<Reason, string> = {
 export const no = (reason: Reason): No => ({ no: reason, words: NO[reason] });
 class Stop extends Error { readonly reason: Reason; constructor(reason: Reason) { super(reason); this.reason = reason; } }
 const stop = (reason: Reason): never => { throw new Stop(reason); };
-export const caught = <T>(what: () => T): T | No => { try { return what(); } catch (e) { if (e instanceof Stop) return no(e.reason); throw e; } };
+export const caught = <T>(what: () => T): T | No => { try { return what(); } catch (e) { if (e instanceof Stop) return no(e.reason); if (e instanceof NoCost) return no('days_missing'); throw e; } };
 
 // ---- reading what somebody typed
 
@@ -57,9 +57,9 @@ const MONEY_OUTSIDE: Split[] = ['month', 'shop'];
 /** The roles that count for this asker today. Nobody: null. For an agent, its own and that of its person. */
 export function rolesOf(f: Facts, who: Who): Role[] | null {
   const today = (s: { from: string; to: string }): boolean => s.from <= f.tables.today && (s.to === '' || f.tables.today <= s.to), rows = f.tables.staff.filter(s => s.kind === who.kind && s.name === who.name && s.role === who.role && today(s)); if (rows.length === 0) return null; if (who.kind !== 'agent') return [who.role];
-  const boss = rows.flatMap(r => f.tables.staff.filter(s => s.kind === 'person' && s.id === r.worksFor && today(s))); return boss.length === 0 ? null : [who.role, boss[0]!.role as Role];
+  const boss = rows.flatMap(r => f.tables.staff.filter(s => s.kind === 'person' && s.id === r.worksFor && today(s))); return boss.length === 0 ? null : [who.role, ...boss.map(b => b.role as Role)];
 }
-const sees = (e: Entry, roles: readonly Role[]): boolean => roles.every(r => e.roles.includes(r)), finance = (roles: readonly Role[]): boolean => roles.every(r => r === 'finance');
+export const sees = (e: Entry, roles: readonly Role[]): boolean => roles.every(r => e.roles.includes(r)), finance = (roles: readonly Role[]): boolean => roles.every(r => r === 'finance');
 /** Money that somebody outside finance looks at: whole months, at most by shop. */
 const narrow = (e: Entry, roles: readonly Role[]): boolean => e.unit === 'USD' && !finance(roles);
 const allowed = <T extends string>(e: Entry, roles: readonly Role[], list: readonly T[]): T[] => list.filter(x => !narrow(e, roles) || (MONEY_OUTSIDE as string[]).includes(x));
@@ -84,6 +84,10 @@ function tooSmall(f: Facts, b: Book, m: Measure, s: Scope, byShop: boolean): boo
     return byShop ? SHOPS.some(x => n(x) < 5) : n(null) < 5;
   });
 }
+/** What every measure needs, whatever it counts. */
+const BASE = ['orders', 'order_lines', 'payments', 'customers', 'products'], KNOWN = ['orders', 'payments', 'returns', 'shipments', 'refunds'];
+/** A table with a hole that the contract does not know is one that everybody needs. */
+const reads = (e: Entry, table: string): boolean => e.reads.includes(table) || !KNOWN.includes(table);
 /** Every version that was in force on at least one day of the period, of the measure itself and of what it builds on. */
 const used = (f: Facts, b: Book, e: Entry, from: string, to: string): { measure: Measure; version: Version }[] => { const end = to < f.tables.today ? to : f.tables.today; return [e.measure, ...e.buildsOn].flatMap(m => b[m].filter((v, i) => (i === 0 || v.from <= end) && (b[m][i + 1] === undefined || b[m][i + 1]!.from > from)).map(v => ({ measure: m, version: { ...v, words: ENTRY[m].words(v) } }))).sort((x, y) => (`${x.measure}@${x.version.version}` < `${y.measure}@${y.version.version}` ? -1 : 1)); };
 
@@ -91,12 +95,21 @@ const NUMBER = new Intl.NumberFormat('en-US'), DOLLARS = new Intl.NumberFormat('
 export const longDay = (d: string): string => LONG.format(Date.parse(`${d}T00:00:00Z`));
 const span = (from: string, to: string): string => (from.endsWith('-01') && to === lastOf(from.slice(0, 7)) ? `in ${MONTH.format(Date.parse(`${from}T00:00:00Z`))}` : from.endsWith('-01-01') && to === `${from.slice(0, 4)}-12-31` ? `in ${from.slice(0, 4)}` : `from ${longDay(from)} to ${longDay(to)}`);
 export const spoken = (e: Entry, v: number): string => (e.unit === 'USD' ? DOLLARS.format(v) : e.unit === 'percent' ? `${v} percent` : `${NUMBER.format(v)} ${v === 1 ? e.unit.slice(0, -1) : e.unit}`);
-/** The first line, for a barn: the number, what it is of, if it can still change, and the ruler. Made from the answer and from nothing else, so the same answer has the same line. */
+/** The first line, for a barn. The number comes first, because people read the first number that they see and stop. Then if it can change, how it was measured, and what it may not be compared with.
+ *  It is made from the answer, its definitions and the tables, and from nothing else, so the same answer has the same line. */
 function say(f: Facts, b: Book, e: Entry, a: Omit<Answer, 'words'>): string {
-  const own = used(f, b, e, a.period.from, a.period.to), mine = own.filter(u => u.measure === e.measure), more = mine.length > 1 || own.some(u => u.measure === 'orders' && own.filter(x => x.measure === 'orders').length > 1), last = on(b[e.measure], a.period.to < f.tables.today ? a.period.to : f.tables.today), only = Object.entries(a.filter).map(([k, l]) => `${k} ${l!.join(' or ')}`).join(', ');
-  const turned = [...new Set(own.filter(u => u.version.from > a.period.from).map(u => longDay(u.version.from)))];
-  return `${more ? `Careful, the ruler changed on ${turned.join(' and on ')}, inside this period. ` : ''}${e.name} ${span(a.period.from, a.period.to)}${only ? `, only ${only}` : ''}: ${spoken(e, a.value)}. ${a.canChange ? `This can still change. It is final on ${longDay(a.finalOn)}.` : 'This is final.'} ${e.ruler(last, on(b.orders, a.period.to))}.`.replace('..', '.');
+  const t = f.tables, { from, to } = a.period, all = used(f, b, e, from, to), of = (m: Measure): Version[] => all.filter(u => u.measure === m).map(u => u.version), own = of(e.measure), orders = e.measure === 'orders' ? [] : of('orders'), only = Object.entries(a.filter).map(([k, l]) => `${k} ${l!.join(' or ')}`).join(', '), out: string[] = [];
+  const before = (day: string): string => longDay(plus(day, -1)), turn = (x: Kept, y: Kept): string => { const more = y.settings.leaveOut!.filter(k => !x.settings.leaveOut!.includes(k)), less = x.settings.leaveOut!.filter(k => !y.settings.leaveOut!.includes(k)); return [more.length ? `${more.join(' and ')} orders are left out` : '', less.length ? `${less.join(' and ')} orders count` : ''].filter(Boolean).join(', and '); };
+  out.push(`${e.name} ${span(from, to)}${only ? `, only ${only}` : ''}: ${spoken(e, a.value)}${own.length > 1 ? `, measured in ${own.length === 2 ? 'two' : own.length} ways` : ''}.`, a.canChange ? `This can still change. It is final on ${longDay(a.finalOn)}.` : 'This is final.');
+  if (own.length > 1) out.push(`${own.map((v, i) => (i + 1 < own.length ? `Until ${before(own[i + 1]!.from)} ${e.short!(v)}` : `from ${longDay(v.from)} on ${e.short!(v)}`)).join(', ')}. Compare it with nothing else.`); else out.push(`${e.ruler(own[0]!)}.`);
+  // A new rule about which orders count moves every number that builds on it, also if it began long before.
+  if (orders.length > 1) out.push(`Since ${longDay(orders.at(-1)!.from)}, inside this period, ${turn(orders.at(-2)!, orders.at(-1)!)}.`); else { const last = own.length === 1 && e.measure === 'orders' ? own[0]! : orders[0], old = last && last.version > 1 ? b.orders[last.version - 2]! : undefined; if (last && old && turn(old, last)) out.push(`Since ${longDay(last.from)} ${turn(old, last)}, so do not compare it with a number from before.`); }
+  // Whoever bought for the first time on a day that is missing looks new on the next visit, however much later.
+  if (t.missing.some(m => reads(e, m.table) && m.from <= plus(to, 60) && (e.measure === 'new_customers' || m.to >= plus(from, -60)))) out.push('Some days of a table are missing near this period or before it, and this number may need them.');
+  return out.join(' ');
 }
+/** A change that is planned: for the screen, next to the number and never in it. */
+export const planned = (f: Facts, b: Book, m: Measure): string | null => { const next = [m, ...ENTRY[m].buildsOn].flatMap(x => b[x].filter(v => v.from > f.tables.today).map(v => ({ x, v }))).sort((p, q) => (p.v.from < q.v.from ? -1 : 1))[0]; return next ? `From ${longDay(next.v.from)} on this will be measured in another way:${ENTRY[next.x].words(next.v).replace(/^From [\d-]+ on:/, '')}` : null; };
 
 export function ask(f: Facts, b: Book, q: Asked, asker: Who | null = q.who): Answer | No {
   return caught(() => {
@@ -104,7 +117,7 @@ export function ask(f: Facts, b: Book, q: Asked, asker: Who | null = q.who): Ans
     if (!sees(e, roles)) stop('not_for_you'); const wants = [...(q.split === null ? [] : [q.split]), ...keys], can = (x: string, i: number): boolean => (q.split !== null && i === 0 ? (e.split as string[]) : (e.filter as string[])).includes(x);
     if (narrow(e, roles) && wants.some((x, i) => can(x, i) && !(MONEY_OUTSIDE as string[]).includes(x))) stop('not_for_you'); if (!wants.every(can)) stop('not_that_way');
     for (const k of keys) if (!q.filter[k]!.every(v => values(f, k as FilterKey).includes(v))) stop('unknown_value');
-    const { from, to } = q.period; if (from < t.recordsFrom) stop('before_records'); if (from > t.today) stop('not_yet'); if (t.missing.some(m => e.reads.includes(m.table) && m.from <= to && m.to >= from)) stop('days_missing');
+    const { from, to } = q.period; if (from < t.recordsFrom) stop('before_records'); if (from > t.today) stop('not_yet'); if ([...BASE, ...e.reads].some(x => t.broken.has(x)) || t.missing.some(m => reads(e, m.table) && m.from <= to && m.to >= from)) stop('days_missing');
     const s: Scope = { from, to, shop: q.filter['shop'], type: q.filter['type'], product: q.filter['product'] }, split = q.split as Split | null;
     if (narrow(e, roles)) { if (!from.endsWith('-01') || to !== lastOf(to.slice(0, 7))) stop('whole_months_only'); if (tooSmall(f, b, e.measure, s, split === 'shop' || s.shop?.length === 1)) stop('too_small'); }
     const whole = value(e, e.work(f, b, s)) ?? stop('nothing_to_count'), finalOn = e.final(to, b), parts: Part[] = [];
@@ -125,10 +138,13 @@ export function explain(b: Book, name: string): object {
   const [m, v, more] = name.split('@'); if (m === undefined || !isMeasure(m) || more !== undefined) return no('unknown_measure'); const e = ENTRY[m], versions = b[m].filter(x => v === undefined || String(x.version) === v); if (versions.length === 0) return no('unknown_measure');
   return { measure: m, name: e.name, unit: e.unit, owner: e.owner, buildsOn: [...e.buildsOn].sort(), versions: versions.map(x => ({ version: x.version, from: x.from, settings: x.settings, words: e.words(x) })) };
 }
+const HOME: Record<string, Role> = { 'Wren Abernathy': 'sales', 'Phoebe Larkin': 'care', 'Jay Holloway': 'warehouse', 'Martin Crake': 'finance' };
 /** The settings of the next version, or why not. It is written down by somebody else, while nobody can get between. */
 export function change(f: Facts, x: unknown): { measure: Measure; from: string; set: Settings } {
   const c = object(x, ['measure', 'from', 'set', 'who']), name = text(c['measure']), from = text(c['from']), who = readWho(c['who']), set = c['set']; if (!isDay(from) || typeof set !== 'object' || set === null || Array.isArray(set)) stop('bad_question');
-  if (rolesOf(f, who) === null) stop('who_are_you'); if (!isMeasure(name)) return stop('unknown_measure'); const e = ENTRY[name]; if (who.kind !== 'person' || who.name !== e.owner) stop('not_yours');
+  if (rolesOf(f, who) === null) stop('who_are_you'); if (!isMeasure(name)) return stop('unknown_measure'); const e = ENTRY[name], same = new Set(f.tables.staff.filter(s => s.kind === 'person' && s.name === who.name).map(s => s.id));
+  // Two people can have the same name. Then the owner is the one in the department that the measure belongs to.
+  if (who.kind !== 'person' || who.name !== e.owner || (same.size > 1 && who.role !== HOME[e.owner])) stop('not_yours');
   const whole = (v: unknown, least: number, most: number): boolean => typeof v === 'number' && Number.isInteger(v) && v >= least && v <= most, fine: Record<string, (v: unknown) => boolean> = { leaveOut: v => Array.isArray(v) && v.every(k => (ORDER_KINDS as unknown[]).includes(k)), windowDays: v => whole(v, 1, 365), judgedBy: v => v === 'shipped' || v === 'delivered', graceDays: v => whole(v, 0, 30) }, s = set as Fields, keys = Object.keys(s);
   if (keys.length === 0 || keys.some(k => !Object.hasOwn(e.first, k) || !fine[k]!(s[k]))) stop('bad_setting'); if (from <= f.tables.today) stop('too_late');
   return { measure: name, from, set: ('leaveOut' in s ? { ...s, leaveOut: [...new Set(s['leaveOut'] as string[])].sort() } : s) as Settings };

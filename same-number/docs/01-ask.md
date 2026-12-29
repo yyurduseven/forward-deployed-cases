@@ -38,7 +38,7 @@ And when we asked again:
 
 > It should tell them where to go instead, by name. If I ask for the margin, tell me that it is Martin's and I will go and bother Martin. If it only says no, they will be calling Merle again by Thursday.
 
-**Changed:** every no says where to go. That is harder than it sounds: a no must be the same line for everybody, so that it gives nothing away. It can still name a person, as long as it always names the same one.
+**Changed:** a no says where to go, if there is somebody to go to. That is harder than it sounds: a no must be the same line for everybody, so that it gives nothing away. It can still name a person, as long as it always names the same one.
 
 ### 5. Who gets hurt if a number is wrong, or right and misunderstood?
 
@@ -52,7 +52,7 @@ And when we asked again:
 
 And: "If it gets a no, it should write that it got a no, and not be charming about it. If the number can still change, it should say so right next to the number."
 
-**Changed:** we cannot make somebody else's agent write that. We can put it so close to the number that leaving it out is work. And the page for Martin says that a letter that nobody reads goes to the bank every week.
+**Changed:** we cannot make somebody else's agent write that. We can put it so close to the number that leaving it out is work. And Philippa's page says that somebody has to read that letter.
 
 ### 7. A final number is asked again, and it has changed because somebody corrected a table.
 
@@ -64,7 +64,7 @@ And: "If it gets a no, it should write that it got a no, and not be charming abo
 
 > I would look at which of the thirteen anybody uses. I suspect four. What nobody should do is scold a person for asking. I have been wrong about a person because of a number once, and that was enough.
 
-**Changed:** the screen shows measures first and names second. A no is not an offense.
+**Changed:** the list shows measures first and names second. A no is not an offense.
 
 ### 9. When a definition changes, who has to hear about it?
 

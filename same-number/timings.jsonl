@@ -26,3 +26,7 @@
 {"at":"2026-12-29T16:44:12.399Z","step":8,"event":"wait","on":"reviewer","note":"an agent that has never seen it"}
 {"at":"2026-12-29T17:01:21.127Z","step":8,"event":"resume","note":"twelve findings"}
 {"at":"2026-12-29T17:01:21.283Z","step":8,"event":"wait","on":"run-once","note":"the sixth case goes live first"}
+{"at":"2026-12-29T17:08:33.857Z","step":8,"event":"resume","note":"the sixth case is live"}
+{"at":"2026-12-29T17:15:58.239Z","step":8,"event":"wait","on":"site","note":"findings about the screen of the sixth case"}
+{"at":"2026-12-29T17:36:06.055Z","step":8,"event":"resume","note":"the screen findings are live"}
+{"at":"2026-12-29T17:44:57.116Z","step":8,"event":"wait","on":"second program","note":"its author reads four corners again"}

@@ -1,1 +1,0 @@
-{"company": "x", "zone": "America/Boise", "takenAt": "2026-12-14T04:10:00Z", "recordsFrom": "2025-01-01", "missing": [{"table": "shipments", "from": "2026-03-30", "to": "2026-04-02"}, {"table": "refunds", "from": "2026-06-05", "to": "2026-06-05"}, {"table": "payments", "from": "2025-05-05", "to": "2025-05-06"}]}

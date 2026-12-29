@@ -18,13 +18,13 @@
 
 **A day is a day in the kitchen.** There is one function that turns a moment into a day, and nobody else is allowed to look at a clock. The computer's own clock is never asked. "Today" is the day of the copy.
 
-**No is an answer.** Before anything is calculated, the question goes through the reasons for a no, in the order of the contract. Each reason has one fixed line, with the name of the person to go to. A no is not worked out from the numbers, except for `too_small` and `nothing_to_count`, and those two print the same fixed line as always.
+**No is an answer.** Before anything is calculated, the question goes through the reasons for a no, in the order of the contract. Each reason has one fixed line. If there is a person who can help, it has the name. A no is not worked out from the numbers, except for `too_small` and `nothing_to_count`, and those two print the same fixed line as always.
 
 **Versions.** The versions of the company are in the code. What an owner changes is added to a list that only grows, in the folder of the program. An old version is never touched. For each order the program asks which version was in force on its day.
 
 **Who asks what** is written down in the same small database (SQLite, which comes with Node): measure, asker, answered or which no. Not the number, and not what was typed.
 
-**The first line.** Every answer has one more field, `say`: one sentence that can be read out in a barn. "In November 2026, 11 orders came back. That is final. Counted: orders that arrived at a desk, whatever month they were bought in." (In the first version of this page the example said 19, and that it could still change. Both were wrong. See objection 4.) If the ruler has changed inside the period or not long before it, the sentence says that, before anything else.
+**The first line.** Every answer has one more field, `say`: one sentence that can be read out in a barn. "In November 2026, 11 orders came back. That is final. Counted: orders that arrived at a desk, whatever month they were bought in." (In the first version of this page the example said 19, and that it could still change. Both were wrong. See objection 4.) If the ruler has changed inside the period or not long before it, the sentence says that, before anything else. (Turned around in step 8: people read the first number that they see and stop, so now the number is first.)
 
 **The door for agents** speaks one JSON object per line. It cannot do anything that a person cannot. What somebody typed is never passed on, in either direction.
 
@@ -69,19 +69,19 @@ A separate agent attacked the plan before a line was built. It worked out the nu
 
 > Orders of December 13 with payments of the night before: 29 orders instead of 33. Missing payments look like "unpaid", so nothing fails.
 
-**Changed:** we look at all tables before and after reading them, and read again if anything has moved. In a long conversation, too, before every line. What is changed with `define` is written in one move that nobody can get between. And there may be only one folder for all this in the house: the screen shows which.
+**Changed:** we look at all tables before and after reading them, and read again if anything has moved. In a long conversation, too, before every line. What is changed with `define` is written in one move that nobody can get between. And there may be only one folder for all this in the house. (Half of this was not enough, see step 8.)
 
 ### 4. The first line breaks the promise of the same bytes
 
 > Ask for March, plan a change for January, ask for March again: the line may not change. And the plan's only example is wrong: it is 11 and not 19, and it has been final since December 10.
 
-**Changed:** `say` is made from the fields of the same answer and from nothing else. A planned change stands next to it on the screen, not in it. The 19 was Wren's number. We had copied it from her report into the page about never doing that.
+**Changed:** `say` is made from the fields of the same answer and from nothing else. A planned change stands next to it on the screen, not in it. (We wrote this sentence here and forgot to build it. It is there since step 8.) The 19 was Wren's number. We had copied it from her report into the page about never doing that.
 
 ### 5. Sales can read one customer's bill by asking twice
 
 > Barn, net sales for November: $2,072.35 on November 18, $3,445.85 on November 19. The difference is order B-10502.
 
-**Not changed:** the decisions say that the month we are in counts as a whole one, and it is not for us to decide again. But the same decisions say that two numbers must never give a third. Both cannot be had. It is Martin's to choose, and it stands on the page for him, with this example. Meanwhile the notice "this number has changed" shows no amounts to anybody outside finance.
+**Not changed:** the decisions say that the month we are in counts as a whole one, and it is not for us to decide again. But the same decisions say that two numbers must never give a third. Both cannot be had. It is Martin's to choose, and it stands on the list for him in step 9, with this example. Meanwhile the notice "this number has changed" shows no amounts to anybody outside finance.
 
 ### 6. The no hands over the key
 
@@ -99,4 +99,4 @@ A separate agent attacked the plan before a line was built. It worked out the nu
 
 > Three days of parcels are missing in August 2025. For August 15 to 31 the contract allows an answer, and one of the 33 orders is "late" only because its parcel is in the hole. The small example leaves out four measures and most of the special cases. A half goes up: 6.25 is 6.3, and Python says 6.2.
 
-**Changed:** a table made by hand, with one case for each sentence of the decisions, and the right answers written down before the program exists. The tests run in three time zones. The question about the missing parcel is Jay's.
+**Changed:** a table made by hand, with one case for each sentence of the decisions, and the right answers written down before the program exists. One test asks the same question in two time zones that are a day apart. The question about the missing parcel is Jay's.
