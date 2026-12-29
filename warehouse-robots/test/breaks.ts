@@ -14,8 +14,7 @@ export default [
   ['a list has room for everything', 'keeper', "if (t.list.length >= NUMBERS.list) return { why: 'full' };", ''],
   ['a stop is said, and new things after it', 'keeper', "if (t.stopping !== null) return { why: 'stopping' };", ''],
   ['a closed cell ahead is no reason to stop', 'keeper', 'return this.sight.closed.has(i.cell) || ', 'return '],
-  ['a pushed robot drives on', 'keeper', '|| (t.list.length > 0 && this.pushed.has(t.id))', ''],
-  ['only the pushed one stops', 'keeper', ' || this.#pushedNear(i.cell) !== null', ''],
+  ['who is pushed drives on, and so does everybody near', 'keeper', ' || this.#pushedNear(i.cell) !== null', ''],
   ['near is one cell', 'keeper', 'NEAR = 3', 'NEAR = 1'],
   ['what is lost is lost', 'keeper', "...this.sight.turtles.flatMap(t => (t.state === 'works' ? t.open.map(", "...this.sight.turtles.flatMap(t => (t.state === 'works' ? t.open.splice(0).map("],
   // what was heard
@@ -36,7 +35,6 @@ export default [
   ['where a plan ends, it stands in the way', 'ways', 'if (plan.found && k < DEEP)', 'if (false)'],
   // the steering
   ['whoever is in a dead end waits for the next one', 'steering', "this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 :", ''],
-  ['whoever found no way finds none the next time', 'steering', 'this.#nowhere.has(t.index) ? 0 : ', ''],
   ['the order of the plan is not kept', 'steering', 'if (first !== null) {', 'if (false) {'],
   ['Tobias is called in every step', 'steering', "t.state === 'dead' && !this.called.has(t.id)", "t.state === 'dead'"],
   ['nobody is called to a box', 'steering', 'c.asked = now; keeper.call({ cell: c.cells[0]! });', ''],

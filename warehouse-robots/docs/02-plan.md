@@ -61,7 +61,7 @@ A separate agent attacked the plan. It did not argue. It ran small pieces of the
 
 > All 12 tables on the five maps have exactly one neighbor cell. A packed robot has no deadline any more, so the next one is planned first. Then the packed one has no way. Planning again gives the same answer every time.
 
-**Changed:** whoever stands in a dead end is planned first, whatever its order says. And whoever has found no way is planned first the next time.
+**Changed:** whoever stands in a dead end is planned first, whatever its order says. And whoever has found no way is planned first the next time. (We measured both in step 5. The first one is worth 12 orders of 100, the second one nothing, and it is gone.)
 
 ### 3. Some cells never come back
 

@@ -42,11 +42,11 @@ A search through cell, direction and step, forty steps deep. The far part is not
 One after the other, and the order matters:
 
 1. who is in a dead end (at a table, at a charger)
-2. who found no way the last time
-3. who carries a shelf
-4. who has the least time left
+2. who carries a shelf
+3. who is on the way to one
+4. and among those of one kind, whoever is nearest to its goal
 
-Every way starts where the robot will be when it has done what it has already been told. This is done again in every step. Each robot hears only the next four things.
+Every way starts where the robot will be when it has done what it has already been told. This is done again in every step. Each robot hears only the next three cells.
 
 ## Who fetches what
 
@@ -63,7 +63,7 @@ The line is played through with all robots: the next one that is free takes the 
 | More than twelve steps of silence | dead. Tobias is called, once. Its cells stay taken |
 | It is started again | it knows nothing. Its list is empty, its numbers begin at 1, and its trip goes on |
 | It is taken away | its orders go back to the line. Its shelf is a job for somebody else |
-| No way at all | it stands still, says why, and is first the next time |
+| No way at all | it stands still and says why. If the table cannot be reached, it takes its shelf back |
 | Low battery | no new trip. It books a charger |
 | Somebody has pushed one | the button. Everybody near it stops, nobody gets a cell there |
 | The day ends | no trip that cannot bring its shelf back, unless an order is still in time |

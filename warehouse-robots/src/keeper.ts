@@ -38,8 +38,7 @@ export class Keeper {
   /** A closed cell ahead, a shelf that was not there, or somebody who was pushed. */
   #mustStop(t: Turtle): boolean {
     let loaded = t.shelf !== null;
-    return t.list.some(i => { if (i.what !== 'cell') { loaded = i.what === 'lift'; return false; } return this.sight.closed.has(i.cell) || (loaded && this.#shelfIn(t, i.cell)) || this.#pushedNear(i.cell) !== null; })
-      || (t.list.length > 0 && this.pushed.has(t.id));
+    return t.list.some(i => { if (i.what !== 'cell') { loaded = i.what === 'lift'; return false; } return this.sight.closed.has(i.cell) || (loaded && this.#shelfIn(t, i.cell)) || this.#pushedNear(i.cell) !== null; });
   }
   /** Another shelf in this cell. The one that this robot is going to lift there does not count. */
   #shelfIn(t: Turtle, cell: number): boolean { return this.sight.standing.has(cell) && !t.list.some(i => i.what === 'lift' && i.cell === cell); }

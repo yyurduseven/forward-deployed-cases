@@ -22,7 +22,7 @@ export class Steering {
   /** Robots to which somebody was sent, with the step. */
   readonly called = new Map<string, number>();
   now = 0;
-  #changes = ''; #costly: Uint8Array; #nowhere = new Set<number>(); #plans = new Map<number, Plan>();
+  #changes = ''; #costly: Uint8Array; #plans = new Map<number, Plan>();
   readonly #dead: Set<number>;
 
   constructor(start: Start) {
@@ -41,8 +41,7 @@ export class Steering {
     keeper.begin(); this.#people(now); work.step(now);
     for (const s of work.sayings(now)) keeper.cannot(s.order, work.expected.has(s.order) ? `it would be packed ${Math.max(1, work.expected.get(s.order)! - sight.orders.get(s.order)!.due)} steps too late` : 'nobody can bring this shelf in time');
 
-    const parked = new Set<number>(), bodies = sight.turtles.filter(t => t.state !== 'gone').map(t => this.#body(t, now, parked)).sort((a, b) => a.urgent - b.urgent || a.index - b.index), plans = ways.plan(bodies, this.#costly); this.#nowhere.clear(); this.#plans.clear();
-    for (const p of plans) { this.#plans.set(p.index, p); if (!p.found) this.#nowhere.add(p.index); }
+    const parked = new Set<number>(), bodies = sight.turtles.filter(t => t.state !== 'gone').map(t => this.#body(t, now, parked)).sort((a, b) => a.urgent - b.urgent || a.index - b.index), plans = ways.plan(bodies, this.#costly); this.#plans.clear(); for (const p of plans) this.#plans.set(p.index, p);
     for (const p of plans) this.#give(sight.turtles[p.index]!, p);
     for (const t of sight.turtles) if (t.state === 'gone') this.says.set(t.id, 'has been taken off the floor');
     return keeper.end();
@@ -74,7 +73,7 @@ export class Steering {
     const from = Math.min(DEEP, Math.max(0, t.at + end.steps - now)); holds.push({ cell: end.cell, a, b: stands ? DEEP : from });
     // among those of one kind, whoever is nearer to its goal goes first. Otherwise somebody stands in front of a table until everybody with an earlier promise has come from far away
     const legs = stands ? [] : this.work.legs(t, now, parked), trip = this.work.trips.get(t.id), due = legs[0] ? Math.min(9999, this.ways.far(end.cell, end.facing, legs[0].goal, legs[0].loaded)) : 9999;
-    const urgent = (this.#nowhere.has(t.index) ? 0 : this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 : end.loaded ? 2 : trip ? 3 : this.work.charging.has(t.id) ? 4 : 5) * 10000 + due;
+    const urgent = (this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 : end.loaded ? 2 : trip ? 3 : this.work.charging.has(t.id) ? 4 : 5) * 10000 + due;
     return { index: t.index, cell: end.cell, facing: end.facing, from, legs, holds, stuck: stands, urgent: t.state === 'works' ? urgent : -1 };
   }
 

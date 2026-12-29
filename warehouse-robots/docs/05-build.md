@@ -34,7 +34,9 @@ There are nine numbers in the code that somebody has chosen. We changed them one
 
 Most of them do nothing. Three cells ahead or six, forty steps deep or twenty-eight, a careful battery or a bold one: one percent more or less, and on other days it is the other way round. We left them.
 
-**One matters: the gap between two robots.** If a second robot is planned into a cell in the very step in which the first one leaves it, 65 of 100 orders are in time and not 75, and somebody stands for 1,184 steps. The challenger had said so. Still nobody crashes.
+We did the same with the rules. The plan had promised the challenger two of them. **Whoever stands in a dead end is planned first:** without it, 62 of 100 orders are in time and not 74. **Whoever has found no way is planned first the next time:** without it, nothing changes at all. It sounded just as good. It is gone.
+
+**One number matters: the gap between two robots.** If a second robot is planned into a cell in the very step in which the first one leaves it, 65 of 100 orders are in time and not 75, and somebody stands for 1,184 steps. The challenger had said so. Still nobody crashes.
 
 **And one is not ours to choose: when to say that an order will not make it.**
 
