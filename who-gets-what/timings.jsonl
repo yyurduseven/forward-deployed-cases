@@ -20,3 +20,6 @@
 {"at":"2026-12-29T13:24:10.078Z","step":4,"event":"start","note":"design"}
 {"at":"2026-12-29T13:25:00.357Z","step":4,"event":"end"}
 {"at":"2026-12-29T13:25:00.665Z","step":5,"event":"start","note":"build, half an hour"}
+{"at":"2026-12-29T13:34:22.931Z","step":5,"event":"end"}
+{"at":"2026-12-29T13:34:50.739Z","step":6,"event":"start","note":"tests, and tests of the tests"}
+{"at":"2026-12-29T13:39:19.524Z","step":6,"event":"wait","on":"run-once","note":"finished first; then two older examples come before this one"}
