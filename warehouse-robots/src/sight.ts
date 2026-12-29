@@ -20,8 +20,11 @@ export type Turtle = {
   stopping: number | null;
   state: 'works' | 'dead' | 'gone';
 };
-/** Why a cell is closed: a robot has seen something, or a person has said so. Only a person can open the second kind. */
-export type Closed = { by: 'eye' | 'person'; since: number; why: string; cells: number[]; asked: number | null };
+/** Why cells are closed: a robot has seen something, or a person has said so. Only a person can open the second kind. `purpose`: nobody can carry it away. `asked`: when somebody was last sent, or came back. */
+export type Closed = { by: 'eye' | 'person'; since: number; why: string; cells: number[]; purpose: boolean; asked: number | null };
+/** Aisles that people close on purpose. For everything else, somebody can carry it away. */
+const ON_PURPOSE = /sweep|wet|spill|clean|wash|paint|repair|dry/i;
+const SEEN = 'something is there';
 
 export class Sight {
   readonly width: number;
@@ -31,6 +34,9 @@ export class Sight {
   /** The cell of each shelf that stands. A shelf on a robot is not here. */
   readonly where = new Map<string, number>();
   readonly orders = new Map<string, Order & { since: number }>();
+  /** Each closing by itself. Two of them can lie over one cell, and then one word that it is free is not enough. */
+  closures: Closed[] = [];
+  /** By cell, worked out from the closures. */
   readonly closed = new Map<number, Closed>();
   /** Counts up when a cell closes or opens, so that others know when their ways are old. */
   changes = 0;
@@ -51,11 +57,16 @@ export class Sight {
   #stand(shelf: string, cell: number): void { this.standing.set(cell, shelf); this.where.set(shelf, cell); }
   #lift(shelf: string): void { const cell = this.where.get(shelf); if (cell !== undefined) { this.standing.delete(cell); this.where.delete(shelf); } }
   #cell = (x: number, y: number): number => y * this.width + x;
-  #open(cell: number, at: number): void { if (this.closed.delete(cell)) this.changes += 1; this.#opened.set(cell, at); }
-  #close(cells: number[], by: Closed['by'], why: string, at: number): void {
-    const c: Closed = { by, since: at, why, cells, asked: null };
-    for (const cell of cells) { if (this.closed.get(cell)?.by === 'person' && by === 'eye') continue; this.closed.set(cell, c); this.changes += 1; }
+  /** Takes away some closings. A cell is open again only if none of the others lies over it. */
+  #open(which: (c: Closed) => boolean, at: number): void {
+    const gone = this.closures.filter(which); if (gone.length === 0) return; this.closures = this.closures.filter(c => !gone.includes(c)); this.#lay();
+    for (const c of gone) for (const cell of c.cells) if (!this.closed.has(cell)) this.#opened.set(cell, at);
   }
+  #close(cells: number[], by: Closed['by'], why: string, at: number, purpose = by === 'person' && ON_PURPOSE.test(why)): void {
+    // what a robot has seen there was this
+    if (by === 'person') this.closures = this.closures.filter(c => c.by === 'person' || !c.cells.every(x => cells.includes(x))); this.closures.push({ by, since: at, why, cells, purpose, asked: null }); this.#lay();
+  }
+  #lay(): void { this.closed.clear(); for (const c of [...this.closures].sort((a, b) => Number(a.purpose) - Number(b.purpose))) for (const x of c.cells) this.closed.set(x, c); this.changes += 1; }
 
   hear(now: number, reports: readonly Report[]): void {
     this.now = now; this.packed = [];
@@ -63,8 +74,8 @@ export class Sight {
       if (r.kind === 'order') this.orders.set(r.order.id, { ...r.order, since: r.at });
       else if (r.kind === 'packed') { this.orders.delete(r.order); this.packed.push(r.order); }
       else if (r.kind === 'closed') this.#close(r.cells.map(c => this.#cell(...c)), 'person', r.why, r.at);
-      else if (r.kind === 'free') for (const c of r.cells) this.#open(this.#cell(...c), r.at);
-      else if (r.kind === 'blocked') { const cell = this.#cell(r.x, r.y); if ((this.#opened.get(cell) ?? -1) < r.at && !this.closed.has(cell)) this.#close([cell], 'eye', 'something is there', r.at); }
+      else if (r.kind === 'free') { const cells = r.cells.map(c => this.#cell(...c)); this.#open(c => c.cells.every(x => cells.includes(x)), r.at); }
+      else if (r.kind === 'blocked') { const cell = this.#cell(r.x, r.y); if ((this.#opened.get(cell) ?? -1) < r.at && !this.closed.has(cell)) this.#close([cell], 'eye', SEEN, r.at); }
       else if (r.kind === 'visit-cell') this.#visitCell(this.#cell(r.x, r.y), r.found, r.at);
       else if (r.kind === 'visit') this.#visit(r);
       else if (r.kind === 'robot') this.#robot(r);
@@ -74,10 +85,17 @@ export class Sight {
   }
 
   #visitCell(cell: number, found: 'cleared' | 'stays' | 'nothing', at: number): void {
-    const c = this.closed.get(cell);
+    const w = this.width, here = this.closures.filter(c => c.cells.includes(cell)), next = (c: Closed): boolean => c.by === 'eye' && c.cells.some(x => Math.abs((x % w) - (cell % w)) + Math.abs(Math.floor(x / w) - Math.floor(cell / w)) <= 2);
+    if (found === 'stays') {
+      if (here.length === 0) { this.#close([cell], 'person', 'somebody has closed it', at, true); return; }
+      // what robots have seen right next to it belongs to it. Otherwise somebody walks there once for each cell of one wet floor
+      const beside = this.closures.filter(c => !here.includes(c) && next(c)); here[0]!.cells = [...here[0]!.cells, ...beside.flatMap(c => c.cells)]; this.closures = this.closures.filter(c => !beside.includes(c));
+      for (const c of here) { c.by = 'person'; c.purpose = true; c.asked = at; if (c.why === SEEN) c.why = 'somebody has closed it'; } this.#lay(); return;
+    }
+    // A cell with a robot in it is not closed, whatever lies around it. So "nothing" in there says nothing about the others
+    if (found === 'nothing' && this.turtles.some(t => t.state !== 'gone' && t.cell === cell)) { this.#open(c => c.by === 'eye' && c.cells.includes(cell), at); return; }
     // what robots have seen right next to it was probably the same box. If not, the next one will see it again
-    if (found !== 'stays') { const w = this.width; for (const [x, o] of [...this.closed]) if (o === c || (o.by === 'eye' && Math.abs((x % w) - (cell % w)) + Math.abs(Math.floor(x / w) - Math.floor(cell / w)) <= 2)) this.#open(x, at); }
-    else this.#close(c?.cells ?? [cell], 'person', c?.by === 'person' ? c.why : 'a person says that it stays closed', at);
+    this.#open(c => (found === 'cleared' ? !c.purpose : true) && (here.includes(c) || next(c)), at);
   }
 
   #visit(r: Extract<Report, { kind: 'visit' }>): void {

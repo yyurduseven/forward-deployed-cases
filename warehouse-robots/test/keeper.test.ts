@@ -48,11 +48,15 @@ test('two that change places, and one that runs flat: the referee sees both, and
   const go = (robot: string, ...cells: Cell[]): Command => ({ kind: 'go', robot, n: 1, cells }), r = run(small([{ id: 'R1', x: 5, y: 5, facing: 'E', battery: 500 }, { id: 'R2', x: 6, y: 5, facing: 'W', battery: 500 }, { id: 'R3', x: 1, y: 9, facing: 'E', battery: 3 }]), () => now => (now === 1 ? [go('R1', [6, 5]), go('R2', [5, 5]), go('R3', [2, 9], [3, 9], [4, 9], [5, 9])] : []));
   assert.deepEqual(judge(r).broken, ['step 2: R1 and R2 change places', 'step 4: R3 has run flat']); assert.deepEqual(floorSays(r), ['2 swap', '4 flat']);
 });
+test('a record that cannot be: the referee sees a robot in a wall, and one that has jumped', () => {
+  const r = run(small([{ id: 'R1', x: 2, y: 5, facing: 'W', battery: 500 }]), () => () => []), track = r.tracks['R1']!, last = track.at(-1)!, moved = (x: number): DayRecord => ({ ...r, tracks: { R1: [...track, [last[0] + 1, x, 5, ...last.slice(3)] as unknown as typeof last] }, end: last[0] + 2 }); assert.deepEqual(judge(moved(1)).broken, []); const t = last[0] + 1;
+  assert.deepEqual(judge(moved(4)).broken, [`step ${t}: R1 has jumped`]); assert.deepEqual(judge(moved(0)).broken, [`step ${t}: R1 has jumped`, `step ${t}: R1 is in a wall`, `step ${t + 1}: R1 is in a wall`]);
+});
 test('a day by hand: what the referee counts', () => {
   const day: Day = { id: 'hand', title: '', map: 'potting-shed', steps: 300, seed: 1, radio: { lost: 0, late: [0, 0] }, robots: [{ id: 'R1', x: 4, y: 4, facing: 'S', battery: 500 }], orders: [{ id: 'O1', shelf: 'S1', table: 'P1', at: 1, due: 60 }, { id: 'O2', shelf: 'S2', table: 'P1', at: 1, due: 200 }, { id: 'O3', shelf: 'S3', table: 'P1', at: 60, due: 150 }, { id: 'O4', shelf: 'S4', table: 'P1', at: 1, due: 290 }], blockages: [], breakdowns: [] };
   const said: Record<number, Command[]> = { 1: [{ kind: 'go', robot: 'R1', n: 1, cells: [[4, 3]] }, { kind: 'lift', robot: 'R1', n: 2 }], 20: [{ kind: 'go', robot: 'R1', n: 3, cells: [[4, 4]] }, { kind: 'go', robot: 'R1', n: 4, cells: [[4, 5]] }], 40: [{ kind: 'cannot', order: 'O1', why: '' }, { kind: 'call', robot: 'R1' }], 100: [{ kind: 'cannot', order: 'O4', why: '' }], 199: [{ kind: 'cannot', order: 'O2', why: '' }] };
   const r = run(day, () => now => said[now] ?? []), v = judge(r); assert.equal(r.events.filter(e => e.kind === 'lifted').map(e => (e as { shelf: string }).shelf).join(), 'S4'); const packed = r.events.filter(e => e.kind === 'packed') as { order: string }[]; assert.deepEqual(packed.map(p => p.order), ['O4']);
-  assert.deepEqual({ ...v, longest: null }, { broken: [], orders: 4, inTime: 1, late: 0, lateSteps: 0, said: 1, saidTooLate: 1, never: ['O3'], saidForNothing: 1, notice: [0], tooShort: 2, standing: v.standing, longest: null, shelvesOut: 1, calls: 1, inVain: 1, empty: 1, loaded: 2 });
+  assert.deepEqual({ ...v, longest: null }, { broken: [], orders: 4, inTime: 1, late: 0, lateSteps: 0, said: 1, saidTooLate: 1, never: ['O3'], saidForNothing: 1, notice: [0], tooShort: 2, standing: 1, longest: null, shelvesOut: 1, calls: 1, inVain: 1, empty: 1, loaded: 2 });
 });
 
 // ---- the challenger's first objection, and the five questions one by one
@@ -87,8 +91,8 @@ test('a stop that is lost twice: the cells come back when it was heard, and not 
   assert.equal(free, heard); assert.ok(heard >= 8, `heard in step ${heard}`); assert.deepEqual(judge(r).broken, []);
 });
 test('"I have pushed R1": it stops, everybody within three cells stops, and nobody gets a cell there until it is back', () => {
-  const log: string[] = []; const r = talk(small([{ id: 'R1', x: 6, y: 5, facing: 'E', battery: 500 }, { id: 'R2', x: 1, y: 8, facing: 'E', battery: 500 }, { id: 'R3', x: 13, y: 9, facing: 'W', battery: 500 }]), (now, k, s) => {
-    const [a, b, c] = s.turtles; if (now === 1) { for (let x = 7; x < 13; x++) k.ask(a!, { what: 'cell', cell: at(x, 5) }); for (let x = 2; x < 13; x++) k.ask(b!, { what: 'cell', cell: at(x, 8) }); } if (now === 2) k.push('R1');
+  const log: string[] = []; const r = talk(small([{ id: 'R1', x: 6, y: 5, facing: 'E', battery: 500 }, { id: 'R2', x: 4, y: 8, facing: 'E', battery: 500 }, { id: 'R3', x: 13, y: 9, facing: 'W', battery: 500 }]), (now, k, s) => {
+    const [a, b, c] = s.turtles; if (now === 1) { for (let x = 7; x < 13; x++) k.ask(a!, { what: 'cell', cell: at(x, 5) }); for (let x = 5; x < 13; x++) k.ask(b!, { what: 'cell', cell: at(x, 8) }); } if (now === 2) k.push('R1');
     if (now === 12) log.push(`${a!.list.length} ${b!.list.length}`, JSON.stringify(k.ask(b!, { what: 'cell', cell: at(cellOf(b!.cell, 16)[0] + 1, 8) })), JSON.stringify(k.ask(a!, { what: 'cell', cell: a!.cell + 16 })), String(k.ask(c!, { what: 'cell', cell: at(12, 9) }))); if (now === 13) k.back('R1'); if (now === 14) log.push(String(k.ask(a!, { what: 'cell', cell: a!.cell + 1 })));
   });
   assert.deepEqual(log, ['0 0', '{"why":"pushed","who":"R1"}', '{"why":"pushed","who":"R1"}', 'null', 'null']); assert.equal(NEAR, 3); for (const id of ['R1', 'R2']) assert.ok(r.tracks[id]!.every(row => row[0] < 4 || row[0] > 13 || row[5] !== 'drives'), `${id} does not move from the step after the button until the robot is back`);

@@ -128,10 +128,11 @@ export class Work {
     }
     for (const due of bound.values()) for (const [o, at] of due) this.expected.set(o, at);
     const open = [...sight.orders.values()].filter(o => !bound.has(o.shelf)).sort((a, b) => a.due - b.due), left = new Set<string>(), limit = (o: Open): number => Math.min(o.due, last) - SPARE;
-    const tidy = [...sight.where].filter(([shelf, c]) => this.ways.kind[c] !== 2 && !bound.has(shelf) && !open.some(o => o.shelf === shelf)).map(([shelf]) => shelf);
+    const lone = [...sight.where].filter(([shelf, c]) => this.ways.kind[c] !== 2 && !bound.has(shelf)).map(([shelf]) => shelf);
     for (let round = 0; ; round++) {
       const free = frees.map(f => ({ ...f })), busy = new Map(tables), jobs = new Map<string, Job>(); let late: Open | null = null;
-      for (const shelf of tidy) this.#give(shelf, [], free, busy, jobs, now);
+      // A shelf that stands in the way goes first if nobody wants it any more, or if everybody who wants it is too late anyway. Otherwise it would wait at the end of the line, in front of a table
+      for (const shelf of lone) if (!open.some(o => o.shelf === shelf && !left.has(o.id))) this.#give(shelf, [], free, busy, jobs, now);
       for (const o of open) { if (left.has(o.id)) continue; const eta = this.#give(o.shelf, [o], free, busy, jobs, now); if (eta > limit(o)) { late = o; break; } }
       if (late && round < 40) {
         const mine = jobs.get(late.shelf), line = mine ? [...jobs.values()].filter(j => j.free.t === mine.free.t && !j.tidy && j.begins <= mine.begins) : [], longest = line.sort((a, b) => b.length / b.orders.length - a.length / a.orders.length)[0];
@@ -168,7 +169,8 @@ export class Work {
     const seen = new Set<string>();
     for (const j of this.#jobs.sort((a, b) => a.begins - b.begins)) {
       const { t } = j.free; if (seen.has(t.id)) continue; seen.add(t.id);
-      if (this.trips.has(t.id) || j.begins > now + 1 || t.stopping !== null) continue;
+      // it can begin as soon as its list is done. While it drives to a charger, that is never now
+      if (this.trips.has(t.id) || j.begins > Math.max(now + 1, t.at + atTheEnd(t, this.start.map.width).steps) || t.stopping !== null) continue;
       this.trips.set(t.id, { robot: t.id, shelf: j.shelf, stage: 'fetch', table: null, place: null }); this.charging.delete(t.id);
     }
   }
@@ -209,14 +211,15 @@ export class Work {
   sayings(now: number): Sad[] {
     const out: Sad[] = [];
     for (const o of this.sight.orders.values()) {
-      const s = this.sad.get(o.id), at = this.expected.get(o.id) ?? FAR, left = this.#left.has(o.id);
+      // the day can be over before the promised time
+      const s = this.sad.get(o.id), at = this.expected.get(o.id) ?? FAR, last = Math.min(o.due, this.start.steps);
       if (s?.said != null) continue;
       // nobody gets there now, but somebody may be on the way to open it. There is time to wait for that, until five minutes before the promise
-      if (at >= FAR && Math.min(o.due, this.start.steps) - now > 180) continue;
-      // twice in a row, and not only for the moment in which a door closes. But shortly before the promised time there is no second look
-      if (!left && at <= Math.min(o.due, this.start.steps)) { if (s) this.sad.delete(o.id); if (now < o.due - 3) continue; }
+      if (at >= FAR && last - now > 180) continue;
+      // twice in a row, and not only for the moment in which a door closes. But shortly before the end there is no second look
+      if (at <= last) { if (s) this.sad.delete(o.id); if (now < last - 3) continue; }
       const mine = s ?? { order: o.id, since: now, said: null, after: null }; this.sad.set(o.id, mine);
-      if (now - mine.since >= 12 || now >= o.due - 12) { mine.said = now; out.push(mine); }
+      if (now - mine.since >= 12 || now >= last - 12) { mine.said = now; out.push(mine); }
     }
     return out;
   }

@@ -39,6 +39,9 @@ export class Ways {
   /** The cells that are closed now, and those in which a shelf stands alone where no shelf belongs. Nobody with a shelf gets past that one. All tables are made again when they are needed. */
   close(cells: Iterable<number>, lone: Iterable<number> = []): void { this.#closed.fill(0); this.#lone.fill(0); for (const c of cells) this.#closed[c] = 1; for (const c of lone) this.#lone[c] = 1; for (const k of this.#tables.keys()) if (!k.startsWith('open')) this.#tables.delete(k); }
 
+  /** The cells next to this one that are no wall: up, right, down, left. At the edge of the map there is nothing, and not the other side. */
+  around(cell: number): number[] { return [0, 1, 2, 3].map(f => this.#next[cell * 4 + f]!).filter(c => c >= 0); }
+
   /** Steps to the nearest of these goals from every cell and direction. With a shelf, shelf places are only beginnings and ends. */
   table(goals: readonly number[], loaded: boolean, evenClosed = false): Uint16Array {
     const key = `${evenClosed ? 'open' : ''}${loaded ? 'L' : 'E'}${goals.join()}`, old = this.#tables.get(key); if (old) return old;
@@ -104,7 +107,7 @@ export class Ways {
         const k1 = k + 1, add = (s1: number, more: number): void => put(k1 - k0 + h(s1) + extra + more, k1 * layer + s1, node);
         if (free(cell, k1)) { add(s, costly[cell]!); add(cell * 4 + ((dir + 1) & 3), 0); add(cell * 4 + ((dir + 3) & 3), 0); }
         const to = this.#next[s]!;
-        if (to >= 0 && !this.#closed[to] && !(loaded && this.kind[to] === 2 && to !== goal) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
+        if (to >= 0 && !this.#closed[to] && !(loaded && (this.#lone[to] || (this.kind[to] === 2 && to !== goal))) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
       }
     }
     return null;

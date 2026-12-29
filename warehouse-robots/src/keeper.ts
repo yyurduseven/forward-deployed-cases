@@ -19,23 +19,23 @@ export class Keeper {
   readonly map: FloorMap;
   readonly sight: Sight;
   readonly home: Home;
-  /** Robots that a person has pushed, with the cell in which they stood. */
-  readonly pushed = new Map<string, number>();
+  /** Robots that a person has pushed. */
+  readonly pushed = new Set<string>();
   #out: Command[] = [];
   /** Who has a cell. Worked out anew in every step from what was said, so nothing can be forgotten in here. */
   #has = new Map<number, Turtle>();
 
   constructor(map: FloorMap, sight: Sight, home: Home) { this.map = map; this.sight = sight; this.home = home; }
 
-  /** Robots for which somebody has waited in the last step. */
+  /** Robots for which somebody has waited in the last step, or that were looking for a way to their charger. */
   #inTheWay = new Set<string>(); #waitedFor = new Set<string>();
-  /** Somebody waits for this robot. */
+  /** Somebody waits for this robot, or it has to get around somebody on its way to a charger. */
   waits(who: string): void { this.#waitedFor.add(who); }
 
   /** At the beginning of a step, after everything has been heard. */
   begin(): void {
     this.#inTheWay = this.#waitedFor; this.#waitedFor = new Set();
-    this.#out = []; this.#has.clear();
+    this.#out = []; this.#has.clear(); for (const t of this.sight.turtles) if (t.state === 'gone') this.pushed.delete(t.id);
     for (const t of this.sight.turtles) if (t.state !== 'gone') for (const cell of [t.cell, ...t.list.map(i => i.cell)]) this.#has.set(cell, t);
     for (const t of this.sight.turtles) if (t.state === 'works' && t.stopping === null && this.#mustStop(t)) this.stop(t);
   }
@@ -50,7 +50,8 @@ export class Keeper {
   #shelfIn(t: Turtle, cell: number): boolean { return this.sight.standing.has(cell) && !t.list.some(i => i.what === 'lift' && i.cell === cell); }
   #pushedNear(cell: number): string | null {
     const [x, y] = cellOf(cell, this.map.width);
-    for (const [who, at] of this.pushed) { const [a, b] = cellOf(at, this.map.width); if (Math.max(Math.abs(a - x), Math.abs(b - y)) <= NEAR) return who; }
+    // where it is now, and where it can still be going until it hears that it has to stop
+    for (const t of this.sight.turtles) if (this.pushed.has(t.id)) for (const at of [t.cell, ...t.list.map(i => i.cell)]) { const [a, b] = cellOf(at, this.map.width); if (Math.max(Math.abs(a - x), Math.abs(b - y)) <= NEAR) return t.id; }
     return null;
   }
 
@@ -65,7 +66,7 @@ export class Keeper {
     if (wish.what !== 'cell') {
       if (wish.what === 'lift' ? end.loaded || !this.sight.standing.has(end.cell) : !end.loaded) return { why: 'nonsense' };
       if (wish.what === 'put' && (!'Ss'.includes(this.#letter(end.cell)) || this.#shelfIn(t, end.cell))) return { why: 'nonsense' };
-      if (wish.what === 'lift' && end.battery - NUMBERS.arms * NUMBERS.lift < ENOUGH(this.home(end.cell, end.facing, true), true)) return { why: 'battery' };
+      if (end.battery - NUMBERS.arms * NUMBERS[wish.what] < (wish.what === 'lift' ? ENOUGH(this.home(end.cell, end.facing, true), true) : 1)) return { why: 'battery' };
       this.#say(t, { kind: wish.what, robot: t.id, n: t.next }, { what: wish.what, cell: end.cell, n: t.next });
       return null;
     }
@@ -77,7 +78,7 @@ export class Keeper {
     if (this.sight.closed.has(cell)) return { why: 'closed' };
     if (end.loaded && this.#shelfIn(t, cell)) return { why: 'shelf' };
     const to = side(end.cell, cell, width), left = end.battery - (quarters(end.facing, to) + 1) * (end.loaded ? NUMBERS.loaded : NUMBERS.empty), after = this.home(cell, to, end.loaded);
-    // Nearer to a charger it may always go. And if somebody waits for it, it may step aside with less than we like, as long as the straight way to a charger is still in the battery.
+    // Nearer to a charger it may always go. And if somebody waits for it, or somebody stands on that way, it may step aside with less than we like, as long as the straight way to a charger is still in the battery.
     const aside = this.#inTheWay.has(t.id) && left >= after * (end.loaded ? NUMBERS.loaded : NUMBERS.empty) + 4;
     if (left < ENOUGH(after, end.loaded) && !aside && !(left >= 1 && after < this.home(end.cell, end.facing, end.loaded))) return { why: 'battery' };
     this.#has.set(cell, t);
@@ -107,7 +108,7 @@ export class Keeper {
   cannot(order: string, why: string): void { this.#out.push({ kind: 'cannot', order, why }); }
 
   /** "I have pushed R4." It stops, and so does everybody near it, until somebody says that it stands where it stood. */
-  push(robot: string): void { const t = this.sight.turtles.find(t => t.id === robot); if (t && t.state !== 'gone') this.pushed.set(robot, t.cell); }
+  push(robot: string): void { const t = this.sight.turtles.find(t => t.id === robot); if (t && t.state !== 'gone') this.pushed.add(robot); }
   back(robot: string): void { this.pushed.delete(robot); }
 
   /** At the end of a step: what goes out. What has not been confirmed is said again, in the old order. */

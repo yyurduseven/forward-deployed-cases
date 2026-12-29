@@ -11,7 +11,7 @@ The days in step 6 were bad, but they were days for which this was made. So we l
 | Everybody begins with a nearly empty battery | 0 | some never get to a charger |
 | Five times as many orders | 0 | 17 of 100 in time. The rest is said |
 
-**The doorkeeper let nobody crash, not once, on any of these days.** It is 100 lines, and it has never been the problem. Everything below is about standing still.
+**The doorkeeper let nobody crash, not once, on any of these days.** It is 124 lines, and it has never been the problem. Everything below is about standing still.
 
 ## 1. A radio that always lets the same one through
 
@@ -45,5 +45,5 @@ We cannot repair that with software. A bumper would, or a mark on the floor unde
 
 ## What it still cannot do
 
-- **Sixteen robots in a hall for eight** still work, but 9 of 100 orders fewer are in time than with eight times the space. We do not know a number from which on it is too many. We only know that nobody crashes.
-- **A robot that is empty in the middle of the hall.** Nobody can carry it to a charger. If it begins the day with 12 units, thirty steps from the nearest one, it stays there.
+- **Too many robots.** Sixteen in a hall for eight still work: with twice the orders, 75 of 100 are in time and not 84. We do not know a number from which on it is too many. We only know that nobody crashes.
+- **A robot that is empty in the middle of the hall.** Nobody can carry it to a charger. If it begins the day with 12 units, and the nearest charger is farther than that, it stays there.

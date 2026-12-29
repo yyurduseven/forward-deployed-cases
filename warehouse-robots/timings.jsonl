@@ -26,3 +26,7 @@
 {"at":"2026-12-29T21:07:50.489Z","step":6,"event":"resume","note":"ten faults went past the tests"}
 {"at":"2026-12-29T21:10:40.096Z","step":6,"event":"end"}
 {"at":"2026-12-29T21:10:40.479Z","step":7,"event":"start","note":"the last round of faults still runs"}
+{"at":"2026-12-29T21:24:38.922Z","step":7,"event":"end"}
+{"at":"2026-12-29T21:24:39.057Z","step":8,"event":"start"}
+{"at":"2026-12-29T21:24:39.194Z","step":8,"event":"wait","on":"reviewer","note":"somebody who has never seen this"}
+{"at":"2026-12-29T22:00:08.619Z","step":8,"event":"resume","note":"no crash in 23,000 days of the reviewer's own, and still: I would not let her use it yet"}

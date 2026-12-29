@@ -1,0 +1,16 @@
+{
+  "name": "warehouse-robots",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts warehouse-robots",
+    "day": "node floor/run-day.ts day-5 src/steering.ts",
+    "days": "node tools/days.ts",
+    "turtles": "node tools/turtles.ts",
+    "watch": "node tools/watch.ts",
+    "pack": "node tools/pack.ts",
+    "test": "node --test \"test/*.test.ts\" \"floor/test/*.test.ts\"",
+    "sealed": "node sealed/referee.ts floor src/steering.ts",
+    "mutants": "node ../tools/mutants.ts warehouse-robots"
+  }
+}
