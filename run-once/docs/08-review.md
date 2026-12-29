@@ -18,25 +18,25 @@ A changed job was a new job with the old name. The new one did not know what the
 
 ## 2. Quiet hours for insulin
 
-We had written that texts can have quiet hours. The program accepted them for everything, and they also stretched the hour in which a thing may still be done. An evening shot came at eight in the morning, 3.7 seconds before the morning shot.
+We had written that texts can have quiet hours. The program accepted them for everything, and they also stretched the hour in which a thing may still be done. The evening shot and the morning shot for the same dog were both given at eight in the morning, 3.7 seconds apart, and the evening one was ten and a half hours late.
 
 **Fixed.** What Mags needs beyond the contract now sits in one field, `care`. Quiet hours are for texts, a bowl is for insulin, and anything else is refused. A field with the same name from somebody else is kept and means nothing.
 
 ## 3. Good-bye did not reach the old dose
 
-After a new dose, `cancel` and `gone` only found the new job. A question about the old one stayed open. Dale said no, and Pepper, who was gone, was to get a shot.
+After a new dose, `cancel` and `gone` only found the new job. The shot of 7:00, which was waiting for a bowl, was given at 7:34, after `cancel` had said ok. And a question about the old one stayed open: Dale said no, and the dispenser gave a shot for Pepper, who was gone.
 
 **Fixed** by number 1.
 
 ## 4. Seven o'clock passes while somebody waits for the pen
 
-The command looked at the clock, and then waited for the pen. If seven came in between, it decided with the time of before seven, and both doses were given. Moving the hour could also give two shots on one day, or none.
+The command looked at the clock, and then waited for the pen. If seven came in between, it decided with the time of before seven, and both doses were given. Five ordinary commands at the same moment were enough, once in six tries. Moving the hour could also give two shots on one day, or none.
 
 **Fixed.** The clock is read when the pen is in the hand. And whatever hour is moved to whatever hour, at whatever time: every day has exactly one shot. A test tries it in 400 ways.
 
 ## 5. "Heard" switched off bells that had not rung yet
 
-At nine somebody hears the bell for one thing, and at eleven the bell for the open door stays silent. We had compared the wrong two times.
+At nine somebody hears the bell for one thing, and at eleven the bell for the open door stays silent. So did the bell for a shot that was missed. And "nobody is at work" pushed "may have had two, call the vet" off the list.
 
 **Fixed.** A bell has the moment at which it began to ring. "Heard" is about what has rung.
 
@@ -56,7 +56,7 @@ Mags and Dale both give the shot and both say so: a green tick. Or Dale finds no
 
 ## 8. The page for Mags promised more than there was
 
-"You hear the bell", and there was only a word in a list. Now there is a small program that rings. "No shot on an empty stomach" was true only if somebody had named the bowl, and nobody was told. Now the list says which shots have no bowl. And for a lamp that was switched on twice, it recommended syrup and the vet.
+"You hear the bell", and there was only a word in a list. Now there is a small program that rings. "No shot on an empty stomach" was true only if somebody had named the bowl, and nobody was told. The same for the texts: one went out at two in the morning. Now the list says which shots have no bowl and which texts have no quiet hours. In the busy night of the house that is still all of them. And for a lamp that was switched on twice, it recommended syrup and the vet.
 
 **Fixed,** in the program and on the page.
 
@@ -74,9 +74,9 @@ Cut the power, wait more than an hour, answer "no": "The shot is given now, at N
 
 ## 11. Faults that no test noticed
 
-The worst: with the same key every month, the second invoice would never be mailed, and the list would say done.
+Six of them. The worst: with the same key every month, the second invoice would never be mailed, and the list would say done.
 
-**Fixed.** The list of deliberate faults has grown from 54 to 70. And the pretended nights have people in them now, who give shots by hand, change doses and hours, and say good-bye, at the worst moments that we can think of. In 3,000 of those nights the referee found nothing.
+**Fixed.** The list of deliberate faults has grown from 54 to 92 by now. And the pretended nights have people in them now, who give shots by hand, change doses and hours, and say good-bye, at the worst moments that we can think of. In 3,000 of those nights the referee found nothing.
 
 One fault outlived even that: a scheduler that takes a machine that slept for one that hangs, and kills it. It only shows if the scheduler wakes up before the machine does. Now there is a test in which it does.
 
@@ -88,4 +88,8 @@ If the computer cannot tell us whether a machine is alive, we took it for dead. 
 
 ## What held
 
-Forty kills, six schedulers at once, twelve cancellations in the very second, a hanging pump, two hours of sleep, fifty bowls and shots in the same second, and the two days on which the clock is changed.
+Forty kills and six schedulers at once, with our own tests, twelve cancellations in the very second, a hanging pump, two hours of sleep, fifty bowls and shots in the same second, and, by reading, the two days on which the clock is changed.
+
+## "Fixed"
+
+The word stands on this page twelve times. When the reviewer came back for step 10, five of the twelve could be reached again by another door. It asked why "fixed" keeps meaning "the example that I was shown no longer fails". That is question 10.

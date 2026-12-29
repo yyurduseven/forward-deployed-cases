@@ -46,3 +46,8 @@
 {"at":"2026-12-29T13:15:14.024Z","step":10,"event":"wait","on":"others","note":"the author judges the six checks, the reviewer writes ten questions"}
 {"at":"2026-12-29T13:39:19.289Z","step":10,"event":"resume","note":"the author's ruling: the exam is wrong on the six, and seven real faults elsewhere"}
 {"at":"2026-12-29T13:48:20.922Z","step":10,"event":"note","note":"ten hard questions, four of them lethal; Mags is asked about four decisions, and we work on the rest meanwhile"}
+{"at":"2026-12-29T14:36:02.356Z","step":10,"event":"wait","on":"mutants","note":"a complete round of 92 faults for the record"}
+{"at":"2026-12-29T15:15:30.790Z","step":10,"event":"resume","note":"the round is complete"}
+{"at":"2026-12-29T15:23:10.552Z","step":10,"event":"wait","on":"mutants","note":"the two faults that got through, alone, with their new tests"}
+{"at":"2026-12-29T15:33:17.298Z","step":10,"event":"resume","note":"both are caught now"}
+{"at":"2026-12-29T15:33:17.417Z","step":10,"event":"end"}

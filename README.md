@@ -9,6 +9,7 @@ Customer problems, worked from the first question to the last hard one. Every ca
 | [Read the whole conversation](long-conversation/) | Fourteen months of messages, fetched page by page and put on one card, with a sealed exam |
 | [You own this code now](inherited-code/) | Inherited code with nine sealed faults, a change to review, and a Friday evening on which no door opened |
 | [Who lands next?](airport/) | The tower of a busy airport with two crossing runways, dead radios and a person who has to say yes. A task that Canva published |
+| [Run it later, run it once](run-once/) | A scheduler for a boarding house of old, sick animals, where a second dose of insulin kills. A task that Eightfold published |
 
 ## Who did what
 

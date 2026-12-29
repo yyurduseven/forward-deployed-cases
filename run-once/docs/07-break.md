@@ -27,7 +27,7 @@ The list only says it to somebody who asks. So the bell by the bed is a second s
 ## What held
 
 - **Five weeks away.** 951 times had come. It did 13 things: each lamp and door once, the way it should be now, two rounds of invoices, the water of the last six hours. Not a single shot, and no bowl.
-- **Twelve shots in the same second, and the power goes in the middle.** Twelve questions, each with its own name. That is a lot for one Dale. But every one of them is a real "nobody knows".
+- **Twelve shots in the same second, and the power goes in the middle.** Twelve questions, each with its own name. We wrote that down as something that held. It did not: a cap has no name on it. See step 10, question 2.
 - **Somebody kills only the shell.** The machine goes on and gives the shot, and nobody is there to write down its answer. It asks.
 - **A year.** 9,896 times in the diary. A round of the loop takes about 0.1 milliseconds, a command 0.13 seconds.
 

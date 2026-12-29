@@ -134,6 +134,10 @@ test('Mags takes the paper, gives the shot, and starts the scheduler again: it a
     assert.equal((await h.tell('answer', q.id, 'by-hand', 'Mags')).code, 0); await nap(2500); assert.deepEqual(h.diary(), []); assert.equal((await h.list()).runs[0]!.state, 'done');
   } finally { h.end(); }
 });
+test('canceled in the moment between the claim and the start: whoever hears "ok" can be sure that nothing begins after it', async () => {
+  const bin = mkdtempSync(join(tmpdir(), 'wrenfield-bin-')); writeFileSync(join(bin, 'date'), '#!/bin/sh\nsleep 0.8\nexec /bin/date "$@"\n', { mode: 0o755 }); const h = new RealHouse('2027-02-16T12:59:58Z', 1); h.path = `${bin}:${process.env['PATH']}`;
+  try { await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.attempts().some(a => h.claimed(a))); const a = h.attempts()[0]!; assert.equal(h.mark(a, 'pid'), null); assert.equal((await h.tell('cancel', 'shot')).code, 0); assert.notEqual(h.mark(a, 'pid'), null, 'it had begun before the ok'); } finally { h.end(); }
+});
 test('the bell says that it has rung, starts the program for the bell, and does not make a list where there is none', async () => {
   const h = new RealHouse('2027-02-16T12:59:00Z', 1), rung = join(h.folder, 'rung'), horn = join(h.folder, 'horn'); writeFileSync(horn, `#!/bin/sh\necho "$1" >> '${rung}'\n`, { mode: 0o755 }); await h.tell('add', JSON.stringify(daily('shot', 'dispenser', ['Biscuit', '3']))); h.skip(10 * 60_000);
   const ring = (env: NodeJS.ProcessEnv) => spawn(process.execPath, [join(import.meta.dirname, '..', 'src', 'bell.ts'), '1'], { env: { ...h.env, HOUSE_BELL: horn, ...env }, stdio: 'ignore' }), read = () => (existsSync(rung) ? readFileSync(rung, 'utf8') : ''), a = ring({});

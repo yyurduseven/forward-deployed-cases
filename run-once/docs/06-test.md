@@ -24,13 +24,15 @@ Before we believed the zero after that, we told the brain to give insulin again 
 
 ## Testing the tests
 
-Fifty deliberate faults at first, 70 at the end. This is where most of the time went, and not in a good way.
+Fifty deliberate faults at first, 92 at the end. This is where most of the time went, and not in a good way.
 
 **One of the faults never ended.** "A time that has just come comes again" makes the list go round for ever. Our tool cut off the test after a minute, but not the program that the test had started. It ran for almost six hours, on five processors, and we did not notice. Somebody else did. The dashed line above has these six hours in it, because a stopwatch that leaves out the embarrassing part is no stopwatch. Now every test has its own group of processes and a limit, and at the end the whole group is stopped. The tool has a test for exactly that.
 
 **The slow computer was the best tester.** With all that going on, the tests with real processes began to fail. Most of it was our impatience: tests that waited for a second instead of an event. But one was real. If the shell needed more than 0.4 seconds between the claim and the start of the machine, the scheduler said "nobody knows" while the machine was still starting. It would have asked, Dale would have found no cap and said no, and then there would have been two. The 0.4 was a guess, and there is none any more. The claim now carries the number of the shell, and as long as the shell lives, the machine is at work or about to be.
 
 **Seven faults got through the first complete round.** Most of them sat in moments that take a hundredth of a second: the shell that does not look at the claim, the decision that is a moment old, the process number that belongs to a stranger. Killing at random does not hit such moments. Now there are tests that make them happen. One of the seven we called solved and it was not, the review found it. And one was plain logic: any bowl would do, also the one from yesterday.
+
+**The last complete round,** after everything that came in steps 8 and 10: 92 faults, 90 caught. The two that got through were a cancel that says ok a moment too early, and a bell that rings again at every refusal. Both have a test now, and tried alone both are caught.
 
 The tool also runs the unbroken code first, with the same crowd on the computer. If something fails then, a "caught" would be worth nothing.
 

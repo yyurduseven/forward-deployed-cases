@@ -16,8 +16,8 @@ Node 24 or newer, and a shell. Nothing to install.
 npm start             # opens the screen: drag the second in which the power goes
 npm run night         # a whole busy night with the real program and moody machines, in a minute and a half
 npm test              # about two minutes: it kills a lot of processes
-npm run sealed        # the exam that was under the seal
-npm run mutants       # breaks the code on purpose, 70 times. Takes long
+npm run sealed        # the exam that was under the seal. We get 63 of 69, see step 10
+npm run mutants       # breaks the code on purpose, 92 times. Takes long
 ```
 
 ## What is where
@@ -27,7 +27,7 @@ npm run mutants       # breaks the code on purpose, 70 times. Takes long
 | `world/` | the house as we got it: the contract, the rules, seven machines that sometimes fail, and a simple scheduler to beat |
 | `src/` | ours. `brain.ts` decides, `policy.ts` is what the people of the house have decided, `wishes.ts` is what people ask for, `book.ts` writes it down, `attempt.ts` starts machines and finds out what became of them |
 | `test/` | `real.ts` is a house with real processes on a fast clock, `pretend.ts` one without any, for thousands of nights, and `referee.ts` judges both by the diary |
-| `sealed/` | what was under the seal |
+| `sealed/` | what was under the seal: the exam, a scheduler that passes it, the page of the customer, and the truth. Only paths of our computer were made shorter after it was opened, so the hashes in `data/seal.json` belong to the files before that. `exam-corrected.ts` came later, from the same author |
 
 ## Read it
 

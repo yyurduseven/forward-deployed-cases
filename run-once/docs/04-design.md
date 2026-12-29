@@ -13,7 +13,12 @@ One table that only grows. A line has a number, the second in the house, and one
 | `looked` | we have asked the feeder, and this is what it said |
 | `answered` | Dale says yes |
 | `by-hand` | Mags has done it herself |
-| `heard` | somebody has heard the bell |
+| `not-by-hand` | no, it was Juniper |
+| `back` | the scheduler is at work again, and since when nobody was |
+| `cleared` | nobody has given it by hand while the computer was dark |
+| `rang`, `heard` | the bell has rung, and somebody has heard it |
+
+`not-by-hand`, `back`, `cleared` and `rang` came in step 10.
 
 `done`, `missed`, `unsure`, the open questions and the bell are not stored anywhere. They follow from the facts and the time. So they cannot disagree with them.
 

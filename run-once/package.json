@@ -9,6 +9,7 @@
     "house": "mkdir -p data/house && HOUSE_DATA=./data/house node src/schedule.ts run",
     "bell": "HOUSE_DATA=./data/house node src/bell.ts",
     "sealed": "node sealed/exam.ts . src/schedule.ts",
+    "sealed:corrected": "node sealed/exam-corrected.ts . src/schedule.ts",
     "mutants": "node ../tools/mutants.ts run-once"
   }
 }
