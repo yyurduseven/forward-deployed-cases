@@ -13,9 +13,9 @@ export function csv(text: string, uneven: () => void = () => {}): Row[] {
   }
   lines.at(-1)!.push(cell); const head = lines[0]!.map(h => h.trim()); if (quoted) uneven(); return lines.slice(1).filter(l => l.length > 1 || l[0] !== '').map(l => { if (l.length !== head.length) uneven(); return Object.fromEntries(head.map((h, i) => [h, l[i] ?? ''])); });
 }
-/** `$1,344.08` or `9.95`, in whole cents. Whatever is not a number is not zero either: then the table is broken. */
-export const cents = (text: string, name = 'money'): number => { const t = text.replace(/[$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? Math.round(Number(t) * 100) : broken(name); };
-const whole = (text: string, name: string): number => (/^\s*\d+\s*$/.test(text) ? Number(text) : broken(name));
+/** `$1,344.08` or `9.95`, in whole cents. Whatever is not a number is not zero either: then it is null. */
+export const cents = (text: string): number | null => { const t = text.replace(/[$,\s]/g, ''); return /^-?\d+(\.\d+)?$/.test(t) ? Math.round(Number(t) * 100) : null; };
+const whole = (text: string): number | null => { const t = text.replace(/[,\s]/g, ''); return /^-?\d+$/.test(t) ? Number(t) : null; }, sum = (...l: (number | null)[]): number | null => (l.includes(null) ? null : l.reduce<number>((a, b) => a + b!, 0));
 /** A table did not arrive whole. The message names the table and nothing that is in it. */
 export class Broken extends Error {}
 const broken = (name: string): never => { throw new Broken(name); };
@@ -43,21 +43,21 @@ export const between = (a: string, b: string): number => Math.round((Date.parse(
 
 export interface Tables {
   today: string; asOf: string; recordsFrom: string; /** Tables that did not arrive whole. No measure that reads one of them has a number. */ broken: ReadonlySet<string>; missing: { table: string; from: string; to: string }[];
-  orders: { id: string; shop: string; customer: string; at: string; day: string; canceled: boolean; promised: string; replaces: boolean; tags: string[]; discount: number }[];
-  lines: { order: string; no: string; sku: string; quantity: number; goods: number }[];
+  orders: { id: string; shop: string; customer: string; at: string; day: string; canceled: boolean; promised: string; replaces: boolean; tags: string[]; discount: number | null }[];
+  /** Null: something stands there that is not a number. */ lines: { order: string; no: string; sku: string; quantity: number | null; goods: number | null }[];
   paid: Set<string>;
-  refunds: { order: string; line: string; goods: number; all: number; day: string }[];
+  refunds: { order: string; line: string; goods: number | null; all: number | null; day: string }[]; /** Lines that a refund or a return speaks of. They have to be there. */ named: { order: string; line: string }[];
   returns: { order: string; day: string }[];
   parcels: { order: string; shipped: string; delivered: string }[];
   customers: { id: string; email: string; since: string; sameAs: string }[];
-  products: Map<string, { type: string; pieces: number }>;
-  costs: Map<string, { from: string; cost: number }[]>;
+  products: Map<string, { type: string; pieces: number | null }>;
+  costs: Map<string, { from: string; cost: number | null }[]>;
   staff: { id: string; kind: string; name: string; role: string; email: string; from: string; to: string; worksFor: string }[];
 }
 /** The columns without which a table is not this table. A file that is empty, or cut off, or something else must never look like a quiet month. */
 const NEEDS: Record<string, string[]> = {
   orders: ['order_id', 'shop', 'customer_id', 'placed_at', 'canceled_at', 'promised_on', 'replaces', 'tags', 'discount', 'written_at'], order_lines: ['order_id', 'line_no', 'sku', 'quantity', 'unit_price', 'discount'], payments: ['payment_id', 'order_id', 'state', 'written_at'], refunds: ['refund_id', 'order_id', 'line_no', 'goods', 'shipping', 'tax', 'state', 'at', 'written_at'],
-  returns: ['return_id', 'order_id', 'reason', 'received_at', 'written_at'], customers: ['customer_id', 'email', 'since', 'same_as'], products: ['sku', 'type', 'pieces'], product_costs: ['sku', 'from', 'cost'], staff: ['staff_id', 'kind', 'name', 'role', 'email', 'from', 'to', 'works_for'],
+  returns: ['return_id', 'order_id', 'line_no', 'reason', 'received_at', 'written_at'], customers: ['customer_id', 'email', 'since', 'same_as'], products: ['sku', 'type', 'pieces'], product_costs: ['sku', 'from', 'cost'], staff: ['staff_id', 'kind', 'name', 'role', 'email', 'from', 'to', 'works_for'],
 };
 const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 function checked(name: string, text: string): Row[] {
@@ -70,17 +70,17 @@ export function tables(text: Texts): Tables {
   /** One table, or nothing and a mark that it is broken. A row that was written after the copy was taken means that the paper and the tables are from two evenings. */
   const table = <T>(name: string, make: () => T[]): T[] => { try { return make(); } catch (e) { if (name === 'staff') throw e; bad.add(name); return []; } }, read = (name: string): Row[] => { const rows = checked(name, text(`${name}.csv`)); if (rows.some(r => r['written_at'] !== undefined && Date.parse(r['written_at']) > taken)) broken(name); return rows; }, last = (name: string, key: string): Row[] => newest(read(name) as (Row & { written_at: string })[], key);
   const costs: Tables['costs'] = new Map(); for (const r of table('product_costs', () => read('product_costs').map(r => ({ sku: r['sku']!.trim(), from: r['from']!, cost: cents(r['cost']!) })))) (costs.get(r.sku) ?? costs.set(r.sku, []).get(r.sku)!).push({ from: r.from, cost: r.cost }); for (const l of costs.values()) l.sort((a, b) => (a.from < b.from ? 1 : -1));
-  const orders = table('orders', () => last('orders', 'order_id').map(r => ({ id: r['order_id']!, shop: r['shop']!.trim().toLowerCase(), customer: r['customer_id']!.trim(), at: r['placed_at']!, day: MOMENT.test(r['placed_at']!) ? day(r['placed_at']!) : broken('orders'), canceled: r['canceled_at']!.trim() !== '', promised: r['promised_on']!.trim(), replaces: r['replaces']!.trim() !== '', tags: r['tags']!.split('|').map(t => t.trim().toLowerCase()), discount: cents(r['discount'] || '0') })));
-  const products = new Map(table('products', () => read('products').map(r => [r['sku']!.trim(), { type: r['type']!.trim().toLowerCase(), pieces: whole(r['pieces']!, 'products') }] as const))), lines = table('order_lines', () => read('order_lines').map(r => ({ order: r['order_id']!, no: r['line_no']!.trim(), sku: r['sku']!.trim(), quantity: whole(r['quantity']!, 'order_lines'), goods: whole(r['quantity']!, 'order_lines') * cents(r['unit_price']!) - cents(r['discount'] || '0') })));
+  const orders = table('orders', () => last('orders', 'order_id').map(r => ({ id: r['order_id']!, shop: r['shop']!.trim().toLowerCase(), customer: r['customer_id']!.trim(), at: r['placed_at']!, day: MOMENT.test(r['placed_at']!) ? day(r['placed_at']!) : broken('orders'), canceled: r['canceled_at']!.trim() !== '', promised: r['promised_on']!.trim(), replaces: r['replaces']!.trim() !== '', tags: r['tags']!.split('|').map(t => t.trim().toLowerCase()), discount: cents(r['discount']!) })));
+  const products = new Map(table('products', () => read('products').map(r => [r['sku']!.trim(), { type: r['type']!.trim().toLowerCase(), pieces: whole(r['pieces']!) }] as const))), lines = table('order_lines', () => read('order_lines').map(r => { const quantity = whole(r['quantity']!), price = cents(r['unit_price']!), off = cents(r['discount']!); return { order: r['order_id']!, no: r['line_no']!.trim(), sku: r['sku']!.trim(), quantity, goods: quantity === null || price === null || off === null ? null : quantity * price - off }; }));
   const parcels = table('shipments', () => newest(text('shipments.jsonl').replace(/^\uFEFF/, '').split('\n').filter(l => l.trim()).map((l): Parcel => { const p: unknown = JSON.parse(l); return PARCEL(p) && Date.parse(p.written_at) <= taken ? p : broken('shipments'); }), 'parcel').filter(p => p.state !== 'void').map(p => ({ order: p.order, shipped: p.shipped ? day(p.shipped) : '', delivered: p.delivered ? day(p.delivered) : '' }))), today = day(meta.takenAt);
-  // What one table says about another. Every order has a line, every line has a product, and if boxes were promised, there are boxes.
-  const withLines = new Set(lines.map(l => l.order)), told = (day: string): boolean => (meta.missing ?? []).some(m => m.from <= day && day <= m.to); if (orders.some(o => !withLines.has(o.id) && !told(o.day))) bad.add('order_lines'); if (lines.some(l => !products.has(l.sku))) bad.add('products'); if (parcels.length === 0 && orders.some(o => o.promised !== '' && o.promised < today && !told(o.day) && !told(o.promised))) bad.add('shipments');
+  const pays = table('payments', () => last('payments', 'payment_id')), gone = table('refunds', () => last('refunds', 'refund_id')), came = table('returns', () => last('returns', 'return_id')), customers = table('customers', () => read('customers').map(r => ({ id: r['customer_id']!.trim(), email: r['email']!.trim().toLowerCase(), since: r['since']!.trim(), sameAs: r['same_as']!.trim() }))), paid = new Set(pays.filter(r => r['state'] === 'ok').map(r => r['order_id']!));
+  // A table with its headings and nothing below them looks like a quiet year. The other tables know if there should be something.
+  const proof: [string, readonly unknown[], boolean][] = [['orders', orders, lines.length + pays.length > 0], ['order_lines', lines, orders.length > 0], ['products', [...products], lines.length > 0], ['product_costs', [...costs], lines.length > 0], ['payments', pays, orders.some(o => !o.replaces)], ['customers', customers, orders.some(o => o.customer !== '')], ['returns', came, orders.some(o => o.replaces)], ['shipments', parcels, orders.some(o => o.promised !== '' && o.promised < today && !o.canceled && !o.tags.includes('test') && (paid.has(o.id) || o.replaces))]]; for (const [name, rows, needed] of proof) if (rows.length === 0 && needed) bad.add(name);
   return {
+    named: [...gone, ...came].filter(r => r['line_no']!.trim() !== '').map(r => ({ order: r['order_id']!, line: r['line_no']!.trim() })), customers, paid,
     today, asOf: meta.takenAt, recordsFrom: meta.recordsFrom, missing: meta.missing ?? [], costs, orders, lines, parcels, products, broken: bad,
-    paid: new Set(table('payments', () => last('payments', 'payment_id').filter(r => r['state'] === 'ok').map(r => r['order_id']!))),
-    refunds: table('refunds', () => last('refunds', 'refund_id').filter(r => r['state'] === 'paid').map(r => ({ order: r['order_id']!, line: r['line_no']!.trim(), goods: cents(r['goods']!), all: cents(r['goods']!) + cents(r['shipping'] || '0') + cents(r['tax'] || '0'), day: MOMENT.test(r['at']!) ? day(r['at']!) : broken('refunds') }))),
-    returns: table('returns', () => last('returns', 'return_id').filter(r => r['received_at']!.trim() !== '' && r['reason']!.trim().toLowerCase() !== 'undeliverable').map(r => ({ order: r['order_id']!, day: /^\d{4}-\d{2}-\d{2}/.test(wall(r['received_at']!)) ? wall(r['received_at']!) : broken('returns') }))),
-    customers: table('customers', () => read('customers').map(r => ({ id: r['customer_id']!.trim(), email: r['email']!.trim().toLowerCase(), since: r['since']!.trim(), sameAs: r['same_as']!.trim() }))),
+    refunds: table('refunds', () => gone.filter(r => r['state'] === 'paid').map(r => ({ order: r['order_id']!, line: r['line_no']!.trim(), goods: cents(r['goods']!), all: sum(cents(r['goods']!), cents(r['shipping']!), cents(r['tax']!)), day: MOMENT.test(r['at']!) ? day(r['at']!) : broken('refunds') }))),
+    returns: table('returns', () => came.filter(r => r['received_at']!.trim() !== '' && r['reason']!.trim().toLowerCase() !== 'undeliverable').map(r => ({ order: r['order_id']!, day: /^\d{4}-\d{2}-\d{2}/.test(wall(r['received_at']!)) ? wall(r['received_at']!) : broken('returns') }))),
     staff: table('staff', () => read('staff').map(r => ({ id: r['staff_id']!, kind: r['kind']!, name: r['name']!, role: r['role']!, email: r['email']!.trim().toLowerCase(), from: r['from']!, to: r['to']!, worksFor: r['works_for']! }))),
   };
 }

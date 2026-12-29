@@ -14,7 +14,7 @@ import type { Facts } from '../src/facts.ts';
 import { ENTRIES, written } from '../src/measures.ts';
 import { kitchen, tables } from '../src/tables.ts';
 import type { Answer, No, Who } from '../world/types.ts';
-import { back, company, hand, paid, questions, save } from './made-up.ts';
+import { back, company, damaged, hand, paid, questions, save } from './made-up.ts';
 
 const root = join(import.meta.dirname, '..'), door = join(root, 'src', 'door.ts'), real = join(root, 'world', 'data'), open = (dir: string): Facts => facts(tables(n => readFileSync(join(dir, n), 'utf8'))), state = (): string => mkdtempSync(join(tmpdir(), 'gable-state-')), book = written();
 const run = (words: string[], env: Record<string, string> = {}) => { const r = spawnSync(process.execPath, [door, ...words], { encoding: 'utf8', env: { ...process.env, GABLE_DATA: real, GABLE_STATE: STATE, ...env } }); return { code: r.status, out: r.stdout, err: r.stderr }; }, STATE = state(), MARTIN = PAIRS[3]!.person, WREN = PAIRS[1]!.person, PHOEBE: Who = { kind: 'person', name: 'Phoebe Larkin', role: 'care' };
@@ -54,13 +54,13 @@ test('a half goes up: 6.25 is 6.3', () => { const at = '2026-03-01T18:00:00Z', f
 // ---- a second program, by somebody who has not seen this one
 
 const second = join(root, 'second', 'numbers.py');
-test('two programs, forty companies, eight thousand questions', { skip: !existsSync(second), timeout: 900_000 }, () => {
+test('two programs, forty companies, eight thousand questions, and forty more in which something did not arrive whole', { skip: !existsSync(second), timeout: 900_000 }, () => {
   let yes = 0; const reasons = new Set<string>();
-  for (let c = 1; c <= 40; c++) {
-    const dir = save(company(c)), f = open(dir), qs = questions(c, 200), file = join(dir, 'questions'); writeFileSync(file, qs.map(q => JSON.stringify(q)).join('\n')); const theirs = execFileSync('python3', ['-I', second, '--many', dir, file], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim().split('\n').map(l => JSON.parse(l) as Record<string, unknown>);
+  for (let c = 1; c <= 80; c++) {
+    const files = c <= 40 ? company(c) : damaged(company(c), c), dir = save(files), f = open(dir), qs = questions(c, 200), file = join(dir, 'questions'); writeFileSync(file, qs.map(q => JSON.stringify(q)).join('\n')); const theirs = execFileSync('python3', ['-I', second, '--many', dir, file], { encoding: 'utf8', maxBuffer: 1 << 28 }).trim().split('\n').map(l => JSON.parse(l) as Record<string, unknown>);
     for (const [i, q] of qs.entries()) { const a = ask(f, book, readQuestion(q)) as unknown as Record<string, unknown>, b = theirs[i]!, at = `company ${c}, ${JSON.stringify(q)}`; if ('no' in b || !('value' in a)) { assert.equal(a['no'], b['no'], at); reasons.add(String(a['no'])); } else { yes++; for (const k of ['value', 'parts', 'addsUp', 'definitions', 'canChange', 'finalOn', 'period', 'filter', 'split']) if (k in b) assert.deepEqual(a[k], b[k], `${k}, ${at}`); } }
   }
-  assert.ok(yes > 1500, String(yes)); assert.ok(reasons.size >= 10, [...reasons].join());
+  assert.ok(yes > 2200, String(yes)); assert.ok(reasons.size >= 10, [...reasons].join());
 });
 
 // ---- the same bytes

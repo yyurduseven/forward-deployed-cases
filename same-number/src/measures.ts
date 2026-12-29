@@ -1,6 +1,7 @@
 // The thirteen. Each is one entry: whose it is, what it builds on, who may see it, its versions, its words, and how it is worked out.
 // decisions.md is the authority. If a sentence there changes, exactly one entry here changes.
 import type { Measure, OrderKind, Role, Settings, Split, Unit } from '../world/types.ts';
+import { NOT_SENT } from './facts.ts';
 import type { Facts, Item, Order } from './facts.ts';
 import { between, plus } from './tables.ts';
 
@@ -29,16 +30,16 @@ const shop = (o: Order, s: Scope): boolean => !s.shop || s.shop.includes(o.shop)
 const order = (o: Order, s: Scope): boolean => shop(o, s) && (!byLine(s) || o.items.some(i => i.quantity > 0 && fits(i, s)));
 const placed = (f: Facts, b: Book, s: Scope): Order[] => f.orders.filter(o => within(o.day, s) && order(o, s) && counts(o, b));
 
-/** A cost that nobody has written down is not zero. */
-export class NoCost extends Error {}
-const NOT_SOLD: OrderKind[] = ['canceled', 'exchange', 'test', 'unpaid'], NOT_SENT: OrderKind[] = ['canceled', 'test', 'unpaid'];
+/** Money for a line that nobody can find, or of a type that nobody knows: in all it counts, and by type or product nobody can say where. */
+export class Nowhere extends Error {}
+const NOT_SOLD: OrderKind[] = ['canceled', 'exchange', 'test', 'unpaid'];
 function net(f: Facts, _: Book, s: Scope): Sum {
   let top = 0; const lines = byLine(s);
   for (const o of f.orders) if (within(o.day, s) && shop(o, s) && !has(o, NOT_SOLD)) top += s.loose ? -o.discount : lines ? o.items.reduce((n, i) => n + (fits(i, s) ? i.goods : 0), 0) : o.goods;
-  for (const r of f.tables.refunds) { const o = f.byId.get(r.order); if (!within(r.day, s) || !o || !shop(o, s) || has(o, NOT_SOLD)) continue; const item = r.line === '' ? undefined : o.items.find(i => i.no === r.line); if (s.loose ? !item : lines ? item && fits(item, s) : true) top -= r.goods; }
+  for (const r of f.tables.refunds) { const o = f.byId.get(r.order); if (!within(r.day, s) || !o || !shop(o, s) || has(o, NOT_SOLD)) continue; const item = r.line === '' ? undefined : o.items.find(i => i.no === r.line); if (r.line !== '' && !item?.type && (lines || s.loose)) throw new Nowhere(); if (s.loose ? !item : lines ? item && fits(item, s) : true) top -= r.goods ?? 0; }
   return { top };
 }
-function cost(f: Facts, s: Scope): number { let n = 0; if (!s.loose) for (const o of f.orders) if (within(o.day, s) && shop(o, s) && !has(o, NOT_SENT)) for (const i of o.items) if (fits(i, s)) { if (i.cost === null) throw new NoCost(); n += i.cost; } return n; }
+function cost(f: Facts, s: Scope): number { let n = 0; if (!s.loose) for (const o of f.orders) if (within(o.day, s) && shop(o, s) && !has(o, NOT_SENT)) for (const i of o.items) if (fits(i, s)) n += i.cost; return n; }
 const margin = (f: Facts, b: Book, s: Scope): Sum => ({ top: net(f, b, s).top - cost(f, s) });
 
 const after = (days: number) => (to: string): string => plus(to, days), books = (to: string): string => { const [y, m] = to.split('-').map(Number); return `${m === 12 ? y! + 1 : y}-${String(m === 12 ? 1 : m! + 1).padStart(2, '0')}-10`; };
@@ -77,7 +78,7 @@ export const ENTRIES: readonly Entry[] = [
     work: net, ruler: () => 'Goods without shipping and tax, less refunds on the day they were paid' },
   { measure: 'refunded', name: 'Refunded', unit: 'USD', owner: MARTIN, buildsOn: [], reads: ['orders', 'payments', 'refunds'], roles: ['finance', 'care'], split: ['month', 'shop'], filter: ['shop'], addsUp: ['month', 'shop'], first: {}, later: [], final: books,
     words: v => `${since(v)} everything that we gave back: goods, shipping and tax, on the day on which it was paid. Refunds for canceled orders are in it. Left out: test.`,
-    work: (f, _, s) => ({ top: f.tables.refunds.reduce((n, r) => { const o = f.byId.get(r.order); return within(r.day, s) && o && shop(o, s) && !o.kinds.has('test') ? n + r.all : n; }, 0) }), ruler: () => 'Goods, shipping and tax, on the day they were paid back' },
+    work: (f, _, s) => ({ top: f.tables.refunds.reduce((n, r) => { const o = f.byId.get(r.order); return within(r.day, s) && o && shop(o, s) && !o.kinds.has('test') ? n + (r.all ?? 0) : n; }, 0) }), ruler: () => 'Goods, shipping and tax, on the day they were paid back' },
   { measure: 'average_order', name: 'Average order', unit: 'USD', owner: MARTIN, buildsOn: ['orders'], reads: ['orders', 'payments'], roles: ['finance'], split: ['month', 'shop'], filter: ['shop'], addsUp: [], first: {}, later: [], final: books,
     words: v => `${since(v)} the goods of the orders that Orders counts, divided by the number of those orders. Nothing is taken off for refunds, so it is not Net sales divided by Orders.`,
     work: (f, b, s) => { const l = placed(f, b, s); return { top: l.reduce((n, o) => n + o.goods, 0), under: l.length }; }, ruler: () => 'Not Net sales divided by Orders: refunds are not taken off' },

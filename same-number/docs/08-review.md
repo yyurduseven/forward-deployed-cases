@@ -28,13 +28,13 @@ We had closed every table but this one, and written "every table". And a table o
 
 **Fixed.** The tables are now held against each other: an order without a line, a line with a product that nobody knows, a promise that is over and not one parcel in the house. Then there is no number.
 
-This is strict. One order without a line closes the whole door until Merle has looked. We think that is right for a company that has cried over a wrong number, and wrong for one that has cried over no number.
+In our first version one order without a line closed the whole door until Merle had looked. The author of the second program, who had only read the same question and not our answer, did something better: whatever belongs to one order closes the day of that order, as if somebody had written into `export.json` that this day is missing. All other days have their numbers. We took that over.
 
 ## 4. "$NaN. This is final."
 
 If a price is `free`, or a quantity is `two`. No such text is in the tables today.
 
-**Fixed.** What is not a number is not zero either. The table is broken.
+**Fixed.** What is not a number is not zero either. The day of that order has no numbers.
 
 ## 5. The example that we were proud of was false
 
@@ -70,7 +70,9 @@ A sentence that somebody typed can contain a character that some programs take f
 
 Our random companies never had them, so 8,000 questions could not find them: somebody on the staff with a new address, a cost that begins after the order, a product that is not on the list, two writings in the same second.
 
-**Fixed.** SECONDPROGRAM
+**Fixed.** We sent the author of the second program back to the texts with these questions, without our answers. Then forty more companies, and in each of them something had not arrived whole: a lost line, a price that says `free`, a product without a type, an empty table. 16,000 questions in all, and no difference.
+
+There the two are not as independent as before, because the best idea is from one of them. And on one point they still differ: a row that was written after the moment of the copy. The second program ignores it and goes by the older row. Ours says no, because of number 2. The random companies have no such rows.
 
 ## 10. Money that can still be worked out outside finance
 
@@ -112,7 +114,7 @@ One is left, and it is in the contract itself: a line names the definitions up t
 
 The worst: a definition that an owner has changed is kept, shown and explained, and never used for a number. The others: the grace is never given, the tables are not looked at a second time, a person with the name of an agent, a list that shows everything to everybody, a missing day in the payments, a no without a name, the line about on time without its ruler, an order before the first cost.
 
-**Fixed.** TESTS
+**Fixed.** Twenty-three more tests, for everything on this page that can be tested. The first complete round after that had 92 faults, and 89 were caught. The table that is cut off in the middle of a line, the error that says what it has read, and two owners at the same moment got through, because our repairs had moved the place where the old tests used to catch them. They have tests of their own now.
 
 ## 15. Sentences that were not true
 

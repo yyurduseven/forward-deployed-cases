@@ -39,7 +39,8 @@ The reasons stand in a list, in the order of the contract, and the first that is
 
 | | What we do |
 |---|---|
-| the tables are being copied while we read | look at the size and time of every file before and after, and read again if anything has moved. A row that was written after the moment of the copy closes the table |
+| the tables are being copied while we read | look at the size and time of every file before and after, and read again if anything has moved. A row that was written after the moment of the copy closes the table. `export.json` has to be copied last |
+| one line of a table is broken or lost | the day of that order has no numbers. All other days do |
 | ten people ask at once | each question is one row in the list of use, written by the database |
 | somebody types an instruction into a note | no text from the tables is ever printed, and errors are caught before they can quote one |
 | a definition is changed for tomorrow | today's lines stay the same, byte for byte |

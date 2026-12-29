@@ -6,7 +6,7 @@
 
 That is the worst sentence that this program can say. The contract has a rule for missing days, if somebody has written down that they are missing. A file that is simply empty writes nothing down.
 
-**Fixed, we thought.** Every table has to look like itself: its columns, the same number of fields in every line, an id and a time in each. If one does not, there is no number, and the no sends people to Merle, who has the copy.
+**Fixed, we thought.** Every table has to look like itself: its columns, the same number of fields in every line, an id and a time in each. If one does not, no measure that needs this table has a number, and the no sends people to Merle, who has the copy.
 
 We had written "every table" here, and it was every table but one. In step 8 the reviewer emptied the parcels, and the door said: "0 percent. This is final."
 

@@ -2,7 +2,11 @@
 import type { OrderKind } from '../world/types.ts';
 import type { Tables } from './tables.ts';
 
-export interface Item { no: string; sku: string; type: string; quantity: number; goods: number; pieces: number; /** Null: nobody has written down what it cost us on that day. */ cost: number | null }
+export const TYPES = ['bath', 'extra', 'feeder', 'house'];
+/** Nobody needs the lines of these. */
+export const NOT_SENT: OrderKind[] = ['canceled', 'test', 'unpaid'];
+
+export interface Item { no: string; sku: string; type: string; quantity: number; goods: number; pieces: number; cost: number }
 export interface Order {
   id: string; shop: string; day: string; at: string; kinds: ReadonlySet<OrderKind>;
   /** One person, however many rows. Null for a walk-in. */ person: string | null;
@@ -20,6 +24,17 @@ function people(t: Tables): (id: string) => string {
   const up = new Map<string, string>(), top = (x: string): string => { let r = x; while (up.has(r)) r = up.get(r)!; return r; }, join = (a: string, b: string): void => { const [x, y] = [top(a), top(b)].sort(); if (x !== y) up.set(y!, x!); };
   for (const c of t.customers) { if (c.email) join(`row ${c.id}`, `mail ${c.email}`); if (c.sameAs) join(`row ${c.id}`, `row ${c.sameAs}`); } return id => top(`row ${id}`);
 }
+/** What did not arrive whole and belongs to one order counts as a missing day of its table, as if somebody had written it into export.json. So one bad line closes one day, and not the door.
+ *  (The idea is from the author of the second program. We had closed everything.) */
+function holes(t: Tables, orders: Order[], lines: Map<string, Tables['lines']>, costOn: (sku: string, day: string) => number | null): Tables['missing'] {
+  const out = new Map<string, Tables['missing'][number]>(), hole = (table: string, day: string): void => { out.set(`${table} ${day}`, { table, from: day, to: day }); }, discount = new Map(t.orders.map(o => [o.id, o.discount])), named = new Map<string, string[]>(), tests = new Set(orders.filter(o => o.kinds.has('test')).map(o => o.id)); for (const n of t.named) (named.get(n.order) ?? named.set(n.order, []).get(n.order)!).push(n.line);
+  for (const o of orders) {
+    if (NOT_SENT.some(k => o.kinds.has(k))) continue; const own = lines.get(o.id) ?? [];
+    if (own.length === 0 || own.some(l => l.goods === null) || (named.get(o.id) ?? []).some(n => !own.some(l => l.no === n))) hole('order_lines', o.day); if (discount.get(o.id) === null) hole('orders', o.day);
+    if (own.some(l => { const p = t.products.get(l.sku); return !p || p.pieces === null || !TYPES.includes(p.type); })) hole('products', o.day); if (own.some(l => l.quantity !== 0 && costOn(l.sku, o.day) === null)) hole('product_costs', o.day);
+  }
+  for (const r of t.refunds) if (r.all === null && !tests.has(r.order)) hole('refunds', r.day); return [...out.values()].sort((a, b) => (a.table + a.from < b.table + b.from ? -1 : 1));
+}
 export function facts(t: Tables): Facts {
   const person = people(t), group = <T extends { order: string }>(list: T[]): Map<string, T[]> => { const m = new Map<string, T[]>(); for (const x of list) (m.get(x.order) ?? m.set(x.order, []).get(x.order)!).push(x); return m; }, lines = group(t.lines), parcels = group(t.parcels), returns = group(t.returns);
   const mails = new Map<string, Set<string>>(), old = new Set<string>(); for (const c of t.customers) { const p = person(c.id); if (c.email) (mails.get(p) ?? mails.set(p, new Set()).get(p)!).add(c.email); if (c.since && c.since < t.recordsFrom) old.add(p); }
@@ -28,8 +43,8 @@ export function facts(t: Tables): Facts {
   const costOn = (sku: string, day: string): number | null => t.costs.get(sku)?.find(c => c.from <= day)?.cost ?? null;
   const orders = t.orders.map((o): Order => {
     const p = o.customer ? person(o.customer) : null, kinds = new Set<OrderKind>(); if (o.tags.includes('test')) kinds.add('test'); if (o.canceled) kinds.add('canceled'); if (o.replaces) kinds.add('exchange'); if (!t.paid.has(o.id) && !o.replaces) kinds.add('unpaid'); if (p && onStaff(p, o.day)) kinds.add('staff');
-    const items = (lines.get(o.id) ?? []).map((l): Item => { const product = t.products.get(l.sku); return { no: l.no, sku: l.sku, type: product?.type ?? '', quantity: l.quantity, goods: l.goods, pieces: l.quantity * (product?.pieces ?? 1), cost: ((c): number | null => (l.quantity === 0 ? 0 : c === null ? null : l.quantity * c))(costOn(l.sku, o.day)) }; });
-    return { id: o.id, shop: o.shop, day: o.day, at: o.at, kinds, person: p, items, discount: o.discount, goods: items.reduce((s, i) => s + i.goods, 0) - o.discount, promised: o.promised, parcels: parcels.get(o.id) ?? [], back: (returns.get(o.id) ?? []).map(r => r.day).sort()[0] ?? null };
+    const items = (lines.get(o.id) ?? []).map((l): Item => { const product = t.products.get(l.sku); return { no: l.no, sku: l.sku, type: product?.type ?? '', quantity: l.quantity ?? 0, goods: l.goods ?? 0, pieces: (l.quantity ?? 0) * (product?.pieces ?? 0), cost: (l.quantity ?? 0) * (costOn(l.sku, o.day) ?? 0) }; });
+    return { id: o.id, shop: o.shop, day: o.day, at: o.at, kinds, person: p, items, discount: o.discount ?? 0, goods: items.reduce((s, i) => s + i.goods, 0) - (o.discount ?? 0), promised: o.promised, parcels: parcels.get(o.id) ?? [], back: (returns.get(o.id) ?? []).map(r => r.day).sort()[0] ?? null };
   }).sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
-  return { tables: t, orders, byId: new Map(orders.map(o => [o.id, o])), old };
+  return { tables: { ...t, missing: [...t.missing, ...holes(t, orders, lines, costOn)] }, orders, byId: new Map(orders.map(o => [o.id, o])), old };
 }

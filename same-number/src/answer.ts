@@ -1,7 +1,8 @@
 // From a question to one line. The command line, the conversation with an agent and the screen all call this, and none of them calculates.
 import type { Answer, FilterKey, Listing, Measure, No, Part, Question, Reason, Role, Settings, Split, Version, Who } from '../world/types.ts';
+import { TYPES } from './facts.ts';
 import type { Facts } from './facts.ts';
-import { ENTRIES, ENTRY, NoCost, ORDER_KINDS, counts, isMeasure, on } from './measures.ts';
+import { ENTRIES, ENTRY, Nowhere, ORDER_KINDS, counts, isMeasure, on } from './measures.ts';
 import type { Book, Entry, Scope, Sum, Version as Kept } from './measures.ts';
 import { plus } from './tables.ts';
 
@@ -26,7 +27,7 @@ const NO: Record<Reason, string> = {
 export const no = (reason: Reason): No => ({ no: reason, words: NO[reason] });
 class Stop extends Error { readonly reason: Reason; constructor(reason: Reason) { super(reason); this.reason = reason; } }
 const stop = (reason: Reason): never => { throw new Stop(reason); };
-export const caught = <T>(what: () => T): T | No => { try { return what(); } catch (e) { if (e instanceof Stop) return no(e.reason); if (e instanceof NoCost) return no('days_missing'); throw e; } };
+export const caught = <T>(what: () => T): T | No => { try { return what(); } catch (e) { if (e instanceof Stop) return no(e.reason); if (e instanceof Nowhere) return no('days_missing'); throw e; } };
 
 // ---- reading what somebody typed
 
@@ -64,7 +65,7 @@ export const sees = (e: Entry, roles: readonly Role[]): boolean => roles.every(r
 const narrow = (e: Entry, roles: readonly Role[]): boolean => e.unit === 'USD' && !finance(roles);
 const allowed = <T extends string>(e: Entry, roles: readonly Role[], list: readonly T[]): T[] => list.filter(x => !narrow(e, roles) || (MONEY_OUTSIDE as string[]).includes(x));
 
-export const SHOPS = ['barn', 'online'], TYPES = ['bath', 'extra', 'feeder', 'house'];
+export const SHOPS = ['barn', 'online'];
 const values = (f: Facts, k: FilterKey): string[] => (k === 'shop' ? SHOPS : k === 'type' ? TYPES : [...f.tables.products.keys()].sort());
 export const list = (f: Facts, who: Who): Listing | No => caught(() => { const roles = rolesOf(f, who) ?? stop('who_are_you'); return { measures: ENTRIES.filter(e => sees(e, roles)).map(e => ({ measure: e.measure, name: e.name, unit: e.unit, splits: allowed(e, roles, e.split), filters: allowed(e, roles, e.filter) })), values: { shop: values(f, 'shop'), type: values(f, 'type'), product: values(f, 'product') } }; });
 
@@ -85,7 +86,7 @@ function tooSmall(f: Facts, b: Book, m: Measure, s: Scope, byShop: boolean): boo
   });
 }
 /** What every measure needs, whatever it counts. */
-const BASE = ['orders', 'order_lines', 'payments', 'customers', 'products'], KNOWN = ['orders', 'payments', 'returns', 'shipments', 'refunds'];
+const BASE = ['orders', 'order_lines', 'payments', 'customers', 'products'], KNOWN = ['orders', 'payments', 'returns', 'shipments', 'refunds', 'product_costs'];
 /** A table with a hole that the contract does not know is one that everybody needs. */
 const reads = (e: Entry, table: string): boolean => e.reads.includes(table) || !KNOWN.includes(table);
 /** Every version that was in force on at least one day of the period, of the measure itself and of what it builds on. */

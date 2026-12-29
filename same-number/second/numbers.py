@@ -39,6 +39,8 @@ VERSIONS = {  # The day from which a version holds, and its rule. All other meas
     'return_rate': [('2025-01-01', 30), ('2026-01-01', 45)],  # [6. Return rate]
     'on_time_rate': [('2025-01-01', 'shipped'), ('2026-04-01', 'delivered')]}  # [7. On time] The grace is 0 days.
 NEVER_SHIPPED = {'test', 'canceled', 'unpaid'}  # [7. On time, 8. Days to ship, and the cost in 12. Margin]
+NEEDED_BY_ALL = {'orders', 'order_lines', 'payments', 'customers', 'products'}
+HAPPENED = ('placed_at', 'canceled_at', 'at', 'received_at', 'shipped', 'delivered')  # the moments that a number depends on
 NEVER_SOLD = {'test', 'canceled', 'unpaid', 'exchange'}  # [9. Net sales] Staff orders are in it, whatever Orders says.
 
 # Days are texts like 2026-03-31, so that they can be compared as they are.
@@ -46,18 +48,20 @@ def add_days(day, number):
     return (date.fromisoformat(day) + timedelta(days=number)).isoformat()
 def month_end(month):
     return f'{month}-{calendar.monthrange(int(month[:4]), int(month[5:]))[1]:02d}'
-def moment(text):
-    return datetime.fromisoformat(text.strip().replace('Z', '+00:00'))
+def moment(text):  # README.md: only the returns desk writes no zone. That is the clock on the wall.
+    stamp = datetime.fromisoformat(text.strip().replace('Z', '+00:00'))
+    return stamp if stamp.tzinfo else stamp.replace(tzinfo=KITCHEN)
 def kitchen_day(text):  # [Words that mean one thing: a day] Whatever the table looks like.
     return moment(text).astimezone(KITCHEN).date().isoformat() if text else None
-def cents(text):  # The till writes dollar signs, and commas in thousands.
-    return int(Fraction(text.replace('$', '').replace(',', '').strip() or '0') * 100)
+def whole_number(text):  # None if it is not a number. An empty field is not a number either.
+    return int(text.replace(',', '')) if re.fullmatch(r'\s*-?([0-9]+|[0-9]{1,3}(,[0-9]{3})+)\s*', text or '') else None
+def cents(text):  # The till writes dollar signs, and commas in thousands. None if it is not an amount.
+    digits = r'([0-9]+|[0-9]{1,3}(,[0-9]{3})+)(\.[0-9]{1,2})?'
+    return int(Fraction(re.sub(r'[$,\s]', '', text)) * 100) if re.fullmatch(rf'\s*(-?\$?|\$-){digits}\s*', text or '') else None
 def works_on(row, day):  # README.md: `to` is the last day, empty if there is none.
     return row['from'] <= day and (not row['to'] or day <= row['to'])
 def rule_on(measure, day):  # [when a definition changes] Version 1 holds for the last days of 2024 too. [the records]
     return [rule for start, rule in VERSIONS[measure] if start <= max(day, RECORDS_BEGIN)][-1]
-def last_written(rows, key):  # README.md, "Rows that were written again"
-    return list({row[key]: row for row in sorted(rows, key=lambda row: moment(row['written_at']))}.values())
 
 class Tables:
     """What is in the folder, made clean once: only the last rows, days in the kitchen, whole cents."""
@@ -66,40 +70,96 @@ class Tables:
             with open(Path(folder, f'{table}.csv'), encoding='utf-8-sig', newline='') as file:
                 return list(csv.DictReader(file))
         export = json.loads(Path(folder, 'export.json').read_text('utf-8-sig'))
-        self.today, self.missing = kitchen_day(export['takenAt']), export['missing']  # [today]
+        self.today, self.missing, self.late = kitchen_day(export['takenAt']), list(export['missing']), []  # [today]
+        def last_written(table, key, rows=None):  # README.md, "Rows that were written again"
+            last = {}
+            for row in sorted(rows or read(table), key=lambda row: moment(row['written_at'])):
+                if moment(row['written_at']) <= moment(export['takenAt']):
+                    last[row[key]] = row
+                    continue
+                # Written after the copy: not part of it, the older row counts. But if it tells of something that had
+                # happened by then, and that no older row tells, then the table was not whole.
+                old = last.get(row[key], {})
+                if row.get('state') not in ('failed', 'void') and any(row.get(name) and row[name] != old.get(name)
+                                                                      and moment(row[name]) <= moment(export['takenAt']) for name in HAPPENED):
+                    last.setdefault(row[key], row)
+                    self.late.append((table, row))
+            return list(last.values())
         self.staff, self.costs, self.products = read('staff'), read('product_costs'), {row['sku']: row for row in read('products')}
         for product in self.products.values():
-            product.update(type=product['type'].strip().lower(), pieces=int(product['pieces']))
+            product.update(type=product['type'].strip().lower(), pieces=whole_number(product['pieces']))
         for row in self.costs:
             row['cost'] = cents(row['cost'])
-        self.orders = {row['order_id']: row for row in last_written(read('orders'), 'order_id')}
+        self.orders = {row['order_id']: row for row in last_written('orders', 'order_id')}
         for order in self.orders.values():
             order.update(day=kitchen_day(order['placed_at']), lines=[], parcels=[], arrivals=[], paid=False)
         # A row whose order did not arrive says nothing: it cannot be known what kind of order that was.
-        for line in read('order_lines'):
+        lines, customers = read('order_lines'), read('customers')
+        for line in lines:
             if line['order_id'] in self.orders:
-                line.update(quantity=int(line['quantity']), type=self.products[line['sku']]['type'])
-                line['goods'] = line['quantity'] * cents(line['unit_price']) - cents(line['discount'])  # [goods]
+                price, discount, product = cents(line['unit_price']), cents(line['discount']), self.products.get(line['sku'], {})
+                line.update(quantity=whole_number(line['quantity']), type=product.get('type'))
+                line['goods'] = None if None in (line['quantity'], price, discount) else line['quantity'] * price - discount  # [goods]
                 self.orders[line['order_id']]['lines'].append(line)
-        for payment in last_written(read('payments'), 'payment_id'):
+        payments, returns = last_written('payments', 'payment_id'), last_written('returns', 'return_id')
+        refunds = last_written('refunds', 'refund_id')
+        for payment in payments:
             if payment['order_id'] in self.orders and payment['state'] == 'ok':
                 self.orders[payment['order_id']]['paid'] = True
-        for back in last_written(read('returns'), 'return_id'):
+        for back in returns:
             # [5. Orders that came back] It has to be here, and it must have been at the customer's.
             if back['order_id'] in self.orders and back['received_at'] and back['reason'] != 'undeliverable':
                 self.orders[back['order_id']]['arrivals'].append(back['received_at'][:10])  # the clock on the wall
-        parcels = Path(folder, 'shipments.jsonl').read_text('utf-8-sig').split('\n')
-        for parcel in last_written([json.loads(line) for line in parcels if line.strip()], 'parcel'):
+        parcels = [json.loads(line) for line in Path(folder, 'shipments.jsonl').read_text('utf-8-sig').split('\n') if line.strip()]
+        parcels = last_written('shipments', 'parcel', parcels) if parcels else []
+        for parcel in parcels:
             if parcel['order'] in self.orders and parcel['state'] != 'void':  # [7. On time] There is no such parcel.
                 self.orders[parcel['order']]['parcels'].append({key: kitchen_day(parcel[key]) for key in ('shipped', 'delivered')})
         self.refunds = []
-        for refund in last_written(read('refunds'), 'refund_id'):
+        for refund in refunds:
             if refund['order_id'] in self.orders and refund['state'] == 'paid':  # [9. Net sales, 10. Refunded]
                 self.refunds.append({**refund, 'day': kitchen_day(refund['at']), 'order': self.orders[refund['order_id']]})
-        self.find_people(read('customers'))
+        self.find_people(customers)
         for order in self.orders.values():
             order['person'] = self.person_of.get(order['customer_id'])  # None for a walk-in. [a customer]
             order['kinds'] = self.kinds(order)
+        self.find_holes({'orders': self.orders, 'order_lines': lines, 'payments': payments, 'customers': customers, 'returns': returns,
+                         'products': self.products, 'product_costs': self.costs, 'shipments': parcels}, returns + refunds)
+
+    def find_holes(self, rows, backs):
+        """contract.md, "No": never a wrong number. What did not arrive whole counts as a missing day of its table,
+        as if export.json had named it. A row that belongs to an order is missing on the day of the order."""
+        def hole(table, *days):
+            self.missing += [{'table': table, 'from': day, 'to': day} for day in days if day]
+        sold = [order for order in self.orders.values() if not order['kinds'] & NEVER_SHIPPED]  # Nobody needs the lines of the others.
+        proof = {  # A table without any row, although the other tables show that there must be some: every day is missing.
+            'orders': rows['order_lines'] or rows['payments'], 'order_lines': self.orders, 'products': rows['order_lines'],
+            'product_costs': rows['order_lines'], 'payments': [1 for order in self.orders.values() if not order['replaces']],
+            'customers': [1 for order in self.orders.values() if order['customer_id']],
+            'returns': [1 for order in self.orders.values() if order['replaces']],  # Somebody sent back a house. [exchange]
+            'shipments': [1 for order in sold if order['promised_on'] and order['promised_on'] < self.today]}  # [7. On time]
+        self.missing += [{'table': table, 'from': '0000-01-01', 'to': '9999-12-31'} for table in proof if proof[table] and not rows[table]]
+        for order in sold:
+            named = {row['line_no'] for row in backs if row['order_id'] == order['order_id'] and row['line_no']}
+            if not order['lines'] or None in [line['goods'] for line in order['lines']] or named - {line['line_no'] for line in order['lines']}:
+                hole('order_lines', order['day'])
+            if cents(order['discount']) is None:
+                hole('orders', order['day'])
+            if any(line['type'] not in TYPES or self.products[line['sku']]['pieces'] is None for line in order['lines']):
+                hole('products', order['day'])
+            if any(line['quantity'] and self.cost(line['sku'], order['day']) is None for line in order['lines']):
+                hole('product_costs', order['day'])
+        for refund in self.refunds:
+            if 'test' not in refund['order']['kinds'] and None in [cents(refund[name]) for name in ('goods', 'shipping', 'tax')]:
+                hole('refunds', refund['day'])
+        for table, row in self.late:  # Every day on which this row, or its order, can be counted.
+            order = self.orders.get(row.get('order_id', row.get('order')))
+            if order and 'test' in order['kinds']:  # Left out of everything.
+                continue
+            hole(table, row.get('promised_on'), *[kitchen_day(row[name]) for name in HAPPENED if name != 'canceled_at' and row.get(name)])
+            if order:
+                hole(table, order['day'], order['promised_on'], *order['arrivals'], *[parcel['shipped'] for parcel in order['parcels']],
+                     *[refund['day'] for refund in self.refunds if refund['order'] is order])
 
     def find_people(self, customers):  # [Words that mean one thing: a customer]
         # Everybody starts alone, also an id on an order that has no row any more.
@@ -128,9 +188,9 @@ class Tables:
             'exchange': order['replaces'], 'unpaid': not order['paid'] and not order['replaces'], 'staff': staff}
         return {kind for kind in found if found[kind]}
 
-    def cost(self, sku, day):  # [12. Margin] The one that was valid on the day of the order, for one box.
-        valid = [(row['from'], row['cost']) for row in self.costs if row['sku'] == sku and row['from'] <= day]
-        return max(valid)[1] if valid else 0
+    def cost(self, sku, day):  # [12. Margin] The one that was valid on the day of the order, for one box. None if there is none.
+        valid = [row for row in self.costs if row['sku'] == sku and row['from'] <= day]
+        return max(valid, key=lambda row: row['from'])['cost'] if valid else None
 
 # What is asked for is a dict: first and last day, and shop, type and product as lists, or None for all of them.
 # `money` is 'all', 'lines' (one type or product) or 'no product'. [Words that mean one thing: parts and the whole]
@@ -214,6 +274,8 @@ def net_sales(tables, asked):  # [9. Net sales] A refund counts on the day it wa
         order = refund['order']
         if not order['kinds'] & NEVER_SOLD and in_days(refund['day'], asked) and in_shop(order, asked):
             of_line = [line for line in order['lines'] if refund['line_no'] and line['line_no'] == refund['line_no']]
+            # It is for a line, but nobody knows of which type or product. In all, the money is known all the same.
+            need(asked['money'] == 'all' or not refund['line_no'] or (of_line and of_line[0]['type'] in TYPES), 'days_missing')
             if (asked['money'] != 'no product' and fits(of_line[0], asked)) if of_line else asked['money'] != 'lines':
                 total -= cents(refund['goods'])
     return Fraction(total, 100)
@@ -238,7 +300,7 @@ def margin(tables, asked):  # [12. Margin] The exchanges cost us something too. 
     for order in tables.orders.values():
         if not order['kinds'] & NEVER_SHIPPED and in_days(order['day'], asked) and in_shop(order, asked):
             for line in order['lines']:
-                if asked['money'] != 'no product' and fits(line, asked):
+                if asked['money'] != 'no product' and fits(line, asked) and line['quantity']:
                     cost += line['quantity'] * tables.cost(line['sku'], order['day'])
     return net_sales(tables, asked) - Fraction(cost, 100)
 
@@ -356,7 +418,7 @@ def answer(tables, line):  # The reasons for a no come in the order of contract.
     need(first >= RECORDS_BEGIN, 'before_records')
     need(first <= tables.today, 'not_yet')
     touched = {gap['table'] for gap in tables.missing if gap['from'] <= last and first <= gap['to']}
-    need(not touched & {'orders', 'payments', reads}, 'days_missing')
+    need(not touched & (NEEDED_BY_ALL | {reads, 'product_costs' if measure in ('margin', 'margin_rate') else None}), 'days_missing')
     asked = {'first': first, 'last': last, 'shop': chosen.get('shop'), 'type': chosen.get('type'), 'product': chosen.get('product'),
              'money': 'lines' if 'type' in chosen or 'product' in chosen else 'all'}
     if outside:
