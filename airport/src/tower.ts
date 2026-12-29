@@ -5,7 +5,7 @@ import type { Runway, Size, Strip } from '../world/airport.ts';
 import type { Command, Report } from '../world/types.ts';
 import { firstRoom, fits, short } from './board.ts';
 import type { Slot } from './board.ts';
-import { Order, seat, slotOf } from './plan.ts';
+import { Order, SEATS, seat, slotOf } from './plan.ts';
 import type { Waiting, Wish } from './plan.ts';
 import { Sight } from './sight.ts';
 import type { Plane, Window } from './sight.ts';
@@ -83,6 +83,7 @@ export class Desk {
       spoken.add(p.id);
     }
     lines.push(...this.plan(planes.filter(p => !spoken.has(p.id)), [...this.past, ...busy], now, free));
+    for (const l of lines) if (l.word !== 'cancel' && s.planes.get(l.flight)!.byHand) l.needsYes = true;
     return lines;
   }
 
@@ -90,6 +91,7 @@ export class Desk {
   say(l: Line, now: number): Command | null {
     const p = this.sight.planes.get(l.flight); if (!p || l.word === 'wait') return null;
     const c = (l.runway ? { kind: l.word, flight: l.flight, runway: l.runway } : { kind: l.word, flight: l.flight }) as Command;
+    this.sight.told = [...this.sight.told.filter(t => now - t.at < 10), { command: c, at: now }];
     p.out = { command: c, at: now }; p.toldAt = now; p.wrong = null;
     if (c.kind === 'take-off') p.rolls = { lo: now + 29, hi: now + 49 };
     if (c.kind === 'line') { p.lineAt = now + 14 + taxiSeconds(p.runway ?? 'APRON', c.runway) + 30; }
@@ -185,7 +187,7 @@ export class Desk {
       const by = short(a, b); if (by <= 0 || moved.has(a.id) || moved.has(b.id)) continue;
       const pa = s.planes.get(a.id)!, pb = s.planes.get(b.id)!, why = `too close to ${a.id}, by ${by} seconds`;
       // The one farther out gives way. An emergency, a plane low on fuel or a silent one does not.
-      const stays = (p: Plane): number => (p.silent ? 9 : p.emergency ? 5 : p.arrival && (p.lowSince !== null || this.latest(p) - now < 1200) ? 3 : 0);
+      const stays = (p: Plane): number => (p.silent ? 9 : p.byHand ? 7 : p.emergency ? 5 : p.arrival && (p.lowSince !== null || this.latest(p) - now < 1200) ? 3 : 0);
       const first = stays(pb) > stays(pa) ? [pa, pb] : [pb, pa];
       if (!giveWay(first[0]!, first[0] === pb ? why : `too close to ${b.id}, by ${by} seconds`)) giveWay(first[1]!, first[1] === pb ? why : `too close to ${b.id}, by ${by} seconds`);
     }
@@ -242,7 +244,7 @@ export class Desk {
     let before: Plane | null = null; // of a higher group, and still circling
     for (const w of order) {
       const p = w.plane, at = seats.get(p.id), high = p.arrival && w.rank <= 1;
-      if (!at) { lines.push({ flight: p.id, word: 'wait', runway: null, at: now, ready: false, why: p.arrival && !p.spot ? 'waiting for its first dot' : 'no runway that it can use', needsYes: false, urgent: false }); if (high && this.options(p).some(r => !this.unusable(r, p.size, now, p))) before ??= p; continue; }
+      if (!at) { const ahead = order.indexOf(w); lines.push({ flight: p.id, word: 'wait', runway: null, at: now, ready: false, why: p.arrival && !p.spot ? 'waiting for its first dot' : ahead >= SEATS ? `${ahead} planes are before it` : 'no runway that it can use', needsYes: false, urgent: false }); if (high && this.options(p).some(r => !this.unusable(r, p.size, now, p))) before ??= p; continue; }
       const why = at.wish.no ?? (at.after ? `behind ${at.after.id}, ${at.after.size}` : 'the way is free');
       if (p.arrival) {
         const go = at.at <= at.wish.now && !p.out && now >= p.freeAt && !(before && w.rank > 1 && at.at < w.by - 300);

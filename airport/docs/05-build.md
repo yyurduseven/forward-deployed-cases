@@ -39,10 +39,13 @@ Roz had said: landing, take-off and stopping a take-off are only proposed, and a
 
 | Seconds until the yes | 2 | 5 | 10 | 20 | 40 |
 |---|---|---|---|---|---|
-| Bad days, if "stop" waits for a yes too | 7 | 8 | 39 | 42 | 49 |
-| Bad days, if "stop" goes out at once | 7 | 7 | 7 | 9 | 12 |
+| Bad days, if "stop" waits for a yes too | 7 | 8 | 39 | 48 | 64 |
+| Bad days, if "stop" goes out at once | 7 | 7 | 7 | 10 | 28 |
+| Average wait, minutes | 8.9 | 9.4 | 10.7 | 13.0 | 20.1 |
 
-A landing can wait for a person. "Stop" cannot, because six seconds after a wrong read-back the plane moves onto the runway. We showed that to Roz, and she changed her rule:
+These are the numbers after a correction in step 7. The first table was too kind to slow people.
+
+A landing can wait for a person, and the price is time. "Stop" cannot wait, because six seconds after a wrong read-back the plane moves onto the runway. We showed that to Roz, and she changed her rule:
 
 > "Stop" to a plane that is still standing: yes, let it say that by itself. The worst that happens is that somebody stands there a bit longer. The one in August was already rolling, two hundred meters, and your "stop" doesn't cover him, so that one still belongs to a person.
 

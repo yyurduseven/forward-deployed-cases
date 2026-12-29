@@ -31,10 +31,11 @@ class Seat implements Tower {
   tick(t: number): Command[] {
     this.now = t; this.lines = this.list.arrange(this.desk.think(t), t); const out: Command[] = [];
     for (const l of this.lines) {
-      const k = Seat.key(l); if (!this.seen.has(k)) this.seen.set(k, t);
-      if (!l.ready || (l.needsYes && (this.you ? !this.yes.has(k) : t - this.seen.get(k)! < 2))) continue;
-      const c = this.desk.say(l, t); if (c) { out.push(c); this.seen.delete(k); this.yes.delete(k); }
+      const k = Seat.key(l); if (!l.ready) { this.seen.delete(k); continue; } if (!this.seen.has(k)) this.seen.set(k, t);
+      if (l.needsYes && (this.you ? !this.yes.has(k) : t - this.seen.get(k)! < 2)) continue;
+      const c = this.desk.say(l, t); if (c) { out.push(c); this.seen.delete(k); }
     }
+    this.yes.clear(); // a yes is for this second. It must not wait for a line that comes back in five minutes
     return out;
   }
 }

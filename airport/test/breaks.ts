@@ -14,7 +14,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['old wind replaces new wind', 'sight', 'if (r.at >= this.wind.at) this.wind', 'this.wind'],
   ['old news close a runway', 'sight', 'if (r.at < this.runwayAt[r.strip]) return;', ''],
   ['a plane that has left comes back', 'sight', "case 'stopped': if (p.phase !== 'gone') this.stuck.set", "case 'stopped': this.stuck.set"],
-  ['the wrong plane is not noticed', 'sight', "as Command, at: now }; return; }", 'as Command, at: now }; p.wrong = null; return; }'],
+  ['the wrong plane is not noticed', 'sight', "if (!right) { p.wrong = { command: heard, at: now }; return; }", 'if (!right) return;'],
   ['the wrong runway is not noticed', 'sight', "('runway' in said ? said.runway === runway : true)", 'true'],
   ['every tank empties by the clock', 'sight', 'Math.max(1, (a.minutes - b.minutes) / ((b.at - a.at) / 60))', '1'],
   ['a silent plane is never noticed by its fuel report', 'sight', 'if (n >= 1 && !p.fuel.some(f => f.at >= due)) this.fallSilent(p);', ''],
@@ -24,6 +24,9 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['speeds come from the table', 'sight', 'p.pace = r.speed > (t.way + t.final) / 2 ? r.speed / t.way : r.speed / t.final;', ''],
   ['engine trouble is a trouble like any other', 'sight', "if (r.what === 'engine') p.engineAt = r.at;", ''],
   ['a crew that will not go has left the runway at once', 'sight', "p.phase = r.reason === 'wind' ? 'entering' : 'line';", "p.phase = 'line';"],
+  ['whoever is not on the list was misheard', 'sight', 'ours?.kind !== word && !this.meantFor(p, word, now)', 'false'],
+  ['only the last word to each plane is remembered', 'tower', '[...this.sight.told.filter(t => now - t.at < 10), { command: c, at: now }]', '[...this.sight.told.filter(t => now - t.at < 10 && t.command.flight !== c.flight), { command: c, at: now }]'],
+  ['what a person has said is not remembered', 'sight', 'if (byHand) p.byHand = true;', ''],
   // the board
   ['no seconds to spare', 'board', 'SPARE = 4', 'SPARE = -1'],
   ['nobody waits for "has left the runway"', 'board', 'need = Math.max(need, leaves(a) - a.hi + 1 + 29);', 'need = need + 0;'],
@@ -36,6 +39,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['sick always goes before thirsty', 'plan', 'if (thirsty.length > 0 && order.length > 1) {', 'if (false) {'],
   ['a seat is never kept', 'plan', 'const had = w.rank < 3 ? undefined : kept.get(w.plane.id);', 'const had = undefined as { runway: Runway; at: number } | undefined;'],
   ['who is low on fuel keeps his seat too', 'plan', 'w.rank < 3 ? undefined : kept.get', 'kept.get'],
+  ['everybody gets a seat, however many there are', 'plan', 'export const SEATS = 60;', 'export const SEATS = 6000;'],
   // the list
   ['the list dances', 'list', 'const CALM = 15;', 'const CALM = 0;'],
   ['red lines stand in the queue', 'list', 'Number(b.urgent) - Number(a.urgent) ||', ''],
@@ -58,6 +62,6 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['the red line does not say why', 'tower', "why: 'runway closed, still coming'", "why: 'runway closed'"],
   ['two calls without an answer mean nothing', 'tower', 'if (p.misses >= 2 && p.arrival) s.fallSilent(p);', ''],
   ['the runway is turned for every breath of wind', 'tower', 'if (can(other) > can(cur)) return other;', 'if (can(other) >= can(cur)) return other;'],
-  ['the person never has to say yes', 'person', 'if (!l.ready || (l.needsYes && t - seen.get(key)! < yes)) continue;', 'if (!l.ready) continue;'],
+  ['the person never has to say yes', 'person', 'if (l.needsYes && t - seen.get(key)! < yes) continue;', ''],
 ];
 export default BREAKS;

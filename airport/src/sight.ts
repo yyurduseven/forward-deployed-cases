@@ -1,6 +1,6 @@
 // What the tower has heard, and what follows from it: where each plane is, how fast it really flies, when it will be where.
 // Only reports come in here. What we know and what we only expect are kept apart.
-import { FINAL, HOLDS, HOLD_RADIUS, OTHER_END, SPEED, STRIP, TAKE_OFF, along, distance, windOn } from '../world/airport.ts';
+import { FINAL, HOLDS, HOLD_RADIUS, OTHER_END, SPEED, STRIP, TAKE_OFF, along, distance, soundAlike, windOn } from '../world/airport.ts';
 import type { Hold, Point, Runway, Size, Strip, Wind } from '../world/airport.ts';
 import type { Command, Report, Trouble } from '../world/types.ts';
 
@@ -34,6 +34,7 @@ export interface Plane {
   /** Seen on its circle since it came to the hold. */ circled: boolean;
   /** The second in which it left the hold. */ leftAt: number;
   /** After "take-off": when it will roll. */ rolls: Window | null;
+  /** A person told it something that did not come from the list. The person counts: from here on nothing is said to it without a yes. */ byHand: boolean;
 }
 
 export class Sight {
@@ -43,6 +44,7 @@ export class Sight {
   wind: Wind & { at: number } = { from: 0, knots: 0, at: -1 };
   private readonly runwayAt: Record<Strip, number> = { long: -1, short: -1 };
   private readonly heard = new Set<number>();
+  /** Every word of the last ten seconds. A plane remembers only the last thing that it was told, and with three names alike that is not enough. */ told: { command: Command; at: number }[] = [];
 
   hear(r: Report, now: number): void {
     if (this.heard.has(r.id)) return;
@@ -58,7 +60,7 @@ export class Sight {
       this.planes.set(r.flight, {
         id: r.flight, size: r.size, arrival, asked: r.at, hold: arrival ? r.hold : 'ALDER', phase: arrival ? 'hold' : 'apron', runway: null, spot: null, pace: 1, freeAt: 0, emergency: null,
         fuel: arrival ? [{ at: r.at, minutes: r.fuel }] : [], lowSince: null, slot: !arrival && r.slot ? r.slot : null, lostSlot: false, readyAt: 0, out: null, misses: 0, acting: null, cleared: null,
-        silent: null, lastWord: r.at, toldAt: -1000, moment: null, wrong: null, finalAt: Infinity, engineAt: null, lineAt: 0, was: null, astray: 0, slowAt: Infinity, circled: false, leftAt: 0, rolls: null,
+        silent: null, lastWord: r.at, toldAt: -1000, moment: null, wrong: null, finalAt: Infinity, engineAt: null, lineAt: 0, was: null, astray: 0, slowAt: Infinity, circled: false, leftAt: 0, rolls: null, byHand: false,
       });
       return;
     }
@@ -83,7 +85,7 @@ export class Sight {
       case 'ready': p.readyAt = Math.min(p.readyAt, r.at); break;
       case 'went-around': this.word(p, r.at); this.around(p, r.runway, r.reason === 'told', now); break;
       case 'lost': p.phase = 'gone'; break;
-      case 'in-hold': if (p.phase === 'hold' || p.phase === 'over') { p.phase = 'hold'; this.word(p, r.at); } break;
+      case 'in-hold': if (p.phase === 'hold' || p.phase === 'over') { p.phase = 'hold'; p.byHand = false; this.word(p, r.at); } break;
       case 'on-final': if (p.phase === 'way' || p.phase === 'final') { p.phase = 'final'; p.runway = r.runway; p.finalAt = r.at; } this.word(p, r.at); break;
       // Reports overtake each other: "landed" and "stopped" can be heard after "vacated". Gone stays gone.
       case 'landed': if (p.phase !== 'gone') p.phase = 'down'; p.runway = r.runway; p.moment = r.at; break;
@@ -98,12 +100,20 @@ export class Sight {
 
   private word(p: Plane, at: number): void { p.lastWord = Math.max(p.lastWord, at); }
 
-  /** Name first, then the word, then the runway. Whatever does not fit is noted in `wrong`, and taken back in this second. */
+  /** Somebody else, with nearly the same name, was told this a moment ago. */
+  private meantFor(p: Plane, word: Command['kind'], now: number): boolean {
+    return this.told.some(t => now - t.at < 10 && t.command.kind === word && soundAlike(p.id, t.command.flight));
+  }
+
+  /** Name first, then the word, then the runway. Whatever does not fit is noted in `wrong`, and taken back in this second.
+   *  Unless nobody with such a name was told anything like it: then a person has said it himself, and it is as good as ours. */
   private readback(p: Plane, word: Command['kind'], runway: Runway | undefined, now: number): void {
     this.word(p, now);
-    const said = p.out?.command, right = said !== undefined && said.kind === word && ('runway' in said ? said.runway === runway : true);
+    const ours = p.out?.command, byHand = ours?.kind !== word && !this.meantFor(p, word, now), heard = { kind: word, flight: p.id, ...(runway ? { runway } : {}) } as Command;
+    const said = byHand ? heard : ours, right = said !== undefined && said.kind === word && ('runway' in said ? said.runway === runway : true);
+    if (byHand) p.byHand = true;
     if (!right && (word === 'cancel' || word === 'go-around')) return; // done already, there is nothing to take back
-    if (!right) { p.wrong = { command: { kind: word, flight: p.id, ...(runway ? { runway } : {}) } as Command, at: now }; return; }
+    if (!right) { p.wrong = { command: heard, at: now }; return; }
     p.out = null; p.misses = 0; p.wrong = null;
     if (word === 'land') p.cleared = runway!;
     else if (word === 'approach' || word === 'line' || word === 'take-off') { p.acting = { command: said, at: now + 6 }; if (word === 'take-off') p.rolls = { lo: now + 26, hi: now + 41 }; }

@@ -30,9 +30,14 @@ test('the right read-back is followed after six seconds', () => {
   const { s, p, tell, hear } = one(); tell({ kind: 'approach', flight: 'P 1', runway: '27' }, 20); hear({ kind: 'readback', at: 25, command: 'approach', runway: '27' });
   s.tick(30); assert.equal(p.phase, 'hold'); s.tick(31); assert.equal(p.phase, 'way'); assert.equal(p.runway, '27');
 });
-test('the wrong runway or a plane that nobody has called is noticed, and not believed', () => {
+test('the wrong runway, or a plane with nearly the same name, is noticed and not believed', () => {
   const a = one(); a.tell({ kind: 'approach', flight: 'P 1', runway: '27' }, 20); a.hear({ kind: 'readback', at: 25, command: 'approach', runway: '09' }); assert.equal(a.p.wrong?.command.kind, 'approach'); assert.equal(a.p.acting, null);
-  const b = one(); b.hear({ kind: 'readback', at: 25, command: 'take-off', runway: '27' }); assert.equal(b.p.wrong?.command.kind, 'take-off');
+  const b = one(); b.s.hear(report({ kind: 'departure', at: 1, flight: 'P 2', size: 'medium' }), 1); b.s.told = [{ command: { kind: 'take-off', flight: 'P 2', runway: '27' }, at: 20 }];
+  b.hear({ kind: 'readback', at: 25, command: 'take-off', runway: '27' }); assert.equal(b.p.wrong?.command.kind, 'take-off'); assert.equal(b.p.byHand, false);
+});
+test('nobody with such a name was told anything like it: a person has said it, and the person counts', () => {
+  const { s, p, hear } = one(); s.hear(report({ kind: 'arrival', at: 1, flight: 'Q 2', size: 'medium', hold: 'ALDER', fuel: 60 }), 1); s.told = [{ command: { kind: 'approach', flight: 'Q 2', runway: '27' }, at: 20 }];
+  hear({ kind: 'readback', at: 25, command: 'approach', runway: '15' }); assert.equal(p.wrong, null); assert.equal(p.byHand, true); s.tick(31); assert.equal(p.phase, 'way'); assert.equal(p.runway, '15');
 });
 test('fuel is counted from the reports, faster if it goes faster', () => {
   const { s, p, hear } = one(); assert.equal(s.fuelNow(p, 600), 50); hear({ kind: 'fuel', at: 300, minutes: 50 }); assert.equal(s.fuelNow(p, 600), 40); assert.equal(s.fuelUntil(p, 10), 1500);
