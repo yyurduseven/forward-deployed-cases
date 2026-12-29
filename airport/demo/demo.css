@@ -34,6 +34,8 @@
 .ap .strip.shut { stroke: var(--ap-sig); stroke-dasharray: 5 4; }
 .ap .final { stroke: var(--ap-grid); stroke-width: 1.5; }
 .ap .final.used { stroke: var(--ap-line); stroke-width: 3; }
+.ap .final.closed { stroke: var(--ap-sig); stroke-width: 2; stroke-dasharray: 6 6; }
+.ap circle.none { display: none; }
 .ap .hold { fill: none; stroke: var(--ap-mute); stroke-width: 1; vector-effect: non-scaling-stroke; stroke-dasharray: 3 4; }
 .ap .wind path { stroke: var(--ap-mute); stroke-width: 2.5; }
 .ap text { fill: var(--ap-mute); font-size: 1020px; font-family: inherit; }
@@ -41,6 +43,8 @@
 .ap .flight { fill: var(--ap-ink); font-weight: 600; font-size: 1000px; }
 .ap .flight.none { display: none; }
 .ap .flight.left { text-anchor: end; }
+.ap .flight.marked { fill: var(--ap-sig); }
+.ap .flight.tag { font-size: 125px; }
 .ap .ap-key { margin: 8px 0 0; color: var(--ap-mute); font-size: 14.5px; }
 .ap .end { font-size: 190px; font-weight: 700; fill: var(--ap-ink); text-anchor: middle; }
 .ap circle.plain { fill: var(--ap-ink); }
@@ -60,13 +64,15 @@
 .ap-list button { grid-column: 1 / -1; margin-top: 6px; background: var(--ap-line); border-color: var(--ap-line); color: #101827; }
 .ap-list .none { color: var(--ap-mute); }
 
-.ap-line { position: relative; padding-top: 26px; }
+.ap-line { position: relative; padding-top: 46px; }
 .ap-line svg { display: block; width: 100%; height: 84px; overflow: visible; }
 .ap-line .base { stroke: var(--ap-line); stroke-width: 7; }
 .ap-line .sure { stroke: var(--ap-line); stroke-width: 5; }
 .ap-line .maybe { stroke: var(--ap-line); stroke-width: 2; stroke-dasharray: 4 3; }
 .ap-line .short { stroke: var(--ap-ink); }
-.ap-names { position: absolute; left: 0; right: 0; top: 0; height: 24px; }
+.ap-names { position: absolute; left: 0; right: 0; top: 0; height: 44px; }
+.ap-names span[data-row="0"] { top: 21px; }
+.ap-names span[data-row="1"] { top: 0; }
 .ap-names span { position: absolute; transform: translateX(-50%); font-size: 14px; white-space: nowrap; color: var(--ap-mute); }
 .ap-names span:first-child { transform: none; }
 .ap-axis { display: flex; justify-content: space-between; color: var(--ap-mute); font-size: 14px; }
@@ -89,7 +95,7 @@
   .ap-list { min-height: 392px; }
   .ap-bar label, .ap-bar > button { flex: 1 1 100%; }
   .ap-bar select, .ap-pace input { flex: 1; width: auto; min-width: 0; }
-  .ap .flight { font-size: 1450px; } .ap text { font-size: 1450px; }
+  .ap .flight { font-size: 1450px; } .ap text { font-size: 1450px; } .ap .flight.tag { font-size: 170px; }
   .ap thead { display: none; } .ap tr { display: block; border-top: 1px solid var(--ap-grid); padding: 8px 0; } .ap tbody th { display: block; border: 0; padding: 0 0 4px; }
   .ap td { display: flex; justify-content: space-between; border: 0; padding: 3px 0; } .ap td::before { content: attr(data-name); color: var(--ap-mute); font-weight: 400; }
   .ap .end { font-size: 230px; }
