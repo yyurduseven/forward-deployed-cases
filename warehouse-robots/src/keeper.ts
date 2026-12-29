@@ -27,8 +27,14 @@ export class Keeper {
 
   constructor(map: FloorMap, sight: Sight, home: Home) { this.map = map; this.sight = sight; this.home = home; }
 
+  /** Robots for which somebody has waited in the last step. */
+  #inTheWay = new Set<string>(); #waitedFor = new Set<string>();
+  /** Somebody waits for this robot. */
+  waits(who: string): void { this.#waitedFor.add(who); }
+
   /** At the beginning of a step, after everything has been heard. */
   begin(): void {
+    this.#inTheWay = this.#waitedFor; this.#waitedFor = new Set();
     this.#out = []; this.#has.clear();
     for (const t of this.sight.turtles) if (t.state !== 'gone') for (const cell of [t.cell, ...t.list.map(i => i.cell)]) this.#has.set(cell, t);
     for (const t of this.sight.turtles) if (t.state === 'works' && t.stopping === null && this.#mustStop(t)) this.stop(t);
@@ -71,7 +77,9 @@ export class Keeper {
     if (this.sight.closed.has(cell)) return { why: 'closed' };
     if (end.loaded && this.#shelfIn(t, cell)) return { why: 'shelf' };
     const to = side(end.cell, cell, width), left = end.battery - (quarters(end.facing, to) + 1) * (end.loaded ? NUMBERS.loaded : NUMBERS.empty), after = this.home(cell, to, end.loaded);
-    if (left < ENOUGH(after, end.loaded) && !(left >= 1 && after < this.home(end.cell, end.facing, end.loaded))) return { why: 'battery' };
+    // Nearer to a charger it may always go. And if somebody waits for it, it may step aside with less than we like, as long as the straight way to a charger is still in the battery.
+    const aside = this.#inTheWay.has(t.id) && left >= after * (end.loaded ? NUMBERS.loaded : NUMBERS.empty) + 4;
+    if (left < ENOUGH(after, end.loaded) && !aside && !(left >= 1 && after < this.home(end.cell, end.facing, end.loaded))) return { why: 'battery' };
     this.#has.set(cell, t);
     this.#say(t, { kind: 'go', robot: t.id, n: t.next, cells: [[x, y]] }, { what: 'cell', cell, n: t.next });
     return null;
@@ -104,7 +112,13 @@ export class Keeper {
 
   /** At the end of a step: what goes out. What has not been confirmed is said again, in the old order. */
   end(): Command[] {
-    this.#fresh.clear();
-    return [...this.#out, ...this.sight.turtles.flatMap(t => (t.state === 'works' ? t.open.map(c => (c.kind === 'go' ? { ...c, cells: [...c.cells] } : c)) : []))];
+    this.#fresh.clear(); const { now } = this.sight;
+    return [...this.#out, ...this.sight.turtles.flatMap(t => {
+      if (t.state !== 'works' || !t.open[0]) return []; for (const c of t.open) if (!this.#since.has(c)) this.#since.set(c, now);
+      // if the first one is not heard for a while, it is said alone. In a list of three, a radio that swallows two and lets one through would let the same one through for ever
+      return (now - this.#since.get(t.open[0])! > 4 ? t.open.slice(0, 1) : t.open).map(c => (c.kind === 'go' ? { ...c, cells: [...c.cells] } : c));
+    })];
   }
+  /** When each command was said for the first time. */
+  #since = new WeakMap<RobotCommand, number>();
 }

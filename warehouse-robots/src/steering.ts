@@ -12,6 +12,8 @@ import { Work } from './work.ts';
 export const AHEAD = 3;
 /** Aisles that people close on purpose. For everything else, somebody can carry it away. */
 const ON_PURPOSE = /sweep|wet|spill|clean|wash|paint|repair|dry/i;
+/** So many steps a robot with a shelf stands between other shelves before it goes first. */
+const PATIENCE = 15;
 /** After so long, somebody has to look if an aisle is really still closed. */
 const OLD = 200;
 
@@ -24,6 +26,8 @@ export class Steering {
   now = 0;
   #changes = ''; #costly: Uint8Array; #plans = new Map<number, Plan>();
   readonly #dead: Set<number>;
+  /** The last step in which each robot had something on its list. */
+  readonly #moved = new Map<number, number>();
 
   constructor(start: Start) {
     this.sight = new Sight(start); this.ways = new Ways(start.map); this.work = new Work(start, this.sight, this.ways);
@@ -73,7 +77,10 @@ export class Steering {
     const from = Math.min(DEEP, Math.max(0, t.at + end.steps - now)); holds.push({ cell: end.cell, a, b: stands ? DEEP : from });
     // among those of one kind, whoever is nearer to its goal goes first. Otherwise somebody stands in front of a table until everybody with an earlier promise has come from far away
     const legs = stands ? [] : this.work.legs(t, now, parked), trip = this.work.trips.get(t.id), due = legs[0] ? Math.min(9999, this.ways.far(end.cell, end.facing, legs[0].goal, legs[0].loaded)) : 9999;
-    const urgent = (this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 : end.loaded ? 2 : trip ? 3 : this.work.charging.has(t.id) ? 4 : 5) * 10000 + due;
+    // whoever has just lifted a shelf between other shelves is in a dead end, too: there is one way out, and somebody can stand in it who wants to come in
+    // But only if it does not get out by itself: always letting them go first costs two orders of a hundred
+    if (t.list.length > 0) this.#moved.set(t.index, now); const waits = now - (this.#moved.get(t.index) ?? now) > PATIENCE;
+    const urgent = (this.#dead.has(end.cell) && trip?.stage !== 'pack' ? 1 : waits && end.loaded && this.ways.kind[end.cell] === 2 && end.cell !== trip?.place ? 2 : end.loaded ? 3 : trip ? 4 : this.work.charging.has(t.id) ? 5 : 6) * 10000 + due;
     return { index: t.index, cell: end.cell, facing: end.facing, from, legs, holds, stuck: stands, urgent: t.state === 'works' ? urgent : -1 };
   }
 
@@ -92,23 +99,28 @@ export class Steering {
       else if (trip?.stage === 'fetch' && !end.loaded && end.cell === sight.where.get(trip.shelf) && t.list.length < AHEAD + 2) act({ what: 'lift' });
       else if (trip?.stage === 'back' && end.loaded && end.cell === trip.place && t.list.length < AHEAD + 2) act({ what: 'put' });
     }
-    this.says.set(t.id, this.#sentence(t, plan, no));
+    const who = this.#before(t, plan, no); if (who !== null) keeper.waits(who); this.says.set(t.id, this.#sentence(t, no, who));
+  }
+  /** For whom it waits: whoever has the next cell of its way, or is planned to be there first. */
+  #before(t: Turtle, plan: Plan, no: No | null): string | null {
+    if (t.state !== 'works' || t.stopping !== null || t.list.length > 0 || no?.why === 'closed' || no?.why === 'pushed') return null; if (no?.why === 'taken') return no.who; if (no?.why === 'battery') return null;
+    const { ways, sight, keeper } = this, next = plan.cells.findIndex(c => c !== plan.cells[0]), first = next > 0 ? ways.other(t.index, plan.cells[next]!, 0, plan.from + next - 1) : null; if (first !== null) return sight.turtles[first]!.id;
+    // the plan does not move at all: then it is about the straight way
+    const leg = this.work.legs(t, this.now, new Set())[0]; if (next > 0 || !leg || leg.goal === t.cell) return null; const w = ways.map.width, far = ways.table([leg.goal], leg.loaded), straight = [-w, 1, w, -1].map((d, f) => ({ c: t.cell + d, far: ways.kind[t.cell + d] ? far[(t.cell + d) * 4 + f]! : FAR })).sort((a, b) => a.far - b.far)[0]!; if (straight.far >= FAR) return null; const has = keeper.owner(straight.c), later = ways.other(t.index, straight.c, 0, DEEP); return has && has !== t ? has.id : later !== null ? sight.turtles[later]!.id : null;
   }
 
   /** The truth about one robot, in the words of somebody who works there. */
-  #sentence(t: Turtle, plan: Plan, no: No | null): string {
-    const { sight, work, keeper } = this, trip = work.trips.get(t.id), order = trip ? work.wanted(trip.shelf)[0] : undefined;
+  #sentence(t: Turtle, no: No | null, who: string | null): string {
+    const { work, keeper } = this, trip = work.trips.get(t.id), order = trip ? work.wanted(trip.shelf)[0] : undefined;
     if (t.state === 'dead') return 'is dead. Somebody is on the way';
     if (keeper.pushed.has(t.id)) return 'was pushed. It stands still until somebody says that it is back';
     if (t.stopping !== null || no?.why === 'stopping') return 'stops, and thinks again';
     const does = work.charging.has(t.id) ? (trip && t.shelf ? `charges, with ${t.shelf} on its back` : 'charges') : !trip ? 'has nothing to do' : trip.stage === 'fetch' ? `fetches ${trip.shelf}${order ? ` for ${order.id}` : ', which stands in the way'}` : trip.stage === 'back' ? `takes ${trip.shelf} back` : trip.stage === 'pack' ? `stands at ${trip.table} until ${order?.id ?? 'the last order'} is packed` : `brings ${trip.shelf} to ${trip.table}`;
     if (t.list.length > 0 || trip?.stage === 'pack') return does;
-    if (no?.why === 'taken' || no?.why === 'pushed') return no.why === 'pushed' ? `${does}. It waits, because ${no.who} was pushed near here` : `${does}. It waits for ${no.who}`;
+    if (no?.why === 'pushed') return `${does}. It waits, because ${no.who} was pushed near here`;
     if (no?.why === 'closed') return `${does}. It waits before a closed aisle`;
     if (no?.why === 'battery') return `${does}. Its battery is too low for that`;
-    const goal = plan.cells.at(-1)!; if (goal === plan.cells[0]) return does;
-    const next = plan.cells.findIndex(c => c !== plan.cells[0]), who = next > 0 ? this.ways.other(t.index, plan.cells[next]!, 0, plan.from + next - 1) : null;
-    return who !== null ? `${does}. It waits for ${sight.turtles[who]!.id}` : plan.found ? does : `${does}. It finds no way`;
+    return who !== null ? `${does}. It waits for ${who}` : does;
   }
 
   /** A person has pushed it a little. Everybody within three cells stops. */

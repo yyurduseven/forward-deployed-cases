@@ -16,7 +16,7 @@ export default [
   ['a closed cell ahead is no reason to stop', 'keeper', 'return this.sight.closed.has(i.cell) || ', 'return '],
   ['who is pushed drives on, and so does everybody near', 'keeper', ' || this.#pushedNear(i.cell) !== null', ''],
   ['near is one cell', 'keeper', 'NEAR = 3', 'NEAR = 1'],
-  ['what is lost is lost', 'keeper', "...this.sight.turtles.flatMap(t => (t.state === 'works' ? t.open.map(", "...this.sight.turtles.flatMap(t => (t.state === 'works' ? t.open.splice(0).map("],
+  ['what is lost is lost', 'keeper', 't.open.slice(0, 1) : t.open)', 't.open.slice(0, 1) : t.open.splice(0))'],
   // what was heard
   ['the last word counts, and not the newest', 'sight', 'if (r.at <= t.at || ', 'if ('],
   ['a cell comes back when it was passed for the first time', 'sight', 't.list = t.list.slice(t.list.filter(i => i.n <= r.heard).length - r.left);', 't.list = t.list.filter(i => i.cell !== t.cell && i.n > r.heard - 1);'],
@@ -29,17 +29,20 @@ export default [
   // the ways
   ['no gap between two robots', 'ways', 'GAP = 1', 'GAP = 0'],
   ['nobody sees anybody', 'ways', 'return who === 0 || who === me; };', 'return true; };'],
-  ['with a shelf it drives under shelves', 'ways', '(this.#lone[to] || (this.kind[to] === 2 && to !== goal))', 'this.#lone[to]'],
-  ['a lone shelf is no wall in the plan', 'ways', '(this.#lone[to] || (this.kind[to] === 2 && to !== goal))', '(this.kind[to] === 2 && to !== goal)'],
+  ['with a shelf it drives under shelves', 'ways', '(loaded && this.kind[cell] === 2 && !goals.includes(cell))', 'false'],
+  ['a lone shelf is no wall in the plan', 'ways', '(loaded && !evenClosed && this.#lone[cell]) || ', ''],
   ['a turn takes no time', 'ways', 'if (far[turned] === FAR) { far[turned] = d;', 'if (far[turned] === FAR) { far[turned] = d - 1;'],
   ['where a plan ends, it stands in the way', 'ways', 'if (plan.found && k < DEEP)', 'if (false)'],
   // the steering
-  ['whoever is in a dead end waits for the next one', 'steering', "this.#dead.has(end.cell) && (trip?.stage !== 'pack') ? 1 :", ''],
+  ['whoever is in a dead end waits for the next one', 'steering', "this.#dead.has(end.cell) && trip?.stage !== 'pack' ? 1 :", ''],
   ['the order of the plan is not kept', 'steering', 'if (first !== null) {', 'if (false) {'],
   ['Tobias is called in every step', 'steering', "t.state === 'dead' && !this.called.has(t.id)", "t.state === 'dead'"],
   ['nobody is called to a box', 'steering', 'c.asked = now; keeper.call({ cell: c.cells[0]! });', ''],
   ['it asks at once if an aisle is still closed', 'steering', 'OLD = 200', 'OLD = 20'],
-  ['the reason is always the same', 'steering', 'It waits for ${no.who}', 'It waits'],
+  ['the reason is always the same', 'steering', '. It waits for ${who}`', '. It waits`'],
+  ['a tired robot stands in a door for ever', 'keeper', 'const aside = this.#inTheWay.has(t.id) &&', 'const aside = false &&'],
+  ['a radio that lets one of three through always lets the same one through', 'keeper', '> 4 ? t.open.slice(0, 1) : t.open)', '> 4 ? t.open : t.open)'],
+  ['whoever is boxed in between shelves waits for ever', 'steering', 'waits && end.loaded && ', 'false && '],
   // the work
   ['nobody is sad', 'work', 'mine.said = now; out.push(mine);', 'mine.said = now;'],
   ['a sad one is said when it is too late', 'work', 'if (now - mine.since >= 12 || now >= o.due - 12)', 'if (now >= o.due)'],

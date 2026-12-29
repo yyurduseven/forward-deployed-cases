@@ -104,7 +104,7 @@ export class Ways {
         const k1 = k + 1, add = (s1: number, more: number): void => put(k1 - k0 + h(s1) + extra + more, k1 * layer + s1, node);
         if (free(cell, k1)) { add(s, costly[cell]!); add(cell * 4 + ((dir + 1) & 3), 0); add(cell * 4 + ((dir + 3) & 3), 0); }
         const to = this.#next[s]!;
-        if (to >= 0 && !this.#closed[to] && !(loaded && (this.#lone[to] || (this.kind[to] === 2 && to !== goal))) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
+        if (to >= 0 && !this.#closed[to] && !(loaded && this.kind[to] === 2 && to !== goal) && free(to, k1)) add(to * 4 + dir, this.#stand[to] ? 4 : 0);
       }
     }
     return null;
