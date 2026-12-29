@@ -211,6 +211,8 @@ export class Work {
     for (const o of this.sight.orders.values()) {
       const s = this.sad.get(o.id), at = this.expected.get(o.id) ?? FAR, left = this.#left.has(o.id);
       if (s?.said != null) continue;
+      // nobody gets there now, but somebody may be on the way to open it. There is time to wait for that, until five minutes before the promise
+      if (at >= FAR && Math.min(o.due, this.start.steps) - now > 180) continue;
       // twice in a row, and not only for the moment in which a door closes. But shortly before the promised time there is no second look
       if (!left && at <= Math.min(o.due, this.start.steps)) { if (s) this.sad.delete(o.id); if (now < o.due - 3) continue; }
       const mine = s ?? { order: o.id, since: now, said: null, after: null }; this.sad.set(o.id, mine);
