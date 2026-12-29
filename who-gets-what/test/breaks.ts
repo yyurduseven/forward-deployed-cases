@@ -56,6 +56,11 @@ export default [
   ['the holdback is not mentioned', 'doubts', 'else if (more < 0) out.push(', 'else if (more < -1e15) out.push('],
   ['banks work on Sundays', 'doubts', "['Saturday', 'Sunday']", "['Saturday']"],
   ['the day and the month the wrong way round', 'doubts', 'if (off > LONG)', 'if (off > 9999)'],
-  ['before and after are swapped', 'doubts', "at > planned ? 'after' : 'before'", "at > planned ? 'before' : 'after'"],
+  ['before and after are swapped', 'doubts', "at > plan ? 'after' : 'before'", "at > plan ? 'before' : 'after'"],
+  ['a bill from before the last payment is taken off all the same', 'morning', 'if (b.date <= before) throw', 'if (false) throw'],
+  ['a bill from tomorrow is taken off today', 'morning', 'if (b.date > day) throw', 'if (false) throw'],
+  ['what was paid is forgotten, and the next payment corrects it again', 'morning', '[l.code, l.total_cents]', '[l.code, l.total_cents - l.correction_cents]'],
+  ['the fourth payment has the name of the third', 'morning', "id: `D${n}`, notice_date", 'id: d.id, notice_date'],
+  ['the price of the last sale is the price of the next one', 'morning', 'proceeds_cents: 0 } };', 'proceeds_cents: d.proceeds_cents } };'],
   ['the week begins on the wrong day', 'days', "['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'][((day", "['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][((day"],
 ] as [string, string, string, string][];

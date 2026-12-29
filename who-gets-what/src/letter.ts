@@ -51,7 +51,7 @@ export function letter(input: Input, answer: Answer, code: string): Letter {
     ...tiers(now, me, manager, part(old.length - 1))] };
   if (old.length === 0) return { name, code, day: longDay(now.day), total: dollars(BigInt(line.total_cents)), sheets: [first] };
   const should = old.map(d => d.parts.get(code)!.total), second: Sheet = { title: 'The earlier payments, worked out again', blocks: [
-    { title: 'In short', rows: [...old.flatMap((d, i): Row[] => [{ text: `${longDay(d.day)}: it should have been`, amount: dollars(should[i]!), op: '+' }, { text: `${longDay(d.day)}: you were paid`, amount: dollars(had(d.id)), op: '-' }]), { text: open < 0n ? 'So you were paid too much' : 'So you were paid too little', amount: dollars(open), op: '=' },
+    { title: 'In short', rows: [...old.flatMap((d, i): Row[] => [{ text: `${longDay(d.day)}: it should have been`, amount: dollars(should[i]!), op: '+' }, { text: `${longDay(d.day)}: you were paid`, amount: dollars(had(d.id)), op: '-' }]), { text: open === 0n ? 'So nothing is open' : open < 0n ? 'So you were paid too much' : 'So you were paid too little', amount: dollars(open), op: '=' },
       ...(open === correction ? [] : [{ text: 'Put right today', amount: dollars(correction) }, { text: 'Put right in the next payment', amount: dollars(open - correction) }])] },
     ...old.flatMap((d, i) => [...tiers(d, d.parts.get(code)!, manager, part(i - 1)).map(b => ({ ...b, title: `${longDay(d.day)}. ${b.title}` })), { title: `${longDay(d.day)}. Together`, rows: [...together(d.parts.get(code)!, d.carry), { text: 'It should have been', amount: dollars(should[i]!), op: '=' as const }] }])] };
   return { name, code, day: longDay(now.day), total: dollars(BigInt(line.total_cents)), sheets: [first, second] };

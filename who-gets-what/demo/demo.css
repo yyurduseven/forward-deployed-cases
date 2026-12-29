@@ -13,9 +13,9 @@
 .wg table { border-collapse: collapse; width: 100%; }
 .wg th { text-align: left; font-weight: 400; } .wg td, .wg th { padding: 8px 0; vertical-align: top; }
 .wg-num { text-align: right !important; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.wg button, .wg input:not([type=checkbox]) { font: inherit; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--wg-mute); background: var(--wg-face); color: var(--wg-ink); padding: 8px 14px; }
+.wg button, .wg select, .wg input:not([type=checkbox]) { font: inherit; max-width: 100%; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--wg-mute); background: var(--wg-face); color: var(--wg-ink); padding: 8px 14px; }
 .wg button { cursor: pointer; font-weight: 600; }
-.wg button:focus-visible, .wg input:focus-visible { outline: 3px solid var(--wg-sig); outline-offset: 2px; }
+.wg-open input { display: block; margin-top: 6px; } .wg button:focus-visible, .wg select:focus-visible, .wg input:focus-visible { outline: 3px solid var(--wg-sig); outline-offset: 2px; }
 
 .wg-two { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 36px; margin-top: 18px; }
 .wg-fix { display: grid; grid-template-columns: 24px 1fr; gap: 12px; padding: 11px 0; min-height: 44px; cursor: pointer; }
@@ -35,7 +35,8 @@
 .wg-office { margin-top: 64px; }
 .wg-in { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; margin: 16px 0; }
 .wg-in label:not(.wg-fix) { display: grid; gap: 4px; color: var(--wg-mute); } .wg-in input:not([type=checkbox]) { width: 12em; font-weight: 600; font-variant-numeric: tabular-nums; } .wg-in .wg-fix { align-items: center; padding: 0; } .wg-in .wg-fix span { color: inherit; }
-.wg-wonder:not(:empty) { border-left: 5px solid var(--wg-one); padding-left: 14px; margin: 10px 0 16px; } .wg-wonder p { margin: 0 0 6px; } .wg button:disabled { opacity: .45; cursor: not-allowed; }
+.wg-pile { display: grid; gap: 10px; margin: 0 0 16px; justify-items: start; } .wg-bill { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .wg-bill input[type="text"] { width: 9em; } .wg-do { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; } .wg .wg-kept:empty { display: none; } .wg .wg-kept { border-left: 5px solid var(--wg-line); padding-left: 14px; }
+.wg-wonder:not(:empty) { border-left: 5px solid var(--wg-line); padding-left: 14px; margin: 10px 0 16px; } .wg-wonder p { margin: 0 0 6px; } .wg button:disabled { opacity: .45; cursor: not-allowed; }
 .wg .wg-says { font-weight: 600; min-height: 1.45em; } .wg-says[data-v="no"] { color: var(--wg-sig); }
 .wg-desk { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px; align-items: start; }
 .wg-list button { display: flex; width: 100%; gap: 12px; justify-content: space-between; text-align: left; border: 0; border-top: 1px solid var(--wg-grid); border-radius: 0; background: none; font-weight: 400; padding: 10px 4px 10px 14px; }
