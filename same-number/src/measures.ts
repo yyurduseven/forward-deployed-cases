@@ -2,7 +2,7 @@
 // decisions.md is the authority. If a sentence there changes, exactly one entry here changes.
 import type { Measure, OrderKind, Role, Settings, Split, Unit } from '../world/types.ts';
 import { NOT_SENT } from './facts.ts';
-import type { Facts, Item, Order } from './facts.ts';
+import type { Facts, Hole, Item, Order } from './facts.ts';
 import { between, plus } from './tables.ts';
 
 export interface Version { version: number; from: string; settings: Settings }
@@ -33,6 +33,11 @@ const placed = (f: Facts, b: Book, s: Scope): Order[] => f.orders.filter(o => wi
 /** Money for a line that nobody can find, or of a type that nobody knows: in all it counts, and by type or product nobody can say where. */
 export class Nowhere extends Error {}
 const NOT_SOLD: OrderKind[] = ['canceled', 'exchange', 'test', 'unpaid'];
+/** Does this measure count this order at all? A line that is missing in an exchange keeps the margin away and not the pieces, and a bad price of a colleague's order keeps net sales away and not the average order. (Also from the author of the second program.) */
+export function touches(m: Measure, h: Hole, f: Facts, b: Book): boolean {
+  const o = f.byId.get(h.order); if (h.table === 'orders') return true; if (!o) return false; if (h.table === 'refunds') return m === 'refunded' ? !o.kinds.has('test') : !has(o, NOT_SOLD);
+  if (m === 'net_sales') return !has(o, NOT_SOLD); if (m === 'margin' || m === 'margin_rate') return !has(o, h.table === 'prices' ? NOT_SOLD : NOT_SENT); return counts(o, b) && (m !== 'customers' || o.person !== null);
+}
 function net(f: Facts, _: Book, s: Scope): Sum {
   let top = 0; const lines = byLine(s);
   for (const o of f.orders) if (within(o.day, s) && shop(o, s) && !has(o, NOT_SOLD)) top += s.loose ? -o.discount : lines ? o.items.reduce((n, i) => n + (fits(i, s) ? i.goods : 0), 0) : o.goods;

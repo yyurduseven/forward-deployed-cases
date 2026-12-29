@@ -1,5 +1,6 @@
 // One record for each order, with everything that a measure may want to know about it. Nothing here knows what will be asked.
 import type { OrderKind } from '../world/types.ts';
+import { plus } from './tables.ts';
 import type { Tables } from './tables.ts';
 
 export const TYPES = ['bath', 'extra', 'feeder', 'house'];
@@ -15,7 +16,7 @@ export interface Order {
   /** The day on which the first piece of it stood at one of our desks. */ back: string | null;
 }
 export interface Facts {
-  tables: Tables; orders: Order[]; byId: Map<string, Order>;
+  tables: Tables; /** What did not arrive whole, order by order. Not every measure needs it: see `touches`. */ holes: Hole[]; orders: Order[]; byId: Map<string, Order>;
   /** People whom we knew before the records began. */ old: ReadonlySet<string>;
 }
 
@@ -24,16 +25,19 @@ function people(t: Tables): (id: string) => string {
   const up = new Map<string, string>(), top = (x: string): string => { let r = x; while (up.has(r)) r = up.get(r)!; return r; }, join = (a: string, b: string): void => { const [x, y] = [top(a), top(b)].sort(); if (x !== y) up.set(y!, x!); };
   for (const c of t.customers) { if (c.email) join(`row ${c.id}`, `mail ${c.email}`); if (c.sameAs) join(`row ${c.id}`, `row ${c.sameAs}`); } return id => top(`row ${id}`);
 }
+/** `prices` is no table of its own: the amounts in orders and order_lines, which only money needs. */
+export interface Hole { table: string; from: string; to: string; order: string; why: string }
 /** What did not arrive whole and belongs to one order counts as a missing day of its table, as if somebody had written it into export.json. So one bad line closes one day, and not the door.
  *  (The idea is from the author of the second program. We had closed everything.) */
-function holes(t: Tables, orders: Order[], lines: Map<string, Tables['lines']>, costOn: (sku: string, day: string) => number | null): Tables['missing'] {
-  const out = new Map<string, Tables['missing'][number]>(), hole = (table: string, day: string): void => { out.set(`${table} ${day}`, { table, from: day, to: day }); }, discount = new Map(t.orders.map(o => [o.id, o.discount])), named = new Map<string, string[]>(), tests = new Set(orders.filter(o => o.kinds.has('test')).map(o => o.id)); for (const n of t.named) (named.get(n.order) ?? named.set(n.order, []).get(n.order)!).push(n.line);
+function holes(t: Tables, orders: Order[], lines: Map<string, Tables['lines']>, costOn: (sku: string, day: string) => number | null): Hole[] {
+  const out: Hole[] = [], hole = (table: string, from: string, order: string, why: string, to = from): void => { out.push({ table, from, to, order, why }); }, discount = new Map(t.orders.map(o => [o.id, o.discount])), named = new Map<string, string[]>(), tests = new Set(orders.filter(o => o.kinds.has('test')).map(o => o.id)); for (const n of t.named) (named.get(n.order) ?? named.set(n.order, []).get(n.order)!).push(n.line);
   for (const o of orders) {
-    if (NOT_SENT.some(k => o.kinds.has(k))) continue; const own = lines.get(o.id) ?? [];
-    if (own.length === 0 || own.some(l => l.goods === null) || (named.get(o.id) ?? []).some(n => !own.some(l => l.no === n))) hole('order_lines', o.day); if (discount.get(o.id) === null) hole('orders', o.day);
-    if (own.some(l => { const p = t.products.get(l.sku); return !p || p.pieces === null || !TYPES.includes(p.type); })) hole('products', o.day); if (own.some(l => l.quantity !== 0 && costOn(l.sku, o.day) === null)) hole('product_costs', o.day);
+    const own = lines.get(o.id) ?? [], some = own.filter(l => l.quantity !== 0), lost = own.length === 0 || (named.get(o.id) ?? []).some(n => !own.some(l => l.no === n));
+    if (lost) hole('order_lines', o.day, o.id, 'a line is missing'); if (own.some(l => l.quantity === null)) hole('order_lines', o.day, o.id, 'a quantity is not a number'); if (discount.get(o.id) === null || own.some(l => l.goods === null && l.quantity !== null)) hole('prices', o.day, o.id, 'a price or a discount is not a number');
+    if (some.some(l => { const p = t.products.get(l.sku); return !p || p.pieces === null || !TYPES.includes(p.type); })) hole('products', o.day, o.id, 'a product is not on the list, or its type or pieces cannot be read'); if (some.some(l => costOn(l.sku, o.day) === null)) hole('product_costs', o.day, o.id, 'a product has no cost on this day');
   }
-  for (const r of t.refunds) if (r.all === null && !tests.has(r.order)) hole('refunds', r.day); return [...out.values()].sort((a, b) => (a.table + a.from < b.table + b.from ? -1 : 1));
+  for (const s of t.strays) hole('orders', plus(s.day, -1), s.order, 'somebody has paid for this order, and it is not in the table', s.day);
+  for (const r of t.refunds) if (r.all === null && !tests.has(r.order)) hole('refunds', r.day, r.order, 'an amount is not a number'); return out.sort((a, b) => (a.table + a.from + a.order < b.table + b.from + b.order ? -1 : 1));
 }
 export function facts(t: Tables): Facts {
   const person = people(t), group = <T extends { order: string }>(list: T[]): Map<string, T[]> => { const m = new Map<string, T[]>(); for (const x of list) (m.get(x.order) ?? m.set(x.order, []).get(x.order)!).push(x); return m; }, lines = group(t.lines), parcels = group(t.parcels), returns = group(t.returns);
@@ -46,5 +50,5 @@ export function facts(t: Tables): Facts {
     const items = (lines.get(o.id) ?? []).map((l): Item => { const product = t.products.get(l.sku); return { no: l.no, sku: l.sku, type: product?.type ?? '', quantity: l.quantity ?? 0, goods: l.goods ?? 0, pieces: (l.quantity ?? 0) * (product?.pieces ?? 0), cost: (l.quantity ?? 0) * (costOn(l.sku, o.day) ?? 0) }; });
     return { id: o.id, shop: o.shop, day: o.day, at: o.at, kinds, person: p, items, discount: o.discount ?? 0, goods: items.reduce((s, i) => s + i.goods, 0) - (o.discount ?? 0), promised: o.promised, parcels: parcels.get(o.id) ?? [], back: (returns.get(o.id) ?? []).map(r => r.day).sort()[0] ?? null };
   }).sort((a, b) => Date.parse(a.at) - Date.parse(b.at) || (a.id < b.id ? -1 : 1));
-  return { tables: { ...t, missing: [...t.missing, ...holes(t, orders, lines, costOn)] }, orders, byId: new Map(orders.map(o => [o.id, o])), old };
+  return { tables: t, holes: holes(t, orders, lines, costOn), orders, byId: new Map(orders.map(o => [o.id, o])), old };
 }

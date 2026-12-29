@@ -18,10 +18,18 @@ npm run ask -- '{"measure":"returned_orders","period":{"month":"2026-11"},"who":
 npm test              # with the second program, 16,000 questions
 npm run example       # the seventeen questions that everybody may see
 npm run sealed        # the exam that was under the seal, see step 10
-npm run mutants       # breaks the code on purpose, 92 times. Takes long
+npm run mutants       # breaks the code on purpose, 114 times. Takes long
 ```
 
-`node src/door.ts` knows `ask`, `list`, `explain`, `used`, `define`, `tool` and `news`. [world/contract.md](world/contract.md) says what they mean. The last one is ours: final numbers that somebody was told, and that are not the same any more.
+`node src/door.ts` knows `ask`, `list`, `explain`, `used`, `define` and `tool`, and [world/contract.md](world/contract.md) says what they mean. Five more are ours:
+
+| | |
+|---|---|
+| `news '<who>'` | final numbers that somebody was told, and that are not the same any more |
+| `history '<question>'` | what this question has got before, copy by copy |
+| `planned '<who>'` | definitions that will change |
+| `holes '<who>'` | which order in which table keeps a number away, for whoever repairs it |
+| `stamp <folder>` | the paper `copy.json` that belongs next to the tables, for whoever copies them |
 
 ## What is where
 
@@ -38,7 +46,7 @@ npm run mutants       # breaks the code on purpose, 92 times. Takes long
 
 | Step | |
 |---|---|
-| 1 | [Ask](docs/01-ask.md): ten questions to the woman who runs the place |
+| 1 | [Ask](docs/01-ask.md): eleven questions to the woman who runs the place |
 | 2 | [Plan](docs/02-plan.md): two right numbers next to each other can say something wrong |
 | 3 | [One page](docs/03-one-page.md) |
 | 4 | [Design](docs/04-design.md) |

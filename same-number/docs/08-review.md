@@ -20,7 +20,7 @@ She had said it in the first conversation: do not give me the margin. The door k
 
 We looked at the files before and after reading them. A copy that pauses between two files looks finished in every pause.
 
-**Fixed, with one condition.** A row that was written after the moment of the copy cannot be in that copy. If there is one, the paper and the table are from two evenings, and the table is closed. Now `export.json` has to be the last file that is copied. Then every step on the way gives the answer of yesterday, or of today, or a no. A test tries it with six companies, one file after the other. If `export.json` comes first, nothing helps, and Merle has to know that.
+**Fixed, with one condition.** A row that was written after the moment of the copy cannot be in that copy. If there is one, the paper and the table are from two evenings, and the table is closed. Now `export.json` has to be the last file that is copied. Then every step on the way gives the answer of yesterday, or of today, or a no. A test tries it with six companies, one file after the other. If `export.json` comes first, nothing helps, and Merle has to know that. (It was not enough. See the first two questions of [step 10](10-defend.md).)
 
 ## 3. An empty table of parcels: "0 percent. This is final."
 
@@ -72,7 +72,7 @@ Our random companies never had them, so 8,000 questions could not find them: som
 
 **Fixed.** We sent the author of the second program back to the texts with these questions, without our answers. Then forty more companies, and in each of them something had not arrived whole: a lost line, a price that says `free`, a product without a type, an empty table. 16,000 questions in all, and no difference.
 
-There the two are not as independent as before, because the best idea is from one of them. And on one point they still differ: a row that was written after the moment of the copy. The second program ignores it and goes by the older row. Ours says no, because of number 2. The random companies have no such rows.
+There the two are not as independent as before, because the best idea is from one of them. And on one point they still differed: a row that was written after the moment of the copy. The second program ignored it and went by the older row. Ours said no, because of number 2. In step 10 it turned out that the second program was right.
 
 ## 10. Money that can still be worked out outside finance
 
@@ -90,15 +90,15 @@ The changes of the owners are kept in one folder. If the folder is empty, the pr
 
 ## 12. What we had promised Philippa and not built
 
-She had said ten things in the first conversation. The reviewer held each of them against the program, and seven were missing or half there.
+The reviewer held every answer of the first conversation against the program. Seven things were missing or half there.
 
 | She said | Now |
 |---|---|
 | "I want to be told" if a final number changes | `news`: what it was, what it is, and when. Outside finance, money is only named and shown without amounts |
-| A planned change has to be heard before it begins | it stands next to the number on the screen, and never in the line |
+| A planned change has to be heard before it begins | it stands next to the number on the screen, and never in the line (at the door itself only since step 10) |
 | Two right answers to "how much comes back" | each of the two lines names the other |
 | If the ruler changed between two periods, say so | also for pieces, customers, new customers and the average order, which go by the definition of Orders |
-| The first number that I see | is the number |
+| The first number that I see | is the number, if the period has a name. "From January 1 to October 31" still comes before it |
 | A no says where to go | it names a person where a person can help: Martin for money, Merle for tables and staff. The other ten noes name nobody, and we had claimed that they did |
 | Show me what is used, measures first | the list is sorted like that. There is still no screen for it |
 

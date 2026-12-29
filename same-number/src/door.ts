@@ -1,29 +1,42 @@
 // The door. ask | list | explain | used | define | tool     world/contract.md says what they mean.
-//   news '<who>'   is ours: final numbers that somebody was told, and that are not the same any more.
-import { mkdirSync, readFileSync, statSync } from 'node:fs';
+// These are ours:
+//   news '<who>'            final numbers that somebody was told, and that are not the same any more
+//   history '<question>'    what this question has got before, copy by copy
+//   planned '<who>'         definitions that change later
+//   holes '<who>'           which order in which table keeps a number away
+//   stamp <folder>          for whoever copies the tables: the paper copy.json that belongs next to them
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
-import type { Answer, Reason, Who } from '../world/types.ts';
-import { ask, caught, change, explain, list, no, readQuestion, readWho, rolesOf, sees, stop } from './answer.ts';
-import { facts } from './facts.ts';
+import type { Answer, No, Reason, Who } from '../world/types.ts';
+import { ask, caught, change, explain, list, no, readQuestion, readWho, rolesOf, stop } from './answer.ts';
+import { NOT_SENT, facts } from './facts.ts';
 import type { Facts } from './facts.ts';
 import { ENTRIES, ENTRY, isMeasure, on, written } from './measures.ts';
 import type { Book } from './measures.ts';
-import { tables } from './tables.ts';
+import { Broken, tables } from './tables.ts';
+import type { Texts } from './tables.ts';
 
 const DATA = process.env['GABLE_DATA'] || join(import.meta.dirname, '..', 'world', 'data'), STATE = process.env['GABLE_STATE'] || join(import.meta.dirname, '..', 'dist', 'state');
-const FILES = ['orders.csv', 'order_lines.csv', 'payments.csv', 'refunds.csv', 'returns.csv', 'shipments.jsonl', 'customers.csv', 'products.csv', 'product_costs.csv', 'staff.csv', 'export.json'];
+const FILES = ['orders.csv', 'order_lines.csv', 'payments.csv', 'refunds.csv', 'returns.csv', 'shipments.jsonl', 'customers.csv', 'products.csv', 'product_costs.csv', 'staff.csv', 'export.json'], PAPER = 'copy.json';
 const nap = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 const patiently = <T>(what: () => T): T => { for (let i = 0; ; i++) try { return what(); } catch (e) { if (i >= 200 || !/locked|busy/i.test(String(e))) throw e; nap(10 + Math.random() * 40); } };
 
 // ---- the tables, as they are in this moment
 
 let known: { mark: string; facts: Facts } | null = null;
-const mark = (): string => FILES.map(f => { const s = statSync(join(DATA, f)); return `${s.size} ${s.mtimeMs} ${s.ino}`; }).join('|');
+const mark = (): string => [...FILES, PAPER].map(f => { const s = statSync(join(DATA, f), { throwIfNoEntry: f !== PAPER }); return s ? `${s.size} ${s.mtimeMs} ${s.ino}` : 'none'; }).join('|');
+const stamp = (raw: Buffer): string => createHash('sha256').update(raw).digest('hex');
+/** Whoever copies the tables can put a paper next to them that says what each file was when it left. With it, nothing is cut off and nothing comes from another evening without being noticed. */
+function texts(): Texts {
+  const paper = existsSync(join(DATA, PAPER)) ? (JSON.parse(readFileSync(join(DATA, PAPER), 'utf8')) as Record<string, string>) : null;
+  return name => { const raw = readFileSync(join(DATA, name)); if (paper && paper[name] !== stamp(raw)) throw new Broken(name); return raw.toString('utf8'); };
+}
 /** They are copied every night into the same folder. Half a copy looks like a normal one: orders of today with payments of yesterday. So we look before and after, and read again if anything has moved. */
 function now(): Facts {
   for (let i = 0; ; i++) {
-    try { const before = mark(); if (known?.mark === before) return known.facts; const read = facts(tables(name => readFileSync(join(DATA, name), 'utf8'))); if (mark() === before) { known = { mark: before, facts: read }; return read; } } catch (e) { if (i >= 20) throw e; }
+    try { const before = mark(); if (known?.mark === before) return known.facts; const read = facts(tables(texts())); if (mark() === before) { known = { mark: before, facts: read }; return read; } } catch (e) { if (i >= 20) throw e; }
     if (i >= 60) throw new Error('the tables do not come to rest'); nap(50);
   }
 }
@@ -33,7 +46,7 @@ function now(): Facts {
 let db: DatabaseSync | null = null;
 function store(): DatabaseSync {
   if (db) return db; mkdirSync(STATE, { recursive: true }); const d = patiently(() => new DatabaseSync(join(STATE, 'door.db'))); d.exec('PRAGMA busy_timeout = 8000'); patiently(() => d.exec('PRAGMA journal_mode = WAL'));
-  patiently(() => d.exec('CREATE TABLE IF NOT EXISTS versions (measure TEXT NOT NULL, version INTEGER NOT NULL, day TEXT NOT NULL, settings TEXT NOT NULL, PRIMARY KEY (measure, version)); CREATE TABLE IF NOT EXISTS asked (n INTEGER PRIMARY KEY AUTOINCREMENT, measure TEXT, kind TEXT, name TEXT, role TEXT, reason TEXT); CREATE TABLE IF NOT EXISTS told (question TEXT PRIMARY KEY, measure TEXT NOT NULL, period TEXT NOT NULL, value TEXT NOT NULL, asOf TEXT NOT NULL); CREATE TABLE IF NOT EXISTS changed (n INTEGER PRIMARY KEY AUTOINCREMENT, measure TEXT NOT NULL, period TEXT NOT NULL, filter TEXT NOT NULL, was TEXT NOT NULL, told TEXT NOT NULL, now TEXT NOT NULL, asOf TEXT NOT NULL)')); return db = d;
+  patiently(() => d.exec('CREATE TABLE IF NOT EXISTS versions (measure TEXT NOT NULL, version INTEGER NOT NULL, day TEXT NOT NULL, settings TEXT NOT NULL, PRIMARY KEY (measure, version)); CREATE TABLE IF NOT EXISTS asked (n INTEGER PRIMARY KEY AUTOINCREMENT, measure TEXT, kind TEXT, name TEXT, role TEXT, reason TEXT); CREATE TABLE IF NOT EXISTS told (n INTEGER PRIMARY KEY AUTOINCREMENT, question TEXT NOT NULL, asOf TEXT NOT NULL, value TEXT NOT NULL, parts TEXT, final INTEGER NOT NULL, definitions TEXT NOT NULL); CREATE INDEX IF NOT EXISTS told_question ON told (question)')); return db = d;
 }
 function book(): Book { const b = written(); for (const r of store().prepare('SELECT measure, version, day, settings FROM versions ORDER BY measure, version').all() as { measure: string; version: number; day: string; settings: string }[]) if (isMeasure(r.measure)) b[r.measure].push({ version: r.version, from: r.day, settings: JSON.parse(r.settings) }); return b; }
 
@@ -43,16 +56,33 @@ const CLOSED = { no: 'days_missing' as Reason, words: no('days_missing').words }
 type Bytes = string;
 const safeLine = (what: () => Bytes): Bytes => { try { return what(); } catch { return line(CLOSED); } };
 const line = (x: object): Bytes => JSON.stringify(x), isNo = (x: object): x is { no: Reason; words: string } => 'no' in x && !('measure' in x);
-/** Philippa: "I want to be told, and not find out by asking." A final number that somebody was told is kept. If the same question gets another number later, that is news. The answer itself says nothing of it, because it has to be the same line for everybody. */
+/** What somebody was told, once for each copy of the tables. Not who, and not what they typed. */
+type Told = { question: string; asOf: string; value: string; parts: string | null; final: number; definitions: string };
+const keyOf = (a: Pick<Answer, 'measure' | 'period' | 'split' | 'filter'>): string => JSON.stringify([a.measure, a.period, a.split, a.filter]), partsOf = (a: Answer): string | null => (a.parts ? JSON.stringify(a.parts) : null), told = (question?: string): Told[] => (question === undefined ? store().prepare('SELECT * FROM told ORDER BY n').all() : store().prepare('SELECT * FROM told WHERE question = ? ORDER BY n').all(question)) as Told[];
 function remember(a: Answer): void {
-  if (a.canChange) return; const d = store(), key = JSON.stringify([a.measure, a.period, a.filter]), value = String(a.value);
-  patiently(() => { d.exec('BEGIN IMMEDIATE'); try { const old = d.prepare('SELECT value, asOf FROM told WHERE question = ?').get(key) as { value: string; asOf: string } | undefined; if (old && old.value !== value && old.asOf < a.asOf) d.prepare('INSERT INTO changed (measure, period, filter, was, told, now, asOf) VALUES (?, ?, ?, ?, ?, ?, ?)').run(a.measure, JSON.stringify(a.period), JSON.stringify(a.filter), old.value, old.asOf, value, a.asOf); if (!old || old.asOf < a.asOf) d.prepare('INSERT INTO told (question, measure, period, value, asOf) VALUES (?, ?, ?, ?, ?) ON CONFLICT (question) DO UPDATE SET value = excluded.value, asOf = excluded.asOf').run(key, a.measure, JSON.stringify(a.period), value, a.asOf); d.exec('COMMIT'); } catch (e) { if (d.isTransaction) d.exec('ROLLBACK'); throw e; } });
+  const key = keyOf(a), row = [key, a.asOf, String(a.value), partsOf(a), a.canChange ? 0 : 1, a.definitions.join(' ')] as const;
+  patiently(() => store().prepare('INSERT INTO told (question, asOf, value, parts, final, definitions) SELECT ?1, ?2, ?3, ?4, ?5, ?6 WHERE NOT EXISTS (SELECT 1 FROM told WHERE question = ?1 AND asOf = ?2 AND value = ?3 AND parts IS ?4 AND final = ?5)').run(...row));
 }
-/** Who may see the measure hears about it. Two amounts next to each other can be one customer's bill, so outside finance money is only named. Who has corrected the table is not in the tables. */
+/** Reasons that are about the asker. Whoever gets one of these may not even hear that the question exists. */
+const PRIVATE: Reason[] = ['who_are_you', 'not_for_you', 'not_that_way', 'whole_months_only', 'too_small'], money = (measure: string): boolean => isMeasure(measure) && ENTRY[measure].unit === 'USD';
+/** Philippa: "I want to be told, and not find out by asking." Every final number that somebody was told is worked out again, and whatever is not the same any more is news, also if nobody has asked again. Only questions that this asker could ask. Two amounts next to each other can be one customer's bill, so outside finance money is only named. */
 function news(x: unknown): object {
-  const roles = rolesOf(now(), readWho(x)); if (roles === null) return no('who_are_you'); const open = roles.every(r => r === 'finance');
-  return { news: (store().prepare('SELECT measure, period, filter, was, told, now, asOf FROM changed ORDER BY n').all() as { measure: string; period: string; filter: string; was: string; told: string; now: string; asOf: string }[]).flatMap(r => { if (!isMeasure(r.measure) || !sees(ENTRY[r.measure], roles)) return []; const amounts = ENTRY[r.measure].unit !== 'USD' || open; return [{ measure: r.measure, period: JSON.parse(r.period) as object, filter: JSON.parse(r.filter) as object, ...(amounts ? { was: Number(r.was), now: Number(r.now) } : {}), told: r.told, changed: r.asOf }]; }) };
+  const f = now(), b = book(), who = readWho(x), roles = rolesOf(f, who); if (roles === null) return no('who_are_you'); const open = roles.every(r => r === 'finance'), today = new Map<string, Answer | No>();
+  return { news: told().filter(r => r.final === 1).flatMap(r => {
+    const [measure, period, split, filter] = JSON.parse(r.question) as [string, { from: string; to: string }, string | null, Record<string, string[]>], a = today.get(r.question) ?? today.set(r.question, ask(f, b, { measure, period, split, filter, who })).get(r.question)!, gone = isNo(a) ? a.no : null; if (gone ? PRIVATE.includes(gone) : (a as Answer).value === Number(r.value) && partsOf(a as Answer) === r.parts) return [];
+    const show = !money(measure) || open; return [{ measure, period, split, filter, told: r.asOf, ...(show ? { was: Number(r.value), ...(r.parts ? { wasParts: JSON.parse(r.parts) as object } : {}) } : {}), ...(gone ? { now: null, no: gone } : show ? { now: (a as Answer).value, ...(r.parts ? { nowParts: (a as Answer).parts } : {}) } : {}), asOf: f.tables.asOf }];
+  }) };
 }
+/** Where did this number come from? What the same question has got, copy by copy, for whoever may ask it. Money outside finance is not in it: a running month, evening by evening, is one bill after the other. */
+function history(x: unknown): object {
+  const f = now(), q = readQuestion(x), a = ask(f, book(), q); if (isNo(a) && [...PRIVATE, 'unknown_measure', 'unknown_value', 'before_records', 'not_yet'].includes(a.no)) return a; if (money(q.measure) && !rolesOf(f, q.who!)!.every(r => r === 'finance')) return no('not_for_you');
+  const { measure, period, split } = q, filter = Object.fromEntries(Object.entries(q.filter).sort(([m], [n]) => (m < n ? -1 : 1))); return { measure, period, split, filter, told: told(JSON.stringify([measure, period, split, filter])).map(r => ({ asOf: r.asOf, value: Number(r.value), ...(r.parts ? { parts: JSON.parse(r.parts) as object } : {}), final: r.final === 1, definitions: r.definitions.split(' ') })) };
+}
+const staff = (x: unknown, what: (f: Facts) => object): object => { const f = now(); return rolesOf(f, readWho(x)) === null ? no('who_are_you') : what(f); };
+/** Changes of definitions that have not begun. Definitions are no secret. */
+const coming = (x: unknown): object => staff(x, f => { const b = book(); return { planned: ENTRIES.flatMap(e => b[e.measure].filter(v => v.from > f.tables.today).map(v => ({ measure: e.measure, version: v.version, from: v.from, words: e.words(v) }))) }; });
+/** For whoever repairs the tables: which table, which day, which order, and why. The no itself cannot say it, because it is always the same line. */
+const holes = (x: unknown): object => staff(x, f => ({ tables: [...f.tables.broken].sort(), holes: f.holes.filter(h => !NOT_SENT.some(k => f.byId.get(h.order)?.kinds.has(k))) }));
 /** One question, answered and written down. `who`: in a conversation it was settled at the beginning. */
 function question(x: unknown, who?: Who | null): Bytes {
   const f = now(), a = caught(() => { const q = readQuestion(x, who === undefined); return ask(f, book(), q, who === undefined ? q.who : who); }); if (!isNo(a)) remember(a as Answer);
@@ -101,7 +131,7 @@ const [command, ...words] = process.argv.slice(2), one = words.length === 1 ? wo
 if (import.meta.main) {
   if (command === 'tool' && words.length === 0) tool();
   else {
-    const out = safeLine((): Bytes => { try { return command === 'ask' ? question(((): unknown => { const x = caught(() => parsed(one)); return x; })()) : line(command === 'list' ? list(now(), readWho(parsed(one))) : command === 'explain' && one !== undefined ? explain(book(), one) : command === 'used' ? usage(parsed(one)) : command === 'define' ? define(parsed(one)) : command === 'news' ? news(parsed(one)) : no('bad_question')); } catch (e) { return line(caught(() => { throw e; }) as object); } });
+    const out = safeLine((): Bytes => { try { return command === 'ask' ? question(((): unknown => { const x = caught(() => parsed(one)); return x; })()) : line(command === 'list' ? list(now(), readWho(parsed(one))) : command === 'explain' && one !== undefined ? explain(book(), one) : command === 'used' ? usage(parsed(one)) : command === 'define' ? define(parsed(one)) : command === 'news' ? news(parsed(one)) : command === 'history' ? history(parsed(one)) : command === 'planned' ? coming(parsed(one)) : command === 'holes' ? holes(parsed(one)) : command === 'stamp' && one !== undefined ? Object.fromEntries(FILES.map(n => [n, stamp(readFileSync(join(one, n)))])) : no('bad_question')); } catch (e) { return line(caught(() => { throw e; }) as object); } });
     process.stdout.write(`${out}\n`); process.exitCode = isNo(JSON.parse(out) as object) ? 1 : 0;
   }
 }

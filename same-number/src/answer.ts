@@ -2,7 +2,7 @@
 import type { Answer, FilterKey, Listing, Measure, No, Part, Question, Reason, Role, Settings, Split, Version, Who } from '../world/types.ts';
 import { TYPES } from './facts.ts';
 import type { Facts } from './facts.ts';
-import { ENTRIES, ENTRY, Nowhere, ORDER_KINDS, counts, isMeasure, on } from './measures.ts';
+import { ENTRIES, ENTRY, Nowhere, ORDER_KINDS, counts, isMeasure, on, touches } from './measures.ts';
 import type { Book, Entry, Scope, Sum, Version as Kept } from './measures.ts';
 import { plus } from './tables.ts';
 
@@ -85,10 +85,12 @@ function tooSmall(f: Facts, b: Book, m: Measure, s: Scope, byShop: boolean): boo
     return byShop ? SHOPS.some(x => n(x) < 5) : n(null) < 5;
   });
 }
-/** What every measure needs, whatever it counts. */
-const BASE = ['orders', 'order_lines', 'payments', 'customers', 'products'], KNOWN = ['orders', 'payments', 'returns', 'shipments', 'refunds', 'product_costs'];
-/** A table with a hole that the contract does not know is one that everybody needs. */
-const reads = (e: Entry, table: string): boolean => e.reads.includes(table) || !KNOWN.includes(table);
+const KNOWN = ['orders', 'payments', 'returns', 'shipments', 'refunds', 'product_costs', 'order_lines', 'prices', 'products', 'customers'], PRICED: Measure[] = ['net_sales', 'average_order', 'margin', 'margin_rate'];
+/** Does this number depend on this table? A price that cannot be read is no reason to refuse a return rate. A table that the contract does not know is one that everybody needs. */
+function reads(e: Entry, table: string, split: string | null, filter: object): boolean {
+  if (e.reads.includes(table) || !KNOWN.includes(table)) return true; const byLine = split === 'type' || split === 'product' || 'type' in filter || 'product' in filter;
+  return table === 'customers' ? e.measure === 'orders' || e.buildsOn.includes('orders') : table === 'prices' ? PRICED.includes(e.measure) : table === 'order_lines' ? byLine || e.measure === 'pieces' || PRICED.includes(e.measure) : table === 'products' && (byLine || e.measure === 'pieces');
+}
 /** Every version that was in force on at least one day of the period, of the measure itself and of what it builds on. */
 const used = (f: Facts, b: Book, e: Entry, from: string, to: string): { measure: Measure; version: Version }[] => { const end = to < f.tables.today ? to : f.tables.today; return [e.measure, ...e.buildsOn].flatMap(m => b[m].filter((v, i) => (i === 0 || v.from <= end) && (b[m][i + 1] === undefined || b[m][i + 1]!.from > from)).map(v => ({ measure: m, version: { ...v, words: ENTRY[m].words(v) } }))).sort((x, y) => (`${x.measure}@${x.version.version}` < `${y.measure}@${y.version.version}` ? -1 : 1)); };
 
@@ -104,9 +106,9 @@ function say(f: Facts, b: Book, e: Entry, a: Omit<Answer, 'words'>): string {
   out.push(`${e.name} ${span(from, to)}${only ? `, only ${only}` : ''}: ${spoken(e, a.value)}${own.length > 1 ? `, measured in ${own.length === 2 ? 'two' : own.length} ways` : ''}.`, a.canChange ? `This can still change. It is final on ${longDay(a.finalOn)}.` : 'This is final.');
   if (own.length > 1) out.push(`${own.map((v, i) => (i + 1 < own.length ? `Until ${before(own[i + 1]!.from)} ${e.short!(v)}` : `from ${longDay(v.from)} on ${e.short!(v)}`)).join(', ')}. Compare it with nothing else.`); else out.push(`${e.ruler(own[0]!)}.`);
   // A new rule about which orders count moves every number that builds on it, also if it began long before.
-  if (orders.length > 1) out.push(`Since ${longDay(orders.at(-1)!.from)}, inside this period, ${turn(orders.at(-2)!, orders.at(-1)!)}.`); else { const last = own.length === 1 && e.measure === 'orders' ? own[0]! : orders[0], old = last && last.version > 1 ? b.orders[last.version - 2]! : undefined; if (last && old && turn(old, last)) out.push(`Since ${longDay(last.from)} ${turn(old, last)}, so do not compare it with a number from before.`); }
-  // Whoever bought for the first time on a day that is missing looks new on the next visit, however much later.
-  if (t.missing.some(m => reads(e, m.table) && m.from <= plus(to, 60) && (e.measure === 'new_customers' || m.to >= plus(from, -60)))) out.push('Some days of a table are missing near this period or before it, and this number may need them.');
+  if (orders.length > 1) { for (const [i, v] of orders.entries()) if (i > 0 && turn(orders[i - 1]!, v)) out.push(`Since ${longDay(v.from)}, inside this period, ${turn(orders[i - 1]!, v)}.`); } else { const last = own.length === 1 && e.measure === 'orders' ? own[0]! : orders[0], old = last && last.version > 1 ? b.orders[last.version - 2]! : undefined; if (last && old && turn(old, last)) out.push(`Since ${longDay(last.from)} ${turn(old, last)}, so do not compare it with a number from before.`); }
+  // Whoever bought for the first time on a day that is missing looks new on the next visit, however much later. And money for an order that is missing can be paid back at any time.
+  const far = (table: string): boolean => (table === 'orders' || table === 'payments') && (e.measure === 'new_customers' || e.reads.includes('refunds') || e.measure === 'returned_orders'); if ([...t.missing, ...f.holes.filter(h => touches(e.measure, h, f, b))].some(m => reads(e, m.table, a.split, a.filter) && m.from <= plus(to, 60) && (far(m.table) || m.to >= plus(from, -60)))) out.push('Some days of a table are missing near this period or before it, and this number may need them.');
   return out.join(' ');
 }
 /** A change that is planned: for the screen, next to the number and never in it. */
@@ -118,7 +120,8 @@ export function ask(f: Facts, b: Book, q: Asked, asker: Who | null = q.who): Ans
     if (!sees(e, roles)) stop('not_for_you'); const wants = [...(q.split === null ? [] : [q.split]), ...keys], can = (x: string, i: number): boolean => (q.split !== null && i === 0 ? (e.split as string[]) : (e.filter as string[])).includes(x);
     if (narrow(e, roles) && wants.some((x, i) => can(x, i) && !(MONEY_OUTSIDE as string[]).includes(x))) stop('not_for_you'); if (!wants.every(can)) stop('not_that_way');
     for (const k of keys) if (!q.filter[k]!.every(v => values(f, k as FilterKey).includes(v))) stop('unknown_value');
-    const { from, to } = q.period; if (from < t.recordsFrom) stop('before_records'); if (from > t.today) stop('not_yet'); if ([...BASE, ...e.reads].some(x => t.broken.has(x)) || t.missing.some(m => reads(e, m.table) && m.from <= to && m.to >= from)) stop('days_missing');
+    const { from, to } = q.period; if (from < t.recordsFrom) stop('before_records'); if (from > t.today) stop('not_yet'); // Outside finance the rule of the five orders looks at who the customers are, so there money needs them, too.
+    const need = (table: string): boolean => reads(e, table, q.split, q.filter) || (table === 'customers' && narrow(e, roles) && e.measure !== 'refunded'), inside = (m: { from: string; to: string }): boolean => m.from <= to && m.to >= from; if ([...t.broken].some(need) || t.missing.some(m => need(m.table) && inside(m)) || f.holes.some(h => need(h.table) && inside(h) && touches(e.measure, h, f, b))) stop('days_missing');
     const s: Scope = { from, to, shop: q.filter['shop'], type: q.filter['type'], product: q.filter['product'] }, split = q.split as Split | null;
     if (narrow(e, roles)) { if (!from.endsWith('-01') || to !== lastOf(to.slice(0, 7))) stop('whole_months_only'); if (tooSmall(f, b, e.measure, s, split === 'shop' || s.shop?.length === 1)) stop('too_small'); }
     const whole = value(e, e.work(f, b, s)) ?? stop('nothing_to_count'), finalOn = e.final(to, b), parts: Part[] = [];
