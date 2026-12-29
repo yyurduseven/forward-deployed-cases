@@ -10,5 +10,7 @@ export const textOf = (day: number): string => new Date(day * LENGTH).toISOStrin
 /** The first January 1 after this day. */
 export function newYear(day: number): number { const d = new Date(day * LENGTH); return d.setUTCFullYear(d.getUTCFullYear() + 1, 0, 1) / LENGTH; }
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+/** January 1, 1970 was a Thursday. */
+export const weekday = (day: number): string => ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'][((day % 7) + 7) % 7]!;
 /** January 8, 2027 */
 export function longDay(day: number): string { const d = new Date(day * LENGTH); return `${MONTHS[d.getUTCMonth()]} ${d.getUTCDate()}, ${d.getUTCFullYear()}`; }

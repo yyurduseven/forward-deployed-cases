@@ -2,8 +2,9 @@
 import type { Input } from '../fund/types.ts';
 import { read } from '../src/books.ts';
 import { readings, refusedBills } from '../src/corwin.ts';
-import { dayOf, longDay } from '../src/days.ts';
+import { dayOf, longDay, weekday } from '../src/days.ts';
 import { divide } from '../src/divide.ts';
+import { doubts } from '../src/doubts.ts';
 import { letter } from '../src/letter.ts';
 import type { Block, Letter } from '../src/letter.ts';
 import { dollars } from '../src/money.ts';
@@ -16,7 +17,6 @@ const h = (tag: string, attrs: Record<string, string | boolean | ((e: Event) => 
   for (const [k, v] of Object.entries(attrs)) typeof v === 'function' ? el.addEventListener(k, v) : v === true ? el.setAttribute(k, '') : v !== false && el.setAttribute(k, v);
   el.append(...kids.filter((c): c is Node | string => c !== null && c !== false)); return el;
 };
-const WEEK = ['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'];
 export const cents = (text: string): number | null => { const m = /^\s*\$?\s*(\d{1,3}(?:,?\d{3})*)(?:\.(\d{2}))?\s*$/.exec(text); return m ? Number(m[1]!.replace(/,/g, '') + (m[2] ?? '00')) : null; };
 
 /** The books of this morning. `fee`: the bank has charged for the eight transfers. */
@@ -56,14 +56,15 @@ function corwin(books: Input): HTMLElement {
 
 function office(books: Input, live: boolean): HTMLElement {
   let day = live ? '' : books.distribution.pay_date, arrived = live ? '' : dollars(BigInt(books.distribution.proceeds_cents)), fee = false, who = 'DAL', second = false;
-  const says = h('p', { class: 'wg-says', role: 'status' }), list = h('div', { class: 'wg-list' }), sheet = h('div', { class: 'wg-sheet' });
+  const says = h('p', { class: 'wg-says', role: 'status' }), wonder = h('div', { class: 'wg-wonder', 'aria-live': 'polite' }), printer = h('button', { type: 'button', 'data-k': 'print' }, 'Print everything') as HTMLButtonElement, list = h('div', { class: 'wg-list' }), sheet = h('div', { class: 'wg-sheet' }), last = Math.max(...books.ledger.distributions.map(d => dayOf(d.pay_date)!)); /** What was on the screen when somebody said that they have looked again. With other numbers they have to look again. */ let looked = '';
   const draw = (): void => {
-    const at = dayOf(day), money = cents(arrived); let input: Input, answer;
+    const at = dayOf(day), money = cents(arrived); let input: Input, answer; wonder.replaceChildren(); printer.disabled = true;
     try {
-      if (at === null || money === null) throw new Error(day === '' && arrived === '' ? "Type in the two things from the bank's page." : at === null ? 'Which day does the money leave?' : 'Type the amount like this: 1,486,202.91');
+      if (at !== null && at <= last) throw new Error(`The last payment went out on ${longDay(last)}. This one has to be later.`); if (at === null || money === null) throw new Error(day === '' && arrived === '' ? "Type in the two things from the bank's page." : at === null ? 'Which day does the money leave?' : 'Type the amount like this: 1,486,202.91');
       input = read(JSON.stringify(morning(books, day, money, fee))); answer = divide(input);
     } catch (e) { says.textContent = (e as Error).message; says.dataset['v'] = 'no'; list.replaceChildren(); sheet.replaceChildren(); return; }
-    delete says.dataset['v']; says.textContent = `${WEEK[((at % 7) + 7) % 7]}, ${longDay(at)}: ${dollars(BigInt(answer.output.distributable_cents))} to be divided, and it comes out to the cent.`;
+    delete says.dataset['v']; const open = doubts(books, day, money), now = `${day} ${money}`; says.textContent = `${weekday(at)}, ${longDay(at)}: ${dollars(BigInt(answer.output.distributable_cents))} to be divided${open.length ? '.' : ', and it comes out to the cent.'}`;
+    if (open.length) wonder.replaceChildren(...open.map(t => h('p', {}, t)), h('label', { class: 'wg-fix' }, h('input', { type: 'checkbox', 'data-k': 'looked', checked: looked === now, change: e => { looked = (e.target as HTMLInputElement).checked ? now : ''; draw(); } }), h('span', {}, "I have looked at the bank's page again, and it is right."))); printer.disabled = open.length > 0 && looked !== now;
     const line = (code: string, name: string, amount: string) => h('button', { type: 'button', 'data-k': `who-${code}`, 'aria-pressed': String(who === code), click: () => { who = code; second = false; draw(); } }, h('span', {}, name), h('b', {}, amount));
     list.replaceChildren(...answer.output.lines.map(l => line(l.code, books.fund.register.find(p => p.code === l.code)!.name, dollars(BigInt(l.total_cents)))), line('SIGN', 'The page that Corwin signs', ''));
     if (who === 'SIGN') { sheet.replaceChildren(corwin(input)); return; }
@@ -71,10 +72,11 @@ function office(books: Input, live: boolean): HTMLElement {
     sheet.replaceChildren(pages[second ? 1 : 0]!, h('p', { class: 'wg-turn' }, h('button', { type: 'button', 'data-k': 'turn', click: () => { second = !second; draw(); sheet.scrollIntoView({ block: 'start' }); } }, second ? 'Back to part 1' : 'Part 2: the two old payments')));
   };
   const field = (label: string, el: HTMLElement) => h('label', {}, label, el);
-  const print = (all: boolean) => (): void => { const input = morning(books, day, cents(arrived)!, fee), answer = divide(input), pages = all ? [corwin(input), ...answer.output.lines.flatMap(l => paper(letter(input, answer, l.code), books.fund.name))] : [...sheet.children].map(x => x.cloneNode(true) as HTMLElement); document.getElementById('print')!.replaceChildren(...pages); window.print(); };
+  const print = (): void => { const input = morning(books, day, cents(arrived)!, fee), answer = divide(input); document.getElementById('print')!.replaceChildren(corwin(input), ...answer.output.lines.flatMap(l => paper(letter(input, answer, l.code), books.fund.name))); window.print(); };
   const box = h('section', { class: 'wg-office' }, h('h3', {}, 'The morning on which the money leaves'), h('p', {}, "Two things from the bank's page go in. Everybody's page comes out, and each line on it can be done again with a pencil."),
     h('div', { class: 'wg-in' }, field('The money leaves on', h('input', { type: 'date', value: day, 'data-k': 'day', input: e => { day = (e.target as HTMLInputElement).value; draw(); } })), field('This has arrived', h('input', { type: 'text', inputmode: 'decimal', autocomplete: 'off', value: arrived, 'data-k': 'arrived', input: e => { arrived = (e.target as HTMLInputElement).value; draw(); } })), h('label', { class: 'wg-fix' }, h('input', { type: 'checkbox', 'data-k': 'fee', change: e => { fee = (e.target as HTMLInputElement).checked; draw(); } }), h('span', {}, 'The bank has charged 45.50 for the transfers'))),
-    says, live && h('p', { class: 'wg-turn' }, h('button', { type: 'button', click: print(true) }, 'Print everything')), h('div', { class: 'wg-desk' }, list, sheet));
+    says, wonder, live && h('p', { class: 'wg-turn' }, printer), h('div', { class: 'wg-desk' }, list, sheet));
+  printer.addEventListener('click', print);
   draw(); return box;
 }
 

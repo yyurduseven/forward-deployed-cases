@@ -35,6 +35,7 @@
 .wg-office { margin-top: 64px; }
 .wg-in { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; margin: 16px 0; }
 .wg-in label:not(.wg-fix) { display: grid; gap: 4px; color: var(--wg-mute); } .wg-in input:not([type=checkbox]) { width: 12em; font-weight: 600; font-variant-numeric: tabular-nums; } .wg-in .wg-fix { align-items: center; padding: 0; } .wg-in .wg-fix span { color: inherit; }
+.wg-wonder:not(:empty) { border-left: 5px solid var(--wg-one); padding-left: 14px; margin: 10px 0 16px; } .wg-wonder p { margin: 0 0 6px; } .wg button:disabled { opacity: .45; cursor: not-allowed; }
 .wg .wg-says { font-weight: 600; min-height: 1.45em; } .wg-says[data-v="no"] { color: var(--wg-sig); }
 .wg-desk { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 28px; align-items: start; }
 .wg-list button { display: flex; width: 100%; gap: 12px; justify-content: space-between; text-align: left; border: 0; border-top: 1px solid var(--wg-grid); border-radius: 0; background: none; font-weight: 400; padding: 10px 4px 10px 14px; }

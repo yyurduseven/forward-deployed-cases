@@ -49,4 +49,13 @@ export default [
   ['a weekend is a weekend', 'corwin', '=== 6 ? 2 :', '=== 6 ? 0 :'],
   ['the trips are not mentioned', 'corwin', '&& !now.deducted.includes(e)', '&& now.deducted.includes(e)'],
   ['a mistake of the sheet is forgotten', 'sheet', "habits: { rounds: 'if paid' }", 'habits: {}'],
+  // what somebody types on the morning itself
+  ['a hundred times the money, and nobody asks', 'doubts', 'price > 0 && arrived >= MANY * price', 'false'],
+  ['fourteen thousand instead of a million, and nobody asks', 'doubts', 'arrived > 0 && price >= MANY * arrived', 'false'],
+  ['more than the price, and nobody asks', 'doubts', 'else if (more > 0) out.push(', 'else if (more > 1e15) out.push('],
+  ['the holdback is not mentioned', 'doubts', 'else if (more < 0) out.push(', 'else if (more < -1e15) out.push('],
+  ['banks work on Sundays', 'doubts', "['Saturday', 'Sunday']", "['Saturday']"],
+  ['the day and the month the wrong way round', 'doubts', 'if (off > LONG)', 'if (off > 9999)'],
+  ['before and after are swapped', 'doubts', "at > planned ? 'after' : 'before'", "at > planned ? 'before' : 'after'"],
+  ['the week begins on the wrong day', 'days', "['Thursday', 'Friday', 'Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'][((day", "['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'][((day"],
 ] as [string, string, string, string][];

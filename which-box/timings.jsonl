@@ -35,3 +35,4 @@
 {"at":"2026-12-29T18:12:35.820Z","step":8,"event":"resume","note":"writing step nine, the faults go on running"}
 {"at":"2026-12-29T18:12:36.090Z","step":8,"event":"end"}
 {"at":"2026-12-29T18:12:36.349Z","step":9,"event":"start","note":"ship"}
+{"at":"2026-12-29T18:13:28.346Z","step":9,"event":"wait","on":"tests","note":"the faults, and an exam that needs a quiet computer"}

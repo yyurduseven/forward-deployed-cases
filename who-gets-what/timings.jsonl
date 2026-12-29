@@ -23,3 +23,7 @@
 {"at":"2026-12-29T13:34:22.931Z","step":5,"event":"end"}
 {"at":"2026-12-29T13:34:50.739Z","step":6,"event":"start","note":"tests, and tests of the tests"}
 {"at":"2026-12-29T13:39:19.524Z","step":6,"event":"wait","on":"run-once","note":"finished first; then two older examples come before this one"}
+{"at":"2026-12-29T18:13:28.608Z","step":6,"event":"resume","note":"the two examples wait for tests and agents"}
+{"at":"2026-12-29T18:13:32.957Z","step":6,"event":"end"}
+{"at":"2026-12-29T18:13:33.216Z","step":7,"event":"start","note":"break it"}
+{"at":"2026-12-29T18:17:37.896Z","step":7,"event":"wait","on":"the two examples","note":"their exams first"}
