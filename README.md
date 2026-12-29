@@ -11,6 +11,7 @@ Customer problems, worked from the first question to the last hard one. Every ca
 | [Who lands next?](airport/) | The tower of a busy airport with two crossing runways, dead radios and a person who has to say yes. A task that Canva published |
 | [Run it later, run it once](run-once/) | A scheduler for a boarding house of old, sick animals, where a second dose of insulin kills. A task that Eightfold published |
 | [Who gets what?](who-gets-what/) | A fund that has paid eight people wrongly, twice, with a total that was right to the cent. And a real change that went live. A task that AngelList published |
+| [After you. No, after you.](warehouse-robots/) | Twelve robots in one hall, on a map that changes while they drive. Boxes, dead radios, and a push with the hip |
 
 Two more come from real work, done with a team for a company that is not named here. Nothing of that is in this repository. These are the same two problems once more from nothing, with the ten steps and with made-up companies.
 
