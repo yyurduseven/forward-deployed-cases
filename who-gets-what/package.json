@@ -1,0 +1,13 @@
+{
+  "name": "who-gets-what",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts who-gets-what",
+    "divide": "node src/main.ts fund/ledger.json",
+    "second": "python3 -I second/divide.py fund/ledger.json",
+    "page": "node src/page.ts",
+    "test": "node --test \"test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts who-gets-what"
+  }
+}
