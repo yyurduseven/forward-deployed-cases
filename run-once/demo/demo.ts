@@ -22,6 +22,12 @@ function verdict(t: Thing, o: Outcome): 'good' | 'bad' | 'open' {
   return n === 0 ? 'open' : 'bad';
 }
 
+/** What has come of the answer. `cap`: he had had it before somebody asked. */
+export function ending(yes: boolean, cap: boolean, acted: readonly number[]): string {
+  if (yes) return cap ? 'Nothing more is given. One shot.' : 'He did not get it, and the list believes you. A person can be wrong, too.';
+  if (acted.length === (cap ? 1 : 0)) return cap ? 'There is a cap, and you said no. It is too late for another shot, so nothing happens. This time.' : 'It is more than an hour late. Nothing is given now, the list says "missed", and the bell rings.';
+  return cap ? 'That makes two. The list believes the person who has looked.' : `The shot is given now, at ${clock(acted.at(-1)!, false)}. One shot.`;
+}
 function mount(root: HTMLElement) {
   root.classList.add('ro');
   let cut = 9, back = 1, answer: boolean | null = null, drawer = false;
@@ -36,7 +42,7 @@ function mount(root: HTMLElement) {
   function draw() {
     const insulin = THINGS[0]!, off = Math.max(cut, FROM) + BACK[back]! * 60, power = { cut, back: off }, x = (s: number) => `${((s - FROM) / (TO - FROM)) * 100}%`;
     when.textContent = clock(cut);
-    means.textContent = cut <= 0 ? 'before anything has begun' : cut <= insulin.acts ? 'after the start, before the shot' : cut < insulin.says ? 'after the shot, before the machine has said so' : 'when everything is over';
+    means.textContent = cut <= 0 ? 'before anything has begun' : cut <= insulin.acts ? 'after the start, before the shot' : cut <= insulin.says ? 'after the shot, before the machine has said so' : 'when everything is over';
     const mark = (s: number, text: string, k: string) => { const el = h('span', { class: `ro-mark ${k}` }, text); el.style.left = x(s); return el; };
     const gone = h('i', { class: 'ro-gone' }); gone.style.left = x(cut);
     line.replaceChildren(gone, mark(0, 'it begins', 'a'), mark(insulin.acts, 'the shot', 'b'), mark(insulin.says, 'it says "done"', 'c'));
@@ -51,10 +57,10 @@ function mount(root: HTMLElement) {
     const o = ours(insulin, power, answer), open = ours(insulin, power, null), cap = open.acted.length > 0, reply = (yes: boolean) => h('button', { type: 'button', 'data-k': yes ? 'yes' : 'no', 'aria-pressed': String(answer === yes), click: () => { answer = yes; draw(); } }, yes ? 'Yes, he got it' : 'No, he did not');
     ask.replaceChildren(...(open.question
       ? [h('h3', {}, 'It asks'), h('p', {}, open.question), h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), drawer && reply(true), drawer && reply(false)), h('p', { class: 'ro-seen' }, !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
-        answer !== null && h('p', { class: 'ro-end', 'data-v': (answer === cap) ? 'good' : 'bad' }, answer === cap ? (answer ? 'Nothing more is given. One shot.' : `The shot is given now, at ${clock(o.acted.at(-1)!, false)}. One shot.`) : answer ? 'He did not get it, and the list believes you. A person can be wrong, too.' : 'That makes two. The list believes the person who has looked.')]
+        answer !== null && h('p', { class: 'ro-end', 'data-v': answer === cap ? 'good' : 'bad' }, ending(answer, cap, o.acted))]
       : [h('h3', {}, 'Nobody is asked'), h('p', {}, o.bell ? `The bell rings. ${o.bell}.` : o.says === 'done' ? 'The list knows what has happened. Nobody has to get up.' : '')]).filter((c): c is HTMLElement => !!c));
     diary.replaceChildren(...o.diary.map(d => h('li', {}, h('b', {}, clock(d.at)), ` ${d.text}`)));
   }
   draw();
 }
-for (const el of document.querySelectorAll<HTMLElement>('[data-demo="run-once"]')) mount(el);
+if (typeof document !== 'undefined') for (const el of document.querySelectorAll<HTMLElement>('[data-demo="run-once"]')) mount(el);

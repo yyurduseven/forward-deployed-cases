@@ -1,8 +1,10 @@
 // The real program is killed at every place that we can think of. Only the diary of the house is believed.
 import assert from 'node:assert/strict';
-import { chmodSync, existsSync, mkdirSync } from 'node:fs';
-import { cpus, loadavg } from 'node:os';
+import { spawn } from 'node:child_process';
+import { chmodSync, existsSync, mkdirSync, mkdtempSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpus, loadavg, tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 import { mood } from '../world/machine.ts';
 import { RealHouse, daily, nap } from './real.ts';
@@ -82,13 +84,41 @@ test('the disk takes nothing any more: nothing is begun, the scheduler stays, an
   const h = new RealHouse('2027-02-16T12:58:00Z', 60), data = join(h.folder, 'data');
   try {
     await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); const c = h.start(); let left = false; c.on('exit', () => { left = true; }); await h.until(() => existsSync(join(data, 'diary.db-wal'))); await nap(300);
-    chmodSync(data, 0o555); mkdirBlocked(data); await h.until(() => h.now() > Date.parse('2027-02-16T13:01:30Z')); assert.deepEqual(h.diary(), []); assert.equal(left, false);
+    chmodSync(data, 0o555); mkdirBlocked(data); await h.until(() => h.now() > Date.parse('2027-02-16T13:01:30Z')); assert.deepEqual(h.diary(), []); assert.equal(left, false); await h.until(() => h.now() > Date.parse('2027-02-16T13:03:30Z'));
+    const list = await h.list(); assert.notEqual(list.runs[0]?.state, 'working', 'what cannot be written down has not begun'); assert.match(list.bell[0]!.text, /Nobody is at work/);
     chmodSync(data, 0o755); await h.settled(async () => { await h.answerAll(); }); assert.equal(h.diary().length, 1); assert.equal((await h.list()).runs[0]!.state, 'done'); assert.equal(left, false);
   } finally { chmodSync(data, 0o755); h.end(); }
 });
 test('nobody is at work: the list says so, and since when, and it does not stop because somebody has heard it', async () => {
   const h = new RealHouse('2027-02-16T12:59:00Z', 1); await h.tell('add', JSON.stringify(daily('shot', 'dispenser', ['Biscuit', '3']))); assert.deepEqual((await h.list()).bell, []); h.skip(5 * 60_000);
   for (let i = 0; i < 2; i++) { const { bell } = await h.list(); assert.equal(bell.length, 1); assert.match(bell[0]!.text, /Nobody is at work since 7:00 in the morning/); await h.tell('heard'); }
+});
+test('the power goes in the middle of a shot and nobody starts the scheduler again: the bell, and not "working" for ever', async () => {
+  const h = new RealHouse('2027-02-16T12:59:40Z', 60);
+  try { await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.diary().length > 0); h.cut(); h.skip(3600_000); assert.match((await h.list()).bell[0]!.text, /Nobody is at work since (6:59|7:00)/); } finally { h.end(); }
+});
+test('seven o\'clock passes while somebody waits for the pen with a new dose: one shot, not two', async () => {
+  const h = new RealHouse('2027-02-16T12:59:57Z', 1), job = (units: string) => daily('shot', 'dispenser', ['Biscuit', units]);
+  try {
+    await h.add(job('3')); const pen = new DatabaseSync(join(h.folder, 'data', 'diary.db')); h.start(); await nap(800); pen.exec('BEGIN IMMEDIATE'); const change = h.tell('change', 'shot', JSON.stringify(job('4')));
+    await h.until(() => h.now() > Date.parse('2027-02-16T13:00:01Z')); await nap(500); pen.exec('COMMIT'); assert.equal((await change).code, 0); await nap(13_000); assert.equal(h.diary().length, 1, JSON.stringify(h.diary())); assert.equal((await h.list()).runs.length, 1);
+  } finally { h.end(); }
+});
+test('the shell is told until when: if its clock is far ahead, no insulin, but the invoice, which is never too late', async () => {
+  const bin = mkdtempSync(join(tmpdir(), 'wrenfield-bin-')); writeFileSync(join(bin, 'date'), '#!/bin/sh\necho 4102444800\n', { mode: 0o755 }); const h = new RealHouse('2027-02-16T12:59:50Z', 60); h.path = `${bin}:${process.env['PATH']}`;
+  try { await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); await h.add(daily('bill', 'invoice', ['Harlan', '640'])); h.start(); await h.until(() => h.diary().length > 0); await nap(2000); assert.deepEqual(h.diary().map(d => d.machine), ['invoice']); assert.equal(h.diary()[0]!.key, 'bill 2027-02-16T13:00:00Z', 'a key for this month, not for all of them'); } finally { h.end(); }
+});
+test('a computer without `ps`: we cannot look, so we wait. One bowl, one shot, no question', async () => {
+  const bin = mkdtempSync(join(tmpdir(), 'wrenfield-bin-')); for (const p of ['/bin/ln', '/bin/date', '/bin/mv']) symlinkSync(p, join(bin, p.split('/').at(-1)!)); const h = new RealHouse('2027-02-16T12:59:40Z', 60); h.path = bin;
+  try { await h.add(daily('bowl', 'feeder', ['Clover', '400'])); await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.attempts().filter(a => h.mark(a, 'pid')).length === 2); h.kill(); h.start(); await h.settled(); assert.equal(h.diary().length, 2); assert.deepEqual((await h.list()).questions, []); } finally { h.end(); }
+});
+test('the bowl went down while the scheduler was away: the time of the exit code counts, not the time at which we saw it', async () => {
+  const h = new RealHouse('2027-02-16T12:28:00Z', 600);
+  try { await h.add(daily('bowl', 'feeder', ['Biscuit', '140'], '06:30')); await h.add(daily('shot', 'dispenser', ['Biscuit', '3'], '07:00', { care: { after: 'bowl' } })); h.start(); await h.until(() => h.diary().length > 0); h.kill(); await h.until(() => h.now() > Date.parse('2027-02-16T13:10:00Z')); h.start(); await h.settled(); assert.deepEqual(h.diary().map(d => d.machine), ['feeder', 'dispenser']); assert.ok(Date.parse(h.diary()[1]!.at) < Date.parse('2027-02-16T13:35:00Z'), h.diary()[1]!.at); } finally { h.end(); }
+});
+test('the bell by the bed is a program of its own, and rings when the scheduler is dead', async () => {
+  const h = new RealHouse('2027-02-16T12:59:00Z', 1); await h.tell('add', JSON.stringify(daily('shot', 'dispenser', ['Biscuit', '3']))); h.skip(10 * 60_000); let out = ''; const b = spawn(process.execPath, [join(import.meta.dirname, '..', 'src', 'bell.ts'), '1'], { env: h.env, stdio: ['ignore', 'pipe', 'ignore'] }); b.stdout.on('data', d => { out += String(d); });
+  try { await h.until(() => out.length > 0, 15_000); assert.match(out, /^\x07Nobody is at work since 7:00/); } finally { b.kill('SIGKILL'); }
 });
 /** The folder for attempts does not exist yet, and cannot be made. */
 function mkdirBlocked(data: string): void { assert.throws(() => mkdirSync(join(data, 'attempts'))); }

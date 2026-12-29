@@ -26,7 +26,7 @@ What is left: the list only says it to somebody who asks. The bell by the bed ha
 
 ## What held
 
-- **Five weeks away.** 951 times had come. It did 13 things: each lamp and door once, the way it should be now, two rounds of invoices, the water of the last six hours. Not a single shot, no text about a supper in January.
+- **Five weeks away.** 951 times had come. It did 13 things: each lamp and door once, the way it should be now, two rounds of invoices, the water of the last six hours. Not a single shot, and no bowl.
 - **Twelve shots in the same second, and the power goes in the middle.** Twelve questions, each with its own name. That is a lot for one Dale. But every one of them is a real "nobody knows".
 - **Somebody kills only the shell.** The machine goes on and gives the shot, and nobody is there to write down its answer. It asks.
 - **A year.** 9,896 times in the diary. A round of the loop takes 0.02 milliseconds, a command 0.13 seconds.

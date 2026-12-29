@@ -4,7 +4,7 @@ import type { Fact, House } from '../src/brain.ts';
 
 export const ZONE = 'America/Chicago', SEVEN = Date.parse('2027-02-16T13:00:00Z');
 export interface Thing { id: string; name: string; what: string; job: House; /** Seconds after the start: when it really acts, and when it says so. */ acts: number; says: number }
-const thing = (id: string, name: string, what: string, machine: string, args: string[], acts: number, says: number): Thing => ({ id, name, what, acts, says, job: { id, machine, args, when: { every: 'day', at: '07:00' }, ...(machine === 'dispenser' ? { animal: args[0]! } : {}) } });
+const thing = (id: string, name: string, what: string, machine: string, args: string[], acts: number, says: number): Thing => ({ id, name, what, acts, says, job: { id, machine, args, when: { every: 'day', at: '07:00' }, ...(machine === 'dispenser' ? { care: { animal: args[0]! } } : {}) } });
 export const THINGS: readonly Thing[] = [
   thing('insulin', 'Insulin for Biscuit', 'shot', 'dispenser', ['Biscuit', '3'], 6, 30),
   thing('bowl', 'Breakfast for Clover', 'portion', 'feeder', ['Clover', '400'], 14, 19),

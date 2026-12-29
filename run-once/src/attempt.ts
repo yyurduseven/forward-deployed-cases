@@ -1,6 +1,6 @@
 // One attempt with one machine: how it is started, and what can be found out about it later, also by a scheduler that was not there.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, statSync, symlinkSync } from 'node:fs';
 import { uptime } from 'node:os';
 import { join } from 'node:path';
 
@@ -49,11 +49,15 @@ export class Attempt {
   private isIt(pid: number, words: string[]): boolean {
     if (!alive(pid)) { this.seen.delete(pid); return false; }
     if (this.seen.has(pid)) return true;
-    try { const line = execFileSync('ps', ['-ww', '-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }); if (!words.every(w => line.includes(w))) return false; this.seen.add(pid); return true; } catch { return false; }
+    let line: string;
+    // `ps` ends with 1 if there is no such process. Any other trouble with `ps` says nothing about the machine, and then we take it for alive: waiting is safe, a second start is not.
+    try { line = execFileSync('ps', ['-ww', '-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }); } catch (e) { return (e as { status?: number }).status !== 1; }
+    if (!words.every(w => line.includes(w))) return false; this.seen.add(pid); return true;
   }
   /** The shell has died before it could write down the number. Then the machine may still be there, without a name tag. */
-  private search(): number | null {
-    try { const line = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').find(l => !l.includes(this.dir) && this.marks.every(m => l.includes(m))); return line ? Number(line.trim().split(/\s/)[0]) : null; } catch { return null; }
+  private search(): number | 'cannot look' | null {
+    let all: string; try { all = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }); } catch { return 'cannot look'; }
+    const line = all.split('\n').find(l => !l.includes(this.dir) && this.marks.every(m => l.includes(m))); return line ? Number(line.trim().split(/\s/)[0]) : null;
   }
   /** What the shell has written at its end, if it came to that. */
   private code(): number | 'never' | 'nobody knows' | null {
@@ -74,8 +78,11 @@ export class Attempt {
     if (this.isIt(shell, [this.dir])) return null;
     const last = this.code(); if (last !== null) return last; // it has ended while we were looking
     const pid = this.pid() ?? this.search();
+    if (pid === 'cannot look') return Date.now() - statSync(this.dir).mtimeMs < 180_000 ? null : 'nobody knows'; // no machine works for longer than three minutes
     return pid !== null && this.isIt(pid, this.marks) ? null : 'nobody knows';
   }
+  /** How many real milliseconds ago the exit code was written. */
+  ago(): number { try { return Math.max(0, Date.now() - statSync(join(this.dir, 'code')).mtimeMs); } catch { return 0; } }
   /** Ends it: before it begins if that is still possible, otherwise with the signal that nobody can ignore. What came of it, `look` will say. */
   halt(): void { if (!this.void()) this.stop(); }
   private stop(): void {

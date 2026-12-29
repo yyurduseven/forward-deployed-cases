@@ -23,7 +23,8 @@ export class RealHouse {
   now(): number { return this.from + (this.realFrom === null ? 0 : (Date.now() - this.realFrom) * this.speed) + this.skipped; }
   /** Hours go by in no time. Only while nobody is running. */
   skip(ms: number): void { this.skipped += ms; }
-  get env(): NodeJS.ProcessEnv { return { ...process.env, HOUSE_DATA: join(this.folder, 'data'), HOUSE_DIARY: join(this.folder, 'diary.jsonl'), HOUSE_ZONE: ZONE, HOUSE_SEED: this.seed, HOUSE_CLOCK: `${new Date(this.from + this.skipped).toISOString()}|${this.realFrom ?? Date.now()}|${this.realFrom === null ? 0.0001 : this.speed}`, HOUSE_HANDS: join(import.meta.dirname, '..', 'world', 'hands') }; }
+  /** Another PATH for this house. */ path: string | undefined = process.env['PATH'];
+  get env(): NodeJS.ProcessEnv { return { ...process.env, PATH: this.path, HOUSE_DATA: join(this.folder, 'data'), HOUSE_DIARY: join(this.folder, 'diary.jsonl'), HOUSE_ZONE: ZONE, HOUSE_SEED: this.seed, HOUSE_CLOCK: `${new Date(this.from + this.skipped).toISOString()}|${this.realFrom ?? Date.now()}|${this.realFrom === null ? 0.0001 : this.speed}`, HOUSE_HANDS: join(import.meta.dirname, '..', 'world', 'hands') }; }
   tell(...words: string[]): Promise<{ code: number; says: Record<string, unknown> }> { return new Promise(done => execFile(process.execPath, [SCHEDULER, ...words], { env: this.env, maxBuffer: 1 << 26, timeout: 20_000, killSignal: 'SIGKILL' }, (e, out) => { let says = {}; try { says = JSON.parse(out) as object; } catch { /* nothing */ } done({ code: e ? Number(e.code) : 0, says: says as Record<string, unknown> }); })); }
   async add(job: House): Promise<void> { const r = await this.tell('add', JSON.stringify(job)); if (r.code !== 0) throw new Error(JSON.stringify(r)); this.jobs.push({ job, added: this.now(), canceled: null }); }
   async list(): Promise<List> { return (await this.tell('list')).says as unknown as List; }

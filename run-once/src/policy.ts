@@ -1,5 +1,6 @@
 // What the people of the house have decided in advance, for each machine. world/rules.md, and Mags.
-const MIN = 60_000, HOUR = 60 * MIN;
+const MIN = 60_000;
+export const HOUR = 60 * MIN;
 
 export interface Policy {
   /** Worth doing for so long after its time. The limit is for the act, `margin` is what the machine needs until then. */

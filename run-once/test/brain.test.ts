@@ -16,9 +16,9 @@ function house(...jobs: House[]) {
   for (const job of jobs) put(-24 * 60 + 30, { fact: 'added', job });
   /** Writes down what has come, and says what else is to do. */
   const todo = (at: number, awake = 0): Exclude<Doing, { do: 'write down' }>[] => { for (const d of b.come(ms(at))) put(at, { fact: 'came', job: d.job, for: d.for, paper: d.paper }); return b.todo(ms(at), () => awake * MIN).filter(d => d.do !== 'write down'); };
-  const starts = (at: number): string[] => todo(at).flatMap(d => (d.do === 'start' ? [d.run.job.job.id] : []));
-  const run = (id: string, at = 0) => b.runs.find(r => r.job.job.id === id && r.for === ms(at))!;
-  const begin = (id: string, at: number, due = 0): number => { assert.ok(starts(at).includes(id), `${id} may start at ${at}`); const r = run(id, due); return put(at, { fact: 'begun', job: r.job.n, for: r.for, until: 0, boot: 0 }); };
+  const starts = (at: number): string[] => todo(at).flatMap(d => (d.do === 'start' ? [d.run.what.id] : []));
+  const run = (id: string, at = 0) => b.runs.find(r => r.what.id === id && r.for === ms(at))!;
+  const begin = (id: string, at: number, due = 0): number => { assert.ok(starts(at).includes(id), `${id} may start at ${at}`); const r = run(id, due); return put(at, { fact: 'begun', job: r.kept.n, for: r.for, until: 0, boot: 0 }); };
   const end = (t: number, at: number, code: number | 'never' | 'nobody knows') => put(at, { fact: 'ended', try: t, code });
   const state = (id: string, at: number, due = 0) => b.state(run(id, due), ms(at));
   return { b, put, todo, starts, run, begin, end, state, ms, bell: (at: number) => b.bell(ms(at)).map(x => x.text), question: (id: string, at: number) => b.question(run(id), ms(at)) };
@@ -55,7 +55,7 @@ test('a machine says "I did not do it": another try after ten seconds, later mor
 test('a lamp: only the newest time counts, whichever job it belongs to, and on paper 2:50 is after 2:10', () => {
   const h = house(daily('on', 'lamp', ['pen-2', 'on'], '05:00'), daily('off', 'lamp', ['pen-2', 'off'], '06:00'), daily('other', 'lamp', ['pen-3', 'on'], '05:30')); assert.deepEqual(h.starts(0).sort(), ['off', 'other']); assert.equal(h.b.state(h.run('on', -120), h.ms(0)), 'missed');
   const b = new Brain(Z), jobs = [daily('off', 'lamp', ['p', 'off'], '02:50'), daily('on', 'lamp', ['p', 'on'], '02:10')], at = Date.parse('2027-03-14T08:00:30Z'); jobs.forEach((job, i) => b.read(i + 1, { at: at - 3600_000, fact: 'added', job })); b.come(at).forEach((d, i) => b.read(i + 3, { at, fact: 'came', job: d.job, for: d.for, paper: d.paper }));
-  assert.deepEqual(b.todo(at, () => 0).flatMap(d => (d.do === 'start' ? [d.run.job.job.id] : [])), ['off']);
+  assert.deepEqual(b.todo(at, () => 0).flatMap(d => (d.do === 'start' ? [d.run.what.id] : [])), ['off']);
 });
 test('a door: the old machine is stopped first, and only then the new one starts', () => {
   const h = house(daily('open', 'door', ['yard', 'open'], '06:59'), daily('close', 'door', ['yard', 'close'])), t = h.begin('open', -1, -1); assert.deepEqual(h.todo(0).map(d => d.do), ['stop']); h.end(t, 0.1, 137); assert.deepEqual(h.starts(0.1), ['close']); assert.equal(h.b.state(h.run('open', -1), h.ms(1)), 'unsure');
@@ -68,7 +68,7 @@ test('canceled: nothing new begins, what came stays on the list', () => {
 
 // ---- what is in no rule of the house, only in what Mags said
 
-const bowl = daily('bowl', 'feeder', ['Biscuit', '140'], '06:30'), fed = () => house(bowl, shot({ after: 'bowl' }));
+const bowl = daily('bowl', 'feeder', ['Biscuit', '140'], '06:30'), fed = () => house(bowl, shot({ care: { after: 'bowl' } }));
 test('no shot on an empty stomach, and the bell rings', () => { const h = fed(); h.end(h.begin('bowl', -30, -30), -29, 4); assert.ok(!h.starts(2).includes('shot')); assert.match(h.bell(2).join(), /held back/); assert.equal(h.state('shot', 60), 'missed'); });
 test('a good day: bowl at 6:30, shot at 7:00', () => { const h = fed(); h.end(h.begin('bowl', -30, -30), -29.6, 0); assert.deepEqual(h.starts(0), ['shot']); assert.deepEqual(h.bell(2), []); });
 test('the bowl comes at 7:25: the shot waits until it has settled, 7:54. The bowl comes at 7:45: too late', () => {
@@ -76,7 +76,7 @@ test('the bowl comes at 7:25: the shot waits until it has settled, 7:54. The bow
   const g = fed(), u = g.begin('bowl', 44.8, -30); g.end(u, 45, 0); for (let at = 45; at < 80; at++) assert.deepEqual(g.starts(at), []); assert.equal(g.state('shot', 60), 'missed');
 });
 test('the bowl of yesterday does not count, and a bowl that somebody filled by hand does', () => {
-  const h = house(daily('bowl', 'feeder', ['Biscuit', '140'], '18:30'), shot({ after: 'bowl' })); h.todo(-12 * 60 - 29); const r = h.b.runs[0]; if (r) h.put(-12 * 60 - 28, { fact: 'by-hand', job: r.job.n, for: r.for, who: 'Mags', twice: false }); for (const at of [0, 5, 30]) assert.deepEqual(h.starts(at), []);
+  const h = house(daily('bowl', 'feeder', ['Biscuit', '140'], '18:30'), shot({ care: { after: 'bowl' } })); h.todo(-12 * 60 - 29); const r = h.b.runs[0]; if (r) h.put(-12 * 60 - 28, { fact: 'by-hand', job: r.kept.n, for: r.for, who: 'Mags', twice: false }); for (const at of [0, 5, 30]) assert.deepEqual(h.starts(at), []);
   const g = fed(); g.todo(-30); g.put(-28, { fact: 'by-hand', job: 1, for: g.ms(-30), who: 'Mags', twice: false }); assert.deepEqual(g.starts(2), ['shot']);
 });
 test('given by hand: this one is left out, and only this one', () => { const h = house(shot()); h.put(-15, { fact: 'came', job: 1, for: h.ms(0), paper: '2027-02-16T07:00' }); h.put(-15, { fact: 'by-hand', job: 1, for: h.ms(0), who: 'Mags', twice: false }); assert.deepEqual(h.todo(0), []); assert.equal(h.state('shot', 1), 'done'); assert.deepEqual(h.starts(24 * 60), ['shot']); });
@@ -85,12 +85,12 @@ test('given by hand while the machine is at it: it is stopped, "may have had two
   assert.equal(h.state('shot', 1), 'unsure'); assert.equal(h.question('shot', 1), null); assert.match(h.b.note(h.run('shot'), h.ms(1))!, /may have had two/); assert.match(h.bell(1)[0]!, /syrup/i); assert.deepEqual(h.todo(2), []);
 });
 test('no text at night: it waits until eight, and the quiet hours do not count', () => {
-  const h = house(daily('text', 'text', ['Odette', 'ate all her supper'], '19:30', { quiet: ['21:00', '08:00'] })), due = 12.5 * 60 - 24 * 60; assert.deepEqual(h.starts(due), ['text']); assert.deepEqual(h.starts(-5 * 60), [], 'two in the morning'); assert.deepEqual(h.starts(59), []); assert.deepEqual(h.starts(60), ['text']); assert.deepEqual(h.starts(11 * 60), ['text']); assert.deepEqual(h.starts(12 * 60), []);
+  const h = house(daily('text', 'text', ['Odette', 'ate all her supper'], '19:30', { care: { quiet: ['21:00', '08:00'] } })), due = 12.5 * 60 - 24 * 60; assert.deepEqual(h.starts(due), ['text']); assert.deepEqual(h.starts(-5 * 60), [], 'two in the morning'); assert.deepEqual(h.starts(59), []); assert.deepEqual(h.starts(60), ['text']); assert.deepEqual(h.starts(11 * 60), ['text']); assert.deepEqual(h.starts(12 * 60), []);
 });
 test('good-bye: everything stops, no bell, and an open question is closed without a tick', () => { const h = house(shot()), t = h.begin('shot', 0); h.end(t, 4, 'nobody knows'); h.put(5, { fact: 'canceled', job: 1, by: 'gone' }); assert.equal(h.question('shot', 5), null); assert.deepEqual(h.bell(5), []); assert.equal(h.state('shot', 5), 'unsure'); });
 test('a new dose: what has come is finished in the old way, the new one begins with the next time', () => {
-  const h = house(shot()); h.todo(0); h.put(0.01, { fact: 'canceled', job: 1, by: 'change' }); h.put(0.01, { fact: 'added', job: { ...shot(), args: ['Biscuit', '4'] } });
-  const now = h.todo(0.02).flatMap(d => (d.do === 'start' ? [d.run.job.job.args[1]] : [])); assert.deepEqual(now, ['3']); const t = h.put(0.02, { fact: 'begun', job: 1, for: h.ms(0), until: 0, boot: 0 }); h.end(t, 1, 0); assert.deepEqual(h.todo(24 * 60).flatMap(d => (d.do === 'start' ? [d.run.job.job.args[1]] : [])), ['4']);
+  const h = house(shot()); h.todo(0); h.put(0.01, { fact: 'changed', job: 1, to: { ...shot(), args: ['Biscuit', '4'] }, upTo: h.ms(0.01), keep: null }); const doses = (at: number) => h.todo(at).flatMap(d => (d.do === 'start' ? [d.run.what.args[1]] : []));
+  assert.deepEqual(doses(0.02), ['3']); const t = h.put(0.02, { fact: 'begun', job: 1, for: h.ms(0), until: 0, boot: 0 }); h.end(t, 1, 0); assert.deepEqual(doses(24 * 60), ['4']);
 });
 test('the bell: for a door that is open at eleven at night, not at nine, not for food, not for a lamp, and not after somebody has heard it', () => {
   const h = house(daily('close', 'door', ['yard', 'close'], '20:00'), daily('bowl', 'feeder', ['Clover', '1'], '20:00'), daily('lamp', 'lamp', ['pen', 'on'], '20:00')); const eight = 13 * 60 - 24 * 60; h.todo(eight);

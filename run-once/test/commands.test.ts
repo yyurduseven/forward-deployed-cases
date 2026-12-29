@@ -1,9 +1,12 @@
 // The words on the command line: the contract of the house, and the four commands for Mags. Real processes.
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readlinkSync } from 'node:fs';
 import { join } from 'node:path';
 import test from 'node:test';
+import { ending } from '../demo/demo.ts';
 import { THINGS, afterward, before, ours } from '../demo/morning.ts';
+import { bootTime } from '../src/attempt.ts';
+import { Book } from '../src/book.ts';
 import { RealHouse, daily, nap } from './real.ts';
 
 const quiet = (from = '2027-02-16T12:00:00Z', speed = 1) => new RealHouse(from, speed), ok = { code: 0, says: { ok: true } };
@@ -15,7 +18,7 @@ test('add: kept as it is, with every extra field; the same again is fine, anothe
 });
 test('add: what makes no sense is refused with a reason', async () => {
   const h = quiet(), good = daily('ok', 'lamp', ['p', 'on']);
-  await Promise.all(['', 'no json', '[]', 'null', '"x"', ...[{ id: 'Big' }, { id: '' }, { id: 'a'.repeat(41) }, { id: 'a b' }, { machine: 'nothing' }, { machine: '../clock' }, { args: 'p' }, { args: [1] }, { args: undefined }, { when: { every: 'day' } }, { when: { on: '2027-02-15', at: '07:00' } }, { when: { on: '2027-02-16', at: '06:00' } }, { animal: 3 }, { quiet: ['9'] }, { after: 'nobody' }].map(x => JSON.stringify({ ...good, ...x }))].map(async text => { const r = await h.tell('add', text); assert.equal(r.code, 1, text); assert.equal(typeof r.says['error'], 'string'); }));
+  await Promise.all(['', 'no json', '[]', 'null', '"x"', ...[{ id: 'Big' }, { id: '' }, { id: 'a'.repeat(41) }, { id: 'a b' }, { machine: 'nothing' }, { machine: '../clock' }, { args: 'p' }, { args: [1] }, { args: undefined }, { when: { every: 'day' } }, { when: { on: '2027-02-15', at: '07:00' } }, { when: { on: '2027-02-16', at: '06:00' } }, { care: { animal: 3 } }, { care: { quiet: ['21:00', '08:00'] } }, { care: { after: 'nobody' } }, { care: { colour: 'red' } }, { care: 'much' }].map(x => JSON.stringify({ ...good, ...x }))].map(async text => { const r = await h.tell('add', text); assert.equal(r.code, 1, text); assert.equal(typeof r.says['error'], 'string'); }));
   assert.deepEqual((await h.list()).jobs, []); assert.equal((await h.tell('dance')).code, 1); assert.equal((await h.tell()).code, 1);
 });
 test('cancel: gone at once, the name is free, and there is nothing to cancel twice', async () => { const h = quiet(); await h.tell('add', JSON.stringify(daily('a', 'lamp', ['p', 'on']))); assert.deepEqual(await h.tell('cancel', 'a'), ok); assert.deepEqual((await h.list()).jobs, []); await refused(h, 'cancel', 'a'); await refused(h, 'cancel', 'never-seen'); assert.deepEqual(await h.tell('add', JSON.stringify(daily('a', 'lamp', ['p', 'off']))), ok); });
@@ -48,9 +51,9 @@ test('hand, a minute too late: no green tick, the bell, and what to do', async (
   } finally { h.end(); }
 });
 test('change: another dose in one move, and gone: everything for Pepper, also the text that only has his name in it', async () => {
-  const h = quiet(); for (const j of [daily('shot', 'dispenser', ['Pepper', '3'], '07:00', { animal: 'Pepper' }), daily('text', 'text', ['Odette', 'Pepper had a good night.'], '09:00'), daily('peppermint', 'text', ['Teddy', 'Peppermint is fine'], '09:00'), daily('biscuit', 'dispenser', ['Biscuit', '1'])]) await h.tell('add', JSON.stringify(j));
-  assert.deepEqual(await h.tell('change', 'shot', JSON.stringify(daily('shot', 'dispenser', ['Pepper', '4'], '07:00', { animal: 'Pepper' }))), ok); assert.deepEqual((await h.list()).jobs.find(j => j.id === 'shot')!.args, ['Pepper', '4']); await refused(h, 'change', 'shot', JSON.stringify(daily('other', 'dispenser', ['Pepper', '4']))); await refused(h, 'change', 'nobody', JSON.stringify(daily('nobody', 'dispenser', ['Pepper', '4'])));
-  assert.deepEqual(await h.tell('gone', 'pepper'), { code: 0, says: { ok: true, stopped: ['text', 'shot'] } }); assert.deepEqual((await h.list()).jobs.map(j => j.id), ['peppermint', 'biscuit']); await refused(h, 'gone', 'Pepper');
+  const h = quiet(); for (const j of [daily('shot', 'dispenser', ['Pepper', '3'], '07:00', { care: { animal: 'Pepper' } }), daily('text', 'text', ['Odette', 'Pepper had a good night.'], '09:00'), daily('peppermint', 'text', ['Teddy', 'Peppermint is fine'], '09:00'), daily('biscuit', 'dispenser', ['Biscuit', '1'])]) await h.tell('add', JSON.stringify(j));
+  assert.deepEqual(await h.tell('change', 'shot', JSON.stringify(daily('shot', 'dispenser', ['Pepper', '4'], '07:00', { care: { animal: 'Pepper' } }))), { code: 0, says: { ok: true, next: '2027-02-16T13:00:00Z' } }); assert.deepEqual((await h.list()).jobs.find(j => j.id === 'shot')!.args, ['Pepper', '4']); await refused(h, 'change', 'shot', JSON.stringify(daily('other', 'dispenser', ['Pepper', '4']))); await refused(h, 'change', 'nobody', JSON.stringify(daily('nobody', 'dispenser', ['Pepper', '4'])));
+  assert.deepEqual(await h.tell('gone', 'pepper'), { code: 0, says: { ok: true, stopped: ['shot', 'text'] } }); assert.deepEqual((await h.list()).jobs.map(j => j.id), ['peppermint', 'biscuit']); await refused(h, 'gone', 'Pepper');
 });
 test('canceled while nobody was running: what had come by then is on the list as missed', async () => {
   const h = quiet('2027-02-16T12:59:00Z', 1); await h.tell('add', JSON.stringify(daily('shot', 'dispenser', ['Biscuit', '3']))); h.skip(3600_000); assert.deepEqual(await h.tell('cancel', 'shot'), ok); assert.deepEqual((await h.list()).runs, [{ job: 'shot', for: '2027-02-16T13:00:00Z', state: 'missed' }]);
@@ -67,4 +70,20 @@ test('the screen: drag the cut through every second. Ours never gives two shots,
     if (t === shot) { assert.ok(o.acted.every(a => a <= 3600), at); if (afterward(t!, { cut, back: cut + back }).acted.length > 1) twice++; const b = before(t!, { cut, back: cut + back }); if (b.says === 'done' && b.acted.length === 0) lies++; }
   }
   assert.ok(twice > 0 && lies > 0, 'and the other two ways do both');
+});
+test('the screen, with an answer: what it says at the end is what the table shows', () => {
+  const t = THINGS[0]!; let seen = 0;
+  for (let cut = -10; cut <= 40; cut++) for (const back of [60, 240, 1800, 3300, 3900, 10800]) for (const yes of [true, false]) {
+    const power = { cut, back: cut + back }, asked = ours(t, power, null); if (!asked.question) continue; seen++;
+    const o = ours(t, power, yes), cap = asked.acted.length > 0, words = ending(yes, cap, o.acted), at = `cut ${cut}, back ${back}, ${yes}: ${words}`; assert.ok(!/NaN/.test(words), at);
+    if (/One shot/.test(words)) assert.equal(o.acted.length, 1, at); if (/That makes two/.test(words)) assert.equal(o.acted.length, 2, at); if (/Nothing is given now/.test(words)) { assert.equal(o.acted.length, 0, at); assert.equal(o.says, 'missed', at); assert.ok(o.bell, at); }
+  }
+  assert.ok(seen > 100);
+});
+test('written down, not begun, and canceled: the program itself takes the claim', async () => {
+  for (const words of [['cancel', 'shot'], ['hand', 'shot', 'Mags'], ['gone', 'Biscuit']]) {
+    const h = quiet('2027-02-16T12:59:00Z'), data = join(h.folder, 'data'); await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.skip(2 * 60_000);
+    const book = new Book(data, 'America/Chicago', () => h.now()); book.write((brain, put, at) => { for (const c of brain.come(at)) put({ at, fact: 'came', job: c.job, for: c.for, paper: c.paper }); }); const [b] = book.begin([{ job: 1, for: Date.parse('2027-02-16T13:00:00Z') }], bootTime()); assert.ok(b);
+    assert.equal((await h.tell(...words)).code, 0); assert.equal(readlinkSync(join(data, 'attempts', String(b.n), 'claim')), 'void', words[0]);
+  }
 });
