@@ -39,3 +39,4 @@
 {"at":"2026-12-29T19:21:05.448Z","step":9,"event":"note","note":"the change is live and measured again on the live site"}
 {"at":"2026-12-29T19:27:58.600Z","step":9,"event":"note","note":"the other six of the reader's eight places are live, too, with the reader's own checks"}
 {"at":"2026-12-29T19:28:04.491Z","step":9,"event":"wait","on":"tests","note":"105 faults"}
+{"at":"2026-12-29T19:52:12.932Z","step":9,"event":"resume","note":"105 of 105 caught, after one that was no fault"}
