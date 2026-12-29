@@ -65,6 +65,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['a new dose forgets what came', 'wishes', 'k = named(pen, id); writeDown(pen);\n  const job', 'k = named(pen, id);\n  const job'],
   ['good-bye forgets a question about a job that was canceled', 'wishes', '(k.canceled ? busy(pen, k) : inUse(pen, k))', '!k.canceled && inUse(pen, k)'],
   ['two people by hand, and a green tick', 'wishes', "twice = run.hand !== null || state === 'done'", "twice = state === 'done'"],
+  ['the question promises a shot that comes no more', 'brain', 'again = this.wanted(run) && now <= this.lastStart(run);', 'again = true;'],
   ['"by-hand" is only a "no"', 'wishes', "if (word === 'by-hand') put(", "if (word === 'nothing') put("],
   ['what has not begun is not taken back', 'wishes', 'if (t.ended === null && takeBack(t, run))', 'if (false)'],
   ['nobody takes the claim', 'schedule', 'takeBack: (t, run) => attempt(t, run).void()', 'takeBack: () => false'],

@@ -2,6 +2,8 @@
 
 You can try it above. Drag the second in which the power goes. The part that decides is the one of the real program. The machines and the disk are played, and nothing is sent anywhere.
 
+Before it went out, we looked at the screen once more, with our own eyes and not with a test. An hour and five minutes after the shot, the question still said: "If you say no, the machine gives it right away." It would not have. It was too late, and the program knew that. Only its words did not. That sentence was in the real program, not in the played one. Now the question says what a "no" does at this minute, and a test holds it to that.
+
 The real one runs on any computer with Node 24 and a shell:
 
 ```sh

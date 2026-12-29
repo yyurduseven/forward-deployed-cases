@@ -24,7 +24,7 @@ Before we believed the zero after that, we told the brain to give insulin again 
 
 ## Testing the tests
 
-Fifty deliberate faults at first, 69 at the end. This is where most of the time went, and not in a good way.
+Fifty deliberate faults at first, 70 at the end. This is where most of the time went, and not in a good way.
 
 **One of the faults never ended.** "A time that has just come comes again" makes the list go round for ever. Our tool cut off the test after a minute, but not the program that the test had started. It ran for almost six hours, on five processors, and we did not notice. Somebody else did. The dashed line above has these six hours in it, because a stopwatch that leaves out the embarrassing part is no stopwatch. Now every test has its own group of processes and a limit, and at the end the whole group is stopped. The tool has a test for exactly that.
 

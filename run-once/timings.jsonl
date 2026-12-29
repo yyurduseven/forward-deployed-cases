@@ -39,3 +39,5 @@
 {"at":"2026-12-29T11:46:40.553Z","step":8,"event":"resume","note":"twelve findings, and the added part breaks in the lethal direction"}
 {"at":"2026-12-29T12:16:40.801Z","step":8,"event":"wait","on":"mutants","note":"a complete round for the record"}
 {"at":"2026-12-29T12:51:28.142Z","step":8,"event":"resume","note":"the round is complete"}
+{"at":"2026-12-29T13:03:02.933Z","step":8,"event":"end"}
+{"at":"2026-12-29T13:03:03.504Z","step":9,"event":"start","note":"the screen, the readme, the page about shipping"}

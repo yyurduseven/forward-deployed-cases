@@ -73,10 +73,10 @@ test('the screen: drag the cut through every second. Ours never gives two shots,
 });
 test('the screen, with an answer: what it says at the end is what the table shows', () => {
   const t = THINGS[0]!; let seen = 0;
-  for (let cut = -10; cut <= 40; cut++) for (const back of [60, 240, 1800, 3300, 3900, 10800]) for (const yes of [true, false]) {
+  for (let cut = -10; cut <= 40; cut++) for (const back of [60, 240, 1800, 3300, 3900, 10800]) for (const answer of ['yes', 'no', 'by-hand'] as const) {
     const power = { cut, back: cut + back }, asked = ours(t, power, null); if (!asked.question) continue; seen++;
-    const o = ours(t, power, yes), cap = asked.acted.length > 0, words = ending(yes, cap, o.acted), at = `cut ${cut}, back ${back}, ${yes}: ${words}`; assert.ok(!/NaN/.test(words), at);
-    if (/One shot/.test(words)) assert.equal(o.acted.length, 1, at); if (/That makes two/.test(words)) assert.equal(o.acted.length, 2, at); if (/Nothing is given now/.test(words)) { assert.equal(o.acted.length, 0, at); assert.equal(o.says, 'missed', at); assert.ok(o.bell, at); }
+    const o = ours(t, power, answer), cap = asked.acted.length > 0, words = ending(answer, cap, o.acted), at = `cut ${cut}, back ${back}, ${answer}: ${words}`; if (answer === 'no') assert.equal(/gives it right away/.test(asked.question), o.acted.length > asked.acted.length, `the question says what a no does: ${at}`); assert.ok(!/NaN/.test(words), at);
+    if (/One shot/.test(words)) assert.equal(o.acted.length, 1, at); if (/makes two/.test(words)) assert.equal(o.acted.length, 2, at); if (/Nothing is given now/.test(words)) { assert.equal(o.acted.length, 0, at); assert.equal(o.says, 'missed', at); assert.ok(o.bell, at); }
   }
   assert.ok(seen > 100);
 });

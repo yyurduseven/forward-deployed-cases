@@ -29,12 +29,13 @@ export function before(t: Thing, { cut, back }: Power): Outcome {
   return { acted: cut > t.acts ? [t.acts] : [], says: 'done' };
 }
 
-export function ours(t: Thing, { cut, back }: Power, answer: boolean | null): Ours {
+export type Answer = 'yes' | 'no' | 'by-hand';
+export function ours(t: Thing, { cut, back }: Power, answer: Answer | null): Ours {
   const brain = new Brain(ZONE), acted: number[] = [], diary: Ours['diary'] = []; let n = 0;
   const put = (s: number, fact: Record<string, unknown>, text?: string): number => { brain.read(++n, { at: SEVEN + s * 1000, ...fact } as Fact); if (text) diary.push({ at: s, text }); return n; };
   put(-3600, { fact: 'added', job: t.job });
   const on = (s: number): boolean => s < cut || s >= back;
-  let running: { n: number; from: number; lost: boolean } | null = null, asked = false;
+  let running: { n: number; from: number; lost: boolean } | null = null, asked = false, text: string | null = null;
   for (let s = -5; s < back + 400; s++) {
     if (!on(s)) { if (running) running.lost = true; continue; }
     const now = SEVEN + s * 1000;
@@ -44,7 +45,12 @@ export function ours(t: Thing, { cut, back }: Power, answer: boolean | null): Ou
     }
     if (running && s === running.from + t.acts && !known(running.from)) acted.push(s);
     const q = brain.runs[0] ? brain.question(brain.runs[0], now) : null;
-    if (q && answer !== null && !asked) { asked = true; put(s + 60, { fact: 'answered', try: q.n, yes: answer, who: 'Dale' }, `Dale has looked, and says ${answer ? 'yes' : 'no'}`); s += 60; continue; }
+    if (q) text ??= brain.questionText(brain.runs[0]!, now);
+    if (q && answer !== null && !asked) {
+      asked = true; s += 60; put(s, { fact: 'answered', try: q.n, yes: answer === 'yes', who: 'Dale' }, `Dale has looked, and says ${answer}`);
+      if (answer === 'by-hand') { acted.push(s); put(s, { fact: 'by-hand', job: 1, for: brain.runs[0]!.for, who: 'Dale', twice: false }); }
+      continue;
+    }
     for (const d of brain.todo(now, () => 0)) {
       if (d.do === 'write down') put(s, { fact: 'came', job: d.job, for: d.for, paper: d.paper }, 'it is time');
       if (d.do === 'look') { const did = acted.length > 0; put(s, { fact: 'looked', try: d.try.n, did }, `the feeder says: ${did ? 'the bowl was filled' : 'the bowl was not filled'}`); }
@@ -54,5 +60,5 @@ export function ours(t: Thing, { cut, back }: Power, answer: boolean | null): Ou
   /** The mailer throws away what it has mailed before. */
   function known(from: number): boolean { return t.job.machine === 'invoice' && acted.some(a => a < from); }
   const now = SEVEN + (back + 400) * 1000, run = brain.runs[0];
-  return { acted, says: run ? brain.state(run, now) : 'waiting', diary, question: run && brain.question(run, now) ? brain.questionText(run) : null, bell: brain.bell(now)[0]?.text ?? null };
+  return { acted, says: run ? brain.state(run, now) : 'waiting', diary, question: run && brain.question(run, now) ? text : null, bell: brain.bell(now)[0]?.text ?? null };
 }

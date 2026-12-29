@@ -76,7 +76,7 @@ Cut the power, wait more than an hour, answer "no": "The shot is given now, at N
 
 The worst: with the same key every month, the second invoice would never be mailed, and the list would say done.
 
-**Fixed.** The list of deliberate faults has grown from 54 to 69. And the pretended nights have people in them now, who give shots by hand, change doses and hours, and say good-bye, at the worst moments that we can think of. In 3,000 of those nights the referee found nothing.
+**Fixed.** The list of deliberate faults has grown from 54 to 70. And the pretended nights have people in them now, who give shots by hand, change doses and hours, and say good-bye, at the worst moments that we can think of. In 3,000 of those nights the referee found nothing.
 
 One fault outlived even that: a scheduler that takes a machine that slept for one that hangs, and kills it. It only shows if the scheduler wakes up before the machine does. Now there is a test in which it does.
 

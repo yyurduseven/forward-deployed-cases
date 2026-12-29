@@ -198,9 +198,9 @@ export class Brain {
     if (pulse === undefined || ![...this.jobs.values()].some(k => !k.canceled)) return null;
     const since = pulse ?? Math.min(...this.come(now).map(c => c.for)); return now - since > 3 * 60_000 && since !== Infinity ? since : null;
   }
-  questionText(run: Run): string {
-    const h = this.hour(run.for);
-    return `${this.who(run)}, ${h}: did the insulin go in? Look in the drawer under the dispenser for a cap with a ${h.split(':')[0]} on it. Say yes if it is there. If you say no, the machine gives it right away. If you have given it yourself, say by-hand. If you cannot tell, leave this open: then nothing is given.`;
+  questionText(run: Run, now: number): string {
+    const h = this.hour(run.for), again = this.wanted(run) && now <= this.lastStart(run); // what a "no" would do
+    return `${this.who(run)}, ${h}: did the insulin go in? Look in the drawer under the dispenser for a cap with a ${h.split(':')[0]} on it. Say yes if it is there. ${again ? 'If you say no, the machine gives it right away. If you have given it yourself, say by-hand. If you cannot tell, leave this open: then nothing is given.' : `If not, say no, or by-hand if you have given it yourself. The machine gives nothing any more: ${run.kept.canceled ? 'the job is canceled' : 'it is too late'}.`}`;
   }
   /** What a careful person would ask before the first night. */
   private hints(): string[] {
@@ -211,7 +211,7 @@ export class Brain {
     return {
       jobs: [...this.jobs.values()].flatMap(k => { let t = this.nextTime(k); while (t && t.at <= now) t = this.timeAfter(k, t.at); return t ? [{ ...k.job, next: iso(t.at) }] : []; }),
       runs: runs.map(r => { const note = this.note(r, now); return { job: r.what.id, for: iso(r.for), state: this.state(r, now), ...(note ? { note } : {}) }; }),
-      questions: runs.flatMap(r => { const q = this.question(r, now); return q ? [{ id: `q${q.n}`, job: r.what.id, for: iso(r.for), since: iso(q.ended!), text: this.questionText(r) }] : []; }),
+      questions: runs.flatMap(r => { const q = this.question(r, now); return q ? [{ id: `q${q.n}`, job: r.what.id, for: iso(r.for), since: iso(q.ended!), text: this.questionText(r, now) }] : []; }),
       bell: this.bell(now, pulse).map(b => ({ since: iso(b.since), text: b.text })),
       ...(hints.length ? { hints } : {}),
     };

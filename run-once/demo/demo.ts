@@ -1,6 +1,6 @@
 // Drag the second in which the power goes, and see what three ways of keeping a list make of it.
 import { THINGS, afterward, before, ours } from './morning.ts';
-import type { Outcome, Thing } from './morning.ts';
+import type { Answer, Outcome, Thing } from './morning.ts';
 
 type Child = Node | string | null | false;
 const h = (tag: string, attrs: Record<string, string | boolean | ((e: Event) => void)> = {}, ...kids: Child[]): HTMLElement => {
@@ -23,14 +23,15 @@ function verdict(t: Thing, o: Outcome): 'good' | 'bad' | 'open' {
 }
 
 /** What has come of the answer. `cap`: he had had it before somebody asked. */
-export function ending(yes: boolean, cap: boolean, acted: readonly number[]): string {
-  if (yes) return cap ? 'Nothing more is given. One shot.' : 'He did not get it, and the list believes you. A person can be wrong, too.';
+export function ending(answer: Answer, cap: boolean, acted: readonly number[]): string {
+  if (answer === 'by-hand') return cap ? 'There was a cap, so that makes two. The list believes the person who has looked.' : acted.at(-1)! > 3600 ? 'You gave it yourself, more than an hour late. That is for you to decide, and the machine leaves it at that. One shot.' : 'You gave it yourself, and the machine leaves it at that. One shot.';
+  if (answer === 'yes') return cap ? 'Nothing more is given. One shot.' : 'He did not get it, and the list believes you. A person can be wrong, too.';
   if (acted.length === (cap ? 1 : 0)) return cap ? 'There is a cap, and you said no. It is too late for another shot, so nothing happens. This time.' : 'It is more than an hour late. Nothing is given now, the list says "missed", and the bell rings.';
   return cap ? 'That makes two. The list believes the person who has looked.' : `The shot is given now, at ${clock(acted.at(-1)!, false)}. One shot.`;
 }
 function mount(root: HTMLElement) {
   root.classList.add('ro');
-  let cut = 9, back = 1, answer: boolean | null = null, drawer = false;
+  let cut = 9, back = 1, answer: Answer | null = null, drawer = false;
   const slider = h('input', { type: 'range', min: String(FROM), max: String(TO), step: '1', value: String(cut), 'data-k': 'cut', 'aria-label': 'The second in which the power goes', input: e => { cut = Number((e.target as HTMLInputElement).value); answer = null; drawer = false; draw(); } }) as HTMLInputElement;
   const when = h('b', { class: 'ro-when' }), means = h('span', {}), line = h('div', { class: 'ro-line' }), table = h('div', { class: 'ro-table' }), ask = h('div', { class: 'ro-ask', 'aria-live': 'polite' }), diary = h('ol', { class: 'ro-diary' });
   const choose = h('select', { 'data-k': 'back', change: e => { back = Number((e.target as HTMLSelectElement).value); answer = null; drawer = false; draw(); } }, ...BACK.map((m, i) => h('option', { value: String(i), selected: i === back }, `${m === 1 ? 'a minute' : m < 60 ? `${m} minutes` : m === 65 ? 'an hour and five minutes' : 'three hours'} later`)));
@@ -49,15 +50,15 @@ function mount(root: HTMLElement) {
 
     const cell = (t: Thing, o: Outcome, name: string) => {
       const v = verdict(t, o), n = o.acted.length, late = t.id === 'insulin' && o.acted.some(a => a > 3600);
-      return h('td', { 'data-v': v, 'data-name': name }, h('b', {}, `${plural(n, t.what)}${late ? `, the last one at ${clock(o.acted.at(-1)!, false)}` : ''}`), h('span', {}, o.says === 'done' ? (n === 0 ? 'the list says "done"' : 'done') : o.says === 'missed' ? 'the list says "missed"' : 'the list says "nobody knows"'));
+      return h('td', { 'data-v': v, 'data-name': name }, h('b', {}, `${plural(n, t.what)}${late ? `, ${n > 1 ? 'the last one ' : ''}at ${clock(o.acted.at(-1)!, false)}` : ''}`), h('span', {}, o.says === 'done' ? (n === 0 ? 'the list says "done"' : 'done') : o.says === 'missed' ? 'the list says "missed"' : 'the list says "nobody knows"'));
     };
     const heads = ['Ticks it off afterward', 'Ticks it off before', 'Ours'];
     table.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ...heads.map(x => h('th', { scope: 'col' }, x)))), h('tbody', {}, ...THINGS.map(t => h('tr', {}, h('th', { scope: 'row' }, t.name), cell(t, afterward(t, power), heads[0]!), cell(t, before(t, power), heads[1]!), cell(t, ours(t, power, t === insulin ? answer : null), heads[2]!))))));
 
-    const o = ours(insulin, power, answer), open = ours(insulin, power, null), cap = open.acted.length > 0, reply = (yes: boolean) => h('button', { type: 'button', 'data-k': yes ? 'yes' : 'no', 'aria-pressed': String(answer === yes), click: () => { answer = yes; draw(); } }, yes ? 'Yes, he got it' : 'No, he did not');
+    const o = ours(insulin, power, answer), open = ours(insulin, power, null), cap = open.acted.length > 0, reply = (say: Answer, label: string) => drawer && h('button', { type: 'button', 'data-k': say, 'aria-pressed': String(answer === say), click: () => { answer = say; draw(); } }, label);
     ask.replaceChildren(...(open.question
-      ? [h('h3', {}, 'It asks'), h('p', {}, open.question), h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), drawer && reply(true), drawer && reply(false)), h('p', { class: 'ro-seen' }, !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
-        answer !== null && h('p', { class: 'ro-end', 'data-v': answer === cap ? 'good' : 'bad' }, ending(answer, cap, o.acted))]
+      ? [h('h3', {}, 'It asks'), h('p', {}, open.question), h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), reply('yes', 'Yes, he got it'), reply('no', 'No, he did not'), reply('by-hand', 'No, so I gave it myself')), h('p', { class: 'ro-seen' }, !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
+        answer !== null && h('p', { class: 'ro-end', 'data-v': (answer === 'yes') === cap && !(answer === 'by-hand' && o.acted.at(-1)! > 3600) ? 'good' : 'bad' }, ending(answer, cap, o.acted))]
       : [h('h3', {}, 'Nobody is asked'), h('p', {}, o.bell ? `The bell rings. ${o.bell}.` : o.says === 'done' ? 'The list knows what has happened. Nobody has to get up.' : '')]).filter((c): c is HTMLElement => !!c));
     diary.replaceChildren(...o.diary.map(d => h('li', {}, h('b', {}, clock(d.at)), ` ${d.text}`)));
   }

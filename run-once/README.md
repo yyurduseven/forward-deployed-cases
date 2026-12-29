@@ -17,7 +17,7 @@ npm start             # opens the screen: drag the second in which the power goe
 npm run night         # a whole busy night with the real program and moody machines, in a minute and a half
 npm test              # about two minutes: it kills a lot of processes
 npm run sealed        # the exam that was under the seal
-npm run mutants       # breaks the code on purpose, 69 times. Takes long
+npm run mutants       # breaks the code on purpose, 70 times. Takes long
 ```
 
 ## What is where

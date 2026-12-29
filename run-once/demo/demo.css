@@ -53,5 +53,5 @@
   .ro-top label { flex-wrap: wrap; } .ro .ro-cut { min-height: 4.4em; }
   .ro thead { display: none; } .ro tr { display: block; border-top: 1px solid var(--ro-grid); padding: 10px 0; } .ro tbody th { display: block; border: 0; padding: 0 0 6px; font-size: 18px; }
   .ro td { display: grid; grid-template-columns: 8.5em 1fr; gap: 0 10px; border: 0; padding: 5px 0 5px 12px; } .ro td::before { content: attr(data-name); color: var(--ro-mute); font-size: 14.5px; grid-row: span 2; }
-  .ro-mark.a { transform: translateX(-100%); border-left: 0; border-right: 2px solid var(--ro-ink); padding: 0 7px 0 0; }
+  .ro-mark:not(.b) { transform: translateX(-100%); border-left: 0; border-right: 2px solid var(--ro-ink); padding: 0 7px 0 0; }
 }
