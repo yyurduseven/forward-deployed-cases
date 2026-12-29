@@ -108,7 +108,7 @@ export default [
   ['the name on top is that of somebody else', '../demo/demo', "[h('span', {}, l.name),", "[h('span', {}, 'Quenby Family Trust'),"],
   ['the keyboard prints what was there before', '../demo/demo', "window.addEventListener('afterprint', () => out.replaceChildren());", ''],
   ['one page, and all of them come out', '../demo/demo', 'only === null || l.code === only', 'true'],
-  ['one page once, and one page for ever', '../demo/demo', "() => { only = null; window.print(); }", '() => { window.print(); }'],
+  ['one page once, and one page for ever', '../demo/demo', 'window.print(); only = null; }', 'window.print(); }'],
   ['a new person begins on the paper of the last one', 'page', '#print .wg-paper + .wg-paper { break-before: page }', ''],
   ["Odette gets the page of the website", 'page', 'data-demo="who-gets-what" data-live', 'data-demo="who-gets-what"'],
 ] as [string, string, string, string][];

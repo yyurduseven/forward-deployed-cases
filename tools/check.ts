@@ -20,7 +20,8 @@ for (const c of cases) {
   for (let step = 1; step <= 10; step++) {
     if (!docs.includes(step)) wrong.push(`${c}: step ${step} has no document`);
     const s = r.steps.find(x => x.step === step);
-    if (!s) wrong.push(`${c}: step ${step} is not in the log`);
+    // a step that was written inside another one says so in case.json. Nobody adds it to the log afterward
+    if (!s) { if (!(String(step) in counted)) wrong.push(`${c}: step ${step} is not in the log`); }
     // work takes longer than this; the clock was switched after the work was done
     else if (s.workMs + s.waitMs < 5000 && !(String(step) in counted)) wrong.push(`${c}: step ${step} took ${s.workMs} ms, so the clock was switched too late`);
   }
