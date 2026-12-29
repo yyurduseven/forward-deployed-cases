@@ -70,3 +70,17 @@ test('the prediction uses its own speed, not the table', () => {
   const far = one(); far.p.phase = 'way'; far.p.runway = '27'; far.p.leftAt = 300; far.hear({ kind: 'position', at: 400, ...along('27', -FINAL - 9000), speed: 87.3 });
   const slower = 0.97, at = 400 + 9000 / (90 * slower) + FINAL / (65 * slower), v = far.s.arrivesAt(far.p, '27', 400); assert.ok(v.lo <= at && at <= v.hi && v.hi - v.lo <= 4, `${JSON.stringify(v)} for ${at}`);
 });
+test('a plane that we had given up speaks again: it is alive, wherever we believed it to be', () => {
+  for (const kind of ['fuel', 'emergency', 'unable'] as const) {
+    const { s, p, hear } = one(); p.phase = 'way'; p.runway = '15'; p.leftAt = 20; hear({ kind: 'position', at: 100, ...circle(1), speed: 90 }); s.fallSilent(p, 110); assert.ok(p.silent);
+    hear({ kind, at: 300, minutes: 55, what: 'fuel', command: 'approach', runway: '15', reason: 'x' }); assert.equal(p.silent, null, kind); assert.equal(p.phase, 'hold', 'its dot circles, so it is in its hold');
+  }
+  const old = one(); old.s.fallSilent(old.p, 332); old.hear({ kind: 'fuel', at: 330, minutes: 55 }, 350); assert.ok(old.p.silent, 'a late report from before proves nothing');
+  old.hear({ kind: 'position', at: 400, ...circle(1), speed: 90 }); assert.ok(old.p.silent, 'and a dot is no radio');
+});
+test('engine trouble right after "approach 15": he drops it and stays where he is', () => {
+  const { s, p, tell, hear } = one(); tell({ kind: 'approach', flight: 'P 1', runway: '15' }, 20); hear({ kind: 'readback', at: 25, command: 'approach', runway: '15' }); hear({ kind: 'emergency', at: 28, what: 'engine' }); s.tick(32); assert.equal(p.phase, 'hold');
+});
+test('a dot from before the go-around that comes late does not put the plane on its next final', () => {
+  const { s, p, hear } = one(); p.phase = 'way'; p.runway = '15'; p.leftAt = 200; hear({ kind: 'position', at: 180, ...along('15', -9000), speed: 65 }, 205); s.tick(240); assert.equal(p.silent, null); assert.equal(p.phase, 'way');
+});

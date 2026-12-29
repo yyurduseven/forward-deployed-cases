@@ -48,7 +48,8 @@
 .ap circle.silent { fill: var(--ap-face); stroke: var(--ap-ink); stroke-width: 2.5; vector-effect: non-scaling-stroke; }
 .ap circle.emergency { fill: var(--ap-line); stroke: var(--ap-ink); stroke-width: 3; vector-effect: non-scaling-stroke; }
 
-.ap-list { list-style: none; margin: 0; padding: 0; min-height: 470px; }
+.ap-list { list-style: none; margin: 0; padding: 0; min-height: 436px; }
+.ap .ap-rest { margin: 0; padding: 10px 0 0 17px; border-top: 1px solid var(--ap-grid); min-height: 5.8em; color: var(--ap-mute); font-size: 14.5px; }
 .ap-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; padding: 9px 0 9px 12px; border-top: 1px solid var(--ap-grid); border-left: 5px solid transparent; }
 .ap-list li[data-now="true"] { border-left-color: var(--ap-line); }
 .ap-list li[data-red="true"] { border-left: 10px solid var(--ap-sig); }
@@ -85,7 +86,7 @@
 
 @media (max-width: 860px) {
   .ap-top, .ap-low { grid-template-columns: minmax(0, 1fr); gap: 8px; }
-  .ap-list { min-height: 392px; } .ap-list li:nth-child(n+5) { display: none; }
+  .ap-list { min-height: 392px; }
   .ap-bar label, .ap-bar > button { flex: 1 1 100%; }
   .ap-bar select, .ap-pace input { flex: 1; width: auto; min-width: 0; }
   .ap .flight { font-size: 1450px; } .ap text { font-size: 1450px; }

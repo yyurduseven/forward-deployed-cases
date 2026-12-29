@@ -26,12 +26,16 @@ We had not learned the airport, we had learned those 200 days. So we stopped rea
 
 ## What is still bad
 
-On those 600 days, 30 have a plane that lands with less than ten minutes of fuel, or not at all. Nothing else goes wrong there. For each of these planes a small program looks at the day as it really went, and asks if the plane could still have landed after the trouble had shown up (`npm run luck`).
+**Fuel.** On those 600 days, 30 have a plane that lands with less than ten minutes of fuel, or not at all. No other rule is broken there. For each of these planes a small program looks at the day as it really went, and asks if the plane could still have landed after the trouble had shown up (`npm run luck`).
 
 - About four in ten: no. A plane broke down on the crossing, both runways were shut, and the fuel ended before the crossing was free.
 - The others had something between 45 seconds and ten minutes. Somebody better than us could have used them.
 
-Our page had promised that no rule is ever broken. We did not get there.
+**Two planes too close, once.** On day 47 of the days that we used for building, a plane without a radio lands 285 seconds after one from the other side, where 300 are needed. We learned of the dead radio 36 seconds before the other one landed.
+
+**The half hour.** Our page had promised that nobody waits longer than thirty minutes, except when a runway is closed or a storm turns. On 198 of the 600 days somebody does. On 41 of them no runway closed, nothing broke down and there was no storm. There were simply many planes. The longest wait of all was 69 minutes. "First come, first served" has a wait over half an hour on 578 of these days, and its longest is almost five hours. That makes it better, and it does not make the promise true.
+
+So of three promises on our page, "no rule is ever broken" and "half an hour" are not kept.
 
 ## What the yes costs
 
@@ -45,7 +49,7 @@ Roz had said: landing, take-off and stopping a take-off are only proposed, and a
 
 These are the numbers after a correction in step 7. The first table was too kind to slow people.
 
-A landing can wait for a person, and the price is time. "Stop" cannot wait, because six seconds after a wrong read-back the plane moves onto the runway. We showed that to Roz, and she changed her rule:
+A landing can wait for a person, and up to ten seconds the price is only time. After that, planes run low on fuel, and now and then one lands on a runway that closed while the person was thinking. "Stop" cannot wait even that long, because six seconds after a wrong read-back the plane moves onto the runway. We showed that to Roz, and she changed her rule:
 
 > "Stop" to a plane that is still standing: yes, let it say that by itself. The worst that happens is that somebody stands there a bit longer. The one in August was already rolling, two hundred meters, and your "stop" doesn't cover him, so that one still belongs to a person.
 

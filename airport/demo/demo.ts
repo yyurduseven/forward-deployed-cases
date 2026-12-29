@@ -21,7 +21,7 @@ const svg = (tag: string, attrs: Record<string, string>, ...kids: Element[]) => 
 const clock = (day: Day, t: number) => { const [a = 0, b = 0] = day.startsAt.split(':').map(Number), m = a * 60 + b + Math.floor(t / 60); return `${String(Math.floor(m / 60) % 24).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`; };
 const copy = (day: Day): Day => JSON.parse(JSON.stringify(day)) as Day;
 const HEADS = ['Down or gone', 'Average wait', 'Longest wait', 'Sent around', 'Rules broken'];
-const WORD: Record<string, string> = { approach: 'approach', land: 'land on', 'take-off': 'take off from', line: 'go to the line of', 'go-around': 'go around', cancel: 'stop', wait: 'wait' };
+const WORD: Record<string, string> = { approach: 'approach', land: 'land on', 'take-off': 'take off from', line: 'go to the line of', 'go-around': 'go around', cancel: 'stop' };
 
 /** The desk, with the person who sits in front of this page. */
 class Seat implements Tower {
@@ -58,14 +58,14 @@ function mount(root: HTMLElement) {
 
   // ---- the line: the next ten minutes
   const SPAN = 600, ahead = svg('svg', { viewBox: `0 0 ${SPAN} 60`, preserveAspectRatio: 'none', 'aria-hidden': 'true' }), names = h('div', { class: 'ap-names', 'aria-hidden': 'true' });
-  const list = h('ol', { class: 'ap-list' }), news = h('ul', { class: 'ap-news', role: 'log', 'aria-label': 'What has just happened' }), time = h('b', { class: 'ap-time' }), score = h('div', { class: 'ap-score' }), weather = h('span', {});
+  const list = h('ol', { class: 'ap-list' }), rest = h('p', { class: 'ap-rest' }), news = h('ul', { class: 'ap-news', role: 'log', 'aria-label': 'What has just happened' }), time = h('b', { class: 'ap-time' }), score = h('div', { class: 'ap-score' }), weather = h('span', {});
 
   // ---- the controls
   /** The day begins in the middle of things, not with an empty sky. */
-  const begin = () => { for (let i = 0; i < 3000; i++) { world.step(); other.step(); } };
-  const restart = () => { day = copy(DAYS[pick]!); seat = new Seat(); seat.you = you; world = new World(day, seat); other = new World(copy(day), firstCome()); over = false; carry = 0; news.replaceChildren(); for (const e of shown.values()) { e.dot.remove(); e.far.remove(); e.label.remove(); } shown.clear(); begin(); draw(); };
+  const begin = () => { seat.you = false; for (let i = 0; i < 3000; i++) { world.step(); other.step(); } seat.you = you; }; // the part that nobody has seen runs without him
+  const restart = () => { day = copy(DAYS[pick]!); seat = new Seat(); world = new World(day, seat); other = new World(copy(day), firstCome()); over = false; carry = 0; news.replaceChildren(); for (const e of shown.values()) { e.dot.remove(); e.far.remove(); e.label.remove(); } shown.clear(); begin(); draw(); };
   const chooser = h('select', { 'data-k': 'day', change: e => { pick = Number((e.target as HTMLSelectElement).value); restart(); } }, ...DAYS.map((d, i) => h('option', { value: String(i), selected: i === pick }, `${d.title}, ${d.flights.length} planes`)));
-  const play = h('button', { type: 'button', class: 'ap-main', 'data-k': 'play', click: () => { if (over) restart(); playing = !playing; draw(); } });
+  const play = h('button', { type: 'button', class: 'ap-main', 'data-k': 'play', click: () => { if (over) { restart(); playing = true; } else playing = !playing; draw(); } });
   const pace = h('input', { type: 'range', min: '1', max: '120', value: String(speed), 'data-k': 'speed', input: e => { speed = Number((e.target as HTMLInputElement).value); draw(); } }), paceText = h('output', {});
   const mic = h('button', { type: 'button', 'data-k': 'mic', click: () => { you = !you; seat.you = you; if (you) { speed = Math.min(speed, 12); (pace as HTMLInputElement).value = String(speed); } draw(); } });
   const both = (change: (d: Day) => void) => { change(day); change((other as unknown as { day: Day }).day); };
@@ -79,9 +79,9 @@ function mount(root: HTMLElement) {
   ];
   root.replaceChildren(
     h('div', { class: 'ap-bar' }, h('label', {}, 'Day ', chooser), play, h('label', { class: 'ap-pace' }, 'Speed ', pace, paceText), mic),
-    h('div', { class: 'ap-top' }, h('div', {}, h('p', { class: 'ap-here' }, time, ' ', weather), h('div', { class: 'ap-sky' }, sky), h('p', { class: 'ap-key' }, 'Orange lines are the runways in use. An orange dot has its clearance, one with a ring is an emergency, an empty one has no radio.')), h('div', { class: 'ap-side' }, h('h3', {}, 'What is next'), list)),
+    h('div', { class: 'ap-top' }, h('div', {}, h('p', { class: 'ap-here' }, time, ' ', weather), h('div', { class: 'ap-sky' }, sky), h('p', { class: 'ap-key' }, 'Orange lines are the runways in use. An orange dot has its clearance, one with a ring is an emergency, an empty one has no radio.')), h('div', { class: 'ap-side' }, h('h3', {}, 'What is next'), list, rest)),
     h('h3', {}, 'The next ten minutes on the runways'), h('div', { class: 'ap-line' }, names, ahead, h('div', { class: 'ap-axis' }, h('span', {}, 'now'), h('span', {}, 'in 5 minutes'), h('span', {}, 'in 10 minutes'))),
-    h('div', { class: 'ap-low' }, h('div', {}, h('h3', {}, 'Make trouble'), h('div', { class: 'ap-trouble' }, ...trouble.map(([k, label, act]) => h('button', { type: 'button', 'data-k': k, click: () => { act(); if (!playing) { playing = true; } draw(); } }, label))), news), h('div', { class: 'ap-field' }, h('h3', {}, 'The crossing, close up'), field)),
+    h('div', { class: 'ap-low' }, h('div', {}, h('h3', {}, 'Make trouble'), h('div', { class: 'ap-trouble' }, ...trouble.map(([k, label, act]) => h('button', { type: 'button', 'data-k': k, click: () => { if (over) { say('The day is over. Start it again first.'); return; } act(); playing = true; draw(); } }, label))), news), h('div', { class: 'ap-field' }, h('h3', {}, 'The crossing, close up'), field)),
     h('h3', {}, 'The same day, two towers'), score);
 
   // ---- drawing
@@ -109,13 +109,19 @@ function mount(root: HTMLElement) {
     ahead.replaceChildren(svg('path', { d: `M0 30 H${SPAN}`, class: 'base' }), ...uses.map(u => svg('path', { d: u.landing ? `M${(u.at - now).toFixed(1)} 30 V4` : `M${(u.at - now).toFixed(1)} 30 V56`, class: `${u.sure ? 'sure' : 'maybe'} ${u.strip}` })));
     const room = 11000 / Math.max(300, names.clientWidth); let edge = -100; names.replaceChildren(...uses.filter(u => u.landing).flatMap(u => { const x = (u.at - now) / SPAN * 100; if (x - edge < room) return []; edge = x; const el = h('span', {}, u.id); el.style.left = `${x}%`; return [el]; }));
   }
+  // While a finger is on the list, it stands still. Otherwise the button is a new one before the finger is up, and the yes is lost.
+  let held = false; list.addEventListener('pointerdown', () => { held = true; }); for (const e of ['pointerup', 'pointercancel']) addEventListener(e, () => setTimeout(() => { held = false; }));
+  const ROWS = () => (matchMedia('(max-width: 860px)').matches ? 4 : 5);
   function drawList() {
-    const now = world.now, rows = seat.lines.filter(l => l.word !== 'wait' && l.word !== 'line').slice(0, 7), focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['yes'] : undefined;
+    if (held) return;
+    const now = world.now, rows = seat.lines.filter(l => !['wait', 'line', 'watch'].includes(l.word)).slice(0, ROWS()), focus = document.activeElement instanceof HTMLElement ? document.activeElement.dataset['yes'] : undefined;
     list.replaceChildren(...rows.map(l => {
       const k = Seat.key(l), wait = Math.max(0, l.at - now), when = l.ready ? 'now' : wait < 5 ? 'soon' : wait < 90 ? `in ${Math.round(wait / 5) * 5} s` : `in ${Math.round(wait / 60)} min`;
       return h('li', { 'data-now': String(l.ready), 'data-red': String(l.urgent) }, h('b', {}, l.flight), h('span', { class: 'when' }, when), h('span', {}, `${WORD[l.word]}${l.runway ? ` ${l.runway}` : ''}`), h('small', {}, l.why),
         you && l.needsYes && l.ready && h('button', { type: 'button', 'data-yes': k, click: () => { seat.yes.add(k); } }, 'Yes'));
     }), ...(rows.length ? [] : [h('li', { class: 'none' }, over ? 'The day is over.' : 'Nothing to do.')]));
+    const others = seat.lines.filter(l => !rows.includes(l)), soon = (l: Line) => `${l.flight} in ${Math.max(1, Math.round((l.at - now) / 60))} min`, say = (title: string, l: string[]) => (l.length ? `${title}: ${l.join(', ')}. ` : '');
+    rest.textContent = say('Coming in', others.filter(l => l.word === 'watch' && /(way|final) to/.test(l.why) && !/no radio/.test(l.why)).map(soon)) + say('No radio', others.filter(l => /no radio/.test(l.why)).map(soon)) + say('Still waiting', others.filter(l => ['wait', 'line', 'approach', 'take-off'].includes(l.word)).map(l => l.flight));
     if (focus) list.querySelector<HTMLElement>(`[data-yes="${focus}"]`)?.focus();
   }
   function drawScore() {

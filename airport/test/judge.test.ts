@@ -90,6 +90,24 @@ test('A8: the clearance has to be for this plane, this runway and this final', (
   assert.deepEqual(rules([...down, land(600, 'B', '09')]), ['A8'], 'for the other end');
   assert.deepEqual(rules([...down, land(400)]), ['A8'], 'before it was on the final');
 });
+test('A8: a clearance that he refused, did not hear, or gave back is none, and what he does next he does on somebody else\'s', () => {
+  const b = { flight: 'B', runway: '27' }, take = { kind: 'take-off', ...b }, planes = [departure('A', 0), departure('B', 0)], go: E[] = [[100, 'at-line', b], [300, 'said', { command: take }], [900, 'enters', b], [920, 'rolls', b], [970, 'airborne', b]];
+  assert.deepEqual(rules(go, planes), []);
+  assert.deepEqual(rules([...go, [306, 'heard', { report: { kind: 'not-ready', flight: 'B', seconds: 60, reason: 'crew', at: 306, id: 1 } }]], planes), ['A8']);
+  assert.deepEqual(rules([...go, [306, 'heard', { report: { kind: 'unable', flight: 'B', command: 'take-off', runway: '27', reason: 'wind', at: 306, id: 1 } }]], planes), ['A8']);
+  assert.deepEqual(rules([...go, [300, 'missed', { flight: 'B', command: take }]], planes), ['A8']);
+  assert.deepEqual(rules([...go, [300, 'misheard', { flight: 'B', by: 'A', command: take, as: take }]], planes), ['A8']);
+  const back: E[] = [[400, 'said', { command: { kind: 'cancel', flight: 'B' } }]];
+  assert.deepEqual(rules([...go, ...back, [404, 'heard', { report: { kind: 'readback', flight: 'B', command: 'cancel', at: 404, id: 1 } }]], planes), ['A8']);
+  assert.deepEqual(rules([...go, ...back, [400, 'missed', { flight: 'B', command: back[0]![2]['command'] }]], planes), [], 'he did not hear the "cancel", so he still has what we gave him');
+});
+test('whose turn it was: an old "closed" does not shut a runway, low fuel begins once, and a plane that is back in its line waits again', () => {
+  const turns = (list: E[], flights: Parameters<typeof record>[0]) => judge(record(flights, [[0, 'heard', { report: { kind: 'wind', from: 270, knots: 8, at: 0, id: 1 } }], ...list])).wrongTurns.length, called = (id: string, t: number): E => [t, 'called', { flight: id, fuel: 80 }], first = (t: number): E => [t, 'said', { command: { kind: 'approach', flight: 'A', runway: '27' } }];
+  const sick: E[] = [called('A', 10), called('B', 20), [100, 'heard', { report: { kind: 'emergency', flight: 'B', what: 'engine', at: 100, id: 2 } }], first(900)], runway = (t: number, at: number, open: boolean): E => [t, 'heard', { report: { kind: 'runway', strip: 'long', open, at, id: t, seconds: 0, reason: 'x' } }], two = [arrival('A', 10), arrival('B', 20)];
+  assert.equal(turns(sick, two), 1); assert.equal(turns([...sick, runway(501, 500, true), runway(509, 480, false)], two), 1);
+  for (const t of [100, 325, 385]) assert.equal(turns([called('A', 10), called('C', 20), [321, 'heard', { report: { kind: 'fuel', flight: 'C', minutes: 14, at: 320, id: 5 } }], first(t)], [arrival('A', 10), arrival('C', 20, 'medium', 'ALDER', { fuel: 19 })]), 1, `at ${t}`);
+  const line = (id: string): E => [100, 'at-line', { flight: id, runway: '27' }]; assert.equal(turns([line('D'), line('F'), [510, 'enters', { flight: 'D', runway: '27' }], [540, 'vacated', { flight: 'D', runway: '27' }], [700, 'said', { command: { kind: 'take-off', flight: 'F', runway: '27' } }]], [departure('D', 0, 'medium', { slot: [500, 1100] }), departure('F', 0)]), 1);
+});
 test('a plane with a dead radio is not judged for what nobody could tell it, everybody else is', () => {
   const b: Use = { kind: 'landing', size: 'medium', runway: '27' }, dead: E = [100, 'silent', { flight: 'A' }], down: E[] = [[500, 'on-final', { flight: 'A', runway: '27' }], [700, 'threshold', { flight: 'A', runway: '27', fuel: 40 }], [750, 'vacated', { flight: 'A', runway: '27' }]];
   assert.deepEqual(rules([dead, ...down]), []);

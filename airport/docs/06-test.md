@@ -1,12 +1,12 @@
 # Test
 
-63 tests of ours, and 24 that came with the airport. Step 7 added four more, and four more breaks.
+63 tests of ours, and 24 that came with the airport. The steps after this one added more: now it is 75 tests of ours and 69 deliberate breaks.
 
 ## Who judges the judge?
 
 A tower that breaks no rule is worth as much as its referee. Ours is written from the rules page and does not import a line of the tower. Three things check it:
 
-- **Every pair.** Each size, each kind of use, each direction, before and after each other: with exactly the seconds of the rule it says nothing, with one second less it speaks up. That is a few hundred pairs in one test. The tables in the code are compared with the tables on the page.
+- **Every pair.** Each size, each kind of use, each direction, before and after each other: with exactly the seconds of the rule it says nothing, with one second less it speaks up. (It did have a hole, in another rule. The review found it.) That is a few hundred pairs in one test. The tables in the code are compared with the tables on the page.
 - **A tower that is known to be bad.** "First come, first served" came with a note of what it breaks. Our referee finds exactly that.
 - **Another referee.** The agent that made the days wrote a small one of its own, to check its work. For "first come, first served" on 200 days both came to the same numbers: too little fuel on 169 days, empty tanks on 139, two planes too close on 3, the wrong runway on 2.
 
@@ -24,7 +24,7 @@ Two tests look at things that a tower can easily pretend. It never reads the wor
 - **One of them found a test that tested nothing.** We thought we were looking at a photo of each second. We were looking at the same live list again and again, as it was at the end of the day. So "every plane is on the list as long as it waits" was only checked for the evening, when nobody waits. Now each second is a copy.
 - The others were gaps: a runway that is only half blocked, the own speed of a plane on its way, the order in the seconds between two looks.
 
-Now all 53 are caught.
+After that, all 53 were caught.
 
 ## A number that was too good to be true
 

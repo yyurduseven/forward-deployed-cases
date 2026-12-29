@@ -1,7 +1,7 @@
 // The tower in the world: small days on which one thing happens.
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { SPEED, along, distance } from '../world/airport.ts';
+import { HOLDS, SPEED, along, distance } from '../world/airport.ts';
 import { withPerson } from '../src/person.ts';
 import { judge } from '../src/judge.ts';
 import { Desk } from '../src/tower.ts';
@@ -98,6 +98,28 @@ test('"unable, too much wind" from a crew on the runway: the next one hears "tak
   assert.equal(line('Doorbell 500')!.ready, false); assert.match(line('Doorbell 500')!.why, /Teapot 300 is still leaving the runway/);
   now = 255; hear({ kind: 'vacated', at: now, flight: 'Teapot 300', runway: '27' }); assert.equal(line('Doorbell 500')!.ready, true);
 });
+test('nobody is forgotten: engine trouble in the seconds between the read-back and the turn', () => {
+  for (let after = 8; after < 24; after++) for (const seed of [1, 7]) {
+    const { v, log } = fly(day([arrival('Pebble 100', 10, 'medium', 'ALDER', { fuel: 60, emergency: { what: 'engine', after } })], { seed, closures: [{ strip: 'long', at: 5, seconds: 400, reason: 'snowplow' }], wind: [{ at: 0, from: 150, knots: 8 }], radio: { lost: 0, wrongRunway: 1, wrongPlane: 0 } }));
+    assert.deepEqual(v.broken, [], `trouble after ${after}`); assert.ok(events(log, 'threshold', 'Pebble 100')[0]!.t < 900);
+  }
+});
+test('the wrong plane reads back "land": taken back at once while it is far out, and it does not land without a yes', () => {
+  let heard = 0;
+  for (let seed = 1; seed < 40; seed++) {
+    const d = day([arrival('Teapot 412', 10, 'medium', 'BIRCH'), arrival('Teapot 421', 60, 'medium', 'BIRCH')], { seed, wind: [{ at: 0, from: 270, knots: 8 }], radio: { lost: 0, wrongRunway: 0, wrongPlane: 0.5 } }), desk = new Desk(); let now = -1;
+    const log = run(d, { hear: r => desk.hear(r, now + 1), tick: t => { now = t; return desk.think(t).flatMap(l => { const c = !l.ready || (l.flight === 'Teapot 421' && l.word === 'land') ? null : desk.say(l, t); return c ? [c] : []; }); } });
+    if (events(log, 'misheard').some(e => e.by === 'Teapot 421' && e.command.kind === 'land')) { heard++; assert.equal(events(log, 'threshold', 'Teapot 421').length, 0, `seed ${seed}`); }
+  }
+  assert.ok(heard > 0, 'it did happen');
+});
+test('a plane without a radio will come to 09, and somebody still flies to 27: he goes elsewhere, long before they meet', () => {
+  const desk = new Desk(); const hear = (at: number, r: Omit<Parameters<typeof report>[0], 'at'>) => desk.hear(report({ ...r, at } as Parameters<typeof report>[0]), at);
+  hear(0, { kind: 'wind', from: 120, knots: 4 }); hear(0, { kind: 'arrival', flight: 'Pebble 246', size: 'medium', hold: 'ALDER', fuel: 80 }); hear(0, { kind: 'arrival', flight: 'Teapot 221', size: 'heavy', hold: 'BIRCH', fuel: 80 });
+  const { x, y } = HOLDS.ALDER; hear(395, { kind: 'position', flight: 'Pebble 246', x: x + 2000, y, speed: 90 }); hear(395, { kind: 'position', flight: 'Teapot 221', x: 17500, y: 7000, speed: 100 });
+  const p = desk.sight.planes.get('Teapot 221')!; p.phase = 'way'; p.runway = '27'; p.leftAt = 380; p.fuel.push({ at: 390, minutes: 73 }); desk.sight.fallSilent(desk.sight.planes.get('Pebble 246')!, 350);
+  const l = desk.think(396).find(l => l.flight === 'Teapot 221'); assert.equal(l?.word, 'approach'); assert.equal(l?.runway, '09'); assert.match(l!.why, /no radio/);
+});
 test('who is low on fuel may come from the other side', () => {
   // From Birch a heavy plane is 200 seconds sooner on 27 than on 09.
   const { v, log } = fly(day([arrival('Button 200', 10, 'heavy', 'BIRCH', { fuel: 17.5 })], { wind: [{ at: 0, from: 90, knots: 6 }] }));
@@ -114,7 +136,7 @@ test('a person says something that is not on the list: it is not taken back, the
   const list = withPerson({ watch: (now, _desk, l) => { if (now > 45) lines.push(...l.filter(x => x.flight === 'Mitten 400').map(x => ({ ...x }))); } });
   const log = run(d, { hear: r => list.hear(r), tick: t => { const out = list.tick(t); if (t === own.t) { once = true; out.push(own.command); } return out; } });
   assert.ok(once); assert.ok(!said(log, 'Mitten 400').some(s => s.command.kind === 'cancel')); assert.equal(events(log, 'threshold', 'Mitten 400')[0]!.runway, '27'); assert.deepEqual(judge(log).broken, []);
-  assert.ok(lines.length > 0 && lines.every(l => l.needsYes));
+  assert.ok(lines.some(l => l.word !== 'watch') && lines.every(l => l.needsYes || l.word === 'watch'));
 });
 test('three days on top of each other: the list is still ready in time, and planes far back read how many are before them', () => {
   const planes = [140, 141, 142].flatMap(n => makeDay(n).flights).map((f, i) => ({ ...f, id: `${f.id.split(' ')[0]} ${1000 + i}` })).sort((a, b) => a.at - b.at); let worst = 0, ahead = 0;
@@ -122,9 +144,9 @@ test('three days on top of each other: the list is still ready in time, and plan
   run(day(planes), { hear: r => desk.hear(r), tick: t => { const from = performance.now(), out = desk.tick(t); worst = Math.max(worst, performance.now() - from); return out; } });
   assert.ok(worst < 1000, `${Math.round(worst)} ms`); assert.ok(ahead > 0);
 });
-test('every plane is on the list as long as it waits, with a reason of one line', () => {
-  const { seconds } = fly(day([arrival('Pebble 100', 10), arrival('Mitten 400', 30, 'light', 'CEDAR'), departure('Teapot 300', 40), departure('Doorbell 500', 41, 'heavy', { slot: [900, 1300] })]));
-  for (const s of seconds) for (const p of s.planes.values()) if (!p.silent && !p.out && !p.acting && (p.phase === 'hold' || p.phase === 'line')) assert.ok(s.lines.some(l => l.flight === p.id) || s.said.some(c => c.flight === p.id), `${p.id} at ${s.now}`);
+test('every plane is on the list, always, with a few words why: also the one without a radio, and the ones that need nothing', () => {
+  const { seconds } = fly(day([arrival('Pebble 100', 10), arrival('Biscuit 600', 20, 'medium', 'BIRCH', { silentAfter: 40 }), arrival('Mitten 400', 30, 'light', 'CEDAR'), departure('Teapot 300', 40), departure('Doorbell 500', 41, 'heavy', { slot: [900, 1300] })]));
+  for (const s of seconds) for (const p of s.planes.values()) if (p.phase !== 'gone' && s.now > p.asked) assert.ok(s.lines.some(l => l.flight === p.id), `${p.id} at ${s.now}, ${p.phase}`);
   for (const l of seconds.flatMap(s => s.lines)) assert.ok(l.why.length > 3 && l.why.length < 90, l.why);
   assert.ok(word(seconds, 'Doorbell 500', 'take-off').length > 0);
 });

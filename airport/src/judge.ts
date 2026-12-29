@@ -54,7 +54,7 @@ export function judge(log: Log): Verdict {
   for (const c of closed) for (const m of real) if (STRIP[m.use.runway] === c.strip && m.t >= c.from && m.t < c.to && m.t > c.heard + 30 && !quiet(m.flight, m.t)) add('A4', m.t, [m.flight], `the ${c.strip} runway had been closed for ${m.t - c.from} seconds`);
   // A5, A6, A8. What was said, against what had been heard.
   let wind: Wind & { at: number } = { from: 0, knots: 0, at: -1 };
-  const engine = new Map<string, Runway | null>(), onFinal = new Map<string, { runway: Runway; t: number }>(), atLine = new Map<string, number>(), said = new Map<string, { t: number; kind: string; runway: Runway }[]>();
+  const engine = new Map<string, Runway | null>(), onFinal = new Map<string, { runway: Runway; t: number }>(), atLine = new Map<string, number>(), clearance = new Map<string, { t: number; kind: string; runway: Runway }>();
   for (const e of events) {
     if (e.kind === 'heard' && e.report.kind === 'wind' && e.report.at >= wind.at) wind = { from: e.report.from, knots: e.report.knots, at: e.report.at };
     if (e.kind === 'heard' && e.report.kind === 'emergency' && e.report.what === 'engine') engine.set(e.report.flight, onFinal.get(e.report.flight)?.runway ?? null);
@@ -65,11 +65,16 @@ export function judge(log: Log): Verdict {
       const { flight: id, runway, kind } = e.command; if (!flight.has(id)) continue;
       if ((kind === 'land' || kind === 'take-off') && !windAllows(size(id), runway, wind)) add('A5', e.t, [id], `${kind} ${runway} with wind ${wind.from} at ${wind.knots}`);
       if (STRIP[runway] === 'short' && (size(id) === 'heavy' || (engine.has(id) && !(kind === 'land' && engine.get(id) === runway)))) add('A6', e.t, [id], `${kind} ${runway}`);
-      const list = said.get(id) ?? []; list.push({ t: e.t, kind, runway }); said.set(id, list);
+      if (kind === 'land' || kind === 'take-off') clearance.set(id, { t: e.t, kind, runway });
     }
+    // Said is not enough. If he did not hear it, if somebody else took it, or if he answered that he cannot, he has no clearance, and what he does next he does on somebody else's.
+    if ((e.kind === 'missed' || e.kind === 'misheard') && clearance.get(e.flight)?.t === e.t && clearance.get(e.flight)?.kind === e.command.kind) clearance.delete(e.flight);
+    if (e.kind === 'heard' && (e.report.kind === 'not-ready' || (e.report.kind === 'unable' && e.report.command === clearance.get(e.report.flight)?.kind))) clearance.delete(e.report.flight);
+    // Taken back counts from the read-back. A "cancel" that he did not hear leaves him with a clearance that we gave him.
+    if (e.kind === 'heard' && e.report.kind === 'readback' && e.report.command === 'cancel') clearance.delete(e.report.flight);
     if ((e.kind === 'threshold' || e.kind === 'rolls') && !quiet(e.flight, e.t)) {
       const since = e.kind === 'threshold' ? onFinal.get(e.flight)?.t ?? Infinity : atLine.get(e.flight) ?? Infinity, word = e.kind === 'threshold' ? 'land' : 'take-off';
-      if (!(said.get(e.flight) ?? []).some(c => c.kind === word && c.runway === e.runway && c.t >= since)) add('A8', e.t, [e.flight], `no clearance for ${word} ${e.runway}`);
+      const c = clearance.get(e.flight); if (!c || c.kind !== word || c.runway !== e.runway || c.t < since) add('A8', e.t, [e.flight], `no clearance for ${word} ${e.runway}`);
     }
   }
   // A7. Ten minutes of fuel, once for each plane.
@@ -108,26 +113,29 @@ export function judge(log: Log): Verdict {
     if ((down.get(id) ?? log.end) - from > 900) slow.push(id);
   }
   // Whose turn it was, by what the tower had heard.
-  const wrongTurns: Verdict['wrongTurns'] = [], circling = new Set<string>(), group = new Map<string, number>(), fuel = new Map<string, { at: number; minutes: number }>(), low = new Map<string, number>(), lastTold = new Map<string, number>(), shut = { long: false, short: false }, lineOf = new Map<string, Runway>(), slotOf = new Map(day.flights.flatMap(f => (f.slot ? [[f.id, f.slot] as const] : []))), lostSlot = new Set<string>();
+  const wrongTurns: Verdict['wrongTurns'] = [], circling = new Set<string>(), group = new Map<string, number>(), lowFrom = new Map<string, number>(), lastTold = new Map<string, number>(), shut = { long: false, short: false }, shutAt = { long: -1, short: -1 }, lineOf = new Map<string, Runway>(), slotOf = new Map(day.flights.flatMap(f => (f.slot ? [[f.id, f.slot] as const] : []))), lostSlot = new Set<string>();
+  // From when on a plane is low on fuel. Once it is, a new report does not start that again.
+  const tank = (id: string, at: number, minutes: number): void => { if ((lowFrom.get(id) ?? Infinity) > at) lowFrom.set(id, at + Math.max(0, minutes - 20) * 60); };
   let felt: Wind & { at: number } = { from: 0, knots: 0, at: -1 };
   const canGo = (id: string) => (['09', '27', '15', '33'] as const).some(r => !shut[STRIP[r]] && windAllows(size(id), r, felt) && !(STRIP[r] === 'short' && (size(id) === 'heavy' || engine.has(id))));
   for (const e of events) {
-    if (e.kind === 'called' && flight.get(e.flight)!.kind === 'arrival') { circling.add(e.flight); fuel.set(e.flight, { at: e.t, minutes: Math.floor(flight.get(e.flight)!.fuel ?? 60) }); }
+    if (e.kind === 'called' && flight.get(e.flight)!.kind === 'arrival') { circling.add(e.flight); tank(e.flight, e.t, Math.floor(flight.get(e.flight)!.fuel ?? 60)); }
     if (e.kind === 'in-hold') circling.add(e.flight);
     if (e.kind === 'leaves-hold') circling.delete(e.flight);
     if (e.kind === 'at-line') lineOf.set(e.flight, e.runway);
     if (e.kind === 'enters') lineOf.delete(e.flight);
+    if (e.kind === 'vacated' && flight.get(e.flight)!.kind === 'departure') lineOf.set(e.flight, e.runway);
     if (e.kind === 'slot-missed') lostSlot.add(e.flight);
     if (e.kind === 'heard') {
       const r = e.report;
       if (r.kind === 'emergency' && !group.has(r.flight)) group.set(r.flight, e.t);
-      if (r.kind === 'fuel' && r.at >= (fuel.get(r.flight)?.at ?? -1)) fuel.set(r.flight, { at: r.at, minutes: r.minutes });
+      if (r.kind === 'fuel') tank(r.flight, r.at, r.minutes);
       if (r.kind === 'wind' && r.at >= felt.at) felt = { from: r.from, knots: r.knots, at: r.at };
-      if (r.kind === 'runway') shut[r.strip] = !r.open;
+      if (r.kind === 'runway' && r.at >= shutAt[r.strip]) { shut[r.strip] = !r.open; shutAt[r.strip] = r.at; }
     }
     if (e.kind !== 'said') continue;
     const c = e.command, id = c.flight, now = e.t;
-    const rank = (x: string): [number, number] => { const g = group.get(x); if (g !== undefined) return [1, g]; const f = fuel.get(x); if (f) { const since = f.at + (f.minutes - 20) * 60; if (now >= since) { low.set(x, Math.max(since, f.at)); return [2, low.get(x)!]; } } return [4, 0]; };
+    const rank = (x: string): [number, number] => { const g = group.get(x); if (g !== undefined) return [1, g]; const since = lowFrom.get(x) ?? Infinity; return now >= since ? [2, since] : [4, 0]; };
     if (c.kind === 'approach' && circling.has(id) && !quiet(id, now)) {
       const mine = rank(id)[0], other = [...circling].find(o => { if (o === id || quiet(o, now) || now - (lastTold.get(o) ?? -100) <= 30) return false; const [g, since] = rank(o); return g < mine && g <= 2 && now - since >= 60 && canGo(o); });
       if (other) wrongTurns.push({ flight: id, before: other, at: now });

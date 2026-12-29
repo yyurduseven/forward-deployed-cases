@@ -21,7 +21,7 @@ export interface Plane {
   /** Calls in a row without an answer. */ misses: number;
   /** The word that the pilot has read back and will follow at `at`. */ acting: { command: Command; at: number } | null;
   /** We said "land", and it was read back. */ cleared: Runway | null;
-  /** Nobody answers. `since`: the last second in which the radio was certainly alive. */ silent: { since: number } | null;
+  /** Nobody answers. `since`: the last second in which the radio was certainly alive. `noticed`: when we stopped believing in it. */ silent: { since: number; noticed: number } | null;
   lastWord: number; toldAt: number;
   /** Landed or started, as heard. */ moment: number | null;
   /** Read back, but never said to this plane: what has to be taken back, and since when. */ wrong: { command: Command; at: number } | null;
@@ -36,6 +36,9 @@ export interface Plane {
   /** After "take-off": when it will roll. */ rolls: Window | null;
   /** A person told it something that did not come from the list. The person counts: from here on nothing is said to it without a yes. */ byHand: boolean;
 }
+
+/** What only a living radio can bring. A plane without one still has its dot, and we see it land. */
+const BY_RADIO: ReadonlySet<Report['kind']> = new Set(['readback', 'unable', 'not-ready', 'ready', 'emergency', 'went-around', 'fuel', 'in-hold', 'on-final'] as const);
 
 export class Sight {
   readonly planes = new Map<string, Plane>();
@@ -65,22 +68,25 @@ export class Sight {
       return;
     }
     const p = this.planes.get(r.flight); if (!p) return;
+    if (p.silent && r.at > p.silent.noticed && BY_RADIO.has(r.kind)) this.alive(p, r.kind);
     switch (r.kind) {
       case 'position': {
         if (p.spot && r.at <= p.spot.at) break;
         const t = SPEED[p.size]; p.was = p.spot; p.spot = { x: r.x, y: r.y, at: r.at, speed: r.speed };
         p.pace = r.speed > (t.way + t.final) / 2 ? r.speed / t.way : r.speed / t.final;
         // The dot tells more than the radio. It has slowed down: it is on the final, whether it says so or not.
-        if (p.phase === 'way' && r.speed <= (t.way + t.final) / 2) { p.slowAt = Math.min(p.slowAt, r.at); if (p.silent) p.phase = 'final'; }
+        if (p.phase === 'way' && r.at >= p.leftAt && r.speed <= (t.way + t.final) / 2) { p.slowAt = Math.min(p.slowAt, r.at); if (p.silent) p.phase = 'final'; }
         // And it flies somewhere, whatever it has read back.
         if (p.phase === 'way' && p.runway && p.was && p.was.at >= p.leftAt && p.slowAt === Infinity) p.astray = this.off(p, p.runway) > 0.35 ? p.astray + 1 : 0;
         if (p.phase === 'hold' && r.at >= p.freeAt && Math.abs(distance(r, HOLDS[p.hold]) - HOLD_RADIUS) < 40) p.circled = true;
         break;
       }
       case 'fuel': p.fuel.push({ at: r.at, minutes: r.minutes }); p.fuel.sort((a, b) => a.at - b.at); this.word(p, r.at); break;
-      case 'emergency': if (r.what === 'engine') p.engineAt = r.at; p.emergency = { what: [...(p.emergency?.what ?? []), r.what], since: p.emergency?.since ?? now }; this.word(p, r.at); break;
+      case 'emergency': if (r.what === 'engine') { p.engineAt = r.at; if (p.acting && 'runway' in p.acting.command && STRIP[p.acting.command.runway] === 'short') p.acting = null; } // he drops the approach that he has just read back
+        p.emergency = { what: [...(p.emergency?.what ?? []), r.what], since: p.emergency?.since ?? now }; this.word(p, r.at); break;
       case 'readback': this.readback(p, r.command, r.runway, now); break;
-      case 'unable': this.word(p, r.at); p.out = null; p.misses = 0; p.acting = null; p.rolls = null; if (r.command === 'take-off') { p.phase = r.reason === 'wind' ? 'entering' : 'line'; } break;
+      case 'unable': this.word(p, r.at); if (r.command === 'go-around' && p.phase !== 'final') { p.phase = 'hold'; p.runway = null; p.circled = false; } // he is not where we believed him to be
+        p.out = null; p.misses = 0; p.acting = null; p.rolls = null; if (r.command === 'take-off') { p.phase = r.reason === 'wind' ? 'entering' : 'line'; } break;
       case 'not-ready': this.word(p, r.at); p.out = null; p.misses = 0; p.readyAt = Math.max(p.readyAt, r.at + r.seconds); p.rolls = null; p.acting = null; break;
       case 'ready': p.readyAt = Math.min(p.readyAt, r.at); break;
       case 'went-around': this.word(p, r.at); this.around(p, r.runway, r.reason === 'told', now); break;
@@ -141,19 +147,25 @@ export class Sight {
       // A living radio reports its fuel every five minutes, and no report is later than 30 seconds.
       if (p.arrival && !p.silent && ['hold', 'way', 'final', 'over'].includes(p.phase)) {
         const n = Math.floor((now - p.asked - 32) / 300), due = p.asked + 300 * n;
-        if (n >= 1 && !p.fuel.some(f => f.at >= due)) this.fallSilent(p);
+        if (n >= 1 && !p.fuel.some(f => f.at >= due)) this.fallSilent(p, now);
         // On the final for more than thirty seconds, and it has not said so.
-        if (p.phase === 'way' && now > p.slowAt + 32) { this.fallSilent(p); p.phase = 'final'; }
+        if (p.phase === 'way' && now > p.slowAt + 32) { this.fallSilent(p, now); p.phase = 'final'; }
         // It read back "approach", and its dot does something else: the radio died in between.
-        if (p.phase === 'way' && p.astray >= 2) this.stray(p);
+        if (p.phase === 'way' && p.astray >= 2) this.stray(p, now);
       }
     }
   }
-  private stray(p: Plane): void {
-    this.fallSilent(p); p.astray = 0;
+  private stray(p: Plane, now: number): void {
+    this.fallSilent(p, now); p.astray = 0;
     if (p.spot && Math.abs(distance(p.spot, HOLDS[p.hold]) - HOLD_RADIUS) < 60) { p.phase = 'hold'; p.runway = null; p.circled = true; } else p.runway = this.heading(p);
   }
-  fallSilent(p: Plane): void { p.silent ??= { since: p.lastWord }; p.out = null; p.acting = null; }
+  fallSilent(p: Plane, now: number): void { p.silent ??= { since: p.lastWord, noticed: now }; p.out = null; p.acting = null; }
+  /** It has said something after we had given up on it. We were wrong, and nothing is worse than a plane that nobody talks to any more. */
+  private alive(p: Plane, kind: Report['kind']): void {
+    p.silent = null; p.misses = 0; p.astray = 0; p.slowAt = Infinity;
+    const circling = p.spot !== null && Math.abs(distance(p.spot, HOLDS[p.hold]) - HOLD_RADIUS) < 60;
+    if (kind === 'in-hold' || (circling && p.phase === 'way')) { p.phase = 'hold'; p.runway = null; p.circled = false; }
+  }
 
   // ---- fuel ----
 
@@ -210,6 +222,11 @@ export class Sight {
 
   /** The long runway, against the wind. */
   silentRunway(): Runway { return windOn('09', this.wind).tail < windOn('27', this.wind).tail ? '09' : '27'; }
+  /** A silent plane in its hold leaves it 300 seconds after its radio died. When that was, we know only roughly. */
+  willCome(p: Plane, now: number): { runway: Runway } & Window {
+    const runway = this.silentRunway(), v = SPEED[p.size], fly = this.flight(p, HOLDS[p.hold], runway), circle = HOLD_RADIUS / (v.way * p.pace), { since, noticed } = p.silent!;
+    return { runway, lo: Math.floor(Math.max(now, since + 300) + fly - circle), hi: Math.ceil(Math.max(now, noticed + 300) + fly + circle) };
+  }
   /** True when a plane that should circle has left its circle. */
   hasLeft(p: Plane): boolean { return p.phase === 'hold' && p.circled && p.spot !== null && Math.abs(distance(p.spot, HOLDS[p.hold]) - HOLD_RADIUS) > 90; }
   /** Still in the air behind the threshold: it has gone around. Planes on the ground send no dots. */

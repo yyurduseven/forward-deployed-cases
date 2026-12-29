@@ -32,17 +32,17 @@ That was our newest rule, the one that we were proud of. And Roz had said: "If o
 
 **What happened.** We put six days on top of each other. The list tries many orders to find a better one, and with 200 waiting planes, most of them low on fuel, one second of work took longer than one second.
 
-**Fixed.** The first 60 planes get a seat, the others read how many are before them, and only so many orders are tried in one second. Now the worst second takes about 0.15 seconds with 381 planes on one day. That airport is lost all the same, on that day planes run out of fuel by the dozen. But the screen says so in time.
+**Fixed.** The first 60 planes get a seat, the others read how many are before them, and only so many orders are tried in one second. With 381 planes on one day the worst second now takes between 0.07 and 0.4 seconds, depending on what else the computer does. That airport is lost all the same, on that day planes run out of fuel by the dozen. But the screen says so in time.
 
-## What did not break
+## What bent
 
-100 days for each, always on top of the trouble that the day already had.
+100 days for each, always on top of the trouble that the day already had. No crash, and no plane was left out. But not every row is good.
 
 | Attack | Bad days | |
 |---|---|---|
 | Half of all calls are not heard | 4 | fuel only |
 | Every radio in the air dies | 27 | fuel only: they all want the long runway |
-| Every report comes late, and twice | 3 | fuel only |
+| Every report comes late, and twice | 3 | fuel only. We wrote "fuel only" and did not look further. The review did, see step 8 |
 | The wrong plane answers whenever it can, and one runway in three is misheard | 4 | fuel, and once two planes 26 seconds too close |
 | The wind turns every three minutes, for three hours | 66 | fuel, and once two planes 12 seconds too close |
 

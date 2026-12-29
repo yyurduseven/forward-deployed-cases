@@ -11,7 +11,7 @@ import { Sight } from './sight.ts';
 import type { Plane, Window } from './sight.ts';
 
 export interface Line {
-  flight: string; word: Command['kind'] | 'wait'; runway: Runway | null;
+  flight: string; /** `wait`: it has no turn yet. `watch`: nothing to say to it now, but it is there. */ word: Command['kind'] | 'wait' | 'watch'; runway: Runway | null;
   /** The second in which it can be said. */ at: number;
   /** True if everything fits right now. A minute later it may not. */ ready: boolean;
   why: string;
@@ -64,8 +64,11 @@ export class Desk {
     for (const p of planes) if (p.wrong) {
       const w = p.wrong.command, mine = p.out?.command;
       // After six seconds the pilot does what he has read back, and after 14 he may be on the runway. Up to the roll, a cancel still helps.
-      if (now - p.wrong.at > (w.kind === 'take-off' ? 24 : 5) || w.kind === 'land') { p.wrong = null; continue; }
-      if (mine && (mine.kind === 'approach' || mine.kind === 'line') && mine.kind === w.kind) { p.out = null; line(p, mine.kind, mine.runway, 'wrong runway read back, say it again', { urgent: true }); }
+      // A landing clearance is taken back only as long as he is far out. In the last two kilometers nobody talks to him.
+      if (now - p.wrong.at > (w.kind === 'take-off' ? 24 : 5) || (w.kind === 'land' && (p.phase !== 'final' || s.metersOut(p, now) < 2000 + 10 * SPEED[p.size].final))) { p.wrong = null; continue; }
+      const again = mine && (mine.kind === 'approach' || mine.kind === 'line') && mine.kind === w.kind ? mine : null;
+      // The same word again, but only if it would still be right. A plane in an emergency gets no order without a yes, so there we only take it back.
+      if (again && !p.emergency && !this.unusable(again.runway, p.size, now, p)) { p.out = null; line(p, again.kind, again.runway, 'wrong runway read back, say it again', { urgent: true }); }
       else line(p, 'cancel', null, `wrong plane: it read back "${w.kind}"`, { urgent: true });
     }
     const spoken = new Set(lines.map(l => l.flight)), free = (p: Plane): boolean => !p.out && !p.acting && !p.silent && !spoken.has(p.id);
@@ -84,12 +87,26 @@ export class Desk {
     }
     lines.push(...this.plan(planes.filter(p => !spoken.has(p.id)), [...this.past, ...busy], now, free));
     for (const l of lines) if (l.word !== 'cancel' && s.planes.get(l.flight)!.byHand) l.needsYes = true;
+    // "The list shows every plane, always", also those that need nothing at the moment.
+    const shown = new Set(lines.map(l => l.flight));
+    for (const p of planes) if (!shown.has(p.id)) { const [why, at] = this.whereabouts(p, now); line(p, 'watch', p.runway, why, { ready: false, at }); }
     return lines;
+  }
+
+  /** In a few words, and the second in which it will be on the ground. */
+  private whereabouts(p: Plane, now: number): [string, number] {
+    const s = this.sight, r = p.runway ?? '';
+    if (p.phase === 'hold') { if (!p.silent) return [p.out ? 'we wait for its answer' : 'it is about to leave its hold', now]; const g = s.willCome(p, now); return [`no radio, it will come to ${g.runway}`, g.lo]; }
+    if (p.phase === 'way' || p.phase === 'final') return [`${p.silent ? 'no radio, ' : ''}${p.phase === 'way' ? 'on its way' : 'on the final'} to ${r}${p.cleared ? ', cleared' : ''}`, p.runway ? s.arrivesAt(p, p.runway, now).lo : now];
+    if (p.phase === 'over') return ['going around, back to its hold', now];
+    if (p.phase === 'down') return [`on runway ${r}`, now];
+    if (p.phase === 'entering' || p.phase === 'rolling') return [`taking off from ${r}`, now];
+    return [p.out ? 'we wait for its answer' : `taxiing to the line of ${p.acting && 'runway' in p.acting.command ? p.acting.command.runway : r}`, now];
   }
 
   /** The person has said it. */
   say(l: Line, now: number): Command | null {
-    const p = this.sight.planes.get(l.flight); if (!p || l.word === 'wait') return null;
+    const p = this.sight.planes.get(l.flight); if (!p || l.word === 'wait' || l.word === 'watch') return null;
     const c = (l.runway ? { kind: l.word, flight: l.flight, runway: l.runway } : { kind: l.word, flight: l.flight }) as Command;
     this.sight.told = [...this.sight.told.filter(t => now - t.at < 10), { command: c, at: now }];
     p.out = { command: c, at: now }; p.toldAt = now; p.wrong = null;
@@ -106,9 +123,9 @@ export class Desk {
       if (p.out && now - p.out.at >= NOT_HEARD) {
         const c = p.out.command; p.out = null; p.misses++;
         if (c.kind === 'take-off') p.rolls = null;
-        if (p.misses >= 2 && p.arrival) s.fallSilent(p);
+        if (p.misses >= 2 && p.arrival) s.fallSilent(p, now);
       }
-      if (p.phase === 'hold' && !p.acting && s.hasLeft(p)) { s.fallSilent(p); p.phase = 'way'; p.runway = s.heading(p); p.leftAt = p.spot?.at ?? now; p.circled = false; }
+      if (p.phase === 'hold' && !p.acting && s.hasLeft(p)) { s.fallSilent(p, now); p.phase = 'way'; p.runway = s.heading(p); p.leftAt = p.spot?.at ?? now; p.circled = false; }
       else if (p.silent && p.phase === 'way' && p.runway && STRIP[p.runway] === 'long' && s.beforeFinal(p, now) > 20 && now - p.leftAt < 60 && p.circled === false && p.acting === null) p.runway = p.cleared ?? s.heading(p) ?? p.runway;
       const key = `${p.id} ${p.moment}`;
       if (p.moment !== null && !this.noted.has(key) && p.runway) { this.noted.add(key); this.past.push({ id: p.id, kind: p.arrival ? 'landing' : 'take-off', size: p.size, runway: p.runway, lo: p.moment, hi: p.moment }); }
@@ -179,6 +196,12 @@ export class Desk {
       const near = p.phase === 'final' && s.metersOut(p, now) < 2000 + SPEED[p.size].final * p.pace * 16;
       if (shut && p.phase === 'final' && !far(p) && !p.out) { if (p.cleared && !moved.has(p.id)) { moved.add(p.id); out.push({ flight: p.id, word: 'go-around', runway: null, at: now, ready: true, why: 'runway closed, still coming', needsYes: true, urgent: true }); } continue; }
       if (p.phase === 'way' ? eta.lo < back : near || back === Infinity) giveWay(p, why);
+    }
+    // A plane without a radio circles, and will come from one side at a time that we know only roughly. Who still flies to the other side goes elsewhere now:
+    // against each other it takes five minutes.
+    for (const q of planes) if (q.silent && q.phase === 'hold' && q.spot) {
+      const g = s.willCome(q, now);
+      for (const p of planes) if (p.arrival && p.phase === 'way' && p.runway === s.other(g.runway)) { const eta = s.arrivesAt(p, p.runway, now); if (eta.hi + 300 > g.lo && eta.lo < g.hi + 300) turn(p, `${q.id} has no radio and will come to ${g.runway}`); }
     }
     // Take-offs that must not roll any more.
     for (const p of planes) if (!p.arrival && p.rolls && p.runway && p.moment === null && now < p.rolls.lo && this.unusable(p.runway, p.size, now) && !p.out) giveWay(p, this.unusable(p.runway, p.size, now)!);

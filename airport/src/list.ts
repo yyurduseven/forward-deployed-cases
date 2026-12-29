@@ -13,7 +13,7 @@ export class List {
     const next = new Map<string, number>();
     for (const l of lines) {
       const before = this.shown.get(l.flight + l.word);
-      next.set(l.flight + l.word, l.word === 'wait' ? Infinity : before !== undefined && Math.abs(before - Math.max(l.at, now)) <= CALM ? before : Math.max(l.at, now));
+      next.set(l.flight + l.word, l.word === 'wait' ? 1e8 : l.word === 'watch' ? 1e9 : before !== undefined && Math.abs(before - Math.max(l.at, now)) <= CALM ? before : Math.max(l.at, now));
     }
     const at = (l: Line): number => next.get(l.flight + l.word)!, was = (l: Line): number => this.place.get(l.flight) ?? 1e6;
     const out = [...lines].sort((a, b) => Number(b.urgent) - Number(a.urgent) || (at(a) === at(b) ? 0 : at(a) - at(b)) || was(a) - was(b));
