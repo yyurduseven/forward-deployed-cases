@@ -4,7 +4,7 @@ The division had been right twenty-three thousand times. So we left it alone, an
 
 ## 1. "148,580,840.75 to be divided, and it comes out to the cent"
 
-**What happened.** Odette reads 1,486,202.91 from the bank's page and types 148620291, without the point. The page did not hesitate. It gave Dalia 7,778,643.23, with every step of it, in large print, ready to be checked with a pencil. And every step was right.
+**What happened.** Odette reads 1,486,202.91 from the bank's page and types 148620291, without the point. The page did not hesitate. It gave Dalia 7,778,355.62, with every step of it, in large print, ready to be checked with a pencil. And every step was right.
 
 That is the whole trouble of this case in one line. The old sheet had come out to the cent as well.
 
@@ -30,7 +30,7 @@ The program itself had always been able to do it, and a test had proved it since
 
 **What happened.** We had written on our one page that every bill has to be on the pile that morning. There was one tick for the bank's $45.50, and no way at all to add another bill.
 
-**Fixed.** She can add one: for what, of which day, how much. She does not decide if it counts. If it is for a trip, it is not taken off, and Corwin's page says why. If it is from before the last payment, the page says that the agreement has no place for it any more, and sends her to Corwin.
+**Fixed.** She can add one: for what, of which day, how much. The tick is gone, and the bank's bill is a bill like the others. She does not decide if it counts. If it is for a trip, it is not taken off, and Corwin's page says why. If it is from before the last payment, the page says that the agreement has no place for it any more, and sends her to Corwin.
 
 ## What held
 

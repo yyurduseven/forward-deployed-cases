@@ -23,7 +23,7 @@ A result like that is a reason to be suspicious, so we counted what was really i
 
 ## The tests, tested
 
-45 faults on purpose, one at a time: the sixth day is in time, the Manager gets the last cent, return is paid before capital, a trip is a cost of the sale. **All 45 were caught, in two minutes.** Most of them by the second program, which is what it is for.
+45 faults on purpose, one at a time: the sixth day is in time, the Manager gets the last cent, return is paid before capital, a trip is a cost of the sale. **All 45 were caught, in two minutes.** Most of them by the second program, which is what it is for. (Read step 8 before you believe this number.)
 
 ## What agreement does not prove
 

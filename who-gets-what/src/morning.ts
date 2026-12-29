@@ -8,13 +8,16 @@ import type { Answer } from './divide.ts';
 export interface Bill { date: string; kind: ExpenseKind; cents: number }
 export const KINDS: readonly (readonly [ExpenseKind, string])[] = [['sale', 'the sale itself'], ['legal', 'a lawyer'], ['audit', 'the audit'], ['tax', 'tax'], ['bank', 'the bank'], ['office', 'the office'], ['travel', 'a trip']];
 
-const last = (books: Input): string => books.ledger.distributions.map(d => d.pay_date).sort().at(-1) ?? '';
-/** The books of this morning, with what somebody has read from the bank's page. */
-export function morning(books: Input, day: string, arrived: number, bills: readonly Bill[] = []): Input {
+/** The day of the last payment, or nothing. */
+export const last = (books: Input): string => books.ledger.distributions.map(d => d.pay_date).sort().at(-1) ?? '';
+/** The bills in the books that wait for this payment. */
+export const pile = (books: Input): Expense[] => books.ledger.expenses.filter(e => e.paid_from === 'proceeds' && e.date > last(books));
+/** The books of this morning, with what somebody has read from the bank's page. `settled`: bills of the pile that the account has already paid, so 7.1 does not take them off again. */
+export function morning(books: Input, day: string, arrived: number, bills: readonly Bill[] = [], settled: ReadonlySet<string> = new Set()): Input {
   const taken = new Set(books.ledger.expenses.map(e => e.id)), before = last(books); let n = 0; const id = (): string => { do n++; while (taken.has(`LATE${n}`)); return `LATE${n}`; };
   // Dated on the day of the last payment or before it, a bill was forgotten then, and 7.1 has no place for it any more. Dated after today, it belongs to the next one.
   for (const b of bills) { if (dayOf(b.date) === null) throw new Refused('A bill has no day.'); if (b.date <= before) throw new Refused(`A bill of ${longDay(dayOf(b.date)!)} is too old. It should have been taken off at the last payment, on ${longDay(dayOf(before)!)}, and the agreement has no place for it now. Ask Corwin.`); if (b.date > day) throw new Refused(`A bill of ${longDay(dayOf(b.date)!)} is from after this payment. It belongs to the next one.`); }
-  return { ...books, ledger: { ...books.ledger, expenses: [...books.ledger.expenses, ...bills.map((b): Expense => ({ id: id(), date: b.date, kind: b.kind, amount_cents: b.cents, paid_from: 'proceeds' }))] }, distribution: { ...books.distribution, pay_date: day, proceeds_cents: arrived } };
+  return { ...books, ledger: { ...books.ledger, expenses: [...books.ledger.expenses.map((e): Expense => (settled.has(e.id) ? { ...e, paid_from: 'contributions' } : e)), ...bills.map((b): Expense => ({ id: id(), date: b.date, kind: b.kind, amount_cents: b.cents, paid_from: 'proceeds' }))] }, distribution: { ...books.distribution, pay_date: day, proceeds_cents: arrived } };
 }
 /** The books after the money has left: this payment is one of the old ones now, with what each person did get, and the next one is open. */
 export function after(input: Input, answer: Answer): Input {

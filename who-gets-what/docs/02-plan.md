@@ -55,7 +55,7 @@ A separate agent attacked the plan before a line was built. It wrote its own sma
 
 > If the holdback is inside that number, the eight payments use $200,000 the fund did not get from the buyer. In December the same money would be divided a second time.
 
-**Changed:** we asked Odette. "It is what the part was sold for, that is how I have it. Whether the two hundred thousand is already off it or still inside, I do not know, and I do not want to guess with a number like that." So the amount in the books is not a fact yet. She types in what has arrived, from the bank's page, and until then everything says "draft".
+**Changed:** we asked Odette. "It is what the part was sold for, that is how I have it. Whether the two hundred thousand is already off it or still inside, I do not know, and I do not want to guess with a number like that." So the amount in the books is not a fact yet. She types in what has arrived, from the bank's page, and until then nothing comes out.
 
 ### 2. Corwin is asked to choose where the money is his own
 

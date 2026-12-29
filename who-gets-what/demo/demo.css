@@ -35,6 +35,7 @@
 .wg-office { margin-top: 64px; }
 .wg-in { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: end; margin: 16px 0; }
 .wg-in label:not(.wg-fix) { display: grid; gap: 4px; color: var(--wg-mute); } .wg-in input:not([type=checkbox]) { width: 12em; font-weight: 600; font-variant-numeric: tabular-nums; } .wg-in .wg-fix { align-items: center; padding: 0; } .wg-in .wg-fix span { color: inherit; }
+.wg .wg-known { color: var(--wg-mute); margin: 14px 0 0; } .wg fieldset { border: 0; border-top: 1px solid var(--wg-grid); border-bottom: 1px solid var(--wg-grid); margin: 0; padding: 10px 0 4px; min-width: 0; width: 100%; } .wg legend { float: left; width: 100%; padding: 0; color: var(--wg-mute); max-width: 62ch; } .wg legend + * { clear: both; } .wg fieldset .wg-fix { padding: 8px 0; min-height: 40px; } .wg fieldset .wg-fix b { display: inline-block; min-width: 5.4em; font-variant-numeric: tabular-nums; }
 .wg-pile { display: grid; gap: 10px; margin: 0 0 16px; justify-items: start; } .wg-bill { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .wg-bill input[type="text"] { width: 9em; } .wg-do { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; } .wg .wg-kept:empty { display: none; } .wg .wg-kept { border-left: 5px solid var(--wg-line); padding-left: 14px; }
 .wg-wonder:not(:empty) { border-left: 5px solid var(--wg-line); padding-left: 14px; margin: 10px 0 16px; } .wg-wonder p { margin: 0 0 6px; } .wg button:disabled { opacity: .45; cursor: not-allowed; }
 .wg .wg-says { font-weight: 600; min-height: 1.45em; } .wg-says[data-v="no"] { color: var(--wg-sig); }
@@ -49,7 +50,7 @@
 .wg-rows .wg-num { width: 8.2em; } .wg-op { width: 1.8em; text-align: center; color: var(--wg-mute); } .wg-rows tr[data-op="="] > * { border-top: 2px solid var(--wg-ink); font-weight: 700; }
 .wg-days { margin: 10px 0 14px; } .wg-days table { font-size: 15px; } .wg-days td, .wg-days th { border-top: 1px solid var(--wg-grid); padding: 6px 0 6px 12px; } .wg-days td:first-child, .wg-days th:first-child { padding-left: 0; } .wg-days th { color: var(--wg-mute); border: 0; } .wg-days th:not(:first-child) { text-align: right; } .wg-days p { margin: 8px 0 0; font-variant-numeric: tabular-nums; }
 .wg .wg-note { color: var(--wg-mute); font-size: 15px; margin-top: 10px; } .wg-turn { margin-top: 14px !important; }
-.wg-reading { border-top: 1px solid var(--wg-grid); padding-top: 12px; } .wg-reading p { margin-bottom: 6px; } .wg-sign { margin: 48px 0 0 !important; border-top: 1px solid var(--wg-ink); width: 16em; padding-top: 6px; color: var(--wg-mute); }
+.wg-paper p.wg-reading { margin: 8px 0 10px; } .wg-paper p.wg-reading + p.wg-reading { border-top: 1px solid var(--wg-grid); padding-top: 10px; } .wg-paper p.wg-sign { margin: 56px 0 0; border-top: 1px solid var(--wg-ink); max-width: 30em; padding-top: 6px; color: var(--wg-mute); }
 
 @media (max-width: 860px) {
   .wg-two, .wg-desk { grid-template-columns: minmax(0, 1fr); gap: 22px; }

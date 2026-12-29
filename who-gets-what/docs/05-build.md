@@ -41,7 +41,7 @@ The one file for Odette opened without a network, and "Print everything" printed
 | `books.ts` | says no, with one line that tells why |
 | `sheet.ts` | the five mistakes, one at a time |
 | `letter.ts`, `corwin.ts` | the page for each person, and the page for the man who signs |
-| `page.ts` | makes the one file for Odette's computer, 75 KB |
+| `page.ts` | makes the one file for Odette's computer |
 | `second/divide.py` | the other program, day by day |
 
-Nothing was cut.
+Nothing was cut, we wrote here. That was not so: two things that we had promised were missing, and nobody noticed before step 8.

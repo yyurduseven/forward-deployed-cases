@@ -1,14 +1,20 @@
-// The page for the man who signs: the bills, the readings that we took, and what he himself wins or loses by the other ones.
+// The page for the man who signs: the list, the bills, what was wrong before, the readings that we took, and what only he can know.
 import type { Expense, Input } from '../fund/types.ts';
-import { dayOf, textOf } from './days.ts';
+import { dayOf, longDay, textOf } from './days.ts';
 import { divide } from './divide.ts';
+import type { Answer } from './divide.ts';
+import type { Letter, Row } from './letter.ts';
+import { dollars } from './money.ts';
+import { last, old, planned } from './morning.ts';
+import { explained, repairs } from './sheet.ts';
 
-export interface Reading { rule: string; sentence: string; ours: string; other: string; /** Something that the amount does not show. */ also?: string; books: (input: Input) => Input }
+export interface Reading { rule: string; sentence: string; ours: string; other: string; /** Something that the amounts do not show. */ also?: string; books: (input: Input) => Input }
 export const READINGS: readonly Reading[] = [
   { rule: 'The side letter, 2', sentence: 'An earlier Distribution stays at 20 percent, also when it is worked out again', ours: '"Earlier" means before the day that the letter names. The sentence before it says so.', other: '"Earlier" means every payment before this one.',
-    books: b => { const last = b.ledger.distributions.map(d => d.pay_date).sort().at(-1); return last === undefined ? b : { ...b, fund: { ...b.fund, register: b.fund.register.map(p => (p.side_letter && p.side_letter.from <= last ? { ...p, side_letter: { ...p.side_letter, from: textOf(dayOf(last)! + 1) } } : p)) } }; } },
+    books: b => { const before = last(b); return before === '' ? b : { ...b, fund: { ...b.fund, register: b.fund.register.map(p => (p.side_letter && p.side_letter.from <= before ? { ...p, side_letter: { ...p.side_letter, from: textOf(dayOf(before)! + 1) } } : p)) } }; } },
   { rule: 'Article 1, Fund Expenses', sentence: "The Manager's own costs, among them its office and its travel, are not Fund Expenses", ours: 'Trips to a buyer are travel, so the Manager pays for them.', other: 'Trips to a buyer are a cost of the sale.', also: 'But then the fund pays the bill, and not you.',
-    books: b => ({ ...b, ledger: { ...b.ledger, expenses: b.ledger.expenses.map(e => (e.kind === 'travel' ? { ...e, kind: 'sale' as const } : e)) } }) },
+    // only the bills of now: what was paid before was paid under our reading
+    books: b => ({ ...b, ledger: { ...b.ledger, expenses: b.ledger.expenses.map(e => (e.kind === 'travel' && e.date > last(b) ? { ...e, kind: 'sale' as const } : e)) } }) },
   { rule: 'Article 1, Contribution Day', sentence: 'on or before the fifth calendar day after that Due Date', ours: 'A weekend is five days like any others.', other: 'If the fifth day is a Saturday or a Sunday, Monday is still in time.',
     books: b => { const due = new Map(b.ledger.calls.map(c => [c.id, dayOf(c.due)!])), day = (d: number) => (d + 4) % 7; // 0 is Sunday
       return { ...b, ledger: { ...b.ledger, payments: b.ledger.payments.map(p => { const fifth = due.get(p.call)! + 5, monday = fifth + (day(fifth) === 6 ? 2 : day(fifth) === 0 ? 1 : 0), received = dayOf(p.received)!; return received > fifth && received <= monday ? { ...p, received: textOf(fifth) } : p; }) } }; } },
@@ -20,6 +26,24 @@ export function readings(input: Input): { reading: Reading; change: Map<string, 
 }
 /** The bills that were put on the pile for this sale and that 7.1 does not let through. */
 export function refusedBills(input: Input): Expense[] {
-  const now = divide(input).all.at(-1)!, before = input.ledger.distributions.map(d => d.pay_date).sort().at(-1) ?? '';
-  return input.ledger.expenses.filter(e => e.paid_from === 'proceeds' && e.date > before && e.date <= input.distribution.pay_date && !now.deducted.includes(e));
+  const now = divide(input).all.at(-1)!;
+  return input.ledger.expenses.filter(e => e.paid_from === 'proceeds' && e.date > last(input) && e.date <= input.distribution.pay_date && !now.deducted.includes(e));
+}
+const WHAT: Record<string, string> = { sale: 'the sale', legal: 'a lawyer', audit: 'the audit', tax: 'tax', bank: 'the bank', office: 'the office', travel: 'travel', management_fee: 'the management fee' };
+
+export function toSign(input: Input, answer: Answer): Letter {
+  const now = answer.all.at(-1)!, name = (code: string): string => input.fund.register.find(p => p.code === code)!.name, change = (x: bigint): string => `${x < 0n ? '−' : '+'}${dollars(x < 0n ? -x : x)}`, pmm = input.fund.manager;
+  const people = (m: Map<string, bigint>): string => { const list = [...m].filter(([, x]) => x !== 0n).sort(([a], [b]) => (a === pmm ? -1 : b === pmm ? 1 : 0)); return list.length === 0 ? 'nothing changes' : list.map(([code, x]) => `${code === pmm ? 'your own payment' : name(code)} ${change(x)}`).join(', '); };
+  const wrong = [...answer.open.values()].some(x => x !== 0n), list: Row[] = answer.output.lines.map(l => ({ text: l.correction_cents === 0 ? name(l.code) : `${name(l.code)}, with ${change(BigInt(l.correction_cents))} for ${old(input)}`, amount: dollars(BigInt(l.total_cents)), op: '+' }));
+  return { name: 'For Corwin Pell, to sign', code: 'SIGN', day: longDay(now.day), total: dollars(now.amount), sheets: [{ title: `Who gets what on ${longDay(now.day)}`, sign: `Signed, for the payment of ${longDay(now.day)}, ${dollars(now.amount)} in all`, blocks: [
+    { title: 'The list', rows: [...list, { text: 'All together', amount: dollars(now.amount), op: '=' }] },
+    { title: 'The money', rows: now.proceeds < now.deducted.reduce((s, e) => s + BigInt(e.amount_cents), 0n) ? [{ text: 'The bills are greater than what came in, so there is nothing to divide', amount: '0.00' }] : [{ text: 'What has arrived', amount: dollars(now.proceeds), op: '+' }, ...now.deducted.map((e): Row => ({ text: `Bill of ${longDay(dayOf(e.date)!)}, for ${WHAT[e.kind]}`, amount: dollars(BigInt(e.amount_cents)), op: '-' })), { text: 'To be divided', amount: dollars(now.amount), op: '=' }] },
+    ...(wrong ? [{ title: 'What was wrong before', rows: [], says: [{ text: `The total of ${old(input)} was right. The amounts were not. By 7.6 it is put right now, and nobody has to pay anything back. Everybody reads it on their own page.` }, ...(explained(input) ? repairs(input).map(r => ({ lead: `${r.mistake.name}. `, text: `${r.mistake.says} Repaired, it is: ${people(r.worth)}.` })) : [])] }] : []),
+    { title: 'What you have to know before you sign', rows: [], says: [
+      ...refusedBills(input).map(e => ({ lead: `The bill of ${dollars(BigInt(e.amount_cents))} for ${WHAT[e.kind]} is yours. `, text: 'By Article 1 the Manager pays for its own office and its own travel, so it is not taken from the sale.' })),
+      ...readings(input).map(({ reading: r, change: c }) => ({ lead: `${r.rule}. `, text: `"${r.sentence}" We read: ${r.ours} It could be read: ${r.other} Then ${people(c)}.${r.also && [...c.values()].some(x => x !== 0n) ? ` ${r.also}` : ''}` }))] },
+    { title: 'What only you can answer', rows: [], says: [
+      { lead: '1. ', text: planned(input) ? 'Does the buyer keep anything back, and is it already taken off what has arrived?' : 'Is this really money from a sale?' },
+      { lead: '2. ', text: 'Is any of the bills above already paid? Then it must not be taken off again.' },
+      { lead: '3. ', text: 'May each person see the total that all have paid in? It stands on every page. Without it nobody can check their own share.' }] }] }] };
 }

@@ -1,22 +1,45 @@
 // What a person would stop at. The program divides whatever is typed in, and it always comes out to the cent. So somebody has to ask.
 import type { Input } from '../fund/types.ts';
-import { dayOf, longDay, weekday } from './days.ts';
+import { dayOf, holiday, longDay, weekday } from './days.ts';
 import { dollars } from './money.ts';
-import { planned } from './morning.ts';
+import { KINDS, last, planned } from './morning.ts';
+import type { Bill } from './morning.ts';
 
-/** The money has moved by a week, twice. If it is more than this, the day and the month are more likely to be the wrong way round. */
-const LONG = 45, MANY = 5;
-const times = (a: number, b: number): string => `${Math.round(a / b).toLocaleString('en-US')} times`;
+/** The money has moved by a week, twice. If it is more than this, something is the wrong way round. */
+const LONG = 45, MANY = 5, SOON = 60;
+const times = (a: number, b: number): string => `${Math.round(a / b).toLocaleString('en-US')} times`, money = (x: number): string => dollars(BigInt(Math.abs(x)));
 
-/** Questions about the two things from the bank's page. An empty list means that nobody would wonder. `books`: with the price and the day that everybody expects. */
-export function doubts(books: Input, day: string, arrived: number): string[] {
-  // For a payment that nobody has planned yet there is no price and no day to compare with.
-  const out: string[] = [], price = planned(books) ? books.distribution.proceeds_cents : arrived, plan = dayOf(books.distribution.pay_date)!, at = dayOf(day)!, off = planned(books) ? Math.abs(at - plan) : 0, more = arrived - price, money = (x: number): string => `$${dollars(BigInt(Math.abs(x)))}`;
-  if (price > 0 && arrived >= MANY * price) out.push(`That is ${times(arrived, price)} the price in the books. Is the point in the right place?`);
+/** Questions about everything that was typed in. An empty list means that nobody would wonder. `books`: with the price and the day that everybody expects. */
+export function doubts(books: Input, day: string, arrived: number, bills: readonly Bill[] = []): string[] {
+  const at = dayOf(day)!, closed = ['Saturday', 'Sunday'].includes(weekday(at)) ? `a ${weekday(at)}` : holiday(at);
+  return [...(planned(books) ? expected(books, at, arrived) : unexpected(books, at, arrived)), ...(closed ? [`${longDay(at)} is ${closed}, and on that day no bank sends anything.`] : []), ...aboutBills(books, bills)];
+}
+/** There is a price and a day in the books. */
+function expected(books: Input, at: number, arrived: number): string[] {
+  const out: string[] = [], price = books.distribution.proceeds_cents, plan = dayOf(books.distribution.pay_date)!, off = Math.abs(at - plan), more = arrived - price;
+  if (arrived >= MANY * price) out.push(`That is ${times(arrived, price)} the price in the books. Is the point in the right place?`);
   else if (arrived > 0 && price >= MANY * arrived) out.push(`The price in the books is ${times(price, arrived)} as much. Is the point in the right place?`);
-  else if (more > 0) out.push(`That is ${money(more)} more than the price in the books. A buyer seldom pays more than the price.`);
-  else if (more < 0) out.push(`That is ${money(more)} less than the price in the books. If the buyer has kept it back, it is right. If not, not everything has arrived.`);
-  if (['Saturday', 'Sunday'].includes(weekday(at))) out.push(`${longDay(at)} is a ${weekday(at)}, and on that day no bank sends anything.`);
-  if (off > LONG) out.push(`That is ${off} days ${at > plan ? 'after' : 'before'} ${longDay(plan)}, the day in the books. Are the day and the month the right way round?`);
+  else if (more > 0) out.push(`That is $${money(more)} more than the price in the books. A buyer seldom pays more than the price.`);
+  else if (more < 0) out.push(`That is $${money(more)} less than the price in the books. If the buyer has kept it back, it is right. If not, not everything has arrived.`);
+  if (off > LONG) out.push(`That is ${off} days ${at > plan ? 'after' : 'before'} ${longDay(plan)}, the day in the books. Is the year right, and are the day and the month the right way round?${at > plan ? ` And if the payment of ${longDay(plan)} has already left, this page does not know it. Then open the books that you have saved.` : ''}`);
   return out;
+}
+/** Nobody has planned this payment. So there is nothing to compare with, except the ones before it. */
+function unexpected(books: Input, at: number, arrived: number): string[] {
+  const out: string[] = [], before = dayOf(last(books))!, since = at - before, most = Math.max(...books.ledger.distributions.map(d => d.proceeds_cents)), same = books.ledger.distributions.find(d => d.proceeds_cents === arrived);
+  if (same) out.push(`On ${longDay(dayOf(same.pay_date)!)} exactly the same amount was divided. Is this the same money? If it has not left on that day, take that payment out of the books again.`);
+  else if (since < SOON) out.push(`The last payment was only ${since} ${since === 1 ? 'day' : 'days'} before, on ${longDay(before)}. Is this really new money?`);
+  if (arrived > most) out.push(`That is more than in any payment before. The largest was ${money(most)}. Is the point in the right place?`);
+  else if (arrived * 50 < most) out.push(`That is very little next to the largest payment before, ${money(most)}. Is the point in the right place?`);
+  if (since > 400) out.push(`That is ${since} days after the last payment. Is the year right?`);
+  out.push(`Has anybody paid money into the fund since ${longDay(before)}? There is no place for that on this page, and without it every amount is wrong.`);
+  return out;
+}
+/** A point is lost in a bill as easily as in the price, and a bill is put on the pile twice. */
+function aboutBills(books: Input, bills: readonly Bill[]): string[] {
+  const pile = books.ledger.expenses.filter(e => e.date > last(books)), what = (kind: string): string => KINDS.find(([k]) => k === kind)?.[1] ?? kind;
+  return bills.flatMap((b, i) => {
+    const twin = [...pile.map(e => ({ cents: e.amount_cents, date: e.date })), ...bills.slice(0, i)].find(x => x.cents === b.cents), alike = books.ledger.expenses.filter(e => e.kind === b.kind), most = Math.max(...(alike.length ? alike : books.ledger.expenses).map(e => e.amount_cents), 1);
+    return [...(twin ? [`There are two bills of ${money(b.cents)}: one of ${longDay(dayOf(twin.date)!)} and one of ${longDay(dayOf(b.date)!)}. Are they really two?`] : []), ...(b.cents >= MANY * most ? [`A bill of ${money(b.cents)} for ${what(b.kind)} is ${times(b.cents, most)} the largest one so far. Is the point in the right place?`] : [])];
+  });
 }

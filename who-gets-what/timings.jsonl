@@ -28,3 +28,8 @@
 {"at":"2026-12-29T18:13:33.216Z","step":7,"event":"start","note":"break it"}
 {"at":"2026-12-29T18:17:37.896Z","step":7,"event":"wait","on":"the two examples","note":"their exams first"}
 {"at":"2026-12-29T18:44:15.430Z","step":7,"event":"resume","note":"the box case waits for tests"}
+{"at":"2026-12-29T18:47:20.959Z","step":7,"event":"end"}
+{"at":"2026-12-29T18:47:21.144Z","step":8,"event":"start","note":"a reviewer who has seen nothing"}
+{"at":"2026-12-29T18:47:21.339Z","step":8,"event":"wait","on":"reviewer","note":"somebody who has never seen this"}
+{"at":"2026-12-29T18:49:03.076Z","step":8,"event":"note","note":"for step 9: a separate agent visits the live site as a reader and looks for a change that is worth making"}
+{"at":"2026-12-29T19:05:35.196Z","step":8,"event":"resume","note":"the reviewer says no"}
