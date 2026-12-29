@@ -19,3 +19,10 @@
 {"at":"2026-12-29T16:34:22.471Z","step":6,"event":"start","note":"tests, and tests of the tests"}
 {"at":"2026-12-29T16:34:46.830Z","step":6,"event":"wait","on":"mutants","note":"45 faults on purpose"}
 {"at":"2026-12-29T16:39:56.867Z","step":6,"event":"resume","note":"the other case waits for its reviewer"}
+{"at":"2026-12-29T16:44:11.757Z","step":6,"event":"end"}
+{"at":"2026-12-29T16:44:11.917Z","step":7,"event":"start","note":"what broke, on paper"}
+{"at":"2026-12-29T16:44:12.098Z","step":7,"event":"end"}
+{"at":"2026-12-29T16:44:12.247Z","step":8,"event":"start","note":"review"}
+{"at":"2026-12-29T16:44:12.399Z","step":8,"event":"wait","on":"reviewer","note":"an agent that has never seen it"}
+{"at":"2026-12-29T17:01:21.127Z","step":8,"event":"resume","note":"twelve findings"}
+{"at":"2026-12-29T17:01:21.283Z","step":8,"event":"wait","on":"run-once","note":"the sixth case goes live first"}
