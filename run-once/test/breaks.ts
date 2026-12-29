@@ -49,7 +49,11 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   ['asked politely to stop', 'attempt', "process.kill(n, 'SIGKILL')", "process.kill(n, 'SIGTERM')"],
   ['the shell does not look at the clock', 'attempt', '[ "$(date +%s)" -le "$1" ] || end late\n', ''],
   ['a process with the same number is ours', 'attempt', 'if (!words.every(w => line.includes(w))) return false;', ''],
+  ['a machine that is not there is a doubt', 'attempt', '[ -r "$2" ] || end 4\n', ''],
+  ['everything is thrown away', 'attempt', 'if (over(Number(n))) rmSync', 'rmSync'],
+  ['a dead scheduler looks like a quiet one', 'brain', 'return now - first > 3 * 60_000 ? first : null;', 'return null;'],
   // the commands and the loop
+  ['one bad round, and it is over', 'schedule', "catch (e) { console.error(new Date().toISOString(), String(e)); setTimeout(go, 1000); return; }", 'finally { /* */ }'],
   ['what came while we were away is forgotten when a job is canceled', 'schedule', "    writeDown(brain, put, at);\n    if (!inUse(brain, k, at)) throw new No('this job is over');\n", "    if (!inUse(brain, k, at)) throw new No('this job is over');\n"],
   ['the second one stays', 'schedule', "process.exit(3); }", "}"],
   ['decided without the pen in the hand', 'book', 'until = brain.startable(run, now);', 'until: number | null = 9e15;'],

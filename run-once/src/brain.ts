@@ -155,9 +155,12 @@ export class Brain {
     if (run.job.job.after && !run.tries.some(did)) { const b = this.bowl(run); if (typeof b === 'string') return b; if (b > now) return `waits until ${this.hour(b)}, because the bowl came late`; }
     return null;
   }
-  /** Why the bell rings now. Insulin, and a door that is open at night. Nothing else, ever. */
+  /** Since when nobody has looked after the list. A scheduler that is dead looks just like one that has nothing to do, so the list has to say it. */
+  alone(now: number): number | null { const first = Math.min(...this.come(now).map(c => c.for)); return now - first > 3 * 60_000 ? first : null; }
+  /** Why the bell rings now. Insulin, and a door that is open at night. Nothing else, ever, but this: that nobody is at work. */
   bell(now: number): { since: number; text: string }[] {
-    const out: { since: number; text: string }[] = [], night = quietUntil(now, NIGHT, this.zone) !== null;
+    const out: { since: number; text: string }[] = [], night = quietUntil(now, NIGHT, this.zone) !== null, alone = this.alone(now);
+    if (alone !== null) return [{ since: alone, text: `Nobody is at work since ${this.hour(alone)}. Take the paper, and start the scheduler again` }]; // this one does not stop because somebody has heard it
     for (const run of this.runs) {
       const { machine, args, after } = run.job.job, state = this.state(run, now), at = `${this.who(run)}, ${this.hour(run.for)}`;
       if (run.job.canceled?.by === 'gone') continue;

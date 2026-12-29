@@ -32,3 +32,4 @@
 {"at":"2026-12-29T10:49:22.937Z","step":6,"event":"resume","note":"the round is over"}
 {"at":"2026-12-29T10:59:04.329Z","step":6,"event":"wait","on":"mutants","note":"a complete round, for the record"}
 {"at":"2026-12-29T11:02:33.373Z","step":6,"event":"end"}
+{"at":"2026-12-29T11:02:33.674Z","step":7,"event":"start"}

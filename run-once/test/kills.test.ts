@@ -1,6 +1,8 @@
 // The real program is killed at every place that we can think of. Only the diary of the house is believed.
 import assert from 'node:assert/strict';
+import { chmodSync, existsSync, mkdirSync } from 'node:fs';
 import { cpus, loadavg } from 'node:os';
+import { join } from 'node:path';
 import test from 'node:test';
 import { mood } from '../world/machine.ts';
 import { RealHouse, daily, nap } from './real.ts';
@@ -76,3 +78,17 @@ test('canceled in the very moment in which it is time: either it has begun befor
     } finally { h.end(); }
   })));
 });
+test('the disk takes nothing any more: nothing is begun, the scheduler stays, and goes on when there is room again', async () => {
+  const h = new RealHouse('2027-02-16T12:58:00Z', 60), data = join(h.folder, 'data');
+  try {
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); const c = h.start(); let left = false; c.on('exit', () => { left = true; }); await h.until(() => existsSync(join(data, 'diary.db-wal'))); await nap(300);
+    chmodSync(data, 0o555); mkdirBlocked(data); await h.until(() => h.now() > Date.parse('2027-02-16T13:01:30Z')); assert.deepEqual(h.diary(), []); assert.equal(left, false);
+    chmodSync(data, 0o755); await h.settled(async () => { await h.answerAll(); }); assert.equal(h.diary().length, 1); assert.equal((await h.list()).runs[0]!.state, 'done'); assert.equal(left, false);
+  } finally { chmodSync(data, 0o755); h.end(); }
+});
+test('nobody is at work: the list says so, and since when, and it does not stop because somebody has heard it', async () => {
+  const h = new RealHouse('2027-02-16T12:59:00Z', 1); await h.tell('add', JSON.stringify(daily('shot', 'dispenser', ['Biscuit', '3']))); assert.deepEqual((await h.list()).bell, []); h.skip(5 * 60_000);
+  for (let i = 0; i < 2; i++) { const { bell } = await h.list(); assert.equal(bell.length, 1); assert.match(bell[0]!.text, /Nobody is at work since 7:00 in the morning/); await h.tell('heard'); }
+});
+/** The folder for attempts does not exist yet, and cannot be made. */
+function mkdirBlocked(data: string): void { assert.throws(() => mkdirSync(join(data, 'attempts'))); }

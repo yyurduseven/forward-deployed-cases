@@ -6,7 +6,7 @@ import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
 import { now, realMs } from '../world/clock.ts';
-import { Attempt, bootTime } from './attempt.ts';
+import { Attempt, bootTime, tidy } from './attempt.ts';
 import { Book, onlyOne } from './book.ts';
 import type { Brain, House, Kept, Run, Try } from './brain.ts';
 import { HANGS } from './policy.ts';
@@ -116,12 +116,15 @@ function run(): void {
     if (asking.has(t.n)) return; asking.add(t.n);
     execFile(process.execPath, [join(hands, `${r.job.job.machine}.ts`), 'asked', r.job.job.args[0] ?? '', '--for', iso(r.for)], { timeout: 20_000 }, (error, stdout) => {
       let did: unknown; try { did = (JSON.parse(stdout) as { did: unknown }).did; } catch { /* it has said something else */ }
-      if (error || typeof did !== 'boolean') { setTimeout(() => asking.delete(t.n), realMs(20_000)); return; }
-      book.write((_brain, put) => put({ at: now(), fact: 'looked', try: t.n, did }));
+      const again = (): void => { setTimeout(() => asking.delete(t.n), realMs(20_000)); };
+      if (error || typeof did !== 'boolean') again();
+      else try { book.write((_brain, put) => put({ at: now(), fact: 'looked', try: t.n, did })); } catch { again(); }
     });
   };
 
-  const round = (): void => {
+  let tidied = -Infinity;
+  /** True if there is more to do at once. */
+  const round = (): boolean => {
     const at = now(), slept = at - last > 60_000 && realMs(at - last) > 3000, step = slept ? 0 : at - last; last = at;
     book.read();
     // 1. What has ended?
@@ -144,9 +147,12 @@ function run(): void {
     if (start.length > 0) {
       for (const { n, run: r, until } of book.begin(start.map(d => ({ job: d.run.job.n, for: d.run.for })), now(), bootTime())) { const a = attempt(r.tries.at(-1)!, r, true); attempts.set(n, a); awake.set(n, 0); a.start(words(r), Date.now() + realMs(until - now())); }
     }
-    setTimeout(round, come ? 0 : rest);
+    if (at - tidied > 3600_000) { tidied = at; tidy(data, n => { const t = book.brain.tries.get(n)?.t; return t !== undefined && t.ended !== null && at - t.ended > 24 * 3600_000; }); }
+    return come;
   };
-  round();
+  /** Whatever goes wrong in a round, a full disk for example: what cannot be written down is not begun, and the next round tries again. The list says that nobody is at work. */
+  const go = (): void => { let soon = false; try { soon = round(); } catch (e) { console.error(new Date().toISOString(), String(e)); setTimeout(go, 1000); return; } setTimeout(go, soon ? 0 : rest); };
+  go();
 }
 
 const [, , command = '', ...rest] = process.argv;

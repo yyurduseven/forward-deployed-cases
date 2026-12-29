@@ -1,20 +1,24 @@
 // One attempt with one machine: how it is started, and what can be found out about it later, also by a scheduler that was not there.
 import { execFileSync, spawn } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync, readlinkSync, symlinkSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, readdirSync, readlinkSync, rmSync, symlinkSync } from 'node:fs';
 import { uptime } from 'node:os';
 import { join } from 'node:path';
 
-// The claim is a link that only one can make, and it says who made it: the shell writes its own number into it. The shell ends if it comes second. Every word after `--` reaches the machine as it is.
+// The claim is a link that only one can make, and it says who made it: the shell writes its own number into it. The shell ends if it comes second. If the machine is not there, it says so itself, with a 4: nothing was done. Every word reaches the machine as it is.
 const SHELL = `
 ln -s "shell $$" "$0/claim" 2>/dev/null || exit 0
 end() { echo "$1" > "$0/writing" && mv "$0/writing" "$0/code"; exit 0; }
 [ "$(date +%s)" -le "$1" ] || end late
 shift
+[ -r "$2" ] || end 4
 "$@" </dev/null >/dev/null 2>&1 &
 echo $! > "$0/number" && mv "$0/number" "$0/pid"
 wait $!
 end $?
 `;
+/** Throws away the folders of attempts that are over since long ago. What came of them is in the diary. */
+export function tidy(folder: string, over: (n: number) => boolean): void { const all = join(folder, 'attempts'); if (existsSync(all)) for (const n of readdirSync(all)) if (over(Number(n))) rmSync(join(all, n), { recursive: true, force: true }); }
+
 /** The second in which this computer was started. After a power cut the last links may be gone, and a missing claim proves nothing. */
 export const bootTime = (): number => Math.round(Date.now() / 1000 - uptime());
 const sameBoot = (then: number): boolean => Math.abs(bootTime() - then) < 90;
