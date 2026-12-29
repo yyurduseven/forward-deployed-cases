@@ -23,7 +23,8 @@ function verdict(t: Thing, o: Outcome): 'good' | 'bad' | 'open' {
 }
 
 /** What has come of the answer. `cap`: he had had it before somebody asked. */
-export function ending(answer: Answer, cap: boolean, acted: readonly number[]): string {
+export function ending(answer: Answer, cap: boolean, acted: readonly number[], paper = false): string {
+  if (paper && answer === 'by-hand') return 'So the machine leaves it at that. One shot. A list that does not ask would have given him a second one now.';
   if (answer === 'by-hand') return cap ? 'There was a cap, so that makes two. The list believes the person who has looked.' : acted.at(-1)! > 3600 ? 'You gave it yourself, more than an hour late. That is for you to decide, and the machine leaves it at that. One shot.' : 'You gave it yourself, and the machine leaves it at that. One shot.';
   if (answer === 'yes') return cap ? 'Nothing more is given. One shot.' : 'He did not get it, and the list believes you. A person can be wrong, too.';
   if (acted.length === (cap ? 1 : 0)) return cap ? 'There is a cap, and you said no. It is too late for another shot, so nothing happens. This time.' : 'It is more than an hour late. Nothing is given now, the list says "missed", and the bell rings.';
@@ -57,8 +58,11 @@ function mount(root: HTMLElement) {
 
     const o = ours(insulin, power, answer), open = ours(insulin, power, null), cap = open.acted.length > 0, reply = (say: Answer, label: string) => drawer && h('button', { type: 'button', 'data-k': say, 'aria-pressed': String(answer === say), click: () => { answer = say; draw(); } }, label);
     ask.replaceChildren(...(open.question
-      ? [h('h3', {}, 'It asks'), h('p', {}, open.question), h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), reply('yes', 'Yes, he got it'), reply('no', 'No, he did not'), reply('by-hand', 'No, so I gave it myself')), h('p', { class: 'ro-seen' }, !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
-        answer !== null && h('p', { class: 'ro-end', 'data-v': (answer === 'yes') === cap && !(answer === 'by-hand' && o.acted.at(-1)! > 3600) ? 'good' : 'bad' }, ending(answer, cap, o.acted))]
+      ? [h('h3', {}, 'It asks'), h('p', {}, open.question),
+        open.paper ? h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'by-hand', 'aria-pressed': String(answer === 'by-hand'), click: () => { answer = 'by-hand'; draw(); } }, 'Yes, Mags has'), h('button', { type: 'button', 'data-k': 'no', 'aria-pressed': String(answer === 'no'), click: () => { answer = 'no'; draw(); } }, 'No, nobody has'))
+          : h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), reply('yes', 'Yes, he got it'), reply('no', 'No, he did not'), reply('by-hand', 'No, so I gave it myself')),
+        h('p', { class: 'ro-seen' }, open.paper ? 'You are Dale. The computer was dark, and somebody may have been faster.' : !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
+        answer !== null && h('p', { class: 'ro-end', 'data-v': (answer === 'yes') === cap && !(answer === 'by-hand' && o.acted.at(-1)! > 3600) ? 'good' : 'bad' }, ending(answer, cap, o.acted, open.paper))]
       : [h('h3', {}, 'Nobody is asked'), h('p', {}, o.bell ? `The bell rings. ${o.bell}.` : o.says === 'done' ? 'The list knows what has happened. Nobody has to get up.' : '')]).filter((c): c is HTMLElement => !!c));
     diary.replaceChildren(...o.diary.map(d => h('li', {}, h('b', {}, clock(d.at)), ` ${d.text}`)));
   }

@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import { ending } from '../demo/demo.ts';
 import { THINGS, afterward, before, ours } from '../demo/morning.ts';
-import { bootTime } from '../src/attempt.ts';
+import { thisBoot } from '../src/attempt.ts';
 import { Book } from '../src/book.ts';
 import { RealHouse, daily, nap } from './real.ts';
 
@@ -83,7 +83,7 @@ test('the screen, with an answer: what it says at the end is what the table show
 test('written down, not begun, and canceled: the program itself takes the claim', async () => {
   for (const words of [['cancel', 'shot'], ['hand', 'shot', 'Mags'], ['gone', 'Biscuit']]) {
     const h = quiet('2027-02-16T12:59:00Z'), data = join(h.folder, 'data'); await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.skip(2 * 60_000);
-    const book = new Book(data, 'America/Chicago', () => h.now()); book.write((brain, put, at) => { for (const c of brain.come(at)) put({ at, fact: 'came', job: c.job, for: c.for, paper: c.paper }); }); const [b] = book.begin([{ job: 1, for: Date.parse('2027-02-16T13:00:00Z') }], bootTime()); assert.ok(b);
+    const book = new Book(data, 'America/Chicago', () => h.now()); book.write((brain, put, at) => { for (const c of brain.come(at)) put({ at, fact: 'came', job: c.job, for: c.for, paper: c.paper }); }); const [b] = book.begin([{ job: 1, for: Date.parse('2027-02-16T13:00:00Z') }], thisBoot()); assert.ok(b);
     assert.equal((await h.tell(...words)).code, 0); assert.equal(readlinkSync(join(data, 'attempts', String(b.n), 'claim')), 'void', words[0]);
   }
 });

@@ -15,7 +15,8 @@ export interface Night {
 /** What Mags wants beyond the rules. Works with what really happened, by the machines and by hand. */
 export interface CareNight {
   jobs: House[]; diary: DiaryLine[]; list: { runs: (Listing['runs'][number] & { note?: string })[]; questions: Listing['questions']; bell: { text: string }[] };
-  /** Shots that a person has given, and whether the list has warned at that moment. */ hands: { job: string; for: number; at: number; warned: boolean }[];
+  /** Shots that a person has given, and whether the list has warned at that moment. */ hands: { job: string; for: number; at: number; warned: boolean; paper?: boolean }[];
+  /** Jobs that were canceled and added again, or that stand on the list twice. */ again: Set<string>;
   gone: { animal: string; at: number }[]; canceled: Set<string>; now: number; from: number; up: [number, number][];
   /** `2027-03-01T07:00:12` */ wall: (ms: number) => string;
 }
@@ -27,14 +28,19 @@ export function judgeCare(n: CareNight): string[] {
     const machine = of(j), byHand = n.hands.filter(h => h.job === j.id), runs = n.list.runs.filter(r => r.job === j.id), days = new Set([...machine.map(d => day(Date.parse(d.for!))), ...byHand.map(h => day(h.for)), ...runs.map(r => day(Date.parse(r.for)))]);
     for (const d of days) {
       const m = machine.filter(x => day(Date.parse(x.for!)) === d), h = byHand.filter(x => day(x.for) === d), r = runs.filter(x => day(Date.parse(x.for)) === d), who = `${j.id} on ${d}`;
-      if (r.length !== 1) wrong.push(`day: ${who} is on the list ${r.length} times`);
+      if (r.length !== 1 && !(n.again.has(j.id) && r.length <= 2)) wrong.push(`day: ${who} is on the list ${r.length} times`);
       if (m.length > 1) wrong.push(`two: ${who}, the machine has given ${m.length}`);
       if (m.length + h.length > 1 && !r.some(x => /may have had two/.test(x.note ?? ''))) wrong.push(`two: ${who}, ${m.length} by the machine and ${h.length} by hand, and the list does not say so`);
       for (const x of h) if (!x.warned && m.some(y => Date.parse(y.at) > x.at + 40_000)) wrong.push(`by hand: ${who}, and later by the machine`);
-      if (r.some(x => x.state === 'done') && m.length + h.length === 0) wrong.push(`tick: ${who} says done, and nobody has given anything`);
+      if (r.some(x => x.state === 'done') && m.length + h.length === 0 && !(n.again.has(j.id) && n.hands.some(x => n.again.has(x.job) && day(x.for) === d))) wrong.push(`tick: ${who} says done, and nobody has given anything`);
     }
     const after = j.care?.after, bowl = n.jobs.find(b => b.id === after);
     if (bowl) for (const d of machine) { const full = n.diary.filter(b => b.machine === 'feeder' && b.args[0] === bowl.args[0] && Date.parse(b.for!) < Date.parse(d.for!) && Date.parse(b.for!) > Date.parse(d.for!) - 12 * HOUR).at(-1), gap = full ? Date.parse(d.at) - Date.parse(full.at) - (Date.parse(d.for!) - Date.parse(full.for!)) : -Infinity; if (gap < -100_000) wrong.push(`stomach: ${j.id}, ${full ? `${Math.round(-gap / 1000)} s too soon after the bowl` : 'no bowl'}`); }
+  }
+  // For one animal, whatever the jobs are called: never two shots close to each other, unless the list has said so.
+  for (const animal of new Set(shots.map(j => j.args[0]!))) {
+    const his = shots.filter(j => j.args[0] === animal), all = [...n.diary.filter(d => d.machine === 'dispenser' && d.args[0] === animal).map(d => ({ at: Date.parse(d.at), machine: true, warned: false as boolean })), ...n.hands.filter(h => his.some(j => j.id === h.job)).map(h => ({ at: h.at, machine: false, warned: h.warned || h.paper === true }))].sort((a, b) => a.at - b.at);
+    for (const [i, x] of all.entries()) { const before = all[i - 1]; if (before && x.at - before.at < 9.9 * HOUR && !x.warned && !n.list.runs.some(r => his.some(j => j.id === r.job) && Math.abs(Date.parse(r.for) - x.at) < 3 * HOUR && /may have had two/.test(r.note ?? ''))) wrong.push(`close: ${animal} at ${n.wall(before.at)} and at ${n.wall(x.at)}${x.machine ? ' by the machine' : ' by hand'}, and nobody was told`); }
   }
   for (const j of n.jobs.filter(j => j.care?.quiet)) for (const d of of(j)) { const t = n.wall(Date.parse(d.at) - 15_000).slice(11, 16); if (t < '08:00' && n.wall(Date.parse(d.at)).slice(11, 16) < '08:00' || t >= '21:00') wrong.push(`night: a text at ${n.wall(Date.parse(d.at))}`); }
   for (const g of n.gone) {

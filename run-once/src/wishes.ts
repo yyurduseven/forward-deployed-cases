@@ -47,48 +47,65 @@ export function add(pen: Pen, text: string | undefined): Reply {
   if (old && same(old.job, job)) return { ok: true };
   if (old && inUse(pen, old)) throw new No(`there is another job with the name ${job.id}`);
   if (next(job.when, at, brain.zone) === null) throw new No('the only time of this job is over');
-  put({ at, fact: 'added', job }); return { ok: true };
+  put({ at, fact: 'added', job }); const ours = ['animal', 'after', 'quiet'].filter(k => Object.hasOwn(job, k)); return { ok: true, ...(ours.length ? { note: `${ours.join(', ')}: this means nothing to us here. It has to be inside "care"` } : {}) };
 }
 export function cancel(pen: Pen, id: string): Reply {
   const k = named(pen, id); writeDown(pen);
   if (!inUse(pen, k)) throw new No('this job is over');
   pen.put({ at: pen.at, fact: 'canceled', job: k.n, by: 'cancel' }); stop(pen, k.runs); return { ok: true };
 }
-export function answer({ brain, put, at }: Pen, id: string, word: string | undefined, who: string): Reply {
-  const known = /^q\d+$/.test(id) ? brain.tries.get(Number(id.slice(1))) : undefined, yes = word === 'yes';
-  if (!yes && word !== 'no' && word !== 'by-hand') throw new No('the answer has to be yes, no or by-hand');
-  const before = known?.t.later;
-  if (before?.who !== undefined) { if (before.did === yes && (word === 'by-hand') === (known!.run.hand !== null)) return { ok: true }; throw new No(`${before.who} has already said ${before.did ? 'yes' : known!.run.hand ? 'by-hand' : 'no'}`); }
-  if (!known || brain.question(known.run, at) !== known.t) throw new No('there is no such question any more');
-  put({ at, fact: 'answered', try: known.t.n, yes, who });
-  // "No, and then I gave it myself": in one move, or the machine would be faster than the second one.
-  if (word === 'by-hand') put({ at, fact: 'by-hand', job: known.run.kept.n, for: known.run.for, who, twice: false });
+export function answer(pen: Pen, id: string, word: string | undefined, who: string): Reply {
+  const { brain, put, at } = pen, n = /^q\d+$/.test(id) ? Number(id.slice(1)) : NaN, t = brain.tries.get(n)?.t ?? null, run = brain.tries.get(n)?.run ?? brain.numbered.get(n), q = run && brain.question(run, at);
+  if (word !== 'yes' && word !== 'no' && word !== 'by-hand') throw new No('the answer has to be yes, no or by-hand');
+  if (!run) throw new No('there is no such question');
+  // "By hand" is not an opinion about the question, it is a shot. It counts, also if somebody else was faster with a word.
+  if (word === 'by-hand') { if (!who.trim() || who === 'somebody') throw new No('who has given it? answer <question> by-hand <name>'); if (q?.n === n && q.t) put({ at, fact: 'answered', try: n, yes: false, who }); return given(pen, run, who); }
+  const before = t ? t.later : run.cleared && { did: false, who: run.cleared.who };
+  if (before?.who !== undefined && q?.n !== n) { if (before.did === (word === 'yes')) return { ok: true }; throw new No(`${before.who} has already said ${before.did ? 'yes' : 'no'}`); }
+  if (q?.n !== n) throw new No('there is no such question any more');
+  if (q.t) put({ at, fact: 'answered', try: n, yes: word === 'yes', who }); else if (word === 'no') put({ at, fact: 'cleared', job: run.kept.n, for: run.for, who }); else put({ at, fact: 'by-hand', job: run.kept.n, for: run.for, who, twice: false });
   return { ok: true };
+}
+const iso = (ms: number): string => new Date(ms).toISOString().replace('.000Z', 'Z');
+/** A person has given it. If anybody else has, or the machine, or perhaps: then there may have been two. */
+function given(pen: Pen, run: Run, who: string): Reply {
+  const { brain, put, at } = pen, about = { for: iso(run.for), ...(run.what.care?.animal ? { animal: run.what.care.animal } : {}) };
+  if (run.hand && run.hand.who.split(' and ').includes(who)) return { ok: true, ...about };
+  stop(pen, [run]);
+  const maybe = (t: Try): boolean => (t.later ? t.later.did : t.code !== 'never' && t.code !== 2 && t.code !== 4), asked = brain.question(run, at)?.t != null, twice = run.hand !== null || run.tries.some(maybe) || brain.another(run, at) !== null; // too close to another shot for this animal
+  put({ at, fact: 'by-hand', job: run.kept.n, for: run.for, who: run.hand ? `${run.hand.who} and ${who}` : who, twice });
+  return { ok: true, ...about, ...(twice ? { warning: `${brain.note(run, at)}${asked ? '. If somebody has looked first and there was no cap, answer the question with by-hand instead, next time' : ''}` } : {}) };
+}
+/** The time of this job that a person means: the nearest one within three hours, and rather one that is still open. */
+function meant({ brain, at }: Pen, id: string): { k: Kept; run: Run | null } {
+  const all = [...brain.jobs.values()].filter(k => k.job.id === id), k = brain.named(id) ?? all.at(-1); if (!k) throw new No(`there is no job ${JSON.stringify(id)}`);
+  const near = (t: number): number => Math.abs(t - at), open = (r: Run): boolean => ['waiting', 'working', 'unsure'].includes(brain.state(r, at)), coming = brain.nextTime(k);
+  const run = all.flatMap(o => o.runs).filter(r => near(r.for) < 3 * HOUR).sort((a, b) => Number(open(b)) - Number(open(a)) || near(a.for) - near(b.for))[0];
+  if (run && (open(run) || !coming || near(run.for) <= near(coming.at))) return { k, run };
+  if (!coming || near(coming.at) > 3 * HOUR) throw new No('there is no time of this job within three hours');
+  return { k, run: null };
 }
 /** "Biscuit, seven o'clock, done, Mags": this one is left out, and only this one. */
 export function hand(pen: Pen, id: string, who: string): Reply {
-  const { brain, put, at } = pen; writeDown(pen);
-  const all = [...brain.jobs.values()].filter(k => k.job.id === id), k = brain.named(id) ?? all.at(-1); if (!k) throw new No(`there is no job ${JSON.stringify(id)}`);
-  const near = (t: number): number => Math.abs(t - at), open = (r: Run): boolean => ['waiting', 'working', 'unsure'].includes(brain.state(r, at)), coming = brain.nextTime(k), iso = (ms: number): string => new Date(ms).toISOString().replace('.000Z', 'Z');
-  const run = all.flatMap(o => o.runs).filter(r => near(r.for) < 3 * HOUR).sort((a, b) => Number(open(b)) - Number(open(a)) || near(a.for) - near(b.for))[0];
-  if (run && (open(run) || !coming || near(run.for) <= near(coming.at))) {
-    if (run.hand?.who === who) return { ok: true, for: iso(run.for) };
-    stop(pen, [run]);
-    const state = brain.state(run, at), asked = brain.question(run, at) !== null, twice = run.hand !== null || state === 'done' || state === 'working' || (state === 'unsure' && !run.tries.every(t => t.later));
-    put({ at, fact: 'by-hand', job: run.kept.n, for: run.for, who: run.hand ? `${run.hand.who} and ${who}` : who, twice });
-    return { ok: true, for: iso(run.for), ...(twice ? { warning: `${brain.note(run, at)}${asked ? '. If somebody has looked first and there was no cap, answer the question with by-hand instead, next time' : ''}` } : {}) };
-  }
-  if (!coming || near(coming.at) > 3 * HOUR) throw new No('there is no time of this job within three hours');
-  put({ at, fact: 'came', job: k.n, for: coming.at, paper: coming.paper }); put({ at, fact: 'by-hand', job: k.n, for: coming.at, who, twice: false });
-  return { ok: true, for: iso(coming.at) };
+  if (!who.trim()) throw new No('who has given it? If two people have done it, their names are how we know'); writeDown(pen);
+  const { k, run } = meant(pen, id); if (run) return given(pen, run, who);
+  const coming = pen.brain.nextTime(k)!; pen.put({ at: pen.at, fact: 'came', job: k.n, for: coming.at, paper: coming.paper }); return given(pen, pen.brain.run(k.n, coming.at)!, who);
+}
+/** "It was Juniper, not Biscuit." Takes back what this person has said, and the shot is open again. */
+export function mistake(pen: Pen, id: string, who: string): Reply {
+  writeDown(pen); const { run } = meant(pen, id); if (!run?.hand || run.hand.who !== who) throw new No(`${who || 'nobody'} has not said that ${id} was given by hand`);
+  pen.put({ at: pen.at, fact: 'not-by-hand', job: run.kept.n, for: run.for, who }); return { ok: true, for: iso(run.for), now: pen.brain.state(run, pen.at) };
 }
 /** A new dose or a new hour, in one move. It says when it is due next. */
 export function change(pen: Pen, id: string, text: string | undefined): Reply {
   const { brain, put, at } = pen, k = named(pen, id); writeDown(pen);
   const job = readJob(pen, text); if (job.id !== id) throw new No('the name has to stay the same');
   if (next(job.when, at, brain.zone) === null) throw new No('the only time of this job is over');
-  if (!same(k.job, job)) put({ at, fact: 'changed', job: k.n, to: job, ...brain.change(k, job, at) });
-  const t = brain.nextTime(k); return { ok: true, ...(t ? { next: new Date(t.at).toISOString().replace('.000Z', 'Z') } : {}) };
+  if (same(k.job, job)) { const t = brain.nextTime(k); return { ok: true, ...(t ? { next: iso(t.at) } : {}) }; }
+  stop(pen, k.runs); put({ at, fact: 'changed', job: k.n, to: job, ...brain.change(k, job, at) });
+  // What has come and has not begun is done in the new way. What is under way is not, and somebody has to know.
+  const open = k.runs.filter(r => brain.state(r, at) === 'waiting').at(-1), under = k.runs.filter(r => brain.state(r, at) === 'working').at(-1);
+  const t = brain.nextTime(k); return { ok: true, ...(open ? { now: `${iso(open.for)} is still open, and is done in the new way` } : under ? { warning: `${iso(under.for)} is under way, in the old way` } : {}), ...(t ? { next: iso(t.at) } : {}) };
 }
 /** Everything for this animal, also a text that only has its name in the words, and a question about a job that was canceled before. */
 export function gone(pen: Pen, name: string): Reply {

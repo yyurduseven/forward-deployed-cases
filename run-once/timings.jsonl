@@ -41,3 +41,8 @@
 {"at":"2026-12-29T12:51:28.142Z","step":8,"event":"resume","note":"the round is complete"}
 {"at":"2026-12-29T13:03:02.933Z","step":8,"event":"end"}
 {"at":"2026-12-29T13:03:03.504Z","step":9,"event":"start","note":"the screen, the readme, the page about shipping"}
+{"at":"2026-12-29T13:08:44.619Z","step":9,"event":"end"}
+{"at":"2026-12-29T13:08:49.871Z","step":10,"event":"start","note":"the seal is opened"}
+{"at":"2026-12-29T13:15:14.024Z","step":10,"event":"wait","on":"others","note":"the author judges the six checks, the reviewer writes ten questions"}
+{"at":"2026-12-29T13:39:19.289Z","step":10,"event":"resume","note":"the author's ruling: the exam is wrong on the six, and seven real faults elsewhere"}
+{"at":"2026-12-29T13:48:20.922Z","step":10,"event":"note","note":"ten hard questions, four of them lethal; Mags is asked about four decisions, and we work on the rest meanwhile"}

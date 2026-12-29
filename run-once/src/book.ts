@@ -1,6 +1,6 @@
 // The diary of the scheduler: one table that only grows. Whoever writes takes the pen first, reads what is new, decides, and writes.
 import { DatabaseSync } from 'node:sqlite';
-import { mkdirSync } from 'node:fs';
+import { existsSync, mkdirSync, renameSync } from 'node:fs';
 import { join } from 'node:path';
 import { Brain } from './brain.ts';
 import type { Fact, Run } from './brain.ts';
@@ -15,8 +15,9 @@ export class Book {
   private readonly zone: string;
   private readonly now: () => number;
   private readonly folder: string;
-  constructor(folder: string, zone: string, now: () => number) {
-    this.folder = folder; this.now = now; this.zone = zone; this.brain = new Brain(zone);
+  private readonly people: ReadonlySet<string>;
+  constructor(folder: string, zone: string, now: () => number, people: ReadonlySet<string> = new Set()) {
+    this.folder = folder; this.now = now; this.zone = zone; this.people = people; this.brain = new Brain(zone, people);
     this.db = patiently(() => new DatabaseSync(join(folder, 'diary.db')));
     this.db.exec('PRAGMA busy_timeout = 10000');
     patiently(() => this.db.exec('PRAGMA journal_mode = WAL'));
@@ -27,13 +28,15 @@ export class Book {
   }
   /** Writes down that these machines are about to be started. Whoever has decided that has not held the pen: in the meantime somebody may have canceled it, or given it by hand. So every one is looked at again.
    *  The folder of the attempt is made while we hold the pen. If there is no room for it, nothing has begun. */
-  begin(wanted: readonly { job: number; for: number }[], boot: number): { n: number; run: Run; until: number }[] {
+  begin(wanted: readonly { job: number; for: number }[], boot: string): { n: number; run: Run; until: number }[] {
     return this.write((brain, put, at) => wanted.flatMap(w => {
       const run = brain.run(w.job, w.for)!, until = brain.startable(run, at); if (until === null) return [];
-      const n = put({ at, fact: 'begun', job: w.job, for: w.for, until: Number.isFinite(until) ? until : 0, boot }); mkdirSync(join(this.folder, 'attempts', String(n)), { recursive: true });
+      const n = put({ at, fact: 'begun', job: w.job, for: w.for, until: Number.isFinite(until) ? until : 0, boot }); this.room(n);
       return [{ n, run, until }];
     }));
   }
+  /** An empty folder for this attempt. If there is one already, it belongs to a diary that was lost or put back, and what lies in it is not about us. */
+  private room(n: number): void { const dir = join(this.folder, 'attempts', String(n)); if (existsSync(dir)) renameSync(dir, `${dir}-old-${Date.now()}`); mkdirSync(dir, { recursive: true }); }
   /** The scheduler says that it is alive, and that it can write. */
   beat(): void { this.db.prepare('INSERT INTO pulse (only, at) VALUES (1, ?) ON CONFLICT (only) DO UPDATE SET at = excluded.at').run(Math.round(this.now())); }
   pulse(): number | null { return (this.db.prepare('SELECT at FROM pulse').get() as { at: number } | undefined)?.at ?? null; }
@@ -52,7 +55,7 @@ export class Book {
       return out;
     } catch (e) {
       if (this.db.isTransaction) this.db.exec('ROLLBACK');
-      this.brain = new Brain(this.zone); this.read(); // it has read facts that do not exist now
+      this.brain = new Brain(this.zone, this.people); this.read(); // it has read facts that do not exist now
       throw e;
     }
   }
