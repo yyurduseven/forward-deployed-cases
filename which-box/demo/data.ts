@@ -15,16 +15,24 @@ export const DATA: Screen = {
     "compact": 488,
     "roomy": 508
    },
+   "hurt": {
+    "compact": 22,
+    "roomy": 22
+   },
+   "recent": {
+    "compact": 208,
+    "roomy": 203
+   },
    "why": "the freight that it saves is worth more than the hurt baths",
    "found": {
     "per100": {
-     "compact": 4.574083,
-     "roomy": 4.487385
+     "compact": 4.574526,
+     "roomy": 4.48059
     },
     "apart": {
-     "value": 0.000867,
-     "low": -0.025079,
-     "high": 0.025433
+     "value": 0.000939,
+     "low": -0.025053,
+     "high": 0.026517
     },
     "freight": 5.637696
    },
@@ -36,11 +44,15 @@ export const DATA: Screen = {
       "roomy": 283
      },
      "apart": {
-      "value": -0.005949,
-      "low": -0.027985,
-      "high": 0.017186
+      "value": -0.006156,
+      "low": -0.028903,
+      "high": 0.018021
      },
-     "freight": 5.653617
+     "freight": 5.653617,
+     "year": {
+      "compact": 285,
+      "roomy": 305
+     }
     },
     {
      "name": "Slow River Tin",
@@ -49,31 +61,31 @@ export const DATA: Screen = {
       "roomy": 225
      },
      "apart": {
-      "value": 0.009279,
-      "low": -0.034817,
-      "high": 0.048688
+      "value": 0.009702,
+      "low": -0.035688,
+      "high": 0.050819
      },
-     "freight": 5.624297
+     "freight": 5.624297,
+     "year": {
+      "compact": 242,
+      "roomy": 245
+     }
     }
    ],
    "silent": {
     "compact": {
-     "value": 0.04083,
-     "low": 0.007794,
-     "high": 0.076391
+     "value": 0.040716,
+     "low": 0.008063,
+     "high": 0.077205
     },
     "roomy": {
-     "value": -0.033264,
-     "low": -0.07063,
-     "high": -0.00285
+     "value": -0.033117,
+     "low": -0.071342,
+     "high": -0.002178
     }
    },
    "habits": [],
    "perMonth": 96.969529,
-   "year": {
-    "compact": 532,
-    "roomy": 551
-   },
    "young": 71
   },
   {
@@ -82,16 +94,24 @@ export const DATA: Screen = {
     "compact": 928,
     "roomy": 886
    },
+   "hurt": {
+    "compact": 139,
+    "roomy": 45
+   },
+   "recent": {
+    "compact": 393,
+    "roomy": 383
+   },
    "why": "the freight that it saves is worth more than the hurt baths",
    "found": {
     "per100": {
-     "compact": 11.707302,
-     "roomy": 8.784406
+     "compact": 11.715104,
+     "roomy": 8.822923
     },
     "apart": {
-     "value": 0.029229,
-     "low": -0.002784,
-     "high": 0.065987
+     "value": 0.028922,
+     "low": -0.004453,
+     "high": 0.066247
     },
     "freight": 6.911883
    },
@@ -103,11 +123,15 @@ export const DATA: Screen = {
       "roomy": 754
      },
      "apart": {
-      "value": 0.027426,
-      "low": -0.000416,
-      "high": 0.069029
+      "value": 0.027352,
+      "low": -0.00061,
+      "high": 0.070883
      },
-     "freight": 6.926739
+     "freight": 6.926739,
+     "year": {
+      "compact": 146,
+      "roomy": 825
+     }
     },
     {
      "name": "Slow River Tin",
@@ -116,31 +140,31 @@ export const DATA: Screen = {
       "roomy": 125
      },
      "apart": {
-      "value": 0.03121,
-      "low": -0.023559,
-      "high": 0.083156
+      "value": 0.030677,
+      "low": -0.025272,
+      "high": 0.082734
      },
-     "freight": 6.900983
+     "freight": 6.900983,
+     "year": {
+      "compact": 870,
+      "roomy": 138
+     }
     }
    ],
    "silent": {
     "compact": {
-     "value": 0.071555,
-     "low": 0.027588,
-     "high": 0.119541
+     "value": 0.07123,
+     "low": 0.026263,
+     "high": 0.120523
     },
     "roomy": {
-     "value": -0.055582,
-     "low": -0.100093,
-     "high": 0.004784
+     "value": -0.055722,
+     "low": -0.100421,
+     "high": 0.004602
     }
    },
    "habits": [],
    "perMonth": 177.074792,
-   "year": {
-    "compact": 1020,
-    "roomy": 970
-   },
    "young": 147
   },
   {
@@ -149,16 +173,24 @@ export const DATA: Screen = {
     "compact": 531,
     "roomy": 564
    },
+   "hurt": {
+    "compact": 54,
+    "roomy": 34
+   },
+   "recent": {
+    "compact": 226,
+    "roomy": 250
+   },
    "why": "zero is between low and high",
    "found": {
     "per100": {
-     "compact": 11.352954,
-     "roomy": 5.358682
+     "compact": 11.304791,
+     "roomy": 5.402207
     },
     "apart": {
-     "value": 0.059943,
-     "low": 0.032844,
-     "high": 0.091865
+     "value": 0.059026,
+     "low": 0.031238,
+     "high": 0.09255
     },
     "freight": 4.403258
    },
@@ -170,11 +202,15 @@ export const DATA: Screen = {
       "roomy": 234
      },
      "apart": {
-      "value": 0.034392,
-      "low": 0.010876,
-      "high": 0.06423
+      "value": 0.033832,
+      "low": 0.010012,
+      "high": 0.064357
      },
-     "freight": 4.415521
+     "freight": 4.415521,
+     "year": {
+      "compact": 349,
+      "roomy": 254
+     }
     },
     {
      "name": "Slow River Tin",
@@ -183,31 +219,31 @@ export const DATA: Screen = {
       "roomy": 324
      },
      "apart": {
-      "value": 0.087061,
-      "low": 0.040992,
-      "high": 0.140286
+      "value": 0.085794,
+      "low": 0.04004,
+      "high": 0.139972
      },
-     "freight": 4.39357
+     "freight": 4.39357,
+     "year": {
+      "compact": 223,
+      "roomy": 353
+     }
     }
    ],
    "silent": {
     "compact": {
-     "value": 0.162865,
-     "low": 0.118008,
-     "high": 0.204107
+     "value": 0.161201,
+     "low": 0.114999,
+     "high": 0.204027
     },
     "roomy": {
-     "value": 0.029455,
-     "low": -0.002443,
-     "high": 0.064142
+     "value": 0.028442,
+     "low": -0.003752,
+     "high": 0.064323
     }
    },
    "habits": [],
    "perMonth": 105.401662,
-   "year": {
-    "compact": 576,
-    "roomy": 614
-   },
    "young": 84
   },
   {
@@ -216,16 +252,24 @@ export const DATA: Screen = {
     "compact": 813,
     "roomy": 498
    },
+   "hurt": {
+    "compact": 139,
+    "roomy": 36
+   },
+   "recent": {
+    "compact": 292,
+    "roomy": 257
+   },
    "why": "the hurt baths that it saves are worth more than its freight",
    "found": {
     "per100": {
-     "compact": 18.583633,
-     "roomy": 6.179439
+     "compact": 18.560995,
+     "roomy": 6.196772
     },
     "apart": {
-     "value": 0.124042,
-     "low": 0.091902,
-     "high": 0.156222
+     "value": 0.123642,
+     "low": 0.090217,
+     "high": 0.156986
     },
     "freight": 2.528617
    },
@@ -237,11 +281,15 @@ export const DATA: Screen = {
       "roomy": 164
      },
      "apart": {
-      "value": 0.083654,
-      "low": 0.050921,
-      "high": 0.114557
+      "value": 0.083615,
+      "low": 0.05052,
+      "high": 0.116357
      },
-     "freight": 2.530726
+     "freight": 2.530726,
+     "year": {
+      "compact": 515,
+      "roomy": 180
+     }
     },
     {
      "name": "Slow River Tin",
@@ -250,23 +298,27 @@ export const DATA: Screen = {
       "roomy": 332
      },
      "apart": {
-      "value": 0.163953,
-      "low": 0.111908,
-      "high": 0.215537
+      "value": 0.163204,
+      "low": 0.110605,
+      "high": 0.21774
      },
-     "freight": 2.526353
+     "freight": 2.526353,
+     "year": {
+      "compact": 333,
+      "roomy": 389
+     }
     }
    ],
    "silent": {
     "compact": {
-     "value": 0.244479,
-     "low": 0.199089,
-     "high": 0.278207
+     "value": 0.243931,
+     "low": 0.196248,
+     "high": 0.279413
     },
     "roomy": {
-     "value": 0.080284,
-     "low": 0.040759,
-     "high": 0.117331
+     "value": 0.079855,
+     "low": 0.038436,
+     "high": 0.119313
     }
    },
    "habits": [
@@ -284,10 +336,6 @@ export const DATA: Screen = {
     }
    ],
    "perMonth": 126.481994,
-   "year": {
-    "compact": 848,
-    "roomy": 572
-   },
    "young": 86
   },
   {
@@ -296,16 +344,24 @@ export const DATA: Screen = {
     "compact": 486,
     "roomy": 520
    },
+   "hurt": {
+    "compact": 89,
+    "roomy": 28
+   },
+   "recent": {
+    "compact": 207,
+    "roomy": 235
+   },
    "why": "the hurt baths that it saves are worth more than its freight",
    "found": {
     "per100": {
-     "compact": 18.893621,
-     "roomy": 5.311835
+     "compact": 18.99575,
+     "roomy": 5.345576
     },
     "apart": {
-     "value": 0.135818,
-     "low": 0.104511,
-     "high": 0.172332
+     "value": 0.136502,
+     "low": 0.103486,
+     "high": 0.173372
     },
     "freight": 3.773697
    },
@@ -317,11 +373,15 @@ export const DATA: Screen = {
       "roomy": 259
      },
      "apart": {
-      "value": 0.074712,
-      "low": 0.047595,
-      "high": 0.114866
+      "value": 0.07566,
+      "low": 0.048096,
+      "high": 0.117214
      },
-     "freight": 3.765557
+     "freight": 3.765557,
+     "year": {
+      "compact": 278,
+      "roomy": 280
+     }
     },
     {
      "name": "Slow River Tin",
@@ -330,31 +390,31 @@ export const DATA: Screen = {
       "roomy": 259
      },
      "apart": {
-      "value": 0.197307,
-      "low": 0.143482,
-      "high": 0.251212
+      "value": 0.197704,
+      "low": 0.141458,
+      "high": 0.25246
      },
-     "freight": 3.778372
+     "freight": 3.778372,
+     "year": {
+      "compact": 262,
+      "roomy": 277
+     }
     }
    ],
    "silent": {
     "compact": {
-     "value": 0.261934,
-     "low": 0.214516,
-     "high": 0.299019
+     "value": 0.261759,
+     "low": 0.212649,
+     "high": 0.298791
     },
     "roomy": {
-     "value": 0.097074,
-     "low": 0.058774,
-     "high": 0.136698
+     "value": 0.09765,
+     "low": 0.05814,
+     "high": 0.13838
     }
    },
    "habits": [],
    "perMonth": 96.969529,
-   "year": {
-    "compact": 541,
-    "roomy": 559
-   },
    "young": 81
   },
   {
@@ -363,16 +423,24 @@ export const DATA: Screen = {
     "compact": 12,
     "roomy": 694
    },
+   "hurt": {
+    "compact": 2,
+    "roomy": 47
+   },
+   "recent": {
+    "compact": 6,
+    "roomy": 296
+   },
    "why": "only 12 compact and 694 roomy, and 50 of each are needed",
    "found": {
     "per100": {
-     "compact": 18.323963,
-     "roomy": 6.943623
+     "compact": 18.593812,
+     "roomy": 6.939065
     },
     "apart": {
-     "value": 0.113803,
-     "low": -0.015459,
-     "high": 0.298353
+     "value": 0.116547,
+     "low": -0.013296,
+     "high": 0.307906
     },
     "freight": 3.770572
    },
@@ -384,11 +452,15 @@ export const DATA: Screen = {
       "roomy": 359
      },
      "apart": {
-      "value": 0.033645,
-      "low": -0.009374,
-      "high": 0.206928
+      "value": 0.034951,
+      "low": -0.009688,
+      "high": 0.214993
      },
-     "freight": 3.796302
+     "freight": 3.796302,
+     "year": {
+      "compact": 32,
+      "roomy": 367
+     }
     },
     {
      "name": "Slow River Tin",
@@ -397,11 +469,15 @@ export const DATA: Screen = {
       "roomy": 333
      },
      "apart": {
-      "value": 0.202164,
-      "low": -0.029663,
-      "high": 0.44637
+      "value": 0.206474,
+      "low": -0.027468,
+      "high": 0.446803
      },
-     "freight": 3.741578
+     "freight": 3.741578,
+     "year": {
+      "compact": 34,
+      "roomy": 336
+     }
     }
    ],
    "silent": null,
@@ -432,10 +508,6 @@ export const DATA: Screen = {
     }
    ],
    "perMonth": 67.457064,
-   "year": {
-    "compact": 66,
-    "roomy": 705
-   },
    "young": 54
   },
   {
@@ -444,16 +516,24 @@ export const DATA: Screen = {
     "compact": 25,
     "roomy": 31
    },
+   "hurt": {
+    "compact": 2,
+    "roomy": 1
+   },
+   "recent": {
+    "compact": 14,
+    "roomy": 17
+   },
    "why": "only 25 compact and 31 roomy, and 50 of each are needed",
    "found": {
     "per100": {
-     "compact": 5.523823,
-     "roomy": 4.652979
+     "compact": 5.454821,
+     "roomy": 4.787482
     },
     "apart": {
-     "value": 0.008708,
-     "low": -0.104563,
-     "high": 0.143076
+     "value": 0.006673,
+     "low": -0.108258,
+     "high": 0.137188
     },
     "freight": 6.322419
    },
@@ -465,11 +545,15 @@ export const DATA: Screen = {
       "roomy": 16
      },
      "apart": {
-      "value": 0.001265,
-      "low": -0.07919,
-      "high": 0.112253
+      "value": 0.001005,
+      "low": -0.078364,
+      "high": 0.106175
      },
-     "freight": 6.373103
+     "freight": 6.373103,
+     "year": {
+      "compact": 14,
+      "roomy": 16
+     }
     },
     {
      "name": "Slow River Tin",
@@ -478,20 +562,20 @@ export const DATA: Screen = {
       "roomy": 15
      },
      "apart": {
-      "value": 0.01525,
-      "low": -0.140105,
-      "high": 0.189532
+      "value": 0.011655,
+      "low": -0.14623,
+      "high": 0.183213
      },
-     "freight": 6.277879
+     "freight": 6.277879,
+     "year": {
+      "compact": 16,
+      "roomy": 17
+     }
     }
    ],
    "silent": null,
    "habits": [],
    "perMonth": 5.58212,
-   "year": {
-    "compact": 30,
-    "roomy": 33
-   },
    "young": 5
   }
  ],
@@ -623,23 +707,12 @@ export const DATA: Screen = {
    }
   ]
  },
- "changes": [
-  {
-   "name": "Slow River Tin",
-   "size": "heron",
-   "pack": "roomy",
-   "since": "2026-09-01",
-   "before": 6.060606,
-   "after": 20.740741
-  }
- ],
  "invoice": {
   "lines": 292,
-  "judged": 204,
+  "judged": 206,
   "wrong": 84,
   "rest": {
    "notJudged": {
-    "before-rule": 2,
     "no-rule": 76,
     "two-boxes": 2,
     "no-box": 4,
@@ -647,7 +720,8 @@ export const DATA: Screen = {
     "other-box": 1
    },
    "doubtful": 0,
-   "nobody": 0
+   "nobody": 0,
+   "trial": 0
   },
   "ask": [
    {
@@ -689,7 +763,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 2,
     "dollars": 207.21,
-    "hurtDollars": -66.316382
+    "hurtDollars": -66.137687
    },
    {
     "supplier": "Grumley Enamel",
@@ -710,7 +784,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 0,
     "dollars": -39.1,
-    "hurtDollars": 64.103088
+    "hurtDollars": 64.916582
    },
    {
     "supplier": "Grumley Enamel",
@@ -731,7 +805,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 1,
     "dollars": 59.83,
-    "hurtDollars": 5.104586
+    "hurtDollars": 5.28225
    },
    {
     "supplier": "Slow River Tin",
@@ -751,7 +825,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 8,
     "dollars": -37.58,
-    "hurtDollars": 153.899162
+    "hurtDollars": 154.208867
    },
    {
     "supplier": "Grumley Enamel",
@@ -771,7 +845,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 1,
     "dollars": -22.72,
-    "hurtDollars": 65.249895
+    "hurtDollars": 65.21969
    },
    {
     "supplier": "Slow River Tin",
@@ -788,7 +862,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 0,
     "dollars": 35.85,
-    "hurtDollars": -5.066382
+    "hurtDollars": -5.297508
    },
    {
     "supplier": "Slow River Tin",
@@ -802,7 +876,7 @@ export const DATA: Screen = {
     ],
     "slipSaysRule": 0,
     "dollars": 26.74,
-    "hurtDollars": -9.737602
+    "hurtDollars": -9.571092
    }
   ]
  },
@@ -814,9 +888,9 @@ export const DATA: Screen = {
    "parcels": 85,
    "hurt": 10,
    "hurtDollars": 780,
-   "otherBox": 0,
-   "freight": 0,
-   "otherHurtDollars": 0,
+   "otherBox": 25,
+   "freight": 54.97,
+   "otherHurtDollars": 67.302658,
    "usual": 5.652174
   },
   "newest": {
@@ -828,7 +902,7 @@ export const DATA: Screen = {
    "hurtDollars": 0,
    "otherBox": 42,
    "freight": 131.69,
-   "otherHurtDollars": 93.275101,
+   "otherHurtDollars": 93.8921,
    "usual": 5.652174
   }
  }

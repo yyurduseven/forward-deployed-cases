@@ -1,0 +1,18 @@
+{
+  "slug": "which-box",
+  "title": "Which box should it go in?",
+  "subject": "A rule on one page for a company that changes its mind every Monday",
+  "summary": "Two boxes for every bird bath. One is cheaper to send, the other one brings fewer complaints, and nobody chose them by chance. A year of untidy exports becomes one line for each size, with the money, the doubt and a name under it.",
+  "try": "Count the hurt baths in five ways, each more careful than the last, and watch which sizes change sides. Then change what a hurt bath costs.",
+  "open": "Open the page",
+  "verdict": "54 of 54 sealed checks on the first run. And the question that our page wanted to ask a workshop had no cause at all: it was winter and chance.",
+  "fiction": "The company, its people, its workshops and its baths are made up.",
+  "date": "2026-12-29",
+  "countedIn": { "3": 2 },
+  "cast": [
+    ["The builder of the company", "is a separate agent. It wrote a year of exports, the rules and the contract, and sealed an exam in which the truth is known."],
+    ["The customer", "is a second agent, playing the woman who has to sign."],
+    ["The challenger", "is a third agent. It attacked the plan before a line was built."],
+    ["The reviewer", "is a fourth agent. It came twice, made its own worlds and its own faults, and asked the ten hard questions."]
+  ]
+}

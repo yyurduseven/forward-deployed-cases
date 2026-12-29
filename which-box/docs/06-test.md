@@ -2,7 +2,7 @@
 
 ## Ninety percent, counted
 
-Nine of ten truths have to lie in the range. That is the most important promise of this case, so it has the most important test: eleven made-up worlds in which the truth is known, and three more since step 8, forty times each, on every run. If fewer than 75 of 100 truths lie inside in any one of them, the test fails. The numbers of the first count are in step 5.
+Nine of ten truths have to lie in the range. That is the most important promise of this case, so it has the most important test: eleven made-up worlds in which the truth is known, and four more since the review, forty times each, on every run. If fewer than 75 of 100 truths lie inside in any one of them, the test fails. The numbers of the first count are in step 5.
 
 ## The same question without a model
 

@@ -1,0 +1,19 @@
+{
+  "slug": "same-number",
+  "title": "The same number for everyone",
+  "subject": "One door for a company in which one question has three right answers",
+  "summary": "Sales says 19, the warehouse says 15, finance says 21. Now every measure has one definition and one owner, and a person and an AI agent get the same line, byte for byte.",
+  "try": "Pick somebody, a measure and a month, and see what the person and the agent get. Then let Philippa ask for the margin.",
+  "open": "Knock at the door",
+  "verdict": "90 of 90 sealed checks on the first run. And an agent that had all the raw tables answered 24 plain questions as well as the one that had only this door.",
+  "fiction": "The company, its people and its birds are made up.",
+  "date": "2026-12-29",
+  "countedIn": { "3": 2, "4": 2, "7": 6 },
+  "cast": [
+    ["The builder of the company", "is a separate agent. It wrote two years of tables, the contract and the decisions, and sealed an exam and 24 questions in plain words."],
+    ["The customer", "is a second agent, playing the woman who runs the place."],
+    ["The challenger", "is a third agent. It attacked the plan before a line was built."],
+    ["The second program", "is by a fourth agent, in another language. It has never seen ours."],
+    ["The reviewer", "is a fifth agent. It came twice, wrote its own programs against ours, and asked the ten hard questions."]
+  ]
+}

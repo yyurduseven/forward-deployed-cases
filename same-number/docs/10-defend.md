@@ -31,7 +31,7 @@ We had asked who gets hurt by a wrong number, and not who gains by a right one. 
 
 ## Ten hard questions
 
-After the exam the reviewer came back. It had a proof for each of its ten questions. We repaired what could be repaired, and ran the exam again: AGAIN.
+After the exam the reviewer came back. It had a proof for each of its ten questions. We repaired what could be repaired, and ran the exam again: 90 of 90.
 
 ## 1. If a table arrives cut off behind a whole line, how would anybody notice? Is it still 11?
 

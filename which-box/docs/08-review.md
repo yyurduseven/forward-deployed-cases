@@ -99,7 +99,7 @@ If the price of one box is missing, the whole price of the other one was the dif
 
 | We had said | Now |
 |---|---|
-| the page has a question for Agnes about her roomy herons | the program looks for it by itself: one box of one workshop that gets worse, while the other workshop does not. In a whole year it finds this one, and nothing by chance |
+| the page has a question for Agnes about her roomy herons | we built a search for such things. In [step 10](10-defend.md) it turned out that there was nothing to find, and we threw it away |
 | "the next morning" cannot be done, and the page says so | it does |
 | the $1.10 for Agnes, with the number of baths | 848 more roomy magpies a year, and 541 crows |
 | the card has dollars, because Lionel reads the dollars | it does, and freight stands next to the hurt baths |

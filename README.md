@@ -11,6 +11,13 @@ Customer problems, worked from the first question to the last hard one. Every ca
 | [Who lands next?](airport/) | The tower of a busy airport with two crossing runways, dead radios and a person who has to say yes. A task that Canva published |
 | [Run it later, run it once](run-once/) | A scheduler for a boarding house of old, sick animals, where a second dose of insulin kills. A task that Eightfold published |
 
+Two more come from real work, done with a team for a company that is not named here. Nothing of that is in this repository. These are the same two problems once more from nothing, with the ten steps and with made-up companies.
+
+| Case | What it is about |
+|---|---|
+| [Which box should it go in?](which-box/) | Two boxes for every bird bath, and a rule on one page with the money, the doubt and a name under it |
+| [The same number for everyone](same-number/) | One question, three right answers, and one door for people and their AI agents |
+
 ## Who did what
 
 Yunus Yurduseven set the process, the time box and the bar for what counts as done.

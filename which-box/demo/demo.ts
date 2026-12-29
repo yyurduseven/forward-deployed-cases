@@ -1,11 +1,11 @@
 // Seven sizes and one line. Left of it compact is the better box, right of it roomy. The words come from says.ts, the same as on paper.
 import type { Settings } from '../world/types.ts';
-import { ask, because, big, card, change, count, rest, shown, side } from '../src/says.ts';
-import type { Card, Change, Question, Rest, SizeLine } from '../src/says.ts';
+import { ask, because, big, card, count, rest, shown, side } from '../src/says.ts';
+import type { Card, Question, Rest, SizeLine } from '../src/says.ts';
 import { DATA } from './data.ts';
 
 export interface Plain { apart: number; freight: number }
-export interface Screen { takenOn: string; settings: Settings; sizes: SizeLine[]; steps: Record<string, Plain[]>; changes: Change[]; invoice: { lines: number; judged: number; wrong: number; ask: Question[]; rest: Rest }; monday: { complete: Card; newest: Card } }
+export interface Screen { takenOn: string; settings: Settings; sizes: SizeLine[]; steps: Record<string, Plain[]>; invoice: { lines: number; judged: number; wrong: number; ask: Question[]; rest: Rest }; monday: { complete: Card; newest: Card } }
 type Child = Node | string | null | false;
 const h = (tag: string, attrs: Record<string, string | boolean | ((e: Event) => void)> = {}, ...kids: Child[]): HTMLElement => {
   const el = document.createElement(tag);
@@ -38,8 +38,8 @@ function mount(root: HTMLElement): void {
       const v = dot(s, step, cost), bar = h('i', { class: 'wb-range' }), point = h('i', { class: 'wb-dot' }); if (v?.low != null) { bar.style.left = `${x(v.low)}%`; bar.style.width = `${Math.max(0.6, x(v.high!) - x(v.low))}%`; } else bar.hidden = true; if (v) point.style.left = `${x(v.value)}%`; else point.hidden = true;
       return h('button', { type: 'button', class: 'wb-size', 'data-k': `size-${s.size}`, 'data-v': v?.pack ?? 'undecided', 'aria-pressed': String(who === s.size), click: () => { who = s.size; draw(); } }, h('span', { class: 'wb-name' }, s.size), h('span', { class: 'wb-line' }, bar, point), h('span', { class: 'wb-pack' }, !v || v.pack === 'undecided' ? 'nobody can know' : v.pack));
     }));
-    const s = DATA.sizes.find(z => z.size === who)!, v = dot(s, step, cost), [first = '', ...more] = step === LAST ? because(s, cost, DATA.settings) : [`Counting like this makes ${side(v!.value)}. ${step === 0 ? 'Go on, step by step, and see if it stays there.' : ''}`], asks = step === LAST ? DATA.changes.filter(c => c.size === who).map(change) : [];
-    detail.replaceChildren(h('h4', {}, `${big(s.size)}: ${v?.pack ?? 'undecided'}`), h('p', {}, first), ...(more.length ? [h('ul', { class: 'wb-more' }, ...more.map(t => h('li', {}, t)))] : []), ...asks.map(t => h('p', { class: 'wb-asks' }, h('b', {}, 'To ask before you sign: '), t)));
+    const s = DATA.sizes.find(z => z.size === who)!, v = dot(s, step, cost), [first = '', ...more] = step === LAST ? because(s, cost, DATA.settings) : [`Counting like this makes ${side(v!.value)}. ${step === 0 ? 'Go on, step by step, and see if it stays there.' : ''}`];
+    detail.replaceChildren(h('h4', {}, `${big(s.size)}: ${v?.pack ?? 'undecided'}`), h('p', {}, first), ...(more.length ? [h('ul', { class: 'wb-more' }, ...more.map(t => h('li', {}, t)))] : []));
     const w = young ? DATA.monday.newest : DATA.monday.complete, [days, , ...others] = card(w), hurtLine = young ? card(w)[1]!.replace(/^.*, and this/, 'This') : `That is $${Math.round(w.hurtDollars).toLocaleString('en-US')}.`;
     board.replaceChildren(h('p', { class: 'wb-buttons' }, h('button', { type: 'button', 'data-k': 'old', 'aria-pressed': String(!young), click: () => { young = false; draw(); } }, 'The last complete week'), h('button', { type: 'button', 'data-k': 'new', 'aria-pressed': String(young), click: () => { young = true; draw(); } }, 'The week that has just ended')),
       h('p', { class: 'wb-big' }, h('b', {}, String(w.hurt)), ` hurt of ${w.parcels} baths`), ...[days!, hurtLine, ...others].map(t => h('p', {}, t)));
@@ -47,7 +47,7 @@ function mount(root: HTMLElement): void {
   const a = DATA.invoice;
   root.replaceChildren(
     h('section', {}, h('p', { class: 'wb-ends' }, h('span', {}, 'compact is better'), h('span', {}, 'roomy is better')), list, h('div', { class: 'wb-how' }, h('div', {}, how, says), h('div', {}, h('label', { class: 'wb-cost' }, h('span', {}, 'One hurt bath costs ', price), slide), detail))),
-    h('section', {}, h('h3', {}, 'An invoice comes in'), h('p', {}, `${a.lines} lines from Dropwell for February. If the rule had begun on February 1, ${a.judged} baths could be judged, and ${a.wrong} went out in the other box. That makes ${count(a.ask.length, 'question')} and not ${a.wrong} accusations.`),
+    h('section', {}, h('h3', {}, 'An invoice comes in'), h('p', {}, `${a.lines} lines from Dropwell for February. If the rule had begun on January 4, ${a.judged} baths could be judged, and ${a.wrong} went out in the other box. That makes ${count(a.ask.length, 'question')} and not ${a.wrong} accusations.`),
       h('ul', { class: 'wb-ask' }, ...a.ask.map(q => { const [say, money] = ask(q); return h('li', {}, h('b', {}, `${q.supplier}, ${q.size}: `), say, h('small', {}, money)); })), h('p', { class: 'wb-mute' }, rest(a.rest))),
     h('section', {}, h('h3', {}, 'Monday, next to the coffee machine'), board));
   draw();

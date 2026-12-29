@@ -7,6 +7,7 @@
     "ask": "node src/door.ts ask",
     "example": "node world/try-example.ts src/door.ts",
     "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "sealed": "node sealed/exam.ts world src/door.ts",
     "mutants": "node ../tools/mutants.ts same-number"
   }
 }

@@ -57,7 +57,7 @@ A separate agent attacked the plan before a line was built. It worked with the r
 
 > Slow River, roomy heron: 15 hurt of 220 before October 1, 25 of 113 after. Grumley, same box, same winter: 5 of 260, then 2 of 99.
 
-**Changed:** we do not know what happened there, and a model that averages it hides it. The page has a question for Agnes: "What changed in the roomy box around October 1?" It is asked before anybody calls that box the gentle one. (We forgot it, and the reviewer noticed. Now the program looks for such things by itself.)
+**Changed:** we do not know what happened there, and a model that averages it hides it. The page has a question for Agnes: "What changed in the roomy box around October 1?" It is asked before anybody calls that box the gentle one. (We forgot it, the reviewer noticed, we built it, and then the seal showed that nothing had changed at Slow River at all. See step 10.)
 
 ### 3. One "undecided" hides two workshops
 

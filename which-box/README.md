@@ -13,14 +13,16 @@ A separate agent made up the company and a year of its exports, and hid an exam 
 Node 24 or newer. Nothing to install.
 
 ```sh
-npm start             # opens the screen: seven sizes and one line
+npm start             # opens the screen: seven sizes and one line. The rule of the next two is in data/what-if.json
 npm run page          # the page that somebody signs
 npm run questions     # what to ask the workshops when an invoice has come
 npm run card          # the card for Monday
 npm run decide        # the same as JSON, as the contract wants it
+node src/page.ts rule world/data world/settings.json 2027-03-29 "Marguerite Oduya" 2027-03-08 10
+                      # the signed page as a rule, with one bath in ten in the other box on purpose
 npm test              # about two minutes. The slow one counts if nine of ten are nine of ten
 npm run sealed        # the exam that was under the seal, see step 10
-npm run mutants       # breaks the code on purpose, 84 times. Takes long
+npm run mutants       # breaks the code on purpose, 94 times. Takes long
 ```
 
 Four numbers in [world/settings.json](world/settings.json) are the only things that anybody has to change: what a hurt bath costs, how many days a report counts, how sure is sure, and how many baths are enough.
@@ -31,7 +33,7 @@ Four numbers in [world/settings.json](world/settings.json) are the only things t
 |---|---|
 | `world/` | the company as we got it: a year of exports from six sources, what it has decided, the contract, and the simple way as a program to beat |
 | `src/` | ours. `words.ts` is every sentence that a customer wrote, and what it means. `parcels.ts` makes one line for each parcel. `compare.ts` packs the same baths in both boxes, in thought. `rule.ts` decides and checks. `says.ts` is every sentence that people read |
-| `test/` | fourteen worlds in which the truth is known, the same comparison without a model, and each sentence of the page against numbers made by hand |
+| `test/` | fifteen worlds in which the truth is known, the same comparison without a model, and each sentence of the page against numbers made by hand |
 | `demo/` | the screen |
 | `sealed/` | what was under the seal: the exam, a solution that passes, the page of the customer, and the truth. Only paths of our computer were made shorter after it was opened, so the hashes in `data/seal.json` belong to the files before that |
 

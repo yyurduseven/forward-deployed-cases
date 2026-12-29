@@ -36,3 +36,14 @@
 {"at":"2026-12-29T18:12:36.090Z","step":8,"event":"end"}
 {"at":"2026-12-29T18:12:36.349Z","step":9,"event":"start","note":"ship"}
 {"at":"2026-12-29T18:13:28.346Z","step":9,"event":"wait","on":"tests","note":"the faults, and an exam that needs a quiet computer"}
+{"at":"2026-12-29T18:17:38.119Z","step":9,"event":"end"}
+{"at":"2026-12-29T18:17:38.299Z","step":10,"event":"start","note":"the sealed exam, once"}
+{"at":"2026-12-29T18:17:57.953Z","step":10,"event":"wait","on":"reviewer","note":"ten hard questions, and every fault once more"}
+{"at":"2026-12-29T18:25:50.187Z","step":10,"event":"resume","note":"the question for Agnes was chance"}
+{"at":"2026-12-29T18:28:39.138Z","step":10,"event":"wait","on":"the numbers case","note":"the second program is there"}
+{"at":"2026-12-29T18:30:47.411Z","step":10,"event":"resume","note":"the numbers case waits for tests"}
+{"at":"2026-12-29T18:43:45.516Z","step":10,"event":"wait","on":"tests","note":"the faults still run"}
+{"at":"2026-12-29T19:00:53.854Z","step":10,"event":"resume","note":"one fault of 80 has survived"}
+{"at":"2026-12-29T19:01:10.198Z","step":10,"event":"wait","on":"tests","note":"the rest of the round, and then once more from the beginning"}
+{"at":"2026-12-29T19:28:04.615Z","step":10,"event":"resume","note":"94 of 94 caught"}
+{"at":"2026-12-29T19:28:04.803Z","step":10,"event":"end"}
