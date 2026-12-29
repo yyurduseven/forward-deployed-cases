@@ -71,14 +71,17 @@ export class Work {
   }
   /** Where a trip is now, by what its robot will have done at the end of its list. */
   #move(trip: Trip, t: Turtle): void {
-    const end = atTheEnd(t, this.start.map.width), want = this.wanted(trip.shelf).filter(o => !this.#left.has(o.id) || o.table === trip.table), said = t.list.some(i => i.what === 'lift');
+    const end = atTheEnd(t, this.start.map.width), // a table that nobody can come to does not count. Otherwise everybody waits before it with a shelf on the back, and nobody has a free back for what stands there
+      all = this.wanted(trip.shelf).filter(o => trip.stage === 'fetch' || this.table(o.table) === end.cell || this.#far(end.cell, this.table(o.table), true) < FAR), good = all.filter(o => !this.#left.has(o.id) || o.table === trip.table),
+      // a sad one is brought, too, as long as nobody who can still be in time has to wait for this robot
+      want = good.length > 0 || (trip.stage !== 'fetch' && this.#jobs.some(j => j.begins <= t.at + 30 && j.orders.some(o => !this.#left.has(o)) && !this.trips.has(j.free.t.id))) ? good : all, said = t.list.some(i => i.what === 'lift');
     if (trip.stage === 'fetch' && end.loaded) trip.stage = 'bring';
     if (trip.stage !== 'fetch' && !end.loaded) { if (t.shelf === null && !said && this.sight.where.has(trip.shelf) && trip.stage !== 'back') { trip.stage = 'fetch'; return; } this.trips.delete(trip.robot); this.#next = 0; return; }
     if (trip.stage === 'fetch' && !this.sight.where.has(trip.shelf) && t.shelf !== trip.shelf) { this.trips.delete(trip.robot); this.#next = 0; return; }
     if (trip.stage === 'fetch') { if (want.length === 0 && this.#placed(trip.shelf)) { this.trips.delete(trip.robot); this.#next = 0; } return; }
     const here = want.find(o => this.table(o.table) === end.cell), first = here ?? want[0];
     if (first) { trip.table = first.table; trip.place = null; trip.stage = this.table(first.table) === end.cell ? 'pack' : 'bring'; }
-    else { trip.stage = 'back'; trip.table = null; if (trip.place === null || !this.#open(trip.place, trip)) trip.place = this.#place(end.cell, trip); }
+    else { trip.stage = 'back'; trip.table = null; if (trip.place === null || !this.#open(trip.place, trip) || this.#far(end.cell, trip.place, true) >= FAR) trip.place = this.#place(end.cell, trip); }
   }
   /** In the middle of a trip, and the battery is not enough for the rest of it: first to a charger, with the shelf if there is one. A robot charges with a shelf on its back, too. */
   #tired(t: Turtle): void {

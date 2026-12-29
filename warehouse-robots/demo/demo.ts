@@ -60,7 +60,7 @@ function mount(root: HTMLElement): void {
   };
 
   const bar = h('div', { class: 'wr-bar' }), play = h('button', { type: 'button', class: 'wr-main', 'data-k': 'play', click: () => { if (ours.floor.over) { start(); playing = true; } else playing = !playing; draw(); } });
-  bar.append(h('label', {}, 'Day ', h('select', { 'data-k': 'day', change: e => { pick = Number((e.target as HTMLSelectElement).value); start(); } }, ...DAYS.map((d, i) => h('option', { value: String(i), selected: i === pick }, `${d.title}: ${d.robots.length} robots, ${d.orders.length} orders`)))), play,
+  bar.append(h('label', {}, 'Day ', h('select', { 'data-k': 'day', change: e => { pick = Number((e.target as HTMLSelectElement).value); playing = true; start(); } }, ...DAYS.map((d, i) => h('option', { value: String(i), selected: i === pick }, `${d.title}: ${d.robots.length} robots, ${d.orders.length} orders`)))), play,
     h('label', { class: 'wr-pace' }, 'Speed ', h('input', { type: 'range', min: '1', max: '40', value: String(speed), 'data-k': 'speed', input: e => { speed = Number((e.target as HTMLInputElement).value); } })));
   root.replaceChildren(bar, h('div', { class: 'wr-top' }, h('div', {}, h('p', { class: 'wr-clock' }, clock), h('div', { class: 'wr-field' }, field), h('p', { class: 'wr-key' }, 'A dot is a robot, and a dot on a dark square carries a shelf. Press a robot to read what it thinks. Press an aisle to leave a box in it.'), word),
     h('div', { class: 'wr-side' }, h('div', { class: 'wr-one' }, says, hands), h('h3', {}, "On Winnie's page"), page)), h('h3', {}, 'The same day, with the same trouble'), score);

@@ -44,6 +44,7 @@ export class Steering {
     const parked = new Set<number>(), bodies = sight.turtles.filter(t => t.state !== 'gone').map(t => this.#body(t, now, parked)).sort((a, b) => a.urgent - b.urgent || a.index - b.index), plans = ways.plan(bodies, this.#costly); this.#nowhere.clear(); this.#plans.clear();
     for (const p of plans) { this.#plans.set(p.index, p); if (!p.found) this.#nowhere.add(p.index); }
     for (const p of plans) this.#give(sight.turtles[p.index]!, p);
+    for (const t of sight.turtles) if (t.state === 'gone') this.says.set(t.id, 'has been taken off the floor');
     return keeper.end();
   }
 
@@ -51,14 +52,16 @@ export class Steering {
   #people(now: number): void {
     const { sight, keeper } = this;
     for (const t of sight.turtles) if (t.state === 'dead' && !this.called.has(t.id)) { this.called.set(t.id, now); keeper.call({ robot: t.id }); }
-    for (const c of new Set(sight.closed.values())) {
-      const wait = c.by === 'eye' || !ON_PURPOSE.test(c.why) ? 0 : OLD;
+    const all = new Set(sight.closed.values()), w = this.ways.map.width, near = (a: Closed, b: Closed): boolean => a.cells.some(x => b.cells.some(y => Math.abs((x % w) - (y % w)) + Math.abs(Math.floor(x / w) - Math.floor(y / w)) <= 2));
+    for (const c of all) {
+      // whoever goes to one of two cells next to each other sees the other one, too
+      if (c.asked === null && [...all].some(o => o !== c && o.asked !== null && now - o.asked <= 62 && near(o, c))) continue; const wait = c.by === 'eye' || !ON_PURPOSE.test(c.why) ? 0 : OLD;
       if (now - Math.max(c.since, c.asked ?? -Infinity) >= (c.asked === null ? wait : OLD) && this.#inTheWay(c)) { c.asked = now; keeper.call({ cell: c.cells[0]! }); }
     }
   }
   /** Nobody is sent to a box that is in nobody's way: it stands before a shelf or in a dead end, or around it there is a real detour. */
   #inTheWay(c: Closed): boolean {
-    if (c.cells.some(x => [x - this.ways.map.width, x + 1, x + this.ways.map.width, x - 1].some(n => this.ways.kind[n] === 2))) return true;
+    const around = (x: number): number[] => [x - this.ways.map.width, x + 1, x + this.ways.map.width, x - 1]; if (c.cells.some(x => around(x).some(n => this.ways.kind[n] === 2 && !around(n).some(m => this.ways.kind[m] === 1 && !this.sight.closed.has(m))))) return true;
     const w = this.ways.map.width, next = c.cells.flatMap(x => [x - w, x + 1, x + w, x - 1]).filter(x => this.ways.kind[x]! > 0 && !c.cells.includes(x) && this.ways.kind[x] === 1); if (c.cells.some(x => this.#dead.has(x))) return true;
     for (const a of next) for (const b of next) if (a < b) { const now = this.ways.far(a, 0, b, true), open = this.ways.table([b], true, true)[a * 4]!; if (now > open + 6) return true; } return false;
   }
@@ -96,7 +99,6 @@ export class Steering {
   /** The truth about one robot, in the words of somebody who works there. */
   #sentence(t: Turtle, plan: Plan, no: No | null): string {
     const { sight, work, keeper } = this, trip = work.trips.get(t.id), order = trip ? work.wanted(trip.shelf)[0] : undefined;
-    if (t.state === 'gone') return 'has been taken off the floor';
     if (t.state === 'dead') return 'is dead. Somebody is on the way';
     if (keeper.pushed.has(t.id)) return 'was pushed. It stands still until somebody says that it is back';
     if (t.stopping !== null || no?.why === 'stopping') return 'stops, and thinks again';

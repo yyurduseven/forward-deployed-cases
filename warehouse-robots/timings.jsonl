@@ -20,3 +20,5 @@
 {"at":"2026-12-29T19:01:30.542Z","step":5,"event":"start"}
 {"at":"2026-12-29T19:05:34.919Z","step":5,"event":"wait","on":"who-gets-what","note":"the review of that case is there, and it goes first"}
 {"at":"2026-12-29T20:16:42.489Z","step":5,"event":"resume","note":"the case before this one is live"}
+{"at":"2026-12-29T20:34:34.491Z","step":5,"event":"end"}
+{"at":"2026-12-29T20:34:34.620Z","step":6,"event":"start"}

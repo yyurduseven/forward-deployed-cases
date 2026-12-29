@@ -75,7 +75,8 @@ export class Sight {
 
   #visitCell(cell: number, found: 'cleared' | 'stays' | 'nothing', at: number): void {
     const c = this.closed.get(cell);
-    if (found !== 'stays') { for (const x of c?.cells ?? [cell]) if (this.closed.get(x) === c) this.#open(x, at); }
+    // what robots have seen right next to it was probably the same box. If not, the next one will see it again
+    if (found !== 'stays') { const w = this.width; for (const [x, o] of [...this.closed]) if (o === c || (o.by === 'eye' && Math.abs((x % w) - (cell % w)) + Math.abs(Math.floor(x / w) - Math.floor(cell / w)) <= 2)) this.#open(x, at); }
     else this.#close(c?.cells ?? [cell], 'person', c?.by === 'person' ? c.why : 'a person says that it stays closed', at);
   }
 

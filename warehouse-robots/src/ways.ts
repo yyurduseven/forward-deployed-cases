@@ -77,7 +77,8 @@ export class Ways {
         if (!part.there) break;
         for (let i = 0; i < leg.stay && plan.from + plan.cells.length <= DEEP; i++) { plan.cells.push(leg.goal); plan.facings.push(plan.facings.at(-1)!); }
       }
-      // where the plan ends, it stands
+      // where the plan ends, it stands. If somebody else is planned to come there later, it has to get out of the way
+      const end = plan.cells.at(-1)!, k = plan.from + plan.cells.length - 1; if (plan.found && k < DEEP) { const part = this.#search(b.index, end, plan.facings.at(-1)!, k, { goal: end, loaded: b.legs.at(-1)?.loaded === true && this.kind[end] !== 2, stay: DEEP }, costly); if (part) { plan.cells.push(...part.cells); plan.facings.push(...part.facings); } else plan.found = false; }
       while (plan.from + plan.cells.length <= DEEP) { plan.cells.push(plan.cells.at(-1)!); plan.facings.push(plan.facings.at(-1)!); }
       for (let i = 0; i < plan.cells.length;) { let j = i; while (j + 1 < plan.cells.length && plan.cells[j + 1] === plan.cells[i]) j++; this.#take(b.index, plan.cells[i]!, plan.from + i, plan.from + j); i = j + 1; }
       return plan;
