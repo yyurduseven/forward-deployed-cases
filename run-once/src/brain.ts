@@ -125,10 +125,15 @@ export class Brain {
     const last = run.tries.at(-1); if (last?.ended && now < last.ended + pause(run.tries.filter(t => didNot(t) && t.code !== 'never').length)) return null;
     return until;
   }
+  /** Times that have come and are not written down yet. Has to be done before a job is canceled, too: what came while we were away has to be on the list. */
+  come(now: number): Extract<Doing, { do: 'write down' }>[] {
+    const out: Extract<Doing, { do: 'write down' }>[] = [];
+    for (const k of this.jobs.values()) for (let t = this.nextTime(k); t && t.at <= now; t = next(k.job.when, t.at, this.zone)) out.push({ do: 'write down', job: k.n, for: t.at, paper: t.paper });
+    return out;
+  }
   /** `awake`: for how long this attempt has been running while we were awake. */
   todo(now: number, awake: (t: Try) => number): Doing[] {
-    const out: Doing[] = [];
-    for (const k of this.jobs.values()) for (let t = this.nextTime(k); t && t.at <= now; t = next(k.job.when, t.at, this.zone)) out.push({ do: 'write down', job: k.n, for: t.at, paper: t.paper });
+    const out: Doing[] = this.come(now);
     for (const run of this.runs) {
       if (run.settled) continue;
       const p = policy(run.job.job.machine), t = this.open(run);

@@ -43,6 +43,8 @@ type Put = Parameters<Parameters<Book['write']>[0]>[1];
 /** Attempts that are written down and have not begun yet never will. After that, "canceled" is true. */
 const takeBack = (runs: Run[], put: Put, at: number): void => { for (const run of runs) for (const t of run.tries) if (t.ended === null && attempt(t, run).void()) put({ at, fact: 'ended', try: t.n, code: 'never' }); };
 
+const writeDown = (brain: Brain, put: Put, at: number): void => { for (const d of brain.come(at)) put({ at, fact: 'came', job: d.job, for: d.for, paper: d.paper }); };
+
 const commands: Record<string, (book: Book, at: number, ...words: string[]) => object> = {
   add: (book, at, text) => book.write((brain, put) => {
     const job = readJob(text, brain), old = brain.named(job.id);
@@ -53,6 +55,7 @@ const commands: Record<string, (book: Book, at: number, ...words: string[]) => o
   }),
   cancel: (book, at, id = '') => book.write((brain, put) => {
     const k = brain.named(id); if (!k) throw new No(`there is no job ${JSON.stringify(id)}`);
+    writeDown(brain, put, at);
     if (!inUse(brain, k, at)) throw new No('this job is over');
     put({ at, fact: 'canceled', job: k.n, by: 'cancel' }); takeBack(k.runs, put, at); return { ok: true };
   }),
@@ -67,6 +70,7 @@ const commands: Record<string, (book: Book, at: number, ...words: string[]) => o
   // "Biscuit, seven o'clock, done, Mags": this one is left out, and only this one.
   hand: (book, at, id = '', who = 'somebody') => book.write((brain, put) => {
     const k = brain.named(id); if (!k) throw new No(`there is no job ${JSON.stringify(id)}`);
+    writeDown(brain, put, at);
     const latest = [...brain.jobs.values()].filter(o => o.job.id === id).flatMap(o => o.runs).filter(r => !r.hand).sort((a, b) => b.for - a.for)[0], coming = brain.nextTime(k);
     if (latest && at - latest.for < 3 * 3600_000 && !(coming && coming.at - at < at - latest.for && brain.state(latest, at) === 'done')) {
       takeBack([latest], put, at);
@@ -84,12 +88,13 @@ const commands: Record<string, (book: Book, at: number, ...words: string[]) => o
     if (job.id !== id) throw new No('the name has to stay the same');
     if (isDeepStrictEqual(old.job, job)) return { ok: true };
     if (next(job.when, at, zone) === null) throw new No('the only time of this job is over');
-    for (const d of brain.todo(at, () => 0)) if (d.do === 'write down' && d.job === old.n) put({ at, fact: 'came', job: d.job, for: d.for, paper: d.paper });
+    writeDown(brain, put, at);
     put({ at, fact: 'canceled', job: old.n, by: 'change' }); put({ at, fact: 'added', job }); return { ok: true };
   }),
   // Everything for this animal, also a text that only has its name in the words.
   gone: (book, at, ...words) => book.write((brain, put) => {
     const name = words.join(' ').trim(); if (!name) throw new No('who?');
+    writeDown(brain, put, at);
     const word = new RegExp(`(?<![\\p{L}\\d])${name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}(?![\\p{L}\\d])`, 'iu'), all = [...brain.jobs.values()].filter(k => !k.canceled && (k.job.animal !== undefined ? k.job.animal.toLowerCase() === name.toLowerCase() : k.job.args.some(a => word.test(a))) && inUse(brain, k, at));
     if (all.length === 0) throw new No(`there is nothing for ${name}`);
     for (const k of all) { put({ at, fact: 'canceled', job: k.n, by: 'gone' }); takeBack(k.runs, put, at); }
@@ -130,18 +135,18 @@ function run(): void {
     }
     if (over.length > 0) book.write((brain, put) => { for (const o of over) if (brain.tries.get(o.n)!.t.ended === null) put({ at, fact: 'ended', try: o.n, code: o.code }); });
     // 2. What is to do?
-    const todo = book.brain.todo(at, t => awake.get(t.n) ?? 0), come = todo.filter(d => d.do === 'write down'), start = todo.filter(d => d.do === 'start');
+    const todo = book.brain.todo(at, t => awake.get(t.n) ?? 0), come = todo.some(d => d.do === 'write down'), start = todo.filter(d => d.do === 'start');
     for (const d of todo) {
       if (d.do === 'look') ask(d.try, d.run);
       if (d.do === 'stop') attempts.get(d.try.n)?.halt();
     }
-    if (come.length > 0) book.write((brain, put) => { for (const d of come) { const k = brain.jobs.get(d.job)!; if (!k.canceled && d.for > k.upTo) put({ at, fact: 'came', job: d.job, for: d.for, paper: d.paper }); } });
+    if (come) book.write((brain, put) => writeDown(brain, put, at));
     if (start.length > 0) {
       // Look again with the pen in the hand: somebody may have canceled it, or given it by hand.
       const begun = book.write((brain, put) => start.flatMap(({ run: { job, for: planned } }) => { const r = brain.run(job.n, planned)!, until = brain.startable(r, now()); return until === null ? [] : [{ n: put({ at, fact: 'begun', job: job.n, for: planned, until: Number.isFinite(until) ? until : 0, boot: bootTime() }), r, until }]; }));
       for (const { n, r, until } of begun) { const a = attempt(r.tries.at(-1)!, r, true); attempts.set(n, a); awake.set(n, 0); a.start(words(r), Date.now() + realMs(until - now())); }
     }
-    setTimeout(round, come.length > 0 ? 0 : rest);
+    setTimeout(round, come ? 0 : rest);
   };
   round();
 }

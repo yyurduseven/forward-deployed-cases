@@ -37,7 +37,7 @@ We tried both ideas for a minute before we built on them, while the challenger w
 ## The first nights
 
 - **A quiet night,** nine jobs: nine done.
-- **The busy night,** 35 jobs and machines in a bad mood: 35 done. One pump hung with the water already run, was stopped after two minutes, and ran again. That is allowed for water. No bowl was filled twice, although three feeders broke off.
+- **The busy night,** 35 jobs and machines in a bad mood: 35 done. One pump hung with the water already run, was stopped after two minutes, and ran again. That is allowed for water. Two feeders broke off, one before the bowl was full and one after. It asked them, and no bowl was filled twice. The mailer broke off three times.
 - **The night on which the clock jumps:** a lamp should go on at 2:10 and off at 2:50, and neither time exists. Both become 3:00. The lamp is off, because the paper says that off is the later one.
 
 Nobody had been killed yet in these nights. That is the next step.

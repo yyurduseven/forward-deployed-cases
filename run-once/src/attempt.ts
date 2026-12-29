@@ -4,9 +4,9 @@ import { existsSync, mkdirSync, readFileSync, readlinkSync, symlinkSync } from '
 import { uptime } from 'node:os';
 import { join } from 'node:path';
 
-// The claim is a link that only one can make, and it says who made it. The shell ends if it comes second. Every word after `--` reaches the machine as it is.
+// The claim is a link that only one can make, and it says who made it: the shell writes its own number into it. The shell ends if it comes second. Every word after `--` reaches the machine as it is.
 const SHELL = `
-ln -s machine "$0/claim" 2>/dev/null || exit 0
+ln -s "shell $$" "$0/claim" 2>/dev/null || exit 0
 end() { echo "$1" > "$0/writing" && mv "$0/writing" "$0/code"; exit 0; }
 [ "$(date +%s)" -le "$1" ] || end late
 shift
@@ -25,50 +25,57 @@ export class Attempt {
   private readonly dir: string;
   private readonly startedHere: number | null;
   private readonly marks: string[];
-  private firstSeenDead: number | null = null;
   private readonly boot: number;
-  /** We have looked, and this process is our machine. */ private known: number | null = null;
+  /** Processes of which we know that they are ours. */ private readonly seen = new Set<number>();
   constructor(folder: string, n: number, boot: number, marks: string[], startedHere = false) { this.dir = join(folder, 'attempts', String(n)); this.boot = boot; this.marks = marks; this.startedHere = startedHere ? Date.now() : null; }
 
   start(words: string[], untilReal: number): void {
     mkdirSync(this.dir, { recursive: true });
     spawn('/bin/sh', ['-c', SHELL, this.dir, String(Number.isFinite(untilReal) ? Math.floor(untilReal / 1000) : 99999999999), ...words], { stdio: 'ignore' }).on('error', () => {}).unref();
   }
-  private readClaim(): 'machine' | 'void' | null { try { return readlinkSync(join(this.dir, 'claim')) === 'machine' ? 'machine' : 'void'; } catch { return null; } }
+  /** The number of the shell that has it, or 0 if a scheduler has taken it back, or null if nobody has it. */
+  private claim(): number | null { try { return Number(/^shell (\d+)$/.exec(readlinkSync(join(this.dir, 'claim')))?.[1] ?? 0); } catch { return null; } }
   /** Takes the claim, if it is still there to be taken. Then this attempt has never begun, and never will. */
   void(): boolean {
     mkdirSync(this.dir, { recursive: true });
-    try { symlinkSync('void', join(this.dir, 'claim')); return true; } catch { return this.readClaim() === 'void'; }
+    try { symlinkSync('void', join(this.dir, 'claim')); return true; } catch { return this.claim() === 0; }
   }
   private pid(): number | null { try { const n = Number(readFileSync(join(this.dir, 'pid'), 'utf8').trim() || NaN); return Number.isInteger(n) && n > 1 ? n : null; } catch { return null; } }
-  /** Whether this process is really our machine. Numbers are used again. */
-  private ours(pid: number): boolean {
-    if (!alive(pid)) return false;
-    try { const line = execFileSync('ps', ['-ww', '-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }); return this.marks.every(m => line.includes(m)); } catch { return false; }
+  /** Whether this process is alive, and really the one that we mean: numbers are used again. We look at its words once, and then only if it is still there. */
+  private isIt(pid: number, words: string[]): boolean {
+    if (!alive(pid)) { this.seen.delete(pid); return false; }
+    if (this.seen.has(pid)) return true;
+    try { const line = execFileSync('ps', ['-ww', '-o', 'command=', '-p', String(pid)], { encoding: 'utf8' }); if (!words.every(w => line.includes(w))) return false; this.seen.add(pid); return true; } catch { return false; }
   }
   /** The shell has died before it could write down the number. Then the machine may still be there, without a name tag. */
   private search(): number | null {
-    if (this.firstSeenDead !== null) return null;
     try { const line = execFileSync('ps', ['-axww', '-o', 'pid=,command='], { encoding: 'utf8', maxBuffer: 1 << 26 }).split('\n').find(l => !l.includes(this.dir) && this.marks.every(m => l.includes(m))); return line ? Number(line.trim().split(/\s/)[0]) : null; } catch { return null; }
+  }
+  /** What the shell has written at its end, if it came to that. */
+  private code(): number | 'never' | 'nobody knows' | null {
+    const file = join(this.dir, 'code'); if (!existsSync(file)) return null;
+    const text = readFileSync(file, 'utf8').trim(); return text === 'late' ? 'never' : /^\d+$/.test(text) ? Number(text) : 'nobody knows';
   }
   /** What we know now. `null`: it is still at work, or we have to look again. */
   look(): number | 'never' | 'nobody knows' | null {
-    const file = join(this.dir, 'code');
-    if (existsSync(file)) { const text = readFileSync(file, 'utf8').trim(); return text === 'late' ? 'never' : /^\d+$/.test(text) ? Number(text) : 'nobody knows'; }
-    const claim = this.readClaim();
-    if (claim === 'void') return 'never';
-    if (claim === null) {
+    const code = this.code(); if (code !== null) return code;
+    const shell = this.claim();
+    if (shell === 0) return 'never';
+    if (shell === null) {
       if (this.startedHere !== null && Date.now() - this.startedHere < 3000) return null; // the shell is on its way
       if (!this.void()) return null; // it has come in this very moment
       return sameBoot(this.boot) ? 'never' : 'nobody knows';
     }
+    // No guessing about how long something should take: as long as the shell lives, the machine is at work, or about to be.
+    if (this.isIt(shell, [this.dir])) return null;
+    const last = this.code(); if (last !== null) return last; // it has ended while we were looking
     const pid = this.pid() ?? this.search();
-    if (pid !== null && (this.known === pid ? alive(pid) : this.ours(pid))) { this.known = pid; this.firstSeenDead = null; return null; }
-    // The shell needs a moment to write the number, and another one to write the code.
-    this.firstSeenDead ??= Date.now();
-    return Date.now() - this.firstSeenDead > 400 ? 'nobody knows' : null;
+    return pid !== null && this.isIt(pid, this.marks) ? null : 'nobody knows';
   }
   /** Ends it: before it begins if that is still possible, otherwise with the signal that nobody can ignore. What came of it, `look` will say. */
   halt(): void { if (!this.void()) this.stop(); }
-  private stop(): void { const pid = this.pid(); if (pid !== null && this.ours(pid)) try { process.kill(pid, 'SIGKILL'); } catch { /* it was faster */ } }
+  private stop(): void {
+    const pid = this.pid(), shell = this.claim();
+    for (const [n, words] of [[pid, this.marks], [pid === null ? shell : null, [this.dir]]] as const) if (n && this.isIt(n, [...words])) { this.seen.delete(n); if (this.isIt(n, [...words])) try { process.kill(n, 'SIGKILL'); } catch { /* it was faster */ } }
+  }
 }

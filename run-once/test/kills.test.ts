@@ -1,0 +1,77 @@
+// The real program is killed at every place that we can think of. Only the diary of the house is believed.
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { mood } from '../world/machine.ts';
+import { RealHouse, daily, nap } from './real.ts';
+
+const THINGS = { dispenser: ['Biscuit', '3'], feeder: ['Clover', '400'], invoice: ['Harlan Pruitt', '640'], text: ['Odette', 'Juniper is fine'] } as const;
+/** The places between "it is time" and "it is over". */
+const PLACES = {
+  'as soon as it is written down': (h: RealHouse) => h.attempts().length > 0,
+  'after the claim': (h: RealHouse) => h.attempts().some(a => h.claimed(a)),
+  'when the machine has a number': (h: RealHouse) => h.attempts().some(a => h.mark(a, 'pid')),
+  'right after it has happened': (h: RealHouse) => h.diary().length > 0,
+  'when the exit code is there': (h: RealHouse) => h.attempts().some(a => h.mark(a, 'code')),
+};
+test('killed at five places, by hand and by a power cut, with four machines', { concurrency: 8 }, async t => {
+  await Promise.all(Object.entries(THINGS).flatMap(([machine, args]) => Object.entries(PLACES).flatMap(([place, there]) => (['kill', 'cut'] as const).map(how => t.test(`${machine}, ${how}, ${place}`, async () => {
+    const h = new RealHouse('2027-02-16T12:59:30Z', 60);
+    try {
+      await h.add(daily('job', machine, [...args])); h.start(); await h.until(() => there(h)); h[how](); await nap(700); h.start();
+      let asked = 0; await h.settled(async () => { asked += await h.answerAll(); });
+      assert.deepEqual(await h.judge(60), []);
+      const run = (await h.list()).runs[0]!, times = h.diary().length;
+      assert.equal(run.state, 'done', JSON.stringify(run)); assert.ok(times === 1 || (machine === 'text' && times === 2), `${times} times`);
+      if (machine !== 'dispenser') assert.equal(asked, 0, 'nobody is asked about this');
+      // Killed but not cut: the machine has gone on, and its exit code tells everything.
+      if (machine === 'dispenser' && how === 'kill') assert.equal(asked, 0, 'there was a way to find out');
+      await h.empty();
+    } finally { h.end(); }
+  })))));
+});
+test('six are started as the scheduler in the same moment: one works, five leave with 3, and the next one can start when it is killed', async () => {
+  const h = new RealHouse('2027-02-16T12:00:00Z', 60);
+  try {
+    const from = Date.now(), all = Array.from({ length: 6 }, () => h.start()), codes: (number | null)[] = []; for (const c of all) c.on('exit', code => codes.push(code));
+    await h.until(() => codes.length === 5, 6000); assert.deepEqual(codes, [3, 3, 3, 3, 3]); assert.ok(Date.now() - from < 5000);
+    const one = all.find(c => c.exitCode === null)!; one.kill('SIGKILL'); await nap(50);
+    const after = h.start(); let left = false; after.on('exit', () => { left = true; }); await nap(2600); assert.equal(left, false);
+  } finally { h.end(); }
+});
+test('the computer sleeps for more than two hours while a shot is under way: nothing is given twice, and what is too late is missed', async () => {
+  const h = new RealHouse('2027-02-16T12:58:00Z', 240);
+  try {
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); await h.add(daily('later', 'dispenser', ['Juniper', '2'], '08:00')); h.start();
+    await h.until(() => h.diary().length > 0); const all = [...new Set([...h.processes(), h.runner!.pid!])];
+    for (const p of all) try { process.kill(p, 'SIGSTOP'); } catch { /* it had ended */ } await nap(32_000); for (const p of all) try { process.kill(p, 'SIGCONT'); } catch { /* it had ended */ }
+    await nap(1500); await h.settled(async () => { await h.answerAll(); });
+    const list = await h.list(), lines = h.diary(), state = (id: string) => list.runs.find(r => r.job === id)?.state;
+    assert.equal(lines.filter(l => l.args[0] === 'Biscuit').length, 1); assert.equal(lines.filter(l => l.args[0] === 'Juniper').length, 0);
+    assert.equal(state('later'), 'missed'); assert.equal(state('shot'), 'done');
+  } finally { h.end(); }
+});
+test('a pump that hangs is stopped after two minutes, with the signal that it cannot ignore, and nothing is left of it', async () => {
+  const at = '2027-02-16T13:00:00Z', seed = Array.from({ length: 99 }, (_, i) => `seed ${i}`).find(s => mood(s, 'pump', ['trough-1', '12'], new Date(at).toISOString(), 0).kind === 'hangs')!, h = new RealHouse('2027-02-16T12:59:40Z', 60, seed);
+  try {
+    await h.add(daily('water', 'pump', ['trough-1', '12'])); h.start(); await h.settled();
+    assert.equal(h.mark(h.attempts()[0]!, 'code'), '137'); assert.deepEqual(await h.judge(60), []); assert.equal((await h.list()).runs[0]!.state, 'done'); await h.empty();
+  } finally { h.end(); }
+});
+test('twenty people add a job in the same moment, and all of them are kept', async () => {
+  const h = new RealHouse('2027-02-16T12:00:00Z', 1);
+  const all = await Promise.all(Array.from({ length: 20 }, (_, i) => h.tell('add', JSON.stringify(daily(`job-${i}`, 'lamp', [`pen-${i}`, 'on']))))); assert.ok(all.every(r => r.code === 0), JSON.stringify(all.find(r => r.code !== 0)));
+  assert.equal((await h.list()).jobs.length, 20); h.end();
+});
+test('canceled in the very moment in which it is time: either it has begun before, or it never happens', { concurrency: 8 }, async t => {
+  await Promise.all(Array.from({ length: 12 }, (_, i) => t.test(`try ${i}`, async () => {
+    const h = new RealHouse('2027-02-16T12:59:20Z', 60);
+    try {
+      await h.add(daily('job', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.now() > Date.parse('2027-02-16T12:59:52Z') + i * 1500);
+      const r = await h.tell('cancel', 'job'); assert.equal(r.code, 0);
+      // "Ok" has been said. A machine that is at work now may finish, and no other one may begin.
+      const begun = h.attempts().filter(a => h.running(a)); await nap(1500); if ((await h.list()).runs.length > 0) await h.settled();
+      const lines = h.diary(), run = (await h.list()).runs[0]; assert.ok(lines.length <= begun.length, 'it began after the "ok"');
+      if (run) assert.equal(run.state, lines.length ? 'done' : 'missed');
+    } finally { h.end(); }
+  })));
+});
