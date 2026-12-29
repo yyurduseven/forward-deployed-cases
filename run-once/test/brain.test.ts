@@ -76,7 +76,7 @@ test('the bowl comes at 7:25: the shot waits until it has settled, 7:54. The bow
   const g = fed(), u = g.begin('bowl', 44.8, -30); g.end(u, 45, 0); for (let at = 45; at < 80; at++) assert.deepEqual(g.starts(at), []); assert.equal(g.state('shot', 60), 'missed');
 });
 test('the bowl of yesterday does not count, and a bowl that somebody filled by hand does', () => {
-  const h = house(daily('bowl', 'feeder', ['Biscuit', '140'], '18:30'), shot({ after: 'bowl' })); h.todo(-12 * 60 - 29); const r = h.b.runs[0]; if (r) h.put(-12 * 60 - 28, { fact: 'by-hand', job: r.job.n, for: r.for, who: 'Mags', twice: false }); assert.deepEqual(h.starts(0), []);
+  const h = house(daily('bowl', 'feeder', ['Biscuit', '140'], '18:30'), shot({ after: 'bowl' })); h.todo(-12 * 60 - 29); const r = h.b.runs[0]; if (r) h.put(-12 * 60 - 28, { fact: 'by-hand', job: r.job.n, for: r.for, who: 'Mags', twice: false }); for (const at of [0, 5, 30]) assert.deepEqual(h.starts(at), []);
   const g = fed(); g.todo(-30); g.put(-28, { fact: 'by-hand', job: 1, for: g.ms(-30), who: 'Mags', twice: false }); assert.deepEqual(g.starts(2), ['shot']);
 });
 test('given by hand: this one is left out, and only this one', () => { const h = house(shot()); h.put(-15, { fact: 'came', job: 1, for: h.ms(0), paper: '2027-02-16T07:00' }); h.put(-15, { fact: 'by-hand', job: 1, for: h.ms(0), who: 'Mags', twice: false }); assert.deepEqual(h.todo(0), []); assert.equal(h.state('shot', 1), 'done'); assert.deepEqual(h.starts(24 * 60), ['shot']); });

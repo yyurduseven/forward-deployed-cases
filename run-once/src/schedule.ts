@@ -142,9 +142,7 @@ function run(): void {
     }
     if (come) book.write((brain, put) => writeDown(brain, put, at));
     if (start.length > 0) {
-      // Look again with the pen in the hand: somebody may have canceled it, or given it by hand.
-      const begun = book.write((brain, put) => start.flatMap(({ run: { job, for: planned } }) => { const r = brain.run(job.n, planned)!, until = brain.startable(r, now()); return until === null ? [] : [{ n: put({ at, fact: 'begun', job: job.n, for: planned, until: Number.isFinite(until) ? until : 0, boot: bootTime() }), r, until }]; }));
-      for (const { n, r, until } of begun) { const a = attempt(r.tries.at(-1)!, r, true); attempts.set(n, a); awake.set(n, 0); a.start(words(r), Date.now() + realMs(until - now())); }
+      for (const { n, run: r, until } of book.begin(start.map(d => ({ job: d.run.job.n, for: d.run.for })), now(), bootTime())) { const a = attempt(r.tries.at(-1)!, r, true); attempts.set(n, a); awake.set(n, 0); a.start(words(r), Date.now() + realMs(until - now())); }
     }
     setTimeout(round, come ? 0 : rest);
   };

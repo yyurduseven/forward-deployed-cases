@@ -21,13 +21,13 @@ test('add: what makes no sense is refused with a reason', async () => {
 test('cancel: gone at once, the name is free, and there is nothing to cancel twice', async () => { const h = quiet(); await h.tell('add', JSON.stringify(daily('a', 'lamp', ['p', 'on']))); assert.deepEqual(await h.tell('cancel', 'a'), ok); assert.deepEqual((await h.list()).jobs, []); await refused(h, 'cancel', 'a'); await refused(h, 'cancel', 'never-seen'); assert.deepEqual(await h.tell('add', JSON.stringify(daily('a', 'lamp', ['p', 'off']))), ok); });
 test('every argument reaches the machine as it is, whatever is in it', async () => {
   const h = quiet('2027-02-16T12:59:50Z', 60), words = ['O\'Brien "the vet" $HOME `date` $(x) \\', 'two\nlines, ünïcode 🐈, --for tomorrow; rm -r nothing\t*  '];
-  try { await h.add(daily('text', 'text', words)); h.start(); await h.until(() => h.diary().length > 0); assert.deepEqual(h.diary()[0]!.args, words); await nap(900); assert.equal((await h.list()).runs[0]!.state, 'done'); } finally { h.end(); }
+  try { await h.add(daily('text', 'text', words)); h.start(); await h.until(() => h.diary().length > 0); assert.deepEqual(h.diary()[0]!.args, words); await h.settled(); assert.equal((await h.list()).runs[0]!.state, 'done'); } finally { h.end(); }
 });
 test('answer: the first one counts, the same one again is fine, the other one is told who was first', async () => {
   const h = quiet('2027-02-16T12:59:40Z', 60);
   try {
-    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.diary().length > 0); h.cut(); await nap(300); h.start(); await nap(1200);
-    const [q] = (await h.list()).questions; assert.ok(q); assert.equal(q.job, 'shot'); await refused(h, 'answer', q.id, 'maybe'); await refused(h, 'answer', 'q9999', 'yes');
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.diary().length > 0); h.cut(); await nap(300); h.start();
+    const q = await h.asks(); assert.ok(q); assert.equal(q.job, 'shot'); await refused(h, 'answer', q.id, 'maybe'); await refused(h, 'answer', 'q9999', 'yes');
     // Mags and Dale in the same tenth of a second
     const both = await Promise.all([h.tell('answer', q.id, 'yes', 'Mags'), h.tell('answer', q.id, 'no', 'Dale')]); assert.equal(both.filter(r => r.code === 0).length, 1); const yes = both[0]!.code === 0, late = both.find(r => r.code === 1)!; assert.match(String(late.says['error']), yes ? /Mags has already said yes/ : /Dale has already said no/);
     assert.deepEqual(await h.tell('answer', q.id, yes ? 'yes' : 'no', 'Mrs. Abernathy'), ok); assert.deepEqual((await h.list()).questions, []); assert.match(String((((await h.list()).runs[0]) as unknown as { note: string }).note), yes ? /Mags says yes/ : /Dale says no/);
@@ -36,14 +36,14 @@ test('answer: the first one counts, the same one again is fine, the other one is
 test('hand: the shot that Mags gives at quarter to seven is left out, and the machine gives none', async () => {
   const h = quiet('2027-02-16T12:58:30Z', 60);
   try {
-    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); await h.add(daily('evening', 'dispenser', ['Biscuit', '2'], '19:00')); h.start(); await refused(h, 'hand', 'evening', 'Mags'); const r = await h.tell('hand', 'shot', 'Mags'); assert.equal(r.code, 0); await nap(3200);
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); await h.add(daily('evening', 'dispenser', ['Biscuit', '2'], '19:00')); await refused(h, 'hand', 'evening', 'Mags'); const r = await h.tell('hand', 'shot', 'Mags'); assert.equal(r.code, 0); h.start(); await nap(3500);
     assert.deepEqual(h.diary(), []); const run = (await h.list()).runs[0]!; assert.equal(run.state, 'done'); assert.equal((run as unknown as { note: string }).note, 'Mags has done it by hand'); assert.equal((await h.list()).jobs.find(j => j.id === 'shot')!.next, '2027-02-17T13:00:00Z');
   } finally { h.end(); }
 });
 test('hand, a minute too late: no green tick, the bell, and what to do', async () => {
   const h = quiet('2027-02-16T12:59:40Z', 60);
   try {
-    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.diary().length > 0); await nap(900); const r = await h.tell('hand', 'shot', 'Mags'); assert.match(String(r.says['warning']), /may have had two/);
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); await h.until(() => h.diary().length > 0); await h.settled(); const r = await h.tell('hand', 'shot', 'Mags'); assert.match(String(r.says['warning']), /may have had two/);
     const list = await h.list(); assert.equal(list.runs[0]!.state, 'unsure'); assert.deepEqual(list.questions, []); assert.match(list.bell[0]!.text, /syrup/i); assert.deepEqual(await h.tell('heard'), ok); assert.deepEqual((await h.list()).bell, []);
   } finally { h.end(); }
 });

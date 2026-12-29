@@ -52,7 +52,7 @@ const BREAKS: [what: string, file: string, from: string, to: string][] = [
   // the commands and the loop
   ['what came while we were away is forgotten when a job is canceled', 'schedule', "    writeDown(brain, put, at);\n    if (!inUse(brain, k, at)) throw new No('this job is over');\n", "    if (!inUse(brain, k, at)) throw new No('this job is over');\n"],
   ['the second one stays', 'schedule', "process.exit(3); }", "}"],
-  ['decided without the pen in the hand', 'schedule', 'until = brain.startable(r, now());', 'until = 9e15;'],
+  ['decided without the pen in the hand', 'book', 'until = brain.startable(run, now);', 'until: number | null = 9e15;'],
   ['invoices without a key', 'schedule', "machine === 'invoice' ? ['--key'", "machine === 'nothing' ? ['--key'"],
   ['a machine that slept is a machine that hangs', 'schedule', 'if (slept && awake.get(t.n)! > 0) awake.set(t.n, 0);', 'if (slept) awake.set(t.n, 1e9);'],
   ['the last answer counts', 'schedule', "throw new No(`${known.t.later.who} has already said", "void (`${known.t.later.who} has already said"],

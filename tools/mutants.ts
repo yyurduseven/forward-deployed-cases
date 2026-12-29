@@ -1,6 +1,6 @@
 // Tests the tests. Breaks one line at a time in a copy of a case and runs its tests; a break that nobody notices "survives".
 //   node tools/mutants.ts <case> [word]          WORKERS=2 for tests that start many programs
-import { cpSync, mkdtempSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
+import { closeSync, cpSync, mkdtempSync, openSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -9,12 +9,13 @@ export type Break = [what: string, file: string, from: string, to: string];
 
 /** Runs one file of tests in a process group of its own. A break can make a program run for ever, and also the programs that a test has started.
  *  At the limit the whole group is killed, and it is killed at the end, too: nothing may be left of it. */
-export function runTests(cwd: string, file: string, limitMs: number): Promise<{ ok: boolean; ms: number; late: boolean }> {
+export function runTests(cwd: string, file: string, limitMs: number): Promise<{ ok: boolean; ms: number; late: boolean; says: string }> {
   return new Promise(done => {
-    const from = Date.now(), child = spawn('node', ['--test', `--test-timeout=${limitMs}`, file], { cwd, stdio: 'ignore', detached: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
+    const log = join(mkdtempSync(join(tmpdir(), 'mutants-log-')), 'log'), out = openSync(log, 'w');
+    const from = Date.now(), child = spawn('node', ['--test', `--test-timeout=${limitMs}`, file], { cwd, stdio: ['ignore', out, out], detached: true, env: { ...process.env, NODE_TEST_CONTEXT: undefined } });
     const end = (): void => { try { process.kill(-child.pid!, 'SIGKILL'); } catch { /* nobody is left */ } };
     groups.add(end); let late = false; const timer = setTimeout(() => { late = true; end(); }, limitMs);
-    child.on('exit', code => { clearTimeout(timer); end(); groups.delete(end); done({ ok: code === 0 && !late, ms: Date.now() - from, late }); });
+    child.on('exit', code => { clearTimeout(timer); end(); groups.delete(end); closeSync(out); const ok = code === 0 && !late; done({ ok, ms: Date.now() - from, late, says: ok ? '' : readFileSync(log, 'utf8').split('failing tests:').at(-1)!.slice(0, 1500) }); });
   });
 }
 const groups = new Set<() => void>();
@@ -34,7 +35,7 @@ if (import.meta.main) {
   const files: { file: string; ms: number }[] = [];
   for (const f of readdirSync(join(root, name, 'test')).filter(f => f.endsWith('.test.ts'))) {
     const r = await runTests(root, `${name}/test/${f}`, 600_000);
-    if (!r.ok) throw new Error(`${f} fails without any break, so it would "catch" everything`);
+    if (!r.ok) throw new Error(`${f} fails without any break, so it would "catch" everything\n${r.says}`);
     files.push({ file: `${name}/test/${f}`, ms: r.ms });
   }
   files.sort((a, b) => a.ms - b.ms);

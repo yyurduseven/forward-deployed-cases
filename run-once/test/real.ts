@@ -49,6 +49,8 @@ export class RealHouse {
   async settled(meanwhile: () => Promise<void> = async () => {}): Promise<void> {
     for (const end = Date.now() + 45_000; ;) { await meanwhile(); const { runs } = await this.list(); if (runs.length > 0 && runs.every(r => !['waiting', 'working'].includes(r.state)) && (await this.list()).questions.length === 0) return; if (Date.now() > end) throw new Error(`it does not settle: ${JSON.stringify(runs)}`); await nap(150); }
   }
+  /** Waits for a question. */
+  async asks(): Promise<List['questions'][number]> { for (const end = Date.now() + 30_000; ;) { const [q] = (await this.list()).questions; if (q) return q; if (Date.now() > end) throw new Error('nobody is asked'); await nap(100); } }
   claimed(attempt: string): boolean { try { return readdirSync(join(this.folder, 'data', 'attempts', attempt)).includes('claim'); } catch { return false; } }
   diary(): DiaryLine[] { const f = this.env['HOUSE_DIARY']!; return existsSync(f) ? readFileSync(f, 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l) as DiaryLine) : []; }
   async until(what: () => boolean, realMs = 20_000): Promise<void> { const end = Date.now() + realMs; while (!what()) { if (Date.now() > end) throw new Error('it did not come to that'); await nap(1); } }

@@ -2,7 +2,7 @@
 import { DatabaseSync } from 'node:sqlite';
 import { join } from 'node:path';
 import { Brain } from './brain.ts';
-import type { Fact } from './brain.ts';
+import type { Fact, Run } from './brain.ts';
 
 const nap = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
 /** Many programs may open the same new file at the same moment. */
@@ -21,6 +21,10 @@ export class Book {
     this.db.exec('PRAGMA synchronous = FULL; PRAGMA fullfsync = ON');
     patiently(() => this.db.exec('CREATE TABLE IF NOT EXISTS facts (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, fact TEXT NOT NULL)'));
     this.read();
+  }
+  /** Writes down that these machines are about to be started. Whoever has decided that has not held the pen: in the meantime somebody may have canceled it, or given it by hand. So every one is looked at again. */
+  begin(wanted: readonly { job: number; for: number }[], now: number, boot: number): { n: number; run: Run; until: number }[] {
+    return this.write((brain, put) => wanted.flatMap(w => { const run = brain.run(w.job, w.for)!, until = brain.startable(run, now); return until === null ? [] : [{ n: put({ at: now, fact: 'begun', job: w.job, for: w.for, until: Number.isFinite(until) ? until : 0, boot }), run, until }]; }));
   }
   /** Everything that others have written since we last looked. */
   read(): void { for (const row of this.db.prepare('SELECT n, fact FROM facts WHERE n > ? ORDER BY n').all(this.brain.last) as { n: number; fact: string }[]) this.brain.read(row.n, JSON.parse(row.fact) as Fact); }
@@ -46,7 +50,7 @@ export class Book {
 export function onlyOne(folder: string): boolean {
   try {
     const db = new DatabaseSync(join(folder, 'only-one.db'));
-    db.exec('PRAGMA busy_timeout = 2000');
+    db.exec('PRAGMA busy_timeout = 1000');
     db.exec('BEGIN EXCLUSIVE');
     held = db; return true;
   } catch { return false; }
