@@ -37,7 +37,11 @@ function store(): DatabaseSync {
 }
 function book(): Book { const b = written(); for (const r of store().prepare('SELECT measure, version, day, settings FROM versions ORDER BY measure, version').all() as { measure: string; version: number; day: string; settings: string }[]) if (isMeasure(r.measure)) b[r.measure].push({ version: r.version, from: r.day, settings: JSON.parse(r.settings) }); return b; }
 
+/** Something of ours is broken: a table that did not arrive whole, or the place where the definitions are. Then nobody gets a number, and nobody gets to read what was in it. */
+const CLOSED = { no: 'days_missing' as Reason, words: no('days_missing').words };
+
 type Bytes = string;
+const safeLine = (what: () => Bytes): Bytes => { try { return what(); } catch { return line(CLOSED); } };
 const line = (x: object): Bytes => JSON.stringify(x), isNo = (x: object): x is { no: Reason; words: string } => 'no' in x && !('measure' in x);
 /** One question, answered and written down. `who`: in a conversation it was settled at the beginning. */
 function question(x: unknown, who?: Who | null): Bytes {
@@ -64,7 +68,7 @@ function define(x: unknown): object {
 function tool(): void {
   let who: Who | null = null;
   const reply = (text: string): Bytes => {
-    let id: unknown = null; const answer = ((): Bytes => {
+    let id: unknown = null; const answer = safeLine((): Bytes => {
       try {
         const l = parsed(text) as Record<string, unknown>; if (typeof l !== 'object' || l === null || Array.isArray(l)) return line(no('bad_question')); if (typeof l['id'] === 'number' || typeof l['id'] === 'string') id = l['id']; else return line(no('bad_question'));
         const only = (...keys: string[]): boolean => Object.keys(l).every(k => ['id', 'do', ...keys].includes(k)) && keys.every(k => k in l);
@@ -72,8 +76,8 @@ function tool(): void {
         if (l['do'] === 'list' && only()) return line(who ? list(now(), who) : no('who_are_you'));
         if (l['do'] === 'ask' && only('question')) return question(l['question'], who);
         if (l['do'] === 'explain' && only('measure') && typeof l['measure'] === 'string') return line(explain(book(), l['measure'])); return line(no('bad_question'));
-      } catch (e) { const a = caught(() => { throw e; }); return line(a as object); }
-    })(); return `{"id":${JSON.stringify(id)},"answer":${answer}}`;
+      } catch (e) { return line(caught(() => { throw e; }) as object); }
+    }); return `{"id":${JSON.stringify(id)},"answer":${answer}}`;
   };
   // Every line is answered when it is there. Nobody waits for the next one.
   createInterface({ input: process.stdin, crlfDelay: Infinity }).on('line', l => process.stdout.write(`${reply(l)}\n`));
@@ -83,8 +87,7 @@ const [command, ...words] = process.argv.slice(2), one = words.length === 1 ? wo
 if (import.meta.main) {
   if (command === 'tool' && words.length === 0) tool();
   else {
-    const out: Bytes | No_ = ((): Bytes => { try { return command === 'ask' ? question(((): unknown => { const x = caught(() => parsed(one)); return x; })()) : line(command === 'list' ? list(now(), readWho(parsed(one))) : command === 'explain' && one !== undefined ? explain(book(), one) : command === 'used' ? usage(parsed(one)) : command === 'define' ? define(parsed(one)) : no('bad_question')); } catch (e) { return line(caught(() => { throw e; }) as object); } })();
+    const out = safeLine((): Bytes => { try { return command === 'ask' ? question(((): unknown => { const x = caught(() => parsed(one)); return x; })()) : line(command === 'list' ? list(now(), readWho(parsed(one))) : command === 'explain' && one !== undefined ? explain(book(), one) : command === 'used' ? usage(parsed(one)) : command === 'define' ? define(parsed(one)) : no('bad_question')); } catch (e) { return line(caught(() => { throw e; }) as object); } });
     process.stdout.write(`${out}\n`); process.exitCode = isNo(JSON.parse(out) as object) ? 1 : 0;
   }
 }
-type No_ = never;

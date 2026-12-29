@@ -46,7 +46,7 @@ function readPeriod(x: unknown): { from: string; to: string } {
 }
 interface Asked { measure: string; period: { from: string; to: string }; split: string | null; filter: Record<string, string[]>; who: Who | null }
 export function readQuestion(x: unknown, whoInside = true): Asked {
-  const q = object(x, ['measure', 'period', 'split', 'filter', 'said', ...(whoInside ? ['who'] : [])], ['measure', 'period', ...(whoInside ? ['who'] : [])]), filter: Record<string, string[]> = {};
+  const q = object(x, ['measure', 'period', 'split', 'filter', 'said', ...(whoInside ? ['who'] : [])], ['measure', 'period', ...(whoInside ? ['who'] : [])]), filter = Object.create(null) as Record<string, string[]>; // without a prototype, so that no name is special
   if ('said' in q) text(q['said']); if ('filter' in q) { const f = q['filter']; if (typeof f !== 'object' || f === null || Array.isArray(f)) stop('bad_question'); for (const [k, v] of Object.entries(f as Fields)) { const l = Array.isArray(v) ? v.map(text) : [text(v)]; if (l.length === 0) stop('bad_question'); filter[k] = [...new Set(l)].sort(); } }
   return { measure: text(q['measure']), period: readPeriod(q['period']), split: 'split' in q ? text(q['split']) : null, filter, who: whoInside ? readWho(q['who']) : null };
 }

@@ -18,3 +18,4 @@
 {"at":"2026-12-29T16:34:22.212Z","step":5,"event":"end"}
 {"at":"2026-12-29T16:34:22.471Z","step":6,"event":"start","note":"tests, and tests of the tests"}
 {"at":"2026-12-29T16:34:46.830Z","step":6,"event":"wait","on":"mutants","note":"45 faults on purpose"}
+{"at":"2026-12-29T16:39:56.867Z","step":6,"event":"resume","note":"the other case waits for its reviewer"}

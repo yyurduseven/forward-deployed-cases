@@ -3,15 +3,15 @@
 export type Row = Record<string, string>;
 export type Texts = (name: string) => string;
 
-/** Commas and new lines inside of quotes belong to the field. */
-export function csv(text: string): Row[] {
+/** Commas and new lines inside of quotes belong to the field. `uneven`: what to do with a line that has more or fewer fields than there are headings. */
+export function csv(text: string, uneven: () => void = () => {}): Row[] {
   const lines: string[][] = [[]]; let cell = '', quoted = false; const s = text.replace(/^\uFEFF/, '');
   for (let i = 0; i < s.length; i++) {
     const c = s[i]!;
     if (quoted) { if (c !== '"') cell += c; else if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
     else if (c === '"' && cell === '') quoted = true; else if (c === ',') { lines.at(-1)!.push(cell); cell = ''; } else if (c === '\n') { lines.at(-1)!.push(cell); cell = ''; lines.push([]); } else if (c !== '\r') cell += c;
   }
-  lines.at(-1)!.push(cell); const head = lines[0]!.map(h => h.trim()); return lines.slice(1).filter(l => l.length > 1 || l[0] !== '').map(l => Object.fromEntries(head.map((h, i) => [h, l[i] ?? ''])));
+  lines.at(-1)!.push(cell); const head = lines[0]!.map(h => h.trim()); if (quoted) uneven(); return lines.slice(1).filter(l => l.length > 1 || l[0] !== '').map(l => { if (l.length !== head.length) uneven(); return Object.fromEntries(head.map((h, i) => [h, l[i] ?? ''])); });
 }
 /** `$1,344.08`, `9.95` or nothing, in whole cents. */
 export const cents = (text: string): number => Math.round(Number(text.replace(/[$,\s]/g, '') || 0) * 100);
@@ -31,7 +31,8 @@ export function kitchen(zone: string): (moment: string) => string {
 /** What the clock on the wall has said is a day already. */
 export const wall = (text: string): string => text.trim().slice(0, 10);
 const DAY = 86_400_000;
-export const plus = (day: string, n: number): string => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString().slice(0, 10);
+/** The calendar of this program ends with the year 9999. */
+export const plus = (day: string, n: number): string => { const t = new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY).toISOString(); return t.startsWith('+') ? '9999-12-31' : t.slice(0, 10); };
 export const between = (a: string, b: string): number => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / DAY);
 
 // ---- the clean rows
@@ -49,10 +50,21 @@ export interface Tables {
   costs: Map<string, { from: string; cost: number }[]>;
   staff: { id: string; kind: string; name: string; role: string; email: string; from: string; to: string; worksFor: string }[];
 }
+/** The columns without which a table is not this table. A file that is empty, or cut off, or something else must never look like a quiet month. */
+const NEEDS: Record<string, string[]> = {
+  orders: ['order_id', 'shop', 'customer_id', 'placed_at', 'canceled_at', 'promised_on', 'replaces', 'tags', 'discount', 'written_at'], order_lines: ['order_id', 'line_no', 'sku', 'quantity', 'unit_price', 'discount'], payments: ['payment_id', 'order_id', 'state', 'written_at'], refunds: ['refund_id', 'order_id', 'line_no', 'goods', 'shipping', 'tax', 'state', 'at', 'written_at'],
+  returns: ['return_id', 'order_id', 'reason', 'received_at', 'written_at'], customers: ['customer_id', 'email', 'since', 'same_as'], products: ['sku', 'type', 'pieces'], product_costs: ['sku', 'from', 'cost'], staff: ['staff_id', 'kind', 'name', 'role', 'email', 'from', 'to', 'works_for'],
+};
+const MOMENT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
+/** A table did not arrive whole. The message names the table and nothing that is in it. */
+export class Broken extends Error {}
+function checked(name: string, text: string): Row[] {
+  const head = csv(`${text.replace(/^\uFEFF/, '').split(/\r?\n/)[0]}\n${'x,'.repeat(40)}`)[0] ?? {}; if (NEEDS[name]!.some(c => !Object.hasOwn(head, c))) throw new Broken(name); const rows = csv(text, () => { throw new Broken(name); }); if (rows.some(r => r[NEEDS[name]![0]!] === '' || (r['written_at'] !== undefined && !MOMENT.test(r['written_at'])))) throw new Broken(name); return rows;
+}
 export function tables(text: Texts): Tables {
-  const meta = JSON.parse(text('export.json')) as { zone: string; takenAt: string; recordsFrom: string; missing?: Tables['missing'] }, day = kitchen(meta.zone), read = (name: string): Row[] => csv(text(`${name}.csv`)), last = (name: string, key: string): Row[] => newest(read(name) as (Row & { written_at: string })[], key);
+  const meta = JSON.parse(text('export.json')) as { zone: string; takenAt: string; recordsFrom: string; missing?: Tables['missing'] }, day = kitchen(meta.zone), read = (name: string): Row[] => checked(name, text(`${name}.csv`)), last = (name: string, key: string): Row[] => newest(read(name) as (Row & { written_at: string })[], key);
   const costs: Tables['costs'] = new Map(); for (const r of read('product_costs')) (costs.get(r['sku']!) ?? costs.set(r['sku']!, []).get(r['sku']!)!).push({ from: r['from']!, cost: cents(r['cost']!) }); for (const l of costs.values()) l.sort((a, b) => (a.from < b.from ? 1 : -1));
-  type Parcel = { parcel: string; order: string; state: string; shipped: string | null; delivered: string | null; written_at: string }; const parcels = newest(text('shipments.jsonl').split('\n').filter(l => l.trim()).map(l => JSON.parse(l) as Parcel), 'parcel');
+  type Parcel = { parcel: string; order: string; state: string; shipped: string | null; delivered: string | null; written_at: string }; const parcels = newest(text('shipments.jsonl').split('\n').filter(l => l.trim()).map(l => { try { return JSON.parse(l) as Parcel; } catch { throw new Broken('shipments'); } }), 'parcel');
   return {
     today: day(meta.takenAt), asOf: meta.takenAt, recordsFrom: meta.recordsFrom, missing: meta.missing ?? [], costs,
     orders: last('orders', 'order_id').map(r => ({ id: r['order_id']!, shop: r['shop']!.trim().toLowerCase(), customer: r['customer_id']!.trim(), at: r['placed_at']!, day: day(r['placed_at']!), canceled: r['canceled_at']!.trim() !== '', promised: r['promised_on']!.trim(), replaces: r['replaces']!.trim() !== '', tags: r['tags']!.split('|').map(t => t.trim().toLowerCase()), discount: cents(r['discount']!) })),
