@@ -42,6 +42,17 @@ Lamps, water, texts and invoices: next week. Food: after a month. Insulin: not b
 
 **The way back:** the paper list stays on the fridge, and everybody keeps ticking. If the two disagree, the paper is right.
 
+## After it was live
+
+Another agent looked at pictures of the page, as somebody who sees it for the first time. It found six things, and all six were right.
+
+- **The table did not agree with the sentence below it.** Mags has given the shot by hand, the power comes back, and the two lists that do not ask give another one. The sentence said so. The table still said "one shot". Now it says two.
+- **The question said "nobody was at work".** It meant the scheduler. Somebody who reads that at seven in the morning, with Mags next to them, thinks of people. Now it says that the scheduler was not running, on the page and in the program.
+- The question asks for "by-hand", and no button had that word on it.
+- The drawer could be opened again after somebody had looked into it, and stood there like a fourth answer.
+- On a phone, "Ours" was as pale as the other two.
+- On the line of minutes, the short steps ran into one black spot.
+
 ## For whoever comes after us
 
 If you change a rule of the house, there is one line for each machine in `policy.ts`. If you add a wish, put it into the pretended nights, together with all the others. That is the mistake that we made.

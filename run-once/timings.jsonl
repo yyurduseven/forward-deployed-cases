@@ -57,3 +57,5 @@
 {"at":"2026-12-29T15:58:26.531Z","step":10,"event":"wait","on":"mutants","note":"92 faults again, two at a time: with three the unbroken code itself was too slow once"}
 {"at":"2026-12-29T16:58:25.954Z","step":10,"event":"resume","note":"all 92 are caught"}
 {"at":"2026-12-29T16:58:26.227Z","step":10,"event":"end"}
+{"at":"2026-12-29T17:16:57.588Z","step":9,"event":"start","note":"six findings about the screen, after it was live"}
+{"at":"2026-12-29T17:30:42.360Z","step":9,"event":"end"}

@@ -215,6 +215,8 @@ export class Brain {
   // ---- what people see
 
   private hour(ms: number): string { const t = wall(ms, this.zone).slice(11, 16), h = Number(t.slice(0, 2)); return `${h % 12 || 12}:${t.slice(3)} ${h < 12 ? 'in the morning' : h < 18 ? 'in the afternoon' : 'in the evening'}`; }
+  /** "6:59 to 7:03 in the morning", and not the morning twice. */
+  private span(from: number, to: number): string { const a = this.hour(from), b = this.hour(to), part = a.slice(a.indexOf(' ')); return b.endsWith(part) ? `${a.slice(0, a.indexOf(' '))} to ${b}` : `${a} to ${b}`; }
   private who(run: Run): string { return run.what.care?.animal ?? run.what.args[0] ?? run.what.id; }
   note(run: Run, now: number): string | null {
     if (run.hand) return run.hand.twice ? (run.what.machine === 'dispenser' ? `${this.who(run)} may have had two` : 'it may have happened twice') + `: ${run.hand.who} by hand${run.tries.some(t => !didNot(t)) ? ', and the machine was at it as well' : ''}` : `${run.hand.who} has done it by hand`;
@@ -233,7 +235,7 @@ export class Brain {
       if (machine === 'dispenser' && now - run.for < QUESTION) {
         const q = this.question(run, now), refusals = run.tries.filter(t => t.code !== 'never' && !t.later && didNot(t)), held = care?.after ? this.bowl(run) : -Infinity;
         if (run.hand?.twice) out.push({ since: run.hand.at, text: `${at}: may have had two. Syrup on the gums, and call the vet` });
-        else if (q) out.push({ since: q.since, text: `${at}: ${q.t ? 'nobody knows if the insulin was given' : 'nobody was at work. Has somebody given the insulin by hand?'}` });
+        else if (q) out.push({ since: q.since, text: `${at}: ${q.t ? 'nobody knows if the insulin was given' : 'the scheduler was not running. Has somebody given the insulin by hand?'}` });
         else if (state === 'missed' && !run.kept.canceled) out.push({ since: Math.max(this.another(run)?.sure ? run.for : this.lastStart(run), run.seen, run.tries.at(-1)?.later?.at ?? 0), text: `${at}: no insulin was given${this.another(run)?.sure ? `, because ${this.note(run, now)}` : ''}` });
         else if (state === 'waiting' && this.people.has(machine)) out.push({ since: Math.max(run.for, run.seen), text: `${at}: ${args[1] ?? ''} units, by hand, please. Then say so` });
         else if (state === 'waiting' && now > run.for + 60_000 && (typeof held === 'string' || held > now)) out.push({ since: Math.max(run.for + 60_000, run.seen), text: `${at}: the insulin is held back, ${typeof held === 'string' ? held : 'the bowl came late'}` });
@@ -254,7 +256,7 @@ export class Brain {
   questionText(run: Run, now: number): string {
     const again = this.wanted(run) && now <= this.lastStart(run), q = run.tries.find(doubtful); // `again`: what a "no" would do
     const no = again ? 'If you say no, the machine gives it right away.' : `The machine gives nothing any more: ${run.kept.canceled ? 'the job is canceled' : 'it is too late'}.`;
-    if (!q) { const a = this.away.at(-1)!; return `${this.who(run)}, ${this.hour(run.for)}: nobody was at work from ${this.hour(a.since)} to ${this.hour(a.to)}. Has somebody given the insulin by hand? Ask the others, and look at the paper. Say by-hand if somebody has, and no if nobody has. ${no} If you cannot tell, leave this open: then nothing is given.`; }
+    if (!q) { const a = this.away.at(-1)!; return `${this.who(run)}, ${this.hour(run.for)}: the scheduler was not running from ${this.span(a.since, a.to)}. Has somebody given the insulin by hand? Ask the others, and look at the paper. Say by-hand if somebody has, and no if nobody has. ${no} If you cannot tell, leave this open: then nothing is given.`; }
     const number = (ms: number): string => String(Number(wall(ms, this.zone).slice(11, 13)) % 12 || 12), caps = (t: Try): string[] => [...new Set([number(t.at), number(Math.min(t.at + HANGS, t.ended ?? Infinity))])], mine = caps(q);
     const others = this.runs.flatMap(r => (r.what.machine === run.what.machine ? r.tries.filter(t => t !== q && Math.abs(t.at - q.at) < 2 * 3600_000 && caps(t).some(c => mine.includes(c))).map(t => ({ r, t })) : [])), open = others.filter(o => this.question(o.r, now)?.t === o.t), given = others.filter(o => did(o.t)).length;
     const cap = mine.map(n => `${['8', '11'].includes(n) ? 'an' : 'a'} ${n}`).join(' or '), theirs = given === 0 ? '' : ` ${given === 1 ? 'One is' : `${given} are`} from other shots.`;

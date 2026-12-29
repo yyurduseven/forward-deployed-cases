@@ -49,18 +49,20 @@ function mount(root: HTMLElement) {
     const gone = h('i', { class: 'ro-gone' }); gone.style.left = x(cut);
     line.replaceChildren(gone, mark(0, 'it begins', 'a'), mark(insulin.acts, 'the shot', 'b'), mark(insulin.says, 'it says "done"', 'c'));
 
+    const o = ours(insulin, power, answer), open = ours(insulin, power, null);
+    /** What Mags has given by hand is in the dog, whatever list is on the wall. The two that do not ask give theirs on top of it. */ const more = (t: Thing, x: Outcome): Outcome => (t === insulin && open.paper && answer === 'by-hand' ? { ...x, acted: [o.acted[0]!, ...x.acted] } : x);
     const cell = (t: Thing, o: Outcome, name: string) => {
       const v = verdict(t, o), n = o.acted.length, late = t.id === 'insulin' && o.acted.some(a => a > 3600);
       return h('td', { 'data-v': v, 'data-name': name }, h('b', {}, `${plural(n, t.what)}${late ? `, ${n > 1 ? 'the last one ' : ''}at ${clock(o.acted.at(-1)!, false)}` : ''}`), h('span', {}, o.says === 'done' ? (n === 0 ? 'the list says "done"' : 'done') : o.says === 'missed' ? 'the list says "missed"' : 'the list says "nobody knows"'));
     };
     const heads = ['Ticks it off afterward', 'Ticks it off before', 'Ours'];
-    table.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ...heads.map(x => h('th', { scope: 'col' }, x)))), h('tbody', {}, ...THINGS.map(t => h('tr', {}, h('th', { scope: 'row' }, t.name), cell(t, afterward(t, power), heads[0]!), cell(t, before(t, power), heads[1]!), cell(t, ours(t, power, t === insulin ? answer : null), heads[2]!))))));
+    table.replaceChildren(h('table', {}, h('thead', {}, h('tr', {}, h('th', {}), ...heads.map(x => h('th', { scope: 'col' }, x)))), h('tbody', {}, ...THINGS.map(t => h('tr', {}, h('th', { scope: 'row' }, t.name), cell(t, more(t, afterward(t, power)), heads[0]!), cell(t, more(t, before(t, power)), heads[1]!), cell(t, ours(t, power, t === insulin ? answer : null), heads[2]!))))));
 
-    const o = ours(insulin, power, answer), open = ours(insulin, power, null), cap = open.acted.length > 0, reply = (say: Answer, label: string) => drawer && h('button', { type: 'button', 'data-k': say, 'aria-pressed': String(answer === say), click: () => { answer = say; draw(); } }, label);
+    const cap = open.acted.length > 0, reply = (say: Answer, label: string) => drawer && h('button', { type: 'button', 'data-k': say, 'aria-pressed': String(answer === say), click: () => { answer = say; draw(); } }, label);
     ask.replaceChildren(...(open.question
       ? [h('h3', {}, 'It asks'), h('p', {}, open.question),
-        open.paper ? h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'by-hand', 'aria-pressed': String(answer === 'by-hand'), click: () => { answer = 'by-hand'; draw(); } }, 'Yes, Mags has'), h('button', { type: 'button', 'data-k': 'no', 'aria-pressed': String(answer === 'no'), click: () => { answer = 'no'; draw(); } }, 'No, nobody has'))
-          : h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), reply('yes', 'Yes, he got it'), reply('no', 'No, he did not'), reply('by-hand', 'No, so I gave it myself')),
+        open.paper ? h('p', { class: 'ro-buttons' }, h('button', { type: 'button', 'data-k': 'by-hand', 'aria-pressed': String(answer === 'by-hand'), click: () => { answer = 'by-hand'; draw(); } }, 'Yes, Mags gave it by hand'), h('button', { type: 'button', 'data-k': 'no', 'aria-pressed': String(answer === 'no'), click: () => { answer = 'no'; draw(); } }, 'No, nobody has'))
+          : h('p', { class: 'ro-buttons' }, !drawer && h('button', { type: 'button', 'data-k': 'drawer', click: () => { drawer = true; draw(); } }, 'Look in the drawer'), reply('yes', 'Yes, he got it'), reply('no', 'No, he did not'), reply('by-hand', 'No, so I gave it by hand')),
         h('p', { class: 'ro-seen' }, open.paper ? 'You are Dale. The computer was dark, and somebody may have been faster.' : !drawer ? 'You are Dale. It is early, and you are alone in the kitchen.' : cap ? 'There is a cap, with a 7 on it.' : 'The drawer is empty.'),
         answer !== null && h('p', { class: 'ro-end', 'data-v': (answer === 'yes') === cap && !(answer === 'by-hand' && o.acted.at(-1)! > 3600) ? 'good' : 'bad' }, ending(answer, cap, o.acted, open.paper))]
       : [h('h3', {}, 'Nobody is asked'), h('p', {}, o.bell ? `The bell rings. ${o.bell}.` : o.says === 'done' ? 'The list knows what has happened. Nobody has to get up.' : '')]).filter((c): c is HTMLElement => !!c));
