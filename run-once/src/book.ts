@@ -1,0 +1,55 @@
+// The diary of the scheduler: one table that only grows. Whoever writes takes the pen first, reads what is new, decides, and writes.
+import { DatabaseSync } from 'node:sqlite';
+import { join } from 'node:path';
+import { Brain } from './brain.ts';
+import type { Fact } from './brain.ts';
+
+const nap = (ms: number): void => { Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms); };
+/** Many programs may open the same new file at the same moment. */
+const patiently = <T>(what: () => T): T => { for (let i = 0; ; i++) try { return what(); } catch (e) { if (i >= 200 || !/locked|busy/i.test(String(e))) throw e; nap(10 + Math.random() * 40); } };
+
+export class Book {
+  brain: Brain;
+  private readonly db: DatabaseSync;
+  private readonly zone: string;
+  constructor(folder: string, zone: string) {
+    this.zone = zone; this.brain = new Brain(zone);
+    this.db = patiently(() => new DatabaseSync(join(folder, 'diary.db')));
+    this.db.exec('PRAGMA busy_timeout = 10000');
+    patiently(() => this.db.exec('PRAGMA journal_mode = WAL'));
+    // A fact is on the disk before anybody acts on it, also if the power goes. `fullfsync` is for Macs, which otherwise only tell the disk to hurry.
+    this.db.exec('PRAGMA synchronous = FULL; PRAGMA fullfsync = ON');
+    patiently(() => this.db.exec('CREATE TABLE IF NOT EXISTS facts (n INTEGER PRIMARY KEY AUTOINCREMENT, at INTEGER NOT NULL, fact TEXT NOT NULL)'));
+    this.read();
+  }
+  /** Everything that others have written since we last looked. */
+  read(): void { for (const row of this.db.prepare('SELECT n, fact FROM facts WHERE n > ? ORDER BY n').all(this.brain.last) as { n: number; fact: string }[]) this.brain.read(row.n, JSON.parse(row.fact) as Fact); }
+
+  /** `decide` sees the newest facts and may write. Nobody else can write until it is done. If it throws, nothing is written. */
+  write<T>(decide: (brain: Brain, put: (fact: Fact) => number) => T): T {
+    this.db.exec('BEGIN IMMEDIATE');
+    try {
+      this.read();
+      const add = this.db.prepare('INSERT INTO facts (at, fact) VALUES (?, ?)');
+      const out = decide(this.brain, fact => { const n = Number(add.run(Math.round(fact.at), JSON.stringify(fact)).lastInsertRowid); this.brain.read(n, fact); return n; });
+      this.db.exec('COMMIT');
+      return out;
+    } catch (e) {
+      if (this.db.isTransaction) this.db.exec('ROLLBACK');
+      this.brain = new Brain(this.zone); this.read(); // it has read facts that do not exist now
+      throw e;
+    }
+  }
+}
+
+/** Only one may be the scheduler. The lock is held by the operating system, and it goes when we go, however we go. */
+export function onlyOne(folder: string): boolean {
+  try {
+    const db = new DatabaseSync(join(folder, 'only-one.db'));
+    db.exec('PRAGMA busy_timeout = 2000');
+    db.exec('BEGIN EXCLUSIVE');
+    held = db; return true;
+  } catch { return false; }
+}
+let held: DatabaseSync | null = null;
+export const isHeld = (): boolean => held !== null;

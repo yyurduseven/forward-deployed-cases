@@ -1,0 +1,57 @@
+/* Run it later, run it once. Colors come from the page around it and fall back to these. */
+.ro {
+  --ro-ink: var(--ink, #101827); --ro-mute: var(--mute, #5b6476); --ro-line: var(--line, #ff4a1c); --ro-sig: var(--sig, #c2360c); --ro-face: var(--surface, #f8f9fb);
+  --ro-grid: var(--grid, #d5dbe6); --ro-ok: var(--de, #00805f); --ro-show: var(--display, ui-sans-serif, system-ui, sans-serif);
+  color: var(--ro-ink); font-size: 16px; line-height: 1.45;
+}
+@media (prefers-color-scheme: dark) {
+  .ro { --ro-ink: var(--ink, #eef1f6); --ro-mute: var(--mute, #a3abbd); --ro-line: var(--line, #ff5a2e); --ro-sig: var(--sig, #ff8a63); --ro-face: var(--surface, #131a2b); --ro-grid: var(--grid, #262f43); --ro-ok: var(--de, #3fd3a6); }
+}
+.ro *, .ro *::before { box-sizing: border-box; }
+.ro h3 { font-size: 21px; margin: 0 0 8px; }
+.ro p { margin: 0 0 12px; max-width: 60ch; }
+.ro button, .ro select { font: inherit; font-weight: 600; min-height: 44px; border-radius: 8px; border: 1.5px solid var(--ro-mute); background: var(--ro-face); color: var(--ro-ink); padding: 8px 14px; cursor: pointer; }
+.ro button:focus-visible, .ro select:focus-visible, .ro input:focus-visible { outline: 3px solid var(--ro-sig); outline-offset: 2px; }
+.ro button[aria-pressed="true"] { border-color: var(--ro-line); box-shadow: inset 5px 0 0 var(--ro-line); }
+.ro-top { display: flex; flex-wrap: wrap; gap: 8px 24px; align-items: center; justify-content: space-between; }
+.ro .ro-cut { margin: 0; color: var(--ro-mute); min-height: 1.45em; }
+.ro-when { font: 800 26px/1 var(--ro-show); color: var(--ro-ink); font-variant-numeric: tabular-nums; margin-right: 6px; }
+.ro-top label { color: var(--ro-mute); display: flex; align-items: center; gap: 10px; }
+
+.ro-drag { position: relative; padding: 62px 0 0; margin: 8px 0 26px; }
+.ro-line { position: absolute; left: 12px; right: 12px; top: 0; height: 84px; }
+.ro-line::before { content: ""; position: absolute; left: 0; right: 0; top: 79px; height: 7px; background: var(--ro-line); }
+.ro-gone { position: absolute; right: 0; top: 77px; height: 11px; background: repeating-linear-gradient(90deg, var(--ro-face) 0 7px, var(--ro-mute) 7px 9px); }
+.ro-mark { position: absolute; top: 40px; font-size: 14px; line-height: 1; white-space: nowrap; color: var(--ro-mute); padding-left: 7px; height: 38px; border-left: 2px solid var(--ro-ink); }
+.ro-mark.b { top: 12px; height: 66px; color: var(--ro-ink); font-weight: 600; }
+.ro-drag input { position: relative; display: block; width: 100%; height: 44px; margin: 0; appearance: none; background: none; cursor: grab; }
+.ro-drag input::-webkit-slider-runnable-track { height: 44px; background: none; }
+.ro-drag input::-moz-range-track { height: 44px; background: none; }
+.ro-drag input::-webkit-slider-thumb { appearance: none; width: 24px; height: 44px; border-radius: 8px; background: var(--ro-ink); border: 3px solid var(--ro-face); }
+.ro-drag input::-moz-range-thumb { width: 18px; height: 38px; border-radius: 8px; background: var(--ro-ink); border: 3px solid var(--ro-face); }
+
+.ro table { border-collapse: collapse; width: 100%; table-layout: fixed; }
+.ro th, .ro td { text-align: left; vertical-align: top; padding: 10px 14px 10px 0; border-top: 1px solid var(--ro-grid); }
+.ro thead th { border: 0; color: var(--ro-mute); font-weight: 400; font-size: 15px; }
+.ro thead th:last-child { color: var(--ro-ink); font-weight: 700; }
+.ro td b { display: block; } .ro td span { color: var(--ro-mute); font-size: 14.5px; }
+.ro td[data-v="bad"] { box-shadow: inset 5px 0 0 var(--ro-sig); padding-left: 14px; } .ro td[data-v="bad"] b { color: var(--ro-sig); }
+.ro td[data-v="open"] { box-shadow: inset 1.5px 0 0 var(--ro-mute); padding-left: 14px; }
+.ro td[data-v="good"] { padding-left: 14px; }
+
+.ro-two { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; margin-top: 30px; }
+.ro-ask { min-height: 300px; }
+.ro-buttons { display: flex; flex-wrap: wrap; gap: 8px; }
+.ro .ro-seen { color: var(--ro-mute); }
+.ro-end { font-weight: 600; padding-left: 14px; box-shadow: inset 5px 0 0 var(--ro-ok); }
+.ro-end[data-v="bad"] { box-shadow: inset 5px 0 0 var(--ro-sig); }
+.ro-diary { list-style: none; margin: 0; padding: 0; min-height: 200px; }
+.ro-diary li { padding: 5px 0; border-top: 1px solid var(--ro-grid); } .ro-diary b { font-variant-numeric: tabular-nums; margin-right: 6px; }
+
+@media (max-width: 860px) {
+  .ro-two { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .ro-top label { flex-wrap: wrap; } .ro .ro-cut { min-height: 4.4em; }
+  .ro thead { display: none; } .ro tr { display: block; border-top: 1px solid var(--ro-grid); padding: 10px 0; } .ro tbody th { display: block; border: 0; padding: 0 0 6px; font-size: 18px; }
+  .ro td { display: grid; grid-template-columns: 8.5em 1fr; gap: 0 10px; border: 0; padding: 5px 0 5px 12px; } .ro td::before { content: attr(data-name); color: var(--ro-mute); font-size: 14.5px; grid-row: span 2; }
+  .ro-mark.a { transform: translateX(-100%); border-left: 0; border-right: 2px solid var(--ro-ink); padding: 0 7px 0 0; }
+}

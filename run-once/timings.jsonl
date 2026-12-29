@@ -1,0 +1,25 @@
+{"at":"2026-12-29T00:40:15.613Z","step":1,"event":"start"}
+{"at":"2026-12-29T00:40:15.733Z","step":1,"event":"wait","on":"author","note":"a separate agent builds the house, its machines and a sealed exam"}
+{"at":"2026-12-29T01:42:54.806Z","step":1,"event":"resume","note":"the house and the sealed exam are there"}
+{"at":"2026-12-29T01:42:54.926Z","step":1,"event":"wait","on":"airport","note":"the case before this one is finished first"}
+{"at":"2026-12-29T03:11:17.674Z","step":1,"event":"resume","note":"now it is its turn"}
+{"at":"2026-12-29T03:11:33.122Z","step":1,"event":"wait","on":"customer","note":"nine questions to the person who runs the house"}
+{"at":"2026-12-29T03:12:32.884Z","step":1,"event":"resume","note":"nine answers"}
+{"at":"2026-12-29T03:12:33.000Z","step":1,"event":"wait","on":"site","note":"first come repairs on the page of the case before"}
+{"at":"2026-12-29T03:19:08.787Z","step":1,"event":"resume","note":"back to Mags"}
+{"at":"2026-12-29T03:19:32.825Z","step":1,"event":"wait","on":"customer","note":"five more questions"}
+{"at":"2026-12-29T03:22:09.824Z","step":1,"event":"resume","note":"Mags has answered"}
+{"at":"2026-12-29T03:22:10.005Z","step":1,"event":"end"}
+{"at":"2026-12-29T03:22:10.174Z","step":2,"event":"start","note":"sixty minutes from here to a scheduler that runs"}
+{"at":"2026-12-29T03:22:31.710Z","step":2,"event":"note","note":"The first page was written while the clock still said waiting for the customer. About two of those minutes were work"}
+{"at":"2026-12-29T03:22:31.827Z","step":2,"event":"wait","on":"challenger","note":"a separate agent attacks the plan"}
+{"at":"2026-12-29T03:22:41.420Z","step":2,"event":"resume","note":"trying the lock and the shell while the challenger reads"}
+{"at":"2026-12-29T03:22:48.323Z","step":2,"event":"wait","on":"challenger","note":"both hold: the lock goes when its holder dies, and the shell keeps the exit code"}
+{"at":"2026-12-29T03:26:18.324Z","step":2,"event":"resume","note":"eight objections"}
+{"at":"2026-12-29T03:26:18.499Z","step":2,"event":"end"}
+{"at":"2026-12-29T03:26:18.666Z","step":3,"event":"start"}
+{"at":"2026-12-29T03:26:28.182Z","step":3,"event":"end"}
+{"at":"2026-12-29T03:26:28.352Z","step":4,"event":"start"}
+{"at":"2026-12-29T03:27:30.676Z","step":4,"event":"end"}
+{"at":"2026-12-29T03:27:30.845Z","step":5,"event":"start","note":"thirty minutes for the build"}
+{"at":"2026-12-29T03:35:20.160Z","step":5,"event":"end"}

@@ -1,0 +1,18 @@
+{
+  "title": "The night on which the clock jumps",
+  "zone": "America/Chicago",
+  "from": "2027-03-14T06:30:00Z",
+  "to": "2027-03-14T12:45:00Z",
+  "seed": "",
+  "jobs": [
+    {"id":"pen-2-on","machine":"lamp","args":["pen-2","on"],"when":{"every":"day","at":"01:00"}},
+    {"id":"trough-night","machine":"pump","args":["trough-1","12"],"when":{"every":"day","at":"01:50"}},
+    {"id":"clover-late","machine":"feeder","args":["Clover","400"],"when":{"every":"day","at":"02:30"}},
+    {"id":"pen-3-on","machine":"lamp","args":["pen-3","on"],"when":{"every":"day","at":"02:10"}},
+    {"id":"pen-3-off","machine":"lamp","args":["pen-3","off"],"when":{"every":"day","at":"02:50"}},
+    {"id":"pen-2-off","machine":"lamp","args":["pen-2","off"],"when":{"every":"day","at":"04:00"}},
+    {"id":"biscuit-breakfast","machine":"feeder","args":["Biscuit","140"],"when":{"every":"day","at":"06:30"}},
+    {"id":"biscuit-morning","machine":"dispenser","args":["Biscuit","3"],"when":{"every":"day","at":"07:00"}},
+    {"id":"yard-open","machine":"door","args":["yard","open"],"when":{"every":"day","at":"07:15"}}
+  ]
+}

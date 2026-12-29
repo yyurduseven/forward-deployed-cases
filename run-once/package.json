@@ -1,0 +1,11 @@
+{
+  "name": "run-once",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node ../tools/serve.ts run-once",
+    "night": "node world/try-night.ts busy-night src/schedule.ts",
+    "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "mutants": "node ../tools/mutants.ts run-once"
+  }
+}
