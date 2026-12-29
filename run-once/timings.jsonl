@@ -37,3 +37,5 @@
 {"at":"2026-12-29T11:06:57.867Z","step":8,"event":"start"}
 {"at":"2026-12-29T11:06:58.041Z","step":8,"event":"wait","on":"reviewer","note":"a fresh agent reads everything and attacks it"}
 {"at":"2026-12-29T11:46:40.553Z","step":8,"event":"resume","note":"twelve findings, and the added part breaks in the lethal direction"}
+{"at":"2026-12-29T12:16:40.801Z","step":8,"event":"wait","on":"mutants","note":"a complete round for the record"}
+{"at":"2026-12-29T12:51:28.142Z","step":8,"event":"resume","note":"the round is complete"}

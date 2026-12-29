@@ -13,17 +13,20 @@ That is less impressive than it sounds. The time was won before it began. The ho
 | `when.ts` | the clock on the wall, and the two days on which it is changed | `moment` |
 | `book.ts` | the diary: one table, one pen | `write` |
 | `attempt.ts` | one attempt with one machine, and what can be found out about it later | ten lines of shell |
-| `schedule.ts` | the commands, and the loop | `round` |
+| `wishes.ts` | add, cancel, answer, by hand, change, gone. In a file of its own since step 8 | `hand`, `change` |
+| `schedule.ts` | the command line, and the loop | `round` |
+| `bell.ts` | rings by the bed, also for the death of the scheduler | all of it |
 
 ## The ten lines of shell
 
-They are the heart of it, and the only part that is not TypeScript.
+They are the heart of it, and the only part that is not TypeScript. This is how they look now. The number of the shell in the claim came in step 6, the look at the file of the machine in step 7.
 
 ```sh
-ln -s machine "$0/claim" 2>/dev/null || exit 0
+ln -s "shell $$" "$0/claim" 2>/dev/null || exit 0
 end() { echo "$1" > "$0/writing" && mv "$0/writing" "$0/code"; exit 0; }
 [ "$(date +%s)" -le "$1" ] || end late
 shift
+[ -r "$2" ] || end 4
 "$@" </dev/null >/dev/null 2>&1 &
 echo $! > "$0/number" && mv "$0/number" "$0/pid"
 wait $!

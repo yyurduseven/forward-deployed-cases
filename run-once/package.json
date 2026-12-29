@@ -6,6 +6,8 @@
     "start": "node ../tools/serve.ts run-once",
     "night": "node world/try-night.ts busy-night src/schedule.ts",
     "test": "node --test \"test/*.test.ts\" \"world/test/*.test.ts\"",
+    "bell": "node src/bell.ts",
+    "sealed": "node sealed/exam.ts . src/schedule.ts",
     "mutants": "node ../tools/mutants.ts run-once"
   }
 }

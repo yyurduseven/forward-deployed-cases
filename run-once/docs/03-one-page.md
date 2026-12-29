@@ -20,15 +20,17 @@ It does the things on your list at their minute. After every power cut it looks 
 | Invoice | Again with the same number. The mailer throws a second one away |
 | Lamp, door, water | Again. For lamps and doors: how it should be **now** |
 
-- **No shot on an empty stomach.** The shot waits for the bowl. If that gets too late, there is no shot, and you hear the bell.
-- **You gave it yourself?** Say so, and it leaves out that one and only that one. If it was already at it, it says "may have had two", and the bell rings.
+- **No shot on an empty stomach,** if you say which bowl belongs to it. The shot waits for the bowl. If that gets too late, there is no shot, and you hear the bell. The list tells you which shots have no bowl.
+- **You gave it yourself?** Say so, and it leaves out that one and only that one. If it was already at it, or if somebody else has given it, too, it says "may have had two", and the bell rings.
 - **A new dose** counts from the next shot on, without a gap.
 - **Good-bye** is one move. It shows you everything that it has stopped.
-- **At night no texts.** They wait until eight.
+- **At night no texts,** if you give them quiet hours. They wait until eight.
 
 ## When the bell rings
 
-A question about insulin. A shot that is held back or was missed. "May have had two." A door that is still open at eleven. Nothing else, ever. It stops when you say that you have heard it.
+A question about insulin. A shot that is held back or was missed. "May have had two." A door that is still open at eleven. Those stop when you say that you have heard them. And one that does not stop: "Nobody is at work", when the scheduler itself is dead. Nothing else, ever.
+
+The bell is a small program of its own, on the computer by your bed. It has to run, or it cannot ring.
 
 ## What is left out
 

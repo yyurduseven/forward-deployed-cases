@@ -1,0 +1,18 @@
+{
+  "slug": "run-once",
+  "title": "Run it later, run it once",
+  "subject": "A scheduler for a boarding house of old, sick animals, where a second dose of insulin kills",
+  "summary": "Insulin, food, lamps, texts and invoices at the right minute, and a power cut in the middle of it. Nobody can promise \"exactly once\". This one knows when it does not know, and then it asks.",
+  "try": "Drag the second in which the power goes, and see what three ways of keeping a list make of it. Then look in the drawer and answer the question.",
+  "open": "Open the kitchen",
+  "verdict": "",
+  "fiction": "The house, its people, its animals and its machines are made up.",
+  "task": { "by": "Eightfold", "url": "https://eightfold.ai/engineering-blog/rethinking-engineering-interviews-in-the-age-of-ai-from-code-memory-to-ai-mastery/", "text": "design, code and demo a small prototype in sixty minutes, for example a task scheduler." },
+  "date": "2026-12-29",
+  "cast": [
+    ["The builder of the house", "is a separate agent. It wrote the contract, the rules and seven machines with moods, and sealed an exam."],
+    ["The customer", "is a second agent, playing the woman who runs the house."],
+    ["The challenger", "is a third agent. It attacked the plan before a line was built."],
+    ["The reviewer", "is a fourth agent. It had seen nothing, and wrote its own programs against ours."]
+  ]
+}

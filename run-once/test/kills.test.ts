@@ -55,6 +55,15 @@ test('the computer sleeps for more than two hours while a shot is under way: not
     assert.equal(state('later'), 'missed'); assert.equal(state('shot'), 'done');
   } finally { h.end(); }
 });
+test('after a sleep the scheduler is awake before the machine: a machine that slept is not one that hangs', async () => {
+  const h = new RealHouse('2027-02-16T12:59:40Z', 20); // two minutes are six seconds here
+  try {
+    await h.add(daily('shot', 'dispenser', ['Biscuit', '3'])); h.start(); const at = () => h.attempts()[0]; await h.until(() => at() !== undefined && h.mark(at()!, 'pid') !== null);
+    const pid = Number(h.mark(at()!, 'pid')); process.kill(pid, 'SIGSTOP'); process.kill(h.runner!.pid!, 'SIGSTOP'); assert.equal(h.mark(at()!, 'code'), null, 'it is still at work');
+    await nap(8000); process.kill(h.runner!.pid!, 'SIGCONT'); await nap(1500); assert.equal(h.mark(at()!, 'code'), null, 'nobody has stopped it'); process.kill(pid, 'SIGCONT');
+    await h.settled(); assert.equal(h.mark(at()!, 'code'), '0'); assert.equal(h.diary().length, 1); assert.equal((await h.list()).runs[0]!.state, 'done');
+  } finally { h.end(); }
+});
 test('a pump that hangs is stopped after two minutes, with the signal that it cannot ignore, and nothing is left of it', async () => {
   const at = '2027-02-16T13:00:00Z', seed = Array.from({ length: 99 }, (_, i) => `seed ${i}`).find(s => mood(s, 'pump', ['trough-1', '12'], new Date(at).toISOString(), 0).kind === 'hangs')!, h = new RealHouse('2027-02-16T12:59:40Z', 60, seed);
   try {

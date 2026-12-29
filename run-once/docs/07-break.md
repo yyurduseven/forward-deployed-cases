@@ -8,15 +8,15 @@ The kills had found nothing in the program itself. So we stopped killing it and 
 
 This is the worst thing that we found, and no test had failed. The contract even allows it: "When `run` is not running, `list` does not have to know yet what has come since."
 
-**Fixed.** If a time has come and nobody has written it down for three minutes, the bell says: "Nobody is at work since 7:00 in the morning. Take the paper, and start the scheduler again." This one does not stop because somebody has heard it. It stops when somebody is at work.
+**Fixed.** The scheduler has a pulse now. If it stops for three minutes, the bell says: "Nobody is at work since 7:00 in the morning. Take the paper, and start the scheduler again." This one does not stop because somebody has heard it. It stops when somebody is at work.
 
-What is left: the list only says it to somebody who asks. The bell by the bed has to ask on its own, every minute. That is a few lines, in a second small program, and it must not be the scheduler that rings for its own death.
+The list only says it to somebody who asks. So the bell by the bed is a second small program that asks every minute. It must not be the scheduler that rings for its own death.
 
 ## 2. One bad round, and it was over
 
 **What happened.** We took away the right to write into the folder, as if the disk were full. The scheduler stopped with an error and did not come back. When there was room again, the list said "working", about a shot that nobody was working on.
 
-**Fixed.** A round that fails is a round that is tried again a second later. What cannot be written down is not begun. So with a full disk there are no shots at all, and because of number 1 the list says that nobody is at work. That is not nice, but it is true, and somebody takes the paper.
+**Fixed.** A round that fails is a round that is tried again a second later. What cannot be written down is not begun. So with a full disk there are no shots at all, and the list says that nobody is at work. That is not nice, but it is true, and somebody takes the paper. (When we wrote this for the first time, the last two sentences were not true. The list said "working". See step 8, finding 6.)
 
 ## 3. A question about a machine that was not there
 
@@ -29,7 +29,7 @@ What is left: the list only says it to somebody who asks. The bell by the bed ha
 - **Five weeks away.** 951 times had come. It did 13 things: each lamp and door once, the way it should be now, two rounds of invoices, the water of the last six hours. Not a single shot, and no bowl.
 - **Twelve shots in the same second, and the power goes in the middle.** Twelve questions, each with its own name. That is a lot for one Dale. But every one of them is a real "nobody knows".
 - **Somebody kills only the shell.** The machine goes on and gives the shot, and nobody is there to write down its answer. It asks.
-- **A year.** 9,896 times in the diary. A round of the loop takes 0.02 milliseconds, a command 0.13 seconds.
+- **A year.** 9,896 times in the diary. A round of the loop takes about 0.1 milliseconds, a command 0.13 seconds.
 
 ## Not tried
 

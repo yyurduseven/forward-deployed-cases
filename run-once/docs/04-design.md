@@ -6,7 +6,7 @@ One table that only grows. A line has a number, the second in the house, and one
 
 | Fact | Says |
 |---|---|
-| `added`, `canceled` | a job, exactly as it was given. A changed job is a new one with the same name |
+| `added`, `changed`, `canceled` | a job, exactly as it was given. A changed job is still the same job, with all that has come before (it was not so at first, see step 8) |
 | `came` | the 7:00 of this job has come, and what the clock on the wall said |
 | `begun` | we are about to start a machine for it, this is attempt 41, not after 7:59:30 |
 | `ended` | attempt 41 is over: with this number, or it never began, or nobody knows |
@@ -16,6 +16,8 @@ One table that only grows. A line has a number, the second in the house, and one
 | `heard` | somebody has heard the bell |
 
 `done`, `missed`, `unsure`, the open questions and the bell are not stored anywhere. They follow from the facts and the time. So they cannot disagree with them.
+
+Next to it there is one single number that is overwritten: the pulse, the last second in which the scheduler has come to the end of a round.
 
 ## Who may write
 
@@ -34,9 +36,9 @@ What the next scheduler finds, and what it means:
 |---|---|---|---|
 | none | | | we take the claim ourselves. **It never began, and it never will** |
 | none, and the computer was started again since | | | the power may have eaten the claim. Nobody knows |
-| the shell | none | none | nobody knows |
-| the shell | alive, and it is ours | none | still at work. Wait, two minutes at most |
-| the shell | dead | none | nobody knows |
+| the shell, and it is alive | | none | still at work, or about to be. Wait, two minutes at most |
+| the shell, and it is dead | alive, and it is ours | none | still at work |
+| the shell, and it is dead | dead, or none | none | nobody knows |
 | the shell | | a whole number | we know what the machine says |
 
 ## The part that decides
