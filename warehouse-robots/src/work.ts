@@ -207,6 +207,8 @@ export class Work {
     parked.add(best); return best;
   }
 
+  /** By how many steps an order would miss its time, as it looks now. Below zero it looks good, and null means that nobody can get to it. */
+  late(order: string): number | null { const o = this.sight.orders.get(order), at = this.expected.get(order); return o === undefined || at === undefined || at > this.start.steps * 3 ? null : at - o.due; }
   /** The orders that have to be said now. */
   sayings(now: number): Sad[] {
     const out: Sad[] = [];

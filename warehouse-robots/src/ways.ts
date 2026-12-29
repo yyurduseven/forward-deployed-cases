@@ -19,6 +19,8 @@ export class Ways {
   readonly size: number;
   /** Per cell: 0 wall, 1 a robot with a shelf may pass, 2 only without (a shelf place). */
   readonly kind: Uint8Array;
+  /** 2 for an aisle, 1 for a charger, 0 for everything else. */
+  readonly #aisle: Uint8Array;
   readonly #next: Int32Array;
   #closed = new Uint8Array(0); #lone = new Uint8Array(0);
   #tables = new Map<string, Uint16Array>();
@@ -29,7 +31,7 @@ export class Ways {
 
   constructor(map: FloorMap) {
     this.map = map; this.size = map.width * map.height;
-    this.kind = Uint8Array.from({ length: this.size }, (_, c) => { const l = letterAt(map, c % map.width, Math.floor(c / map.width)); return l === '#' ? 0 : 'Ss'.includes(l) ? 2 : 1; });
+    const letters = Array.from({ length: this.size }, (_, c) => letterAt(map, c % map.width, Math.floor(c / map.width))); this.kind = Uint8Array.from(letters, l => (l === '#' ? 0 : 'Ss'.includes(l) ? 2 : 1)); this.#aisle = Uint8Array.from(letters, l => (l === '.' ? 2 : l === 'C' ? 1 : 0));
     this.#next = Int32Array.from({ length: this.size * 4 }, (_, i) => { const c = i >> 2, x = c % map.width, y = Math.floor(c / map.width), [dx, dy] = ([[0, -1], [1, 0], [0, 1], [-1, 0]] as const)[i & 3]!; const l = letterAt(map, x + dx, y + dy); return l === '#' ? -1 : c + dx + dy * map.width; });
     this.#closed = new Uint8Array(this.size); this.#lone = new Uint8Array(this.size);
     this.#taken = new Uint8Array((DEEP + 1) * this.size);
@@ -41,6 +43,10 @@ export class Ways {
 
   /** The cells next to this one that are no wall: up, right, down, left. At the edge of the map there is nothing, and not the other side. */
   around(cell: number): number[] { return [0, 1, 2, 3].map(f => this.#next[cell * 4 + f]!).filter(c => c >= 0); }
+  /** Ways out of a cell: aisles, and for an aisle also a charger. A table is no way out for anybody, because somebody stands in there. */
+  out(cell: number): number[] { const aisle = this.#aisle[cell] === 2; return this.around(cell).filter(n => this.#aisle[n]! > (aisle ? 0 : 1)); }
+  /** Cells with one way out, or none. A box or a shelf that stands alone makes new ones. */
+  deadEnds(shut: Iterable<number> = []): Set<number> { const no = new Set(shut), dead = new Set<number>(); for (let c = 0; c < this.size; c++) if (this.kind[c] === 1 && this.out(c).filter(n => !no.has(n)).length <= 1) dead.add(c); return dead; }
 
   /** Steps to the nearest of these goals from every cell and direction. With a shelf, shelf places are only beginnings and ends. */
   table(goals: readonly number[], loaded: boolean, evenClosed = false): Uint16Array {

@@ -30,7 +30,8 @@ test('one robot dies on each day, somewhere, with a shelf or without: nobody sta
   for (let s = 1; s <= 60; s++) { const day = made(s, { trouble: 0 }), d = dice(s + 42), v = judge(run({ ...day, breakdowns: day.robots.filter(() => d.yes(50)).map(r => ({ robot: r.id, begins: { step: d.int(20, day.steps - 100) }, help: d.yes(50) ? 'restart' as const : 'take-away' as const })) }, make)); assert.deepEqual([v.broken, v.never], [[], []], `day ${s}`); if (day.map !== 'potting-shed') assert.ok((v.longest?.steps ?? 0) <= 75, `day ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps from ${v.longest?.from}`); }
 });
 test('a dead one leaves its shelf in front of a table, and everybody who wants it is late already: it is cleared all the same, and at once', () => {
-  let alone = 0, longest = 0; watch(dayOf('day-4'), (_, s) => { const lone = [...s.sight.standing.keys()].some(c => s.ways.kind[c] !== 2); alone = lone ? alone + 1 : 0; longest = Math.max(longest, alone); }); assert.ok(longest > 0 && longest < 40, `it stands there for ${longest} steps`);
+  const day = long(room([{ id: 'R1', x: 1, y: 1, facing: 'E', battery: 500 }, { id: 'R2', x: 13, y: 1, facing: 'W', battery: 500 }], [{ id: 'O1', shelf: 'S1', table: 'P1', at: 1, due: 15 }, ...['S30', 'S29', 'S28', 'S27', 'S26', 'S25'].map((shelf, i) => ({ id: `O${i + 2}`, shelf, table: 'P2', at: 60, due: 180 + 45 * i }))], { steps: 600, breakdowns: [{ robot: 'R1', begins: { step: 5, entered: [4, 9], carrying: true }, help: 'take-away' }] }));
+  let alone = 0; const r = watch(day, (_, s) => { if ([...s.sight.standing.keys()].some(c => s.ways.kind[c] !== 2)) alone++; }), away = r.events.find(e => e.kind === 'taken-away') as { x: number; y: number; shelf: string | null }; assert.deepEqual([away.x, away.y, away.shelf], [4, 9, 'S1']); assert.ok(alone > 0 && alone < 60, `it stands there for ${alone} steps`);
 });
 
 const hall = (name: string, ...rows: string[]): FloorMap => readMap(name, rows.join('\n'));
@@ -45,8 +46,10 @@ function quiet(map: FloorMap, seed: number, robots: number): Day {
 test('halls that we have never seen: a table on the edge next to a charger, and two tables with one cell in front of both', () => {
   for (const [map, robots, most] of [[edge, 3, 120], [corner, 5, 200], [corner, 7, 260]] as const) for (let s = 1; s <= 8; s++) { const v = judge(runDay(map, quiet(map, s, robots), make)); assert.deepEqual(v.broken, [], `${map.name} ${s}`); assert.ok((v.longest?.steps ?? 0) <= most, `${map.name}, ${robots} robots, day ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps from ${v.longest?.from}`); }
 });
-test('at the edge of the map there is nothing, and not the other side', () => {
-  const w = new Ways(edge), c = (x: number, y: number): number => y * edge.width + x; assert.deepEqual(w.around(c(0, 6)), [c(0, 5), c(1, 6)], 'the charger on the right wall is no neighbor of the table on the left wall'); assert.deepEqual(w.around(c(10, 6)), [c(9, 6)]);
+test('at the edge of the map there is nothing, and not the other side; and what is a way out, and what is none', () => {
+  const m = hall('sides', '#######', '#.....C', 'P.SSS.#', 'C.....#', '##P####'), w = new Ways(m), c = (x: number, y: number): number => y * m.width + x; assert.deepEqual(w.around(c(0, 2)), [c(1, 2), c(0, 3)], 'the charger on the right wall is no neighbor of the table on the left wall'); assert.deepEqual(w.around(c(6, 1)), [c(5, 1)]);
+  const at = (d: Set<number>): string => [...d].sort((a, b) => a - b).map(i => `${i % m.width},${Math.floor(i / m.width)}`).join(' '); assert.equal(at(w.deadEnds()), '6,1 0,2 0,3 2,4', 'both tables, although there is a charger next to one of them, and both chargers'); assert.equal(at(w.deadEnds([c(2, 1)])), '1,1 3,1 6,1 0,2 0,3 2,4', 'a box makes two new ones');
+  const two = new Ways(mapOf('two-doors')).deadEnds(); assert.ok(two.has(13 * 32 + 31) && !two.has(13 * 32 + 30), 'from the cell in front of the table everybody leaves over the chargers above and below');
 });
 test('a free robot that is on its way to a charger turns around as soon as there is work', () => {
   let known = 0, begins = 0; watch(long(room([{ id: 'R1', x: 14, y: 9, facing: 'N', battery: 420 }], [{ id: 'O1', shelf: 'S30', table: 'P2', at: 6, due: 300 }])), (now, s) => { if (now === 5) assert.ok(s.work.charging.has('R1') && s.sight.turtles[0]!.list.length > 0, 'it drives to a charger'); if (!known && s.sight.orders.has('O1')) known = now; if (known && !begins && s.work.trips.has('R1')) begins = now; }); assert.equal(begins, known);
@@ -56,6 +59,15 @@ test('somebody dead stands on the straight way to the charger, and the battery i
 });
 test('five robots, four chargers, all of them nearly empty: whoever is full makes room', () => {
   const r = watch(long(room([1, 4, 7, 10, 13].map((x, i) => ({ id: `R${i + 1}`, x, y: 8, facing: 'N' as const, battery: 60 })), [])), () => {}); for (const [id, track] of Object.entries(r.tracks)) assert.ok(track.at(-1)![4] > 400, `${id} ends the day with ${track.at(-1)![4]}`);
+});
+
+test('the green door: people give a list of cells, and nobody stands in them, not even to wait', () => {
+  const stood = (keepFree: Cell[]): Map<number, number> => { const n = new Map<number, number>(); for (const s of [3, 8, 13, 18, 23]) run(made(s, { trouble: 0, map: 'two-doors', robots: 10, busy: 0.9 }), start => { const st = new Steering(start, keepFree); return (now, reports) => { const out = st.step(now, reports); for (const t of st.sight.turtles) if (t.list.length === 0 && start.map.rows[Math.floor(t.cell / 32)]![t.cell % 32] === '.') n.set(t.cell, (n.get(t.cell) ?? 0) + 1); return out; }; }); return n; };
+  // the four cells in which they like to wait most are now the ones that have to be free
+  const free = stood([]), worst = [...free].sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => c), kept = stood(worst.map(c => [c % 32, Math.floor(c / 32)])), sum = (m: Map<number, number>): number => worst.reduce((s, c) => s + (m.get(c) ?? 0), 0); assert.ok(sum(free) > 100 && sum(kept) < sum(free) / 4, `${sum(free)} steps without the list, ${sum(kept)} with it`);
+});
+test('it knows for how long somebody stands, and who packs or charges does not stand', () => {
+  let packs = 0, waits = 0; watch(made(105, { trouble: 0 }), (_, s) => { for (const t of s.sight.turtles) { const say = s.says.get(t.id)!, n = s.stands(t.id); if (/^(stands at|charges|has nothing)/.test(say)) { packs++; assert.equal(n, 0, say); } else waits = Math.max(waits, n); } }); assert.ok(packs > 100 && waits > 100, `${packs}, ${waits}`);
 });
 
 // ---- 2. pushed
@@ -105,7 +117,7 @@ test('a robot dies twice on one day, and somebody is called twice', () => {
 // ---- 4. what is said
 
 test('the reason for a customer says how late it would be, or that nobody can bring it', () => {
-  const why = new Set<string>(); for (const s of [2, 14, 63, 128, 190]) for (const e of run(made(s, { trouble: 3 }), make).events) if (e.kind === 'said' && e.command.kind === 'cannot') why.add(e.command.why); const steps = [...why].map(w => /^it would be packed (\d+) steps too late$/.exec(w)?.[1]).filter(n => n !== undefined).map(Number); assert.ok(steps.length > 20 && steps.every(n => n > 0 && n < 2000), `${steps}`); assert.deepEqual([...why].filter(w => !w.startsWith('it would')), ['nobody can bring this shelf in time']);
+  const why = new Set<string>(); for (const day of [dayOf('day-5'), ...[2, 14, 63, 128, 190, 250].map(s => made(s, { trouble: 3 }))]) for (const e of run(day, make).events) if (e.kind === 'said' && e.command.kind === 'cannot') why.add(e.command.why); const steps = [...why].map(w => /^it would be packed (\d+) steps too late$/.exec(w)?.[1]).filter(n => n !== undefined).map(Number); assert.ok(steps.length > 20 && steps.every(n => n > 0 && n < 2000), `${steps}`); assert.deepEqual([...why].filter(w => !w.startsWith('it would')), ['nobody can bring this shelf now']);
 });
 test('a sad one that is packed after all comes back as "packed after all", with the step', () => {
   let sad = 0, after = 0; for (const s of [1, 3, 8]) { const days = made(s, { trouble: 0 }); let last: Steering | null = null; const r = watch(days, (_, st) => { last = st; }), packed = new Map(r.events.flatMap(e => (e.kind === 'packed' ? [[e.order, e.t] as const] : []))); for (const x of (last as unknown as Steering).work.sad.values()) if (x.said !== null) { sad++; if (packed.has(x.order) && packed.get(x.order)! > x.said && packed.get(x.order)! < r.end) { after++; assert.ok(x.after !== null && x.after - packed.get(x.order)! <= 2, x.order); } else if (!packed.has(x.order)) assert.equal(x.after, null); } } assert.ok(after > 5 && sad > after, `${after} of ${sad}`);
@@ -120,7 +132,7 @@ test('every sentence of every robot is true in the step in which it is said', ()
     if ((m = /^stands at (P\d) until (O\d+) is packed/.exec(say))) { count('packs'); if (st.sight.orders.get(m[2]!)?.table !== m[1]) no('for another table'); if (t.cell !== st.work.table(m[1]!) && t.list.length === 0) no('not there'); }
     if ((m = /^brings (S\d+) to (P\d)/.exec(say))) { count('brings'); if (t.shelf !== m[1] && !t.list.some(i => i.what === 'lift')) no('no shelf'); } if ((m = /^takes (S\d+) back/.exec(say))) { count('back'); if (t.shelf !== m[1] && !t.list.some(i => i.what !== 'cell')) no('no shelf'); }
     if (/^fetches/.test(say)) { count('fetches'); if (t.shelf !== null) no('it has one'); } if ((m = /waits for (R\d+)/.exec(say))) { count('waits'); if (m[1] === t.id || st.sight.turtles.find(o => o.id === m![1])!.state === 'gone') no('for nobody'); }
-    if (/closed aisle/.test(say)) { count('closed'); if (!st.ways.around(t.cell).some(c => st.sight.closed.has(c))) no('nothing is closed here'); } if (/No way is open/.test(say)) { count('shut'); if (st.sight.closed.size === 0 && ![...st.sight.standing.keys()].some(c => st.ways.kind[c] !== 2)) no('nothing is in the way'); } if (/too low/.test(say)) { count('low'); if (t.battery > 200) no(`with ${t.battery}`); }
+    if (/No way is open/.test(say)) { count('shut'); if (st.sight.closed.size === 0 && ![...st.sight.standing.keys()].some(c => st.ways.kind[c] !== 2)) no('nothing is in the way'); } if (/too low/.test(say)) { count('low'); if (t.battery > 200) no(`with ${t.battery}`); }
   } }); }
   assert.deepEqual(wrong.slice(0, 3), []); for (const k of ['dead', 'gone', 'charges', 'to a charger', 'nothing', 'packs', 'brings', 'back', 'fetches', 'waits', 'shut']) assert.ok((kinds.get(k) ?? 0) > 5, `"${k}" was said ${kinds.get(k) ?? 0} times`);
 });

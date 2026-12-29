@@ -1,5 +1,9 @@
 {
-  "made": 53,
-  "caught": 53,
-  "survivors": []
+  "made": 85,
+  "caught": 82,
+  "survivors": [
+    "the other side of the map is next to this one",
+    "a charger next to a table is a way out of it",
+    "a closed aisle is a low battery"
+  ]
 }
