@@ -1,6 +1,7 @@
 // The ten hard questions of step 10. What happens when things go wrong that no rule of the hall names: a plug, a switch, a packer who goes home.
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { World } from '../demo/demo.ts';
 import { Floor } from '../floor/floor.ts';
 import oneAtATime from '../floor/one-at-a-time.ts';
 import type { Command, Day, Order, Report } from '../floor/types.ts';
@@ -17,11 +18,14 @@ const text = (s: Steering): string => page(s).map(p => `${p.title}: ${[...p.item
 
 // ---- 1. "The box in the office starts again at twenty to three. What do the turtles do?"
 
-test('what is saved is everything: a new box after every 37 steps, and the day is the same day, to the last word', () => {
-  for (const [s, trouble] of [[3, 0], [4, 3], [8, 2], [11, 3], [23, 1], [40, 2]] as const) { const day = made(s, { trouble }), again = run(day, start => { let st = new Steering(start); return (now, reports) => { const out = st.step(now, reports); if (now % 37 === 0) st = new Steering(start, { saved: st.save() }); return out; }; }); assert.deepEqual(again.events, run(day, make).events, `day ${s}`); }
+test('what is saved is everything: a new box after every 37 steps, or after every single one, and the day is the same day, to the last word', () => {
+  for (const [s, trouble, every, more] of [[3, 0, 37], [4, 3, 37], [8, 2, 37], [23, 1, 37], [6, 3, 1], [11, 3, 1], [16, 3, 1], [31, 2, 1], [5, 2, 1], [21, 3, 1, { map: 'seed-room', robots: 7, busy: 1.4 }]] as const) { const day: Day = { ...made(s, { trouble, ...more }), ...(every === 1 ? { radio: { lost: 60, late: [40, 40] as const } } : {}) };
+    const pages: string[][] = [[], []], [once, again] = [Infinity, every].map((n, i) => run(day, start => { let st = new Steering(start); return (now, reports) => { const out = st.step(now, reports); pages[i]!.push(text(st)); if (now % n === 0) st = new Steering(start, { saved: st.save() }); return out; }; })); assert.deepEqual(again!.events, once!.events, `day ${s}`); assert.deepEqual(pages[1], pages[0], `what Winnie reads on day ${s}`); }
+  // a robot has seen a box, somebody clears it, the box in the office starts again, and only then the old word arrives
+  const start = { map: mapOf('seed-room'), robots: [{ id: 'R1', x: 1, y: 1, facing: 'E' as const, battery: 500 }], shelves: [], tables: [], steps: 900 }, box = (at: number): Report => ({ kind: 'blocked', at, robot: 'R1', x: 5, y: 5 }), s = new Sight(start); s.hear(1, [box(1)]); s.hear(3, [{ kind: 'visit-cell', at: 3, x: 5, y: 5, found: 'cleared' }]); const t = new Sight(start, { saved: JSON.parse(JSON.stringify(s.save())) as ReturnType<Sight['save']> }); t.hear(4, [box(2)]); assert.equal(t.closed.size, 0); t.hear(5, [box(4)]); assert.equal(t.closed.size, 1);
 });
 /** The box is away for some steps: nobody hears what the robots say, and nobody says anything. */
-function away(day: Day, from: number, steps: number, saves: boolean): { crashes: string[]; inTime: number; page: string; moved: number } {
+function away(day: Day, from: number, steps: number, saves: boolean): { crashes: string[]; inTime: number; page: string; moved: number; calls: number } {
   const map = mapOf(day.map), floor = new Floor(map, day), open = new Map<string, Order>(); let st = new Steering(floor.start), saved = '', out: readonly Command[] = [], seen = ''; const at = new Map<string, string>(); let moved = 0;
   while (!floor.over) {
     const reports = floor.step(out); out = []; for (const r of reports) { if (r.kind === 'order') open.set(r.order.id, r.order); if (r.kind === 'packed') open.delete(r.order); }
@@ -29,13 +33,22 @@ function away(day: Day, from: number, steps: number, saves: boolean): { crashes:
     out = st.step(floor.now, reports); saved = st.save(); if (floor.now === from + steps + 60) seen = text(st);
     if (floor.now > from + steps + 30) for (const [id, track] of Object.entries(floor.record.tracks)) { const [, x, y] = track.at(-1)!; if (at.has(id) && at.get(id) !== `${x},${y}`) moved++; at.set(id, `${x},${y}`); }
   }
-  const v = judge(floor.record); return { crashes: v.broken, inTime: v.inTime, page: seen, moved };
+  const v = judge(floor.record); return { crashes: v.broken, inTime: v.inTime, page: seen, moved, calls: v.calls };
 }
 test('the box was away for up to three minutes, and has what it had saved: everybody stops, says where it is, and the day goes on. Nobody crashes', () => {
   let inTime = 0, without = 0; for (let s = 1; s <= 80; s++) { const day = made(s, { trouble: s % 3 }), o = away(day, 150 + (s % 5) * 40, [1, 5, 20, 45, 90][s % 5]!, true); assert.deepEqual(o.crashes, [], `day ${s}`); inTime += o.inTime; without += judge(run(day, make)).inTime; } assert.ok(inTime / without > 0.93, `${inTime} in time, and ${without} without the plug`);
 });
+test('while the box was away nobody has died, and a robot has run into a box: nobody is called, except for that', () => {
+  for (const s of [3, 8, 13]) { const day = made(s, { trouble: 0 }), o = away(day, 200, 90, true); assert.deepEqual([o.crashes, o.calls], [[], 0], `day ${s}`); }
+  // it says only once that something is in the way, and nobody has heard it. Whoever drives on where it was waits there until the evening
+  const o = away(room([{ id: 'R1', x: 1, y: 8, facing: 'E', battery: 500 }], [{ id: 'O1', shelf: 'S30', table: 'P2', at: 1, due: 420 }], { blockages: [{ what: 'box', why: 'a box', cells: [[3, 8], [3, 9]], begins: { step: 3 } }] }), 3, 20, true); assert.equal(o.inTime, 1); assert.ok(o.calls <= 2, `${o.calls} calls`);
+});
 test('the box has forgotten everything: it moves nobody, says so, and no shelf falls', () => {
   for (const s of [3, 8, 13, 24]) { const o = away(made(s, { trouble: 0 }), 200, 5, false); assert.deepEqual(o.crashes, [], `day ${s}`); assert.equal(o.moved, 0); assert.match(o.page, /does not know where the shelves are/); }
+});
+
+test('and on the screen: a visitor pulls the plug three times on her Saturday, and nobody crashes', () => {
+  const day = dayOf('day-5'), w = new World(day, mapOf(day.map), true); let off = 0; while (w.step()) { if ([200, 420, 700].includes(w.floor.now)) w.plug(45); if (w.off > 0) off++; } const v = judge(w.floor.record); assert.deepEqual(v.broken, []); assert.equal(off, 3 * 45); assert.ok(v.inTime > 65, `${v.inTime} in time`);
 });
 
 // ---- 2. "Tobias switches R4 off and on, because that is what he does. Who tells the box?"
@@ -43,6 +56,8 @@ test('the box has forgotten everything: it moves nobody, says so, and no shelf f
 test('a robot counts from 1 again: it was switched off and on. Its list is empty, and it gets new things, without anybody telling us', () => {
   const start = { map: mapOf('seed-room'), robots: [{ id: 'R1', x: 1, y: 1, facing: 'E' as const, battery: 500 }], shelves: [], tables: [], steps: 900 }, s = new Sight(start), word = (at: number, heard: number, left = 0): Report => ({ kind: 'robot', at, robot: 'R1', x: 1, y: 1, facing: 'E', shelf: null, battery: 500, doing: 'stands', heard, left }), t = s.turtles[0]!;
   t.next = 8; t.list = [{ what: 'cell', cell: 18, n: 7 }]; t.open = []; s.hear(5, [word(5, 6, 0)]); assert.deepEqual([t.next, t.list.length, t.heard], [8, 1, 6]); s.hear(9, [word(9, 0)]); assert.deepEqual([t.next, t.list.length, t.heard, s.lost], [1, 0, 0, false]);
+  // the person says so: then it does not even need the first word
+  t.next = 5; t.list = [{ what: 'cell', cell: 18, n: 4 }]; s.hear(20, [{ kind: 'visit', at: 20, robot: 'R1', found: 'restarted', x: 1, y: 1, shelf: null }]); assert.deepEqual([t.next, t.list.length], [1, 0]);
   // and in a whole day: a dead one is started again, and the word of the person never arrives
   let moves = 0; const r = run(room([{ id: 'R1', x: 1, y: 1, facing: 'E', battery: 500 }], [{ id: 'O1', shelf: 'S1', table: 'P1', at: 1, due: 400 }], { breakdowns: [{ robot: 'R1', begins: { step: 12 }, help: 'restart' }] }), start => { const st = new Steering(start); return (now, reports) => { if (now > 90 && st.sight.turtles[0]!.list.length > 0) moves++; return st.step(now, reports.filter(x => x.kind !== 'visit')); }; }); assert.ok(moves > 5); assert.equal(judge(r).inTime, 1);
 });
@@ -50,10 +65,15 @@ test('a robot counts from 1 again: it was switched off and on. Its list is empty
 // ---- 3. "In week 1 it only listens. What will you learn from that?"
 
 test('it only listens while somebody else steers: it knows where every robot and every shelf is, moves nobody, and calls nobody dead who is not', () => {
-  for (const [old, name] of [[other, 'day-5'], [oneAtATime, 'day-5'], [other, 'day-4'], [other, 'day-3']] as const) { let wrong = 0, steps = 0, said = 0; const day = dayOf(name), map = mapOf(day.map), floor = new Floor(map, day), drives = old(floor.start), listens = new Steering(floor.start, { listens: true }), shelf = new Map(floor.start.shelves.map(s => [s.id, s.y * map.width + s.x])); let out: readonly Command[] = [], seen = 0;
+  for (const [old, name] of [[other, 'day-5'], [oneAtATime, 'day-5'], [other, 'day-4'], [other, 'day-3']] as const) { let wrong = 0, said = 0; const off = new Map<string, number>(); const day: Day = { ...dayOf(name), radio: { lost: 10, late: [50, 40] } }, map = mapOf(day.map), floor = new Floor(map, day), drives = old(floor.start), listens = new Steering(floor.start, { listens: true }), shelf = new Map(floor.start.shelves.map(s => [s.id, s.y * map.width + s.x])); let out: readonly Command[] = [], seen = 0;
     while (!floor.over) { const reports = floor.step(out); out = drives(floor.now, reports); said += listens.step(floor.now, reports).length; const { events } = floor.record; for (; seen < events.length; seen++) { const e = events[seen]!; if (e.kind === 'lifted') shelf.delete(e.shelf); if (e.kind === 'put') shelf.set(e.shelf, e.y * map.width + e.x); if (e.kind === 'taken-away' && e.shelf) shelf.set(e.shelf, e.y * map.width + e.x); }
-      for (const [id, cell] of shelf) { steps++; if (listens.sight.where.get(id) !== cell) wrong++; } for (const t of listens.sight.turtles) if (t.state === 'dead') assert.ok(floor.record.tracks[t.id]!.at(-1)![5] === 'broken', `${name}, step ${floor.now}: ${t.id} is called dead`); }
-    assert.equal(said, 0); assert.ok(wrong / steps < 0.0005, `${name}: ${wrong} of ${steps}`); }
+      for (const [id, cell] of shelf) { const n = listens.sight.where.get(id) === cell ? 0 : (off.get(id) ?? 0) + 1; off.set(id, n); wrong = Math.max(wrong, n); } for (const t of listens.sight.turtles) if (t.state === 'dead') assert.ok(floor.record.tracks[t.id]!.at(-1)![5] === 'broken', `${name}, step ${floor.now}: ${t.id} is called dead`); }
+    assert.equal(said, 0); assert.ok(wrong <= 2, `${name}: a shelf is believed somewhere else for ${wrong} steps. Until the word arrives it is one or two`); }
+});
+
+test('it only listens, and the word "I have put it down" comes later than the next one: the shelf is on the shelf place, and not in the aisle', () => {
+  const start = { map: mapOf('seed-room'), robots: [{ id: 'R1', x: 3, y: 2, facing: 'S' as const, battery: 500 }], shelves: [{ id: 'S1', x: 4, y: 3 }], tables: [], steps: 900 }, s = new Sight(start, { listens: true }), word = (at: number, y: number, shelf: string | null): Report => ({ kind: 'robot', at, robot: 'R1', x: 3, y, facing: 'S', shelf, battery: 400, doing: 'drives', heard: 9, left: 0 });
+  s.hear(2, [word(2, 2, 'S9')]); s.hear(3, [word(3, 3, 'S9')]); s.hear(7, [word(6, 2, null)]); assert.equal(s.where.get('S9'), 3 * 16 + 3); assert.equal(s.lost, false);
 });
 
 // ---- 4. "Lin goes home at three. What do your turtles do at her table?"

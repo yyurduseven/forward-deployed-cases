@@ -1,7 +1,7 @@
 // The floor from above. Everything runs in here: the warehouse as we got it, our steering, and the simple one next to it on the same day.
 import { Floor, letterAt, readMap } from '../floor/floor.ts';
 import simple from '../floor/one-at-a-time.ts';
-import type { Blockage, Breakdown, Command, Day, FloorMap, Steering as Steer } from '../floor/types.ts';
+import type { Blockage, Breakdown, Command, Day, FloorMap, Order, Steering as Steer } from '../floor/types.ts';
 import { page as pageOf } from '../src/page.ts';
 import { Steering } from '../src/steering.ts';
 import { DAYS, MAPS } from './data.ts';
@@ -22,9 +22,17 @@ function open(day: Day, map: FloorMap): Day & { boxes: Map<string, Blockage>; fa
 }
 /** One floor with somebody who steers it. */
 class World {
-  readonly floor: Floor; readonly day: ReturnType<typeof open>; readonly ours: Steering | null; #steer: Steer; #commands: readonly Command[] = [];
+  readonly floor: Floor; readonly day: ReturnType<typeof open>; ours: Steering | null; #steer: Steer; #commands: readonly Command[] = []; #saved = ''; readonly #open = new Map<string, Order>();
+  /** For so many steps more the box in the office has no power. */
+  off = 0;
   constructor(day: Day, map: FloorMap, mine: boolean) { this.day = open(day, map); this.floor = new Floor(map, this.day); this.ours = mine ? new Steering(this.floor.start) : null; this.#steer = this.ours ? (now, reports) => this.ours!.step(now, reports) : simple(this.floor.start); }
-  step(): boolean { if (this.floor.over) return false; const reports = this.floor.step(this.#commands); this.#commands = this.#steer(this.floor.now, reports); return true; }
+  step(): boolean {
+    if (this.floor.over) return false; const reports = this.floor.step(this.#commands); this.#commands = []; for (const r of reports) { if (r.kind === 'order') this.#open.set(r.order.id, r.order); if (r.kind === 'packed') this.#open.delete(r.order); }
+    // while it is off, what the robots say is heard by nobody. Then a new one of us reads what the old one had saved
+    if (this.off > 0) { if (--this.off > 0) return true; this.ours = new Steering(this.floor.start, { saved: this.#saved, open: [...this.#open.values()] }); }
+    this.#commands = this.#steer(this.floor.now, reports); return true;
+  }
+  plug(steps: number): void { if (!this.ours || this.off > 0 || this.floor.over) return; this.#saved = this.ours.save(); this.#commands = []; this.off = steps; }
   get score(): { inTime: number; late: number; said: number; after: number; crashed: number; open: number } {
     const e = this.floor.record.events, orders = e.filter(x => x.kind === 'order').length, packed = e.filter(x => x.kind === 'packed'), said = new Set(e.flatMap(x => (x.kind === 'said' && x.command.kind === 'cannot' ? [x.command.order] : []))), done = new Set(packed.map(x => x.order));
     return { inTime: packed.filter(x => x.late === 0).length, late: packed.filter(x => x.late > 0).length, said: said.size, after: [...said].filter(o => done.has(o)).length, crashed: this.accidents + e.filter(x => x.kind === 'crash' || x.kind === 'flat').length, open: orders - packed.length };
@@ -37,13 +45,13 @@ function mount(root: HTMLElement): void {
   /** On a phone the big hall is too small to press on. */
   root.classList.add('wr'); let pick = innerWidth < 600 ? DAYS.length - 1 : 0, map!: FloorMap, ours!: World, other!: World, playing = !matchMedia('(prefers-reduced-motion: reduce)').matches, speed = 6, who: string | null = null, visible = false, last = 0, carry = 0;
   /** Somebody has pushed a robot. The floor does not know it, and the robot neither: it is drawn where it really is. */
-  const pushed = new Map<string, { dx: number; dy: number; told: boolean }>(); let news = '', told = { news: '', at: 0 };
+  const pushed = new Map<string, { dx: number; dy: number; told: boolean }>(); let news = '', told = { news: '', at: 0 }, dark = false;
   const field = svg('svg', { role: 'img', 'aria-label': 'The floor from above' }), ground = svg('g', {}), line = svg('path', { class: 'wr-line' }), shelves = svg('g', {}), boxes = svg('g', {}), robots = svg('g', {}); field.append(ground, line, shelves, boxes, robots);
   const clock = h('b', { class: 'wr-time' }), says = h('p', { class: 'wr-says', 'aria-live': 'polite' }), hands = h('p', { class: 'wr-hands' }), page = h('div', { class: 'wr-page' }), score = h('div', { class: 'wr-score' }), word = h('p', { class: 'wr-news', role: 'status' });
   const drawn = new Map<string, { g: SVGElement; body: SVGElement; shelf: SVGElement; name: SVGElement }>(), standing = new Map<string, SVGElement>();
 
   const start = (): void => {
-    const day = DAYS[pick]!; map = readMap(day.map, MAPS[day.map]!); ours = new World(day, map, true); other = new World(day, map, false); who = null; pushed.clear(); news = ''; carry = 0;
+    const day = DAYS[pick]!; map = readMap(day.map, MAPS[day.map]!); ours = new World(day, map, true); other = new World(day, map, false); who = null; pushed.clear(); news = ''; dark = false; carry = 0;
     field.setAttribute('viewBox', `0 0 ${map.width * 10} ${map.height * 10}`); drawn.clear(); standing.clear(); for (const g of [ground, shelves, boxes, robots]) g.replaceChildren();
     for (let y = 0; y < map.height; y++) for (let x = 0; x < map.width; x++) { const l = letterAt(map, x, y); if (l === '#') ground.append(svg('rect', { x: String(x * 10), y: String(y * 10), width: '10.2', height: '10.2', class: 'wall' })); else if (l !== '.') ground.append(svg('rect', { x: String(x * 10 + 0.8), y: String(y * 10 + 0.8), width: '8.4', height: '8.4', class: l === 'P' ? 'table' : l === 'C' ? 'charger' : 'place' })); }
     for (const r of day.robots) { const g = svg('g', { class: 'robot', 'data-r': r.id }), shelf = svg('rect', { x: '-4.4', y: '-4.4', width: '8.8', height: '8.8', class: 'on' }), body = svg('circle', { r: '3.5' }), name = svg('text', { y: '1.5' }); name.textContent = r.id.slice(1); g.append(shelf, body, name); robots.append(g); drawn.set(r.id, { g, body, shelf, name }); }
@@ -65,12 +73,14 @@ function mount(root: HTMLElement): void {
   const bar = h('div', { class: 'wr-bar' }), play = h('button', { type: 'button', class: 'wr-main', 'data-k': 'play', click: () => { if (ours.floor.over) { start(); playing = true; } else playing = !playing; draw(); } });
   bar.append(h('label', {}, 'Day ', h('select', { 'data-k': 'day', change: e => { pick = Number((e.target as HTMLSelectElement).value); playing = true; start(); } }, ...DAYS.map((d, i) => h('option', { value: String(i), selected: i === pick }, `${d.title}: ${d.robots.length} robots, ${d.orders.length} orders`)))), play,
     h('label', { class: 'wr-pace' }, 'Speed ', h('input', { type: 'range', min: '1', max: '40', value: String(speed), 'data-k': 'speed', input: e => { speed = Number((e.target as HTMLInputElement).value); } })));
+  const plug = h('button', { type: 'button', 'data-k': 'plug', click: () => { ours.plug(45); dark = true; news = 'You have pulled the plug of the box that steers them. The robots do what they have heard, and then they stand.'; playing = true; draw(); } }, 'Pull the plug'); bar.append(plug);
   root.replaceChildren(bar, h('div', { class: 'wr-top' }, h('div', {}, h('p', { class: 'wr-clock' }, clock), h('div', { class: 'wr-field' }, field), h('p', { class: 'wr-key' }, 'A dot is a robot, and a dot on a dark square carries a shelf. Press a robot to read what it thinks. Press an aisle to leave a box in it.'), word),
-    h('div', { class: 'wr-side' }, h('div', { class: 'wr-one' }, says, hands), h('h3', {}, "On Winnie's page"), page)), h('h3', {}, 'The same day, one robot at a time'), h('p', { class: 'wr-key' }, 'Below our numbers are those of the steering that came with the hall. Your boxes and your broken robots are there, too. Your pushes are not.'), score);
+    h('div', { class: 'wr-side' }, h('div', { class: 'wr-one' }, says, hands), h('h3', {}, "On Winnie's page"), page)), h('h3', {}, 'The same day, one robot at a time'), h('p', { class: 'wr-key' }, 'Below our numbers are those of the steering that came with the hall. Your boxes and your broken robots are there, too. Your pushes and the plug are not.'), score);
 
   const at = (cell: number): string => `translate(${(cell % map.width) * 10 + 5}px, ${Math.floor(cell / map.width) * 10 + 5}px)`;
   function draw(): void {
     // what was said about a visitor's own doing holds for a while, and not for the rest of the day
+    if (dark && ours.off === 0) { dark = false; news = 'Somebody has put the plug back in. The box has read what it had saved. Everybody has to stop first, says where it is, and goes on.'; } plug.toggleAttribute('disabled', ours.off > 0 || ours.floor.over);
     const s = ours.ours!, now = ours.floor.now, w = map.width; if (news !== told.news) told = { news, at: now }; else if (news !== '' && now - told.at > 90) news = ''; play.textContent = ours.floor.over ? 'Start again' : playing ? 'Pause' : 'Start'; clock.textContent = `Minute ${Math.floor(now / 30)} of ${Math.round(ours.day.steps / 30)}`; word.textContent = news;
     const seen = new Set<string>(); for (const [cell, id] of s.sight.standing) { seen.add(id); let el = standing.get(id); if (!el) { el = svg('rect', { x: '-4.2', y: '-4.2', width: '8.4', height: '8.4', class: 'shelf' }); shelves.append(el); standing.set(id, el); } el.style.transform = at(cell); el.style.display = ''; } for (const [id, el] of standing) if (!seen.has(id)) el.style.display = 'none';
     // what a person would see who stands there, and not only what we have heard
@@ -81,11 +91,11 @@ function mount(root: HTMLElement): void {
     }
     const path = who && s.sight.turtles.find(t => t.id === who)!.state === 'works' ? s.line(who) : []; line.setAttribute('d', path.length > 1 ? `M${path.map(c => `${(c % w) * 10 + 5} ${Math.floor(c / w) * 10 + 5}`).join(' L')}` : '');
     const t = who ? s.sight.turtles.find(t => t.id === who)! : null, p = who ? pushed.get(who) : undefined; says.replaceChildren(...(t ? [h('b', {}, t.id), ` ${s.says.get(t.id) ?? ''}. `, h('small', {}, `Battery ${Math.round(t.battery / 5)} percent.${path.length > 1 ? ' The orange line is its way.' : ''}`)] : ['Press a robot.']));
-    hands.replaceChildren(...(t && t.state === 'works' && !ours.floor.over ? (p || s.keeper.pushed.has(t.id) ? [h('button', { type: 'button', 'data-k': 'tell', disabled: s.keeper.pushed.has(t.id), click: () => { if (p) p.told = true; s.push(t.id); news = `Now it is known. ${t.id} and everybody near it are told to stop.`; draw(); } }, `Say it: I have pushed ${t.id}`), h('button', { type: 'button', 'data-k': 'back', click: () => { pushed.delete(t.id); s.back(t.id); news = `${t.id} stands where it stood, and goes on.`; draw(); } }, 'Put it back')] : [h('button', { type: 'button', 'data-k': 'break', click: () => { for (const x of [ours, other]) { const f = x.day.faults.get(t.id)!; if (f.begins.step === Infinity) f.begins = { step: x.floor.now + 1 }; } news = `${t.id} is broken. It says nothing any more, and nobody comes by himself.`; playing = true; draw(); } }, 'Break it'), h('button', { type: 'button', 'data-k': 'push', click: () => push(t.id) }, 'Push it with the hip')]) : []));
+    hands.replaceChildren(...(t && t.state === 'works' && !ours.floor.over && ours.off === 0 ? (p || s.keeper.pushed.has(t.id) ? [h('button', { type: 'button', 'data-k': 'tell', disabled: s.keeper.pushed.has(t.id), click: () => { if (p) p.told = true; s.push(t.id); news = `Now it is known. ${t.id} and everybody near it are told to stop.`; draw(); } }, `Say it: I have pushed ${t.id}`), h('button', { type: 'button', 'data-k': 'back', click: () => { pushed.delete(t.id); s.back(t.id); news = `${t.id} stands where it stood, and goes on.`; draw(); } }, 'Put it back')] : [h('button', { type: 'button', 'data-k': 'break', click: () => { for (const x of [ours, other]) { const f = x.day.faults.get(t.id)!; if (f.begins.step === Infinity) f.begins = { step: x.floor.now + 1 }; } news = `${t.id} is broken. It says nothing any more, and nobody comes by himself.`; playing = true; draw(); } }, 'Break it'), h('button', { type: 'button', 'data-k': 'push', click: () => push(t.id) }, 'Push it with the hip')]) : []));
     drawPage(); drawScore();
   }
   function drawPage(): void {
-    const parts = pageOf(ours.ours!); page.replaceChildren(...(parts.length ? parts.flatMap(p => [h('h4', {}, p.title), h('ul', {}, ...p.items.map(t => h('li', {}, t)), p.more !== '' && h('li', { class: 'wr-more' }, p.more))]) : [h('p', { class: 'wr-well' }, 'All is well.')]));
+    const parts = ours.off > 0 ? [{ title: 'The box in the office is off', items: ['Nobody steers, and nobody hears what the robots say'], more: '' }] : pageOf(ours.ours!); page.replaceChildren(...(parts.length ? parts.flatMap(p => [h('h4', {}, p.title), h('ul', {}, ...p.items.map(t => h('li', {}, t)), p.more !== '' && h('li', { class: 'wr-more' }, p.more))]) : [h('p', { class: 'wr-well' }, 'All is well.')]));
   }
   function drawScore(): void {
     const row = (name: string, w: World): HTMLElement => { const v = w.score; return h('tr', {}, h('th', { scope: 'row' }, name), ...([['Packed in time', v.inTime], ['Packed late', v.late], ['Said: will not make it', v.said], ['and then it did', v.after], ['Crashed', v.crashed]] as const).map(([n, x]) => h('td', { 'data-name': n }, String(x)))); };

@@ -57,9 +57,9 @@ Whoever had nothing to do drove to a charger, and there was always one more step
 
 On her own Saturday we had told Winnie five times that an order will not make it. All five were in time.
 
-We had measured this, and written "7 of 100 orders". That is true, and it hides the number that matters to her: **of the customers that she calls on a quiet day, one in four gets the seeds in time after all.** And where five minutes of notice were possible, she got them half of the time, and not always, as the one page says.
+We had measured this, and written "7 of 100 orders". That is true, and it hides the number that matters to her: **of the customers that she calls on a quiet day, more than one in four gets the seeds in time after all.** (That is the average of five halls. In her own it is more than half, see [question 7](10-defend.md).) And where five minutes of notice were possible, she got them half of the time, and not always, as the one page says.
 
-**Not fixed.** We tried to wait longer, to be bolder, to be more careful. Each of them only moves the mistake from one side to the other. The line changes with each new order, and nobody knows the next one. What we could do is say how close it is: "O59 would be a minute late", and "it looks good again". If an order looks less than 40 seconds late, 46 of 100 come in time after all. If it looks more than five minutes late, 15 do. She can call the sure ones first.
+**Not fixed.** We tried to wait longer, to be bolder, to be more careful. Each of them only moves the mistake from one side to the other. The line changes with each new order, and nobody knows the next one. What we could do is say how close it is: "O59 would be a minute late". If an order looks less than 40 seconds late, 46 of 100 come in time after all. If it looks more than five minutes late, 15 do. She can call the sure ones first.
 
 ### 7. Tobias walks too much
 
@@ -81,4 +81,4 @@ The list of cells where nobody may stand, for the green door. An answer to "who 
 
 ## The tests
 
-The reviewer broke the code in 24 places. 15 of them went past our tests, 13 of which mattered. Our own list had said 53 of 53. It has 99 now.
+The reviewer broke the code in 24 places. 15 of them went past our tests, 13 of which mattered. Our own list had said 53 of 53. After this step it had 99, and at the end 129.

@@ -82,12 +82,9 @@ export class Work {
   /** For each shelf that stands behind others: the ones in front of it, the outermost first, and the steps from its place to the table. */
   readonly #behind = new Map<string, { front: string[]; steps: number }>();
   /** Shelves that somebody has to carry aside now. */
-  readonly #front = new Set<string>();
-  /** Of these, the ones behind which a robot is shut in. They go before everything else. */
-  readonly #shut = new Set<string>();
-  /** Where a shelf is wanted that nobody can carry out, because other shelves stand around it. "There is no way" is not the end: somebody carries another one aside first. */
+  readonly #front = new Set<string>();  /** Where a shelf is wanted that nobody can carry out, because other shelves stand around it. "There is no way" is not the end: somebody carries another one aside first. */
   dig(): void {
-    this.kept.clear(); this.#behind.clear(); this.#front.clear(); this.#shut.clear(); if (!this.#deep) return; const { sight, ways } = this;
+    this.kept.clear(); this.#behind.clear(); this.#front.clear(); if (!this.#deep) return; const { sight, ways } = this;
     const look = (cell: number, goals: number[], mine: Trip | undefined, need = -1): { front: string[]; steps: number } | null => {
       const far = ways.table(goals, true, true, false); if (Math.min(far[cell * 4]!, far[cell * 4 + 1]!, far[cell * 4 + 2]!, far[cell * 4 + 3]!) < FAR) return null;
       const out = ways.dig(cell, goals, this.#full(mine)); if (!out) return null; if (need >= 0 && free.filter(p => !this.kept.has(p) && !out.places.includes(p)).length < need) return null;
@@ -95,7 +92,7 @@ export class Work {
     };
     const free = [...this.#reach(this.#full())].filter(c => ways.kind[c] === 2 && !sight.closed.has(c));
     // first the shelves that are on their way out already, or on their way in
-    for (const t of sight.turtles) { const end = atTheEnd(t, this.start.map.width), trip = this.trips.get(t.id), way = trip?.stage === 'back' && trip.place !== null ? [trip.place] : []; if (end.loaded) for (const c of new Set([t.cell, end.cell, ...way])) if (ways.kind[c] === 2) { const shut = look(c, [...this.#tables.values()], trip)?.front[0]; if (shut) { this.#front.add(shut); this.#shut.add(shut); } } }
+    for (const t of sight.turtles) { const end = atTheEnd(t, this.start.map.width), trip = this.trips.get(t.id), way = trip?.stage === 'back' && trip.place !== null ? [trip.place] : []; if (end.loaded) for (const c of new Set([t.cell, end.cell, ...way])) if (ways.kind[c] === 2) look(c, [...this.#tables.values()], trip); }
     // Then those that are wanted, the most urgent first. But whoever has a shelf on the back needs a place for it: if all empty places were kept for ways out, it would stand at its table for ever
     const need = sight.turtles.filter(t => t.state === 'works' && atTheEnd(t, this.start.map.width).loaded && (this.trips.get(t.id)?.place ?? null) === null).length;
     for (const shelf of new Set([...sight.orders.values()].sort((a, b) => a.due - b.due).map(o => o.shelf))) { const cell = sight.where.get(shelf); if (cell === undefined || ways.kind[cell] !== 2) continue; const first = this.wanted(shelf)[0]; if (!first) continue; const found = look(cell, [this.table(first.table)], undefined, need); if (found) { this.#behind.set(shelf, found); if (found.front[0]) this.#front.add(found.front[0]); } }
@@ -166,7 +163,7 @@ export class Work {
   /** There are shelf places behind shelf places in this hall. */
   readonly #deep: boolean;
   /** Places with a shelf, or with one that is on its way there. */
-  #full(mine?: Trip): (cell: number) => boolean { const promised = new Set([...[...this.trips.values()].flatMap(t => (t === mine || t.place === null ? [] : [t.place])), ...this.sight.turtles.flatMap(t => t.list.filter(i => i.what === 'put').map(i => i.cell))]); return c => this.sight.standing.has(c) || promised.has(c); }
+  #full(mine?: Trip): (cell: number) => boolean { const promised = new Set([...this.trips.values()].flatMap(t => (t === mine || t.place === null ? [] : [t.place]))); return c => this.sight.standing.has(c) || promised.has(c); }
   /** Every cell to which a shelf can be carried from a table, over aisles and empty places. */
   #reach(full: (cell: number) => boolean): Set<number> { const all = new Set(this.#tables.values()); for (const c of all) for (const n of this.ways.around(c)) if (this.ways.kind[n] === 1 || !full(n)) all.add(n); return all; }
 
@@ -200,7 +197,6 @@ export class Work {
     for (let round = 0; ; round++) {
       const free = frees.map(f => ({ ...f })), busy = new Map(tables), jobs = new Map<string, Job>(); let late: Open | null = null;
       // A shelf that stands in the way goes first if nobody wants it any more, or if everybody who wants it is too late anyway. Otherwise it would wait at the end of the line, in front of a table
-      for (const shelf of this.#shut) if (!bound.has(shelf)) this.#give(shelf, [], free, busy, jobs, now);
       for (const shelf of lone) if (!open.some(o => o.shelf === shelf && !left.has(o.id))) this.#give(shelf, [], free, busy, jobs, now);
       for (const o of open) { if (left.has(o.id)) continue; const eta = serve(o, free, busy, jobs); if (eta > limit(o)) { late = o; break; } }
       if (late && round < 40) {

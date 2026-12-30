@@ -25,10 +25,12 @@ test('the way out goes past as few shelves as possible, and not through a wall',
 });
 test('a hall without rows behind rows does not know any of this', () => { for (const name of ['potting-shed', 'seed-room', 'long-hall', 'two-doors', 'main-floor']) { const map = mapOf(name), y = map.rows.findIndex(r => r.includes('.')); let kept = 0; watch(map, day(map, [{ id: 'R1', x: map.rows[y]!.indexOf('.'), y, facing: 'E', battery: 500 }], [{ id: 'O1', shelf: 'S1', table: 'P1', at: 1, due: 500 }]), (_, s) => { kept += s.work.kept.size; }); assert.equal(kept, 0, name); } });
 
-/** Halls with rows three to five deep, never the same twice, and only a few empty places. */
-export function deep(seed: number): FloorMap {
+/** Halls with rows three to five deep, never the same twice, and only a few empty places. `two`: never more than two of them, somewhere. */
+export function deep(seed: number, two = false): FloorMap {
   const d = dice(seed * 7 + 3), wide = d.int(3, 6), blocks = d.int(1, 3), depth = d.int(3, 5), w = 4 + blocks * wide + (blocks - 1) * 2 + 2, block = (x: number): boolean => { const k = x - 3; return k >= 0 && k % (wide + 2) < wide && Math.floor(k / (wide + 2)) < blocks; };
-  const line = (f: (x: number) => string): string => Array.from({ length: w }, (_, x) => (x === 0 || x === w - 1 ? '#' : f(x))).join(''), rows = [line(() => '#'), line(x => (x === 1 || x === w - 2 ? 'C' : '.')), line(() => '.'), ...Array.from({ length: depth }, (_, y) => line(x => (block(x) ? (d.yes(12) || (y === 0 && x < 5) ? 's' : 'S') : '.'))), line(() => '.'), line(() => '.'), line(x => (x === 3 || x === w - 4 ? 'P' : '#'))]; return hall(`deep-${seed}`, ...rows);
+  const line = (f: (x: number) => string): string => Array.from({ length: w }, (_, x) => (x === 0 || x === w - 1 ? '#' : f(x))).join(''), rows = [line(() => '#'), line(x => (x === 1 || x === w - 2 ? 'C' : '.')), line(() => '.'), ...Array.from({ length: depth }, (_, y) => line(x => (block(x) ? (d.yes(12) || (y === 0 && x < 5) ? 's' : 'S') : '.'))), line(() => '.'), line(() => '.'), line(x => (x === 3 || x === w - 4 ? 'P' : '#'))];
+  if (two) { const all = rows.join('\n').toUpperCase(), at = [...all].flatMap((l, i) => (l === 'S' ? [i] : [])), a = d.pick(at), b = d.pick(at.filter(i => i !== a)); return readMap(`two-${seed}`, [...all].map((l, i) => (i === a || i === b ? 's' : l)).join('')); }
+  return hall(`deep-${seed}`, ...rows);
 }
 export function deepDay(seed: number, map: FloorMap): Day {
   const d = dice(seed), w = map.width, letters = map.rows.join(''), free = Array.from({ length: letters.length }, (_, i): Cell => [i % w, Math.floor(i / w)]).filter(([x, y]) => map.rows[y]![x] === '.'), n = d.int(1, Math.min(5, Math.floor(free.length / 14))), cells = free.map(c => [d(), c] as const).sort((a, b) => a[0] - b[0]), count = (l: string): number => letters.split(l).length - 1;
@@ -37,7 +39,10 @@ export function deepDay(seed: number, map: FloorMap): Day {
 test('sixty halls with rows three to five deep: nobody crashes, nearly everything is in time, and nobody is shut in', () => {
   let orders = 0, inTime = 0, stuck = 0; for (let s = 1; s <= 60; s++) { const map = deep(s), v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []], `hall ${s}`); orders += v.orders; inTime += v.inTime; if ((v.longest?.steps ?? 0) > 150) stuck++; } assert.ok(inTime / orders > 0.965, `${inTime} of ${orders}`); assert.ok(stuck <= 1, `${stuck} halls with somebody shut in`);
 });
-test('six halls of 1,200 in which somebody was shut in with a shelf on the back: by its own last shelf, or by somebody else', () => { for (const s of [58, 156, 880, 412, 733, 945]) { const map = deep(s), v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []]); assert.ok((v.longest?.steps ?? 0) < 100, `hall ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps`); } });
+test('ten halls with only two empty places: one of them is always left for whoever has a shelf on the back, and nobody lifts what cannot get out', () => {
+  let inTime = 0; for (const s of [14, 22, 25, 33, 82, 94, 115, 389, 498, 587]) { const map = deep(s, true); assert.equal(map.rows.join('').split('s').length - 1, 2); const v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []]); assert.ok((v.longest?.steps ?? 0) < 100, `hall ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps`); inTime += v.inTime; } assert.ok(inTime >= 222, `${inTime} in time`);
+});
+test('fourteen halls of 1,500 in which somebody was shut in with a shelf on the back: by its own last shelf, by somebody else, or because all places near by were full', () => { for (const s of [58, 156, 880, 412, 733, 945, 84, 650, 839, 14, 42, 444, 664, 722]) { const map = deep(s), v = judge(runDay(map, deepDay(s, map), make)); assert.deepEqual([v.broken, v.never], [[], []]); assert.ok((v.longest?.steps ?? 0) < 100, `hall ${s}: ${v.longest?.robot} stands for ${v.longest?.steps} steps`); } });
 test('nobody sets out for the one behind before the one in front is on somebody\'s back', () => {
   let early = 0, lifted = 0; const r = watch(three, day(three, [{ id: 'R1', x: 1, y: 6, facing: 'N', battery: 500 }, { id: 'R2', x: 8, y: 6, facing: 'N', battery: 500 }], [{ id: 'O1', shelf: 'S6', table: 'P1', at: 1, due: 300 }]), (_, s) => { if (s.sight.turtles.some(t => t.shelf !== null)) lifted = 1; if (!lifted && [...s.work.trips.values()].some(t => t.shelf === 'S6')) early++; }); assert.equal(early, 0); assert.equal(judge(r).inTime, 1);
 });

@@ -90,8 +90,6 @@ export default [
   ['nobody carries anything aside', 'work', 'if (found.front[0]) this.#front.add(found.front[0]);', ''],
   ['the nearest place is good enough', 'work', 'f = lost * 1000 + steps;', 'f = steps;'],
   ['a place in front of a wanted shelf can be filled', 'work', '&& !this.kept.has(place) && !this.sight.closed', '&& !this.sight.closed'],
-  ['a place is free until somebody has put a shelf there', 'work', ".filter(i => i.what === 'put').map(i => i.cell)", ".filter(i => i.what === 'put').map(() => -1)"],
-  ['whoever is shut in stays there', 'work', 'if (shut) { this.#front.add(shut); this.#shut.add(shut); }', ''],
   ['the way out goes straight through all of them', 'ways', '(this.kind[n] === 2 && full(n) ? 60 : 0)', '0'],
   ['a shelf from behind may not pass an empty place', 'ways', '&& to !== goal && !this.#gap[to])', '&& to !== goal)'],
   ['whoever is wanted from behind is fetched before the one in front is away', 'work', 'from > now ? from - trip.to : now)', 'now)'],

@@ -18,7 +18,7 @@ npm run turtles              # "they told me to buy four more": the same days wi
 npm run watch -- day-5 300   # the floor at one step, with a sentence for each robot
 npm test
 npm run sealed               # the sealed days with the hidden referee, see step 10
-npm run mutants              # breaks the code on purpose, 99 times
+npm run mutants              # breaks the code on purpose, 129 times
 ```
 
 ## What is where
@@ -26,7 +26,7 @@ npm run mutants              # breaks the code on purpose, 99 times
 | Folder | |
 |---|---|
 | `floor/` | the warehouse as we got it: the rules, the simulation, five maps, five days, and a steering that moves one robot at a time |
-| `src/` | ours. `keeper.ts` is the doorkeeper: no cell goes to two robots. `sight.ts` keeps what was heard, `ways.ts` plans ways in time, `work.ts` decides who fetches what and who is told that it will not make it, `steering.ts` puts them together, `page.ts` is what Winnie reads. `judge.ts` is our own referee |
+| `src/` | ours. `keeper.ts` is the doorkeeper: no cell goes to two robots. `sight.ts` keeps what was heard, `ways.ts` plans ways in time, `work.ts` decides who fetches what and who is told that it will not make it, `steering.ts` puts them together, `page.ts` is what Winnie reads, and `halls.ts` is where people write down the green door and the names of the aisles. `judge.ts` is our own referee |
 | `test/` | the doorkeeper against dice, whole days, and the referee against steerings that are bad on purpose |
 | `tools/` | many days at once, and a look at one step |
 | `demo/` | the screen |
@@ -42,8 +42,8 @@ npm run mutants              # breaks the code on purpose, 99 times
 | 5 | [Build](docs/05-build.md): nobody crashed, and nobody moved any more |
 | 6 | [Test](docs/06-test.md): a doorkeeper against dice, and a thousand bad days |
 | 7 | [Break and fix](docs/07-break.md): the polite robot in the door |
-| 8 | [Review](docs/08-review.md) |
-| 9 | [Ship](docs/09-ship.md) |
+| 8 | [Review](docs/08-review.md): the wall that we had taken away ourselves |
+| 9 | [Ship](docs/09-ship.md): three weeks before the first Saturday |
 | 10 | [Defend](docs/10-defend.md): the hard questions, and what was under the seal |
 
 The minutes are in [timings.jsonl](timings.jsonl).
