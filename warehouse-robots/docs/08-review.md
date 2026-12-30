@@ -65,7 +65,7 @@ We had measured this, and written "7 of 100 orders". That is true, and it hides 
 
 We had counted 531 walks for nothing. There were 699 more at whose end somebody said: yes, this is still closed. We had not counted those at all. And 234 of them went to the same place again within minutes, because we did not write the answer down.
 
-**Fixed, but not gone.** The answer is written down and holds for 200 steps, and one walk is enough for all the cells of one wet floor. On the same days there are 478 walks for nothing now, and 446 that end with "yes, still closed". The rest of it is Pell's piece of paper.
+**Fixed, but not gone.** The answer is written down and holds for 200 steps, and one walk is enough for all the cells of one wet floor. On the same days there are 470 walks for nothing now, and 451 that end with "yes, still closed". The rest of it is Pell's piece of paper.
 
 ### 8. The page
 
@@ -81,4 +81,4 @@ The list of cells where nobody may stand, for the green door. An answer to "who 
 
 ## The tests
 
-The reviewer broke the code in 24 places. 15 of them went past our tests, 13 of which mattered. Our own list had said 53 of 53. After this step it had 99, and at the end 129.
+The reviewer broke the code in 24 places. 15 of them went past our tests, 13 of which mattered. Our own list had said 53 of 53. After this step it had 99, and at the end 127.

@@ -11,14 +11,14 @@ The company, its people and its rules are made up. A separate agent built the wa
 Node 24 or newer. Nothing to install.
 
 ```sh
-npm start                    # opens the floor: leave a box, break a robot, push one with your hip
+npm start                    # opens the floor: leave a box, break a robot, push one, pull the plug
 npm run day                  # one whole day, and what happened
 npm run days -- 1 100 2      # a hundred made-up days with a lot of trouble
 npm run turtles              # "they told me to buy four more": the same days with 6 to 16 robots
 npm run watch -- day-5 300   # the floor at one step, with a sentence for each robot
 npm test
 npm run sealed               # the sealed days with the hidden referee, see step 10
-npm run mutants              # breaks the code on purpose, 129 times
+npm run mutants              # breaks the code on purpose, 127 times
 ```
 
 ## What is where

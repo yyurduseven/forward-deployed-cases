@@ -58,14 +58,15 @@ Now a robot waits for three times as long as packing takes. Then the page says "
 
 ## 5. "318 of 319, after you had read the exam. And in a hall that you have not read?"
 
-A fair question, so the reviewer drew 200 halls with deep rows, and we drew 300 others.
+A fair question, so the reviewer drew 200 halls with deep rows. In 15 of them somebody was shut in for a long time. We drew 1,300 others, found two more mistakes of our own, and repaired them.
 
 | | Orders in time |
 |---|---|
-| The reviewer's 200 halls | 2,997 of 3,152. The author's own solution: 2,717 |
-| Our 300 halls | 5,822 of 5,901 |
+| The reviewer's 200 halls | 3,030 of 3,152. The author's own solution: 2,717 |
+| 600 halls of our own | 11,596 of 11,746 |
+| 700 halls with only two empty places | 12,623 of 12,936 |
 
-Nobody crashed in any of them. But in five of the reviewer's halls somebody is shut in for a while, and in one of them we bring 5 of 12 orders and the author's program 11. These are halls with one or two empty places for all their shelves. It is the kind of puzzle with one missing tile, and we solve it with a simple rule and not with a clever one.
+Nobody crashed in any of them. But in three of the reviewer's halls somebody is still shut in for a while, and in one we bring 5 of 12 orders and the author's program 11. These are halls with one or two empty places for all their shelves. It is the kind of puzzle with one missing tile, and we solve it with a simple rule and not with a clever one.
 
 None of Winnie's halls has a shelf behind a shelf. If somebody wants to sell her deeper rows, this is the page to look at.
 
@@ -110,7 +111,7 @@ For half an hour everybody had walked past the one with the red ribbon. "For 4 m
 
 In step 7 we took out a line because no test had noticed that it was missing, and it was a wall. In step 10, with that story already written down, we did it again: two lines that no test missed. This time we had even thought about it, and had a good reason why they could never matter. The reviewer found the two days of 800 on which they do.
 
-So the rule is not "think about it first". The rule is: **a line goes only after a thousand days with it and without it look the same.** Two lines went that way, and four others stayed because of it.
+So the rule is not "think about it first". The rule is: **a line goes only after a thousand days with it and without it look the same.** At the end 13 of our faults went past the tests. For two of them that rule let the lines go. For the other eleven we looked for the halls and the days on which they matter, and those are tests now.
 
 ## What we would do differently
 

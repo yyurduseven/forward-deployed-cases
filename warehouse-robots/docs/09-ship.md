@@ -38,4 +38,4 @@ We have not built this switch. The floor that we were given has no old box to ha
 
 ## What ships here
 
-The code, the hall with its five days, 129 ways to break it, and the screen on which you can leave a box in the aisle. `npm start`, and there is nothing to install.
+The code, the hall with its five days, 127 ways to break it, and the screen on which you can leave a box in the aisle or pull the plug. `npm start`, and there is nothing to install.

@@ -1,19 +1,5 @@
 {
-  "made": 129,
-  "caught": 116,
-  "survivors": [
-    "a robot that was started again remembers its list",
-    "the nearest place is good enough",
-    "a place is free until somebody has put a shelf there",
-    "whoever is shut in stays there",
-    "it is lifted, although it cannot get out",
-    "what is being put down is not there yet",
-    "all empty places are kept for ways out",
-    "after a break everybody drives on",
-    "after a break everybody is dead",
-    "what was opened just now is not saved",
-    "since when a word is not heard is not saved",
-    "for how long somebody stands is not saved",
-    "whoever only listens believes that a shelf is where the robot is now"
-  ]
+  "made": 127,
+  "caught": 127,
+  "survivors": []
 }
